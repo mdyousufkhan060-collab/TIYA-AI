@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- 🔒 LOCKED (owner MD YOUSUF KHAN OK, Dec 27 2026 14:24, MIRA-call-mockup.png): CALL MIRA. A visitor taps and talks with MIRA by voice.
+     Server: supabase/functions/mira-call. Talk: call.js, microphone: mic.js. INBOX: src/components/admin/MiraCalls.tsx. -->
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CALL MIRA · MY ROSE BD</title>
+<meta name="description" content="MIRA-র সাথে কথা বলুন: নিজের অনলাইন দোকান, দাম আর শুরু করা নিয়ে যা খুশি জিজ্ঞেস করুন। MIRA একজন AI সহকারী।" />
+<link rel="canonical" href="https://www.myrosebd.com/call" />
+<meta name="robots" content="noindex" /> <!-- until the owner has checked it himself; then take this line out and put the button on the home page -->
+<meta property="og:title" content="CALL MIRA · MY ROSE BD" /><meta property="og:image" content="https://www.myrosebd.com/og-image.jpg" />
+<link rel="icon" href="/brand/rose-favicon-32.png" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Poppins:wght@600;700&display=swap" />
+<style>
+:root{--bg:#fff;--ink:#111;--mute:#5b606b;--line:#dcdfe5;--soft:#fff;--c:#0b8478;--c2:#0b8478;--red:#e11d48;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--ink:#fff;--mute:#a9adb7;--line:#2d2d2d;--soft:#0d0d0d;--c:#2dd4bf;color-scheme:dark}}
+html[data-t=light]{--bg:#fff;--ink:#111;--mute:#5b606b;--line:#dcdfe5;--soft:#fff;--c:#0b8478;color-scheme:light}
+html[data-t=dark]{--bg:#000;--ink:#fff;--mute:#a9adb7;--line:#2d2d2d;--soft:#0d0d0d;--c:#2dd4bf;color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:600 16px/1.5 Poppins,'Hind Siliguri',sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:0}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+header{white-space:nowrap;display:flex;align-items:center;gap:10px;height:60px;padding:0 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
+header img{width:34px;height:34px;border-radius:50%;background:#fff}header .back{font-size:26px;line-height:1;padding:6px 8px 6px 0}
+header .r{margin-left:auto;display:flex;align-items:center;gap:12px}#clock{color:var(--c);font-size:16px;font-variant-numeric:tabular-nums}#theme{width:40px;height:40px;border:1px solid var(--line);font-size:17px}
+main{flex:1;width:100%;max-width:480px;margin:0 auto;padding:0 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.av{width:200px;height:200px;border-radius:50%;object-fit:cover;border:5px solid #14b8a6;display:block;margin:30px auto 0;background:#e8fbf8;transition:width .2s,height .2s}
+.on .av{width:150px;height:150px;margin-top:20px}
+h1{text-align:center;font:700 32px Poppins;letter-spacing:.18em;padding-left:.18em;margin-top:12px;color:var(--c)}.on h1{font-size:25px;margin-top:8px}
+.sub{text-align:center;color:var(--mute);font-size:16.5px}
+.big{display:flex;gap:12px;align-items:center;justify-content:center;width:100%;margin-top:22px;padding:17px;background:var(--c2);color:#fff;font:700 21px Poppins}.big svg{width:24px;height:24px}.big[disabled]{opacity:.6}
+.li{margin-top:20px;border:1px solid var(--line)}.li div{padding:12px 15px;border-top:1px solid var(--line);display:flex;gap:12px;font-size:17px}.li div:first-child{border:0}.li b{color:var(--c)}
+.wave{display:flex;gap:5px;align-items:center;justify-content:center;height:50px;margin-top:10px}.wave i{width:6px;height:6px;background:var(--c);border-radius:3px;transition:height .09s}
+.tx{margin-top:10px;border:1px solid var(--line);border-left:5px solid var(--c);padding:11px 14px;font-size:17px;min-height:76px;max-height:32dvh;overflow:auto}.tx p{color:var(--mute);overflow-wrap:anywhere}.tx p.m{color:var(--ink)}.tx p.m b{color:var(--c)}
+.pr{margin-top:12px;border:1px solid var(--line);background:var(--soft);display:flex;gap:14px;padding:12px;align-items:center}.pr img{width:96px;height:96px;object-fit:cover;flex:none;background:#8882}.pr b{font-size:19px;display:block}.pr span{color:var(--mute);font-size:15px;display:block}.pr em{font-style:normal;color:var(--c);font-size:15px;font-weight:700}
+.bt{position:sticky;bottom:0;background:var(--bg);padding-bottom:12px;margin-top:auto;padding-top:14px;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px}.bt button,.bt label{border:1px solid var(--line);padding:14px 0;text-align:center;font:700 16px Poppins;cursor:pointer}.bt .e{background:var(--red);border-color:var(--red);color:#fff}.bt [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pic{position:absolute;width:1px;height:1px;opacity:0}label:focus-within{outline:3px solid var(--c);outline-offset:2px}
+.msg{margin-top:16px;border:1px solid var(--line);border-left:5px solid var(--red);padding:12px 14px;font-size:16.5px}.msg a{color:var(--c);font-weight:700;display:inline-block;padding:6px 0}
+.two{display:grid;gap:10px;margin-top:14px}.two a{border:1px solid var(--line);padding:13px;text-align:center;font:700 16px Poppins,'Hind Siliguri'}.two a{display:flex;align-items:center;justify-content:center;gap:9px}.two img{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){.wave i,.av{transition:none}}
+</style>
+</head>
+<body>
+<header><button class="back" id="back" type="button" aria-label="Back">‹</button><img src="/brand/rose-favicon-192.png" alt="" /><a href="/">MY ROSE BD</a>
+  <span class="r"><span id="clock" role="timer" hidden></span><button id="theme" type="button" aria-label="Light / dark">☀</button></span></header>
+<main id="m">
+  <img class="av" src="/agents/mira.png" alt="MIRA" width="200" height="200" />
+  <h1>MIRA</h1>
+  <section id="before">
+    <p class="sub">AI সহকারী · বাংলা ও English</p>
+    <button class="big" id="call" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z"/></svg><span id="ct">CALL MIRA</span></button>
+    <p class="sub" style="margin-top:9px">ফোনের টাকা কাটবে না, শুধু ইন্টারনেট</p>
+    <div class="msg" id="msg" role="alert" hidden></div>
+    <div class="two" id="after" hidden><a href="/start">Build your website</a><a href="https://wa.me/8801719188777" target="_blank" rel="noopener"><img src="/brand/social/whatsapp.png" alt="" />WhatsApp</a></div>
+    <div class="li" id="li"><div><b>১</b>দোকান বা দাম নিয়ে যা খুশি জিজ্ঞেস করুন</div><div><b>২</b>কথার সাথে দোকানের ছবিও দেখাবে</div><div><b>৩</b>মানুষের সাথে কথা চাইলে নম্বর রাখবে</div></div>
+    <p class="sub" style="font-size:14px;margin-top:12px">আওয়াজ জমা রাখা হয় না, শুধু কথাগুলো লেখা থাকে।</p>
+  </section>
+  <section id="talk" hidden style="flex:1;display:flex;flex-direction:column">
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="tx" id="tx" aria-live="polite"></div>
+    <a class="pr" id="pr" target="_blank" rel="noopener" hidden></a>
+    <div class="bt"><button id="mute" type="button" aria-pressed="false">MUTE</button><button class="e" id="end" type="button">END CALL</button><label>PHOTO<input id="pic" type="file" accept="image/*" /></label></div>
+  </section>
+</main>
+<script src="/call/call.js?v=1"></script>
+</body>
+</html>

@@ -106,3 +106,4 @@ Customers' names and numbers are never written here (public repo).
 64. DONE Dec 27 14:20: Oshudhghor sells herbal / Ayurvedic too. When a browser is open: look at its 18 new photos once by eye.
 65. Dec 27 14:36: wa-shop (LOCKED, waits for his YES) was uploaded by mistake for about a minute, nobody called it; closed at once (answers 410, needs a login). security-doors now stops it. When he says YES: deploy the repo's wa-shop.
 66. SIM CALL (note 2026-12-27-sim-call-mira.md): waits for "পিসি চালু" (home PC on, Claude app open): PC never sleeps, does it have Bluetooth, VB-CABLE, test 1 Infinix + Phone Link, test 2 button phone with our own connector. Then: call list with one YES a day, pick up incoming calls. WhatsApp calls after Meta permission.
+67. Dec 27 14:55: CALL MIRA live at /call, not linked. Waits for his own test call → then look at mira_calls + the notification, then button on the home page, Messenger link, customers' shops.

@@ -13,6 +13,7 @@ import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../brand/BrandLogo';
 import { MiraDraft } from '../workspace/InboxExtras';
 import { useBackHandler } from '../../lib/backStack';
+import { MiraCalls, newMiraCalls } from './MiraCalls'; // 🔒 Dec 27 2026 (owner OK): CALLS from myrosebd.com/call
 
 type Row = { storeId?: string; visitor?: string; id: string; business_id: string; channel: string; direction: string; body: string; customer_name: string | null; sender_id: string | null; status: string | null; created_at: string; page_id: string | null };
 type Conv = { key: string; ch: string; biz: string; name: string; msgs: Row[]; last: Row; lastIn: Row | null; fresh: number };
@@ -43,6 +44,9 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
   const [sel, setSel] = useState('');
   const [wide, setWide] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
+  // 🔒 Dec 27 2026 (owner OK, MIRA-call-mockup): the main admin's own INBOX has CALLS too (myrosebd.com/call); shops do not see it
+  const mine = !businessId, [callsNew, setCallsNew] = useState(0);
+  useEffect(() => { if (mine) void newMiraCalls().then(setCallsNew).catch(() => undefined); }, [mine, ch]);
 
   const load = useCallback(async () => {
     const [{ data: m }, { data: b }] = await Promise.all([
@@ -124,6 +128,12 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
           {k === 'all' ? <span>≡</span> : <BrandLogo k={k} size={24} />}{t2}{newOf(k) > 0 && <span className={`ml-auto ${nw}`}>{newOf(k)}</span>}
         </button>
       ))}
+      {mine && (
+        <button type="button" onClick={() => goCh('calls')} data-testid="aih-ch-calls"
+          className={`flex items-center gap-2 px-3 py-2.5 text-[13.5px] font-bold ${ch === 'calls' ? 'bg-violet-50 shadow-[inset_0_-3px_0_#7c3aed] dark:bg-violet-500/10' : ''}`}>
+          <Phone className="h-5 w-5 text-teal-600 dark:text-teal-300" />CALLS{callsNew > 0 && <span className={`ml-auto ${nw}`}>{callsNew}</span>}
+        </button>
+      )}
     </div>
   );
 
@@ -143,6 +153,15 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
           </button>
         );
       })}
+      {mine && (
+        <button type="button" onClick={() => goCh('calls')} data-testid="aih-bar-calls" className={`flex w-full items-center gap-2.5 border-t px-3 py-2.5 text-left ${line}`}>
+          <span className={`w-8 text-[10.5px] ${sub}`}>2.4.{CH.length + 1}</span>
+          <Phone className="h-[22px] w-[22px] text-teal-600 dark:text-teal-300" />
+          <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold">CALLS</span><span className={`block text-[11px] ${sub}`}>talks with MIRA on the website</span></span>
+          {callsNew > 0 && <span className={nw}>{callsNew} CALL BACK</span>}
+          <span className={sub}>›</span>
+        </button>
+      )}
     </div>
   );
 
@@ -226,6 +245,15 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
       </div>
     );
   })();
+
+  if (ch === 'calls') {
+    return (
+      <div ref={box} className="space-y-3" data-testid="admin-inbox-hub">
+        {wide ? tabs : <button type="button" onClick={back} className="text-[13px] font-extrabold text-rose-600">‹ Back</button>}
+        <MiraCalls />
+      </div>
+    );
+  }
 
   if (wide) {
     return (
