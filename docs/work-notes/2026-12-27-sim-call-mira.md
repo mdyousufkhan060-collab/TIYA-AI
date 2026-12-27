@@ -30,3 +30,8 @@ Undo: delete the folder. Store update: none now.
 - VB-CABLE's official pack is unzipped on the laptop: Desktop\ROSE Call\VBCABLE. Its installer runs as administrator: Windows does not let us press there, so he or Imtiaz presses (Run as administrator → Yes → Install Driver → restart).
 - Bijoy Bayanno's small bar is an administrator window: when it is in front no click works; open Settings first (open_application), then the taskbar.
 - Next: after the restart check.py again; if the laptop's sound went to CABLE, put the speaker back; then the phone.
+
+## 16:15 owner asked: "IP call, where the call rate is much lower?"
+- Yes: Amber IT (09611, page says 35 paisa + 15% VAT, its FAQ 40), BTCL Alaap (09698, about 35). App, mobile number + NID, no expiry of the balance. Rates looked up Dec 27.
+- For MIRA the app alone is not enough: we need the SIP login (server, user, password) and their word that an AI may talk on it. With SIP: no phone, no Bluetooth, no VB-CABLE; runs on any PC that is on. Nothing bought, nothing opened; NID and password only by him.
+- He asks the company first; until then the Bluetooth way waits.
