@@ -10,6 +10,8 @@ import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
 import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: cases with "info" are a customer's shop, not ours
+import { seePhoto } from "../_shared/miraEyes.ts";
+import { designKinds } from "../_shared/shopPicker.ts";
 import { salesTalk } from "../_shared/salesTalk.ts";
 import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
@@ -48,6 +50,16 @@ Deno.serve(async (req) => {
       tried.push(`${m} ${q?.status || "timeout"}`);
     }
     return json({ error: "busy", tried });
+  }
+  // 🔒 Dec 27 2026 20:35: {"photo":"<message id of our own Page>"} = what do MIRA's eyes say about this customer photo? Own free key, sends nothing.
+  if (body.photo) {
+    const { data: pg } = await db.from("fb_pages").select("token,user_id").eq("page_id", "1576685345519418").maybeSingle();
+    const { data: own } = await db.from("business_messages").select("id").eq("ext_id", String(body.photo)).eq("business_id", OUR).maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: pg?.user_id });
+    if (!pg || !own) return json({ error: "not ours" });
+    const m = await fetch(`https://graph.facebook.com/v25.0/${encodeURIComponent(String(body.photo))}?fields=attachments`, { headers: { Authorization: `Bearer ${pg.token}` } }).then((x) => x.json()).catch(() => null);
+    const att = (m?.attachments?.data || []).filter((a: any) => a?.image_data?.url).map((a: any) => ({ type: "image", payload: { url: a.image_data.url } })), why: string[] = [];
+    return json({ photos: att.length, seen: await seePhoto(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), designKinds(), why), why });
   }
   const cases = Array.isArray(body.cases) ? body.cases : [];
   const { data: ks0 } = await db.from("ai_server_keys").select("kind,value");

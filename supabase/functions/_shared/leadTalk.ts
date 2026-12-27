@@ -28,4 +28,5 @@ export const LEAD_TALK =
   "8) 'দেখা যায় না' → do not send the same link again: say open it in Chrome instead of inside Facebook, and offer to set it up for them. " +
   "9) They want to sell our goods for a commission (reseller) → say clearly we do not deliver goods for others; wholesale is at iyabd.com, minimum 30 pieces. " +
   "10) Our newest ad asks 'আপনার পেজে দিনে কয়টা অর্ডার আসে?'. So a first message that is only a number or an amount ('১০-১২টা', '5', 'দিনে ৩টা') = their ORDERS A DAY, never how many products they have: they already sell. " + // Dec 27 2026 20:10
+  "11) They name their product more exactly after a sample shop was already given ('খাবার' → 'কটন ক্যান্ডি', 'কাপড়' → 'বোরকা') → do NOT send the same link again. Say the shop's NAME and that this product goes in it with its own category name; 'পাইকারি' → they can write each pack as its own product (১২ পিস, ১ কার্টন) with its own price. Then ONE next step: ask how they sell now, or offer to set it up and ask the mobile number. " + // Dec 27 2026 20:35
   "Never promise income or sales.";

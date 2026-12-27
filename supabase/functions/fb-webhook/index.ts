@@ -47,6 +47,7 @@ import { ourMira, READ_PEOPLE } from "../_shared/ourMira.ts"; // 🔒 Dec 25 202
 import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24 2026: learned from the ads' real chats
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
 import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
+import { askPhoto } from "../_shared/askPhoto.ts"; // 🔒 Dec 27 2026
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
@@ -372,7 +373,10 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
     await loadKeys();
     await openFor(page.user_id).catch(() => null); const eye = myKeys().gemini; // 🔒 Dec 27 2026: our own Page asks the same question
     const kinds = ours ? designKinds() : [];
-    const seen = await seePhoto(ev.message.attachments, eye || [], kinds).catch(() => null);
+    const why: string[] = [];
+    const seen = await seePhoto(ev.message.attachments, eye || [], kinds, why).catch(() => null);
+    if (!seen) console.log("photo not seen", why.join(" · "));
+    if (!seen && ours && await askPhoto(db, biz.id, psid, page, who, sendDm)) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; } // 🔒 Dec 27 2026 20:35: never silent on a photo
     if (seen) {
       msg.body = `[ছবি] ${seen.what}`;
       await db.from("business_messages").update({ body: msg.body }).eq("id", msg.id);
