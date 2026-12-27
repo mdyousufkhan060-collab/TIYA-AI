@@ -101,3 +101,4 @@ Customers' names and numbers are never written here (public repo).
    e) crons rose-knowledge-6h, rose-selftest-daily, rose-syllabus-weekly, mira-practice, self-check only while _ours_ai_on(); naira-check-daily always (each shop on its own key);
    f) his own Gmail ai_gemini / ai_groq = false.
 61. DONE Dec 27 13:20: Premium needs the switch AND tokens; 0 tokens → message + his own free key by itself (note 2026-12-27-paid-key-one-door.md).
+62. DONE Dec 27 13:35: his FREE Gemini key is saved and works (free tier proven, live voice OPEN, MIRA answered 3 test messages with it). Not tried: a real Messenger message on it, a real customer's phone, tokens with the MAIN switch ON (only he can turn it ON).

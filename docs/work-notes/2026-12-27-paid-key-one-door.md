@@ -11,3 +11,15 @@ Asked: MAIN switch OFF = nobody, not Claude, not the team; only the owner turns 
 - Rule now: MAIN ON + his Gmail ON + running month + tokens left. The open question above is answered.
 - DB: premium_needs_switch_and_tokens, premium_last_tokens_round_to_zero. App: premiumSwitch.ts (same rule), whichKey.ts (reason "tokens finished"), useTiyaLiveVoice.ts (a running voice talk goes on by itself on his own key), App.tsx (new tokens → Premium voice again without a reload), AdminCustomers.tsx (chip says what really runs: PREMIUM / NO TOKENS · FREE KEY / SWITCH OFF · FREE KEY / PAUSED).
 - Tested rolled back: 10 tokens = 3 replies → 7, 4, 0 → refused, 1 message, shop chat too; new tokens open it again; month over = told once. Not tried on a real customer's phone.
+
+## 13:15–13:40 check ("এটা যেন হান্ডেট পার্সেন্ট কাজ করে", "ফ্রী কি বসাইছি ওটাও দেখো")
+Found and fixed:
+1. **Google's new keys start with `AQ.`** (old: `AIza`). `set_my_shop_ai_key` and the AI KEY page's check knew only `AIza` and dropped the new ones without a word. Now both forms everywhere; the app sends the key once more by itself (`rose_shopkey2_`). The key goes in the header `x-goog-api-key`, never in the address (only the live voice socket still needs `?key=`; tested OPEN).
+2. MIRA on our own Page read the key before the door was asked → no key at all. Fixed (`answerOurs`).
+3. Two messages at the same moment shared one key box → every message now has its own room (`AsyncLocalStorage`, proven on the server with mira-test `{"rooms":true}`).
+4. No answer from the AI → the tokens go back (`_premium_give_back`, service only, at most 114).
+5. rose-pool, live voice token, shop chat on our key are counted from the owner's tokens.
+6. Team jobs (rose-team, team-ideas), post check, 24-hour report and YES/NO follow-up stood still with the switch OFF → now the person's own free key (`_shared/keyRoom.ts`).
+Tests: `live-lab {"door":true}` = does his own key open the live voice; `mira-test` uses his own free key while ours is shut (answer says `via`).
+Limits that stay: one voice token could be used up to its life by a tampered app; listening/reading aloud is not counted while tokens are left.
+Undo: git revert the commits of Dec 27 13:18–13:40; the SQL files are 20261227_premium_give_back_when_no_answer.sql and 20261227_own_key_new_google_format.sql.
