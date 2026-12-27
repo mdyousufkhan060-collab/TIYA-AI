@@ -92,3 +92,4 @@ fb-webhook --no-verify-jwt
 mira-test --no-verify-jwt
 # 20:52 test copy: sampleAsk.ts
 # 20:58 live: photo eyes + never silent on a photo, candy / birds, sampleAsk (fb-webhook)
+# 21:00 page question + shop name spelling

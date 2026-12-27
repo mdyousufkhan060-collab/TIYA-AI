@@ -23,7 +23,9 @@ export function withVideo(said: string, text: string, past: Array<{ me: boolean;
   const seen = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const link = !seen.includes(v) ? v : !seen.includes(LONG) ? LONG : "";
   if (!link) return reply;
-  const line = lang === "bn" ? `এই ভিডিওটা একবার দেখুন, কোথায় কী চাপতে হবে সব দেখানো আছে:\n${link}` : `Please watch this short video, it shows every step:\n${link}`;
+  // 🔒 Dec 27 2026 20:40: he asked how to open a FACEBOOK PAGE → our video is about the website, so it says so
+  const fbPage = /পেজ|\bpage\b/i.test(text) && !/ওয়েবসাইট|ওয়েবসাইট|দোকান|website|shop|site/i.test(text);
+  const line = lang === "bn" ? fbPage ? `আর পেজের সাথে নিজের ওয়েবসাইট কীভাবে খুলবেন, সেটা এই ভিডিওতে দেখানো আছে:\n${link}` : `এই ভিডিওটা একবার দেখুন, কোথায় কী চাপতে হবে সব দেখানো আছে:\n${link}` : `Please watch this short video, it shows every step:\n${link}`;
   const q = reply.match(/^([\s\S]*[।!.\n])\s*([^।!.\n]*\?\s*)$/);
   return q ? `${q[1].trim()}\n\n${line}\n\n${q[2].trim()}` : `${reply}\n\n${line}`;
 }
