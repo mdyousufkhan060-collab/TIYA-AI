@@ -5,3 +5,7 @@
 - public/pc-bubble.html: pointer capture; a quick pull left the ball before the first move was seen. No Windows update needed; ROSE must be closed fully once and opened again.
 Tested: rolled-back payment of 9,000 → bill 18,000 − 50 % 1-YEAR OFFER, domain line, shop name; a customer gets "Admin only"; walls {} , new shop ok; 20 spoken sentences for the shop names; bubble fast / slow pull and tap. No mail was sent to anybody.
 Undo: revert the commit; the old functions are in earlier migrations.
+
+## 18:26 (owner: no "SAMPLE" word ever; better lines at the bottom; web development company; the customer's website name and type from the server)
+- api/invoice.js: strip WEBSITE NAME · ADDRESS · TYPE, "Web Development Company", new notes and bottom lines. A bill looked at before payment is plainly UNPAID (no number, no QR, no "Verified"), so it can never pass for a paid one. api/_siteKind.js = kind per design.
+- supabase/migrations/20261227_bill_website.sql: column site, _bill_site, trigger inv_site, invoice_by_token, admin_sample_bill. NOT APPLIED YET: the question for his Allow could not be shown (cancelled by itself 18:3x). Until then the strip stays hidden. Do not repeat before he writes again.
