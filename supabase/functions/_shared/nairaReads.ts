@@ -19,13 +19,13 @@ Look only for REAL mistakes:
 4. She asks what they already told us, or says again what was already said in the chat.
 5. A worried, angry or disappointed person was not met first with one kind honest line.
 6. A sentence is broken, stops in the middle, or is hard book language.
-Not a mistake: another taste, another order, a missing extra. The free 15 days and prices in FACTS are true. If they only named what they sell, naming our sample shop and one question is right.
-Good → return {"good":true}. A real mistake → return {"good":false,"why":"which mistake, 6 English words","reply":"the whole corrected reply"}: keep her facts, amounts, shop name and links exactly, add no new link or amount, easy spoken Bangla${bn ? "" : " or English, as the customer writes"}, not much longer than hers, at most one question. Return ONLY JSON.`;
+NOT a mistake (say good): another taste or order, a missing extra, one friendly question at the end, not explaining how a page and a website go together when nobody asked. They only tell or tap what they have ("আমার পেজে বিক্রি আছে") = nothing was asked, so 1 cannot be wrong. When in doubt → good. The free 15 days and prices in FACTS are true. If they only named what they sell, naming our sample shop and one question is right.
+Good → return {"good":true}. A real mistake → return {"good":false,"mistake":the number 1-6,"why":"what exactly, 6 English words","reply":"the whole corrected reply"}: keep her facts, amounts, shop name and links exactly, add no new link or amount, easy spoken Bangla${bn ? "" : " or English, as the customer writes"}, not much longer than hers, at most one question. Return ONLY JSON.`;
   const user = `FACTS:\n${String(facts || "").slice(0, 5000)}\n\n${past.length ? `CHAT SO FAR:\n${past.slice(-10).map((p) => `${p.me ? "MIRA" : "CUSTOMER"}: ${String(p.body).slice(0, 400)}`).join("\n")}\n` : "This is their first message.\n"}CUSTOMER WROTE NOW: ${String(text).slice(0, 900)}\nMIRA'S REPLY: ${d}`;
   const t = await ask(system, user).catch(() => null);
-  let j: { good?: boolean; why?: string; reply?: string } | null = null;
+  let j: { good?: boolean; mistake?: number | string; why?: string; reply?: string } | null = null;
   try { const m = String(t || "").match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : null; } catch { return null; }
-  if (!j || j.good !== false) return null;
+  if (!j || j.good !== false || !/^[1-6]$/.test(String(j.mistake ?? ""))) return null;
   const r = String(j.reply || "").trim(), known = new Set([...moneyIn(d), ...moneyIn(facts)]), links = (d.match(URL_RE) || []).join(" ");
   if (r.length < 15 || r.length > d.length * 1.5 + 200) return null;
   if ((r.match(URL_RE) || []).some((u) => !links.includes(u.replace(/[।,.]+$/, "")))) return null;

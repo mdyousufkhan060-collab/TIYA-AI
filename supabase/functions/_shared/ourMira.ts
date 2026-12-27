@@ -126,6 +126,8 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
     designs.push(sk.key);
     if (lang === "bn" && !String(j.reply).includes(sk.name)) j.reply = `${String(j.reply).trim()}\n\nআপনার পণ্যের জন্য আমাদের ${sk.name} দোকানটা মানাবে।`; // the name is always said
   }
+  const nm = designKinds().find((d) => d.key === designs[0])?.name; // 🔒 Dec 27 2026: a sample shop never goes without its name
+  if (nm && lang === "bn" && j.action === "reply" && !new RegExp(nm, "i").test(rightShopName(String(j.reply), designs[0], nm))) j.reply = String(j.reply).replace(/^([\s\S]*?)(\n*[^।!.\n]*\?\s*)?$/, (_: string, x: string, q = "") => `${x.trim()} আপনার জন্য আমাদের ${nm} দোকানটা মানাবে।${q ? `\n\n${q.trim()}` : ""}`);
   return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read };
 }
