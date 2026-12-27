@@ -8,4 +8,9 @@ Undo: revert the commit; the old functions are in earlier migrations.
 
 ## 18:26 (owner: no "SAMPLE" word ever; better lines at the bottom; web development company; the customer's website name and type from the server)
 - api/invoice.js: strip WEBSITE NAME · ADDRESS · TYPE, "Web Development Company", new notes and bottom lines. A bill looked at before payment is plainly UNPAID (no number, no QR, no "Verified"), so it can never pass for a paid one. api/_siteKind.js = kind per design.
-- supabase/migrations/20261227_bill_website.sql: column site, _bill_site, trigger inv_site, invoice_by_token, admin_sample_bill. NOT APPLIED YET: the question for his Allow could not be shown (cancelled by itself 18:3x). Until then the strip stays hidden. Do not repeat before he writes again.
+- supabase/migrations/20261227_bill_website.sql: column site, _bill_site, trigger inv_site, invoice_by_token, admin_sample_bill. Applied 18:36.
+
+## 18:34 (owner: "ডিজাইন আগেরটাই রাখো, শুধু কোন কোম্পানি কোন নামে নিচ্ছে থাকবে")
+- The first design is back (top line, notes, no extra strip). Inside BILLED TO: company name (stores.name as written), Gmail, website address, website kind. All from the server by itself.
+- Kept from 18:26: no SAMPLE word, UNPAID before payment, "Web Development Company" in the lines at the bottom.
+- Checked: walls empty, new shop ok, customer gets "Admin only", all 6 shops give the right name/address, preview test rolled back.

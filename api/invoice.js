@@ -44,7 +44,8 @@ export function invoiceHtml(inv, qrSvg) {
   const due = Math.max(0, (Number(inv.total) || 0) - (Number(inv.paid) || 0));
   const paid = due <= 0;
   const pre = inv.preview === true; // 🔒 Dec 27 2026 18:26 (owner: no "SAMPLE" word anywhere): a bill looked at before payment is plainly UNPAID: no number, no PAID stamp, no QR, no "Verified"
-  const st = inv.site && inv.site.name ? inv.site : null;
+  const st = inv.site && inv.site.name ? inv.site : null; // 18:34 (owner): the first design stays; only the customer's company name (+ website, kind) inside BILLED TO
+  const co = String((st && st.name) || inv.name || '').trim();
   const payLines = [
     inv.pay_to ? `Paid to: ${esc(inv.pay_to)}` : m === 'cash' ? 'Paid in cash to MY ROSE BD' : '',
     [inv.pay_from ? `From: ${esc(inv.pay_from)}` : '', inv.trx_id ? `Transaction ID: ${esc(inv.trx_id)}` : ''].filter(Boolean).join(' · '),
@@ -61,7 +62,7 @@ body{margin:0;background:#cbd5e1;font-family:'Hind Siliguri',Arial,sans-serif;co
 .band{height:10px;background:linear-gradient(90deg,#db2777,#7c3aed)}
 .head{display:flex;justify-content:space-between;padding:30px 44px 18px}
 .brand{display:flex;gap:14px;align-items:center}.brand .lg{position:relative;width:76px;height:76px;overflow:hidden;flex:none;background:#fff;border:1px solid #e2e8f0}.brand .lg img{position:absolute;left:-27px;top:-27px;width:128px;height:128px;max-width:none}
-.bn{font-weight:700;font-size:30px;line-height:1}.tag{font-size:12px;color:#7c3aed;letter-spacing:.09em;font-weight:700;margin-top:6px}
+.bn{font-weight:700;font-size:30px;line-height:1}.tag{font-size:12px;color:#7c3aed;letter-spacing:.14em;font-weight:700;margin-top:6px}
 .addr{font-size:11.5px;color:#475569;line-height:1.55;margin-top:6px}
 .inv{text-align:right}.inv h1{font-size:38px;margin:0;color:#db2777;letter-spacing:.08em}
 .inv table{margin-left:auto;font-size:12px;border-collapse:collapse;margin-top:8px}.inv td{padding:2px 0 2px 14px}.inv td:first-child{color:#64748b}.inv td:last-child{font-weight:700;text-align:right}
@@ -78,8 +79,8 @@ b.t{display:block;font-size:10.5px;letter-spacing:.14em;color:#7c3aed;margin-bot
 .tot .g{border-top:2px solid #0b0e14;margin-top:4px;padding-top:9px;font-weight:700;font-size:17px}
 .tot .p{background:#dcfce7;color:#166534;font-weight:700;padding:7px 10px;border-radius:6px}
 .notes{padding:18px 44px 0;font-size:11px;color:#475569;line-height:1.6}
-.stamp{position:absolute;top:862px;left:330px;transform:rotate(-16deg);border:4px solid #16a34a;color:#16a34a;font-weight:700;font-size:34px;padding:4px 18px;border-radius:10px;opacity:.85;letter-spacing:.12em}
-.stamp.due{border-color:#dc2626;color:#dc2626}.web{margin:0 44px 18px;border:1px solid #e2e8f0;border-left:4px solid #0b0e14;display:grid;grid-template-columns:1fr 1.05fr 1.35fr;font-size:12px}.web div{padding:10px 14px;line-height:1.5;overflow-wrap:anywhere}.web div+div{border-left:1px solid #eef2f7}.web b.v{font-size:13.5px}
+.stamp{position:absolute;top:850px;left:330px;transform:rotate(-16deg);border:4px solid #16a34a;color:#16a34a;font-weight:700;font-size:34px;padding:4px 18px;border-radius:10px;opacity:.85;letter-spacing:.12em}
+.stamp.due{border-color:#dc2626;color:#dc2626}
 .qr{position:absolute;bottom:110px;left:44px;font-size:10.5px;color:#64748b;display:flex;gap:10px;align-items:center}.qr svg{width:78px;height:78px}
 .sign{position:absolute;bottom:110px;right:44px;text-align:center;font-size:11.5px;color:#475569}.sign .vf{display:table;margin:0 auto 6px;background:#dcfce7;color:#166534;font-weight:700;border-radius:20px;padding:3px 12px}
 .sign .cn{font-weight:700;color:#0f172a;font-size:15px;letter-spacing:.04em}.sign .cw{font-weight:700;color:#334155;font-size:12px;margin:1px 0 3px}
@@ -89,15 +90,14 @@ b.t{display:block;font-size:10.5px;letter-spacing:.14em;color:#7c3aed;margin-bot
 </style></head><body>
 <div class="bar"><button onclick="window.print()">⬇ Download PDF / Print</button><a href="${SITE}">myrosebd.com</a></div>
 <div class="a4"><div class="band"></div>
-<div class="head"><div><div class="brand"><span class="lg"><img src="${SITE}/icons/shop-admin-512.png" alt="MY ROSE BD logo"></span><div><div class="bn">MY ROSE BD</div><div class="tag">WEB DEVELOPMENT COMPANY · BANGLADESH</div></div></div>
+<div class="head"><div><div class="brand"><span class="lg"><img src="${SITE}/icons/shop-admin-512.png" alt="MY ROSE BD logo"></span><div><div class="bn">MY ROSE BD</div><div class="tag">ROSE AI · MADE IN BANGLADESH</div></div></div>
 <div class="addr">31/2, Dakshin Janatabag, Rais Nagar, Kadamtali, Dhaka 1236, Bangladesh<br>info@myrosebd.com · 01719188777 · www.myrosebd.com<br>Trade License: DSCC · IT business (Sole proprietorship)</div></div>
 <div class="inv"><h1>INVOICE</h1><table>
 <tr><td>Invoice no.</td><td>${esc(inv.no)}</td></tr><tr><td>Invoice date</td><td>${day(inv.created_at)}</td></tr>
 <tr><td>Payment date</td><td>${day(inv.paid_at)}</td></tr>${inv.email ? `<tr><td>Account</td><td>${esc(inv.email)}</td></tr>` : ''}</table></div></div>
 <div class="sep"></div>
-<div class="parties"><div class="box"><b class="t">BILLED TO</b><b style="font-size:13.5px">${esc(inv.name || '—')}</b><br>${esc(inv.email || '')}${inv.phone ? '<br>' + esc(inv.phone) : ''}${inv.address ? '<br>' + esc(inv.address) : ''}</div>
+<div class="parties"><div class="box"><b class="t">BILLED TO</b><b style="font-size:13.5px">${esc(co || '—')}</b><br>${inv.name && inv.name.trim().toLowerCase() !== co.toLowerCase() ? esc(inv.name) + '<br>' : ''}${esc(inv.email || '')}${inv.phone ? '<br>' + esc(inv.phone) : ''}${inv.address ? '<br>' + esc(inv.address) : ''}${st ? `${inv.email ? '<br>' : ''}${esc(st.url)}<br>${esc(siteKind(st.template))}` : ''}</div>
 <div class="box"><b class="t">SERVICE PERIOD</b>${inv.period_from ? day(inv.period_from) + (inv.period_to ? ' – ' + day(inv.period_to) : '') : '—'}<b class="t" style="margin-top:8px">PLAN</b>${esc(inv.account_label || '')}</div></div>
-${st ? `<div class="web"><div><b class="t">WEBSITE NAME</b><b class="v">${esc(st.name)}</b></div><div><b class="t">WEBSITE ADDRESS</b><b class="v">${esc(st.url)}</b></div><div><b class="t">WEBSITE TYPE</b><b class="v">${esc(siteKind(st.template))}</b></div></div>` : ''}
 <div class="items"><table class="it"><tr><th style="width:28px">#</th><th>DESCRIPTION</th><th class="r" style="width:60px">QTY</th><th class="r" style="width:110px">UNIT PRICE</th><th class="r" style="width:110px">AMOUNT</th></tr>
 ${items.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.title)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</td><td class="r">${Number(x.qty) || 1}</td><td class="r">${tk(x.unit)}</td><td class="r">${tk((Number(x.unit) || 0) * (Number(x.qty) || 1))}</td></tr>`).join('')}
 </table></div>
@@ -105,7 +105,7 @@ ${items.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.title)}</b>${x.sub ? 
 <div>${pre ? 'Not paid yet.' : payLines || '—'}</div><b class="t" style="margin-top:6px">AMOUNT IN WORDS</b>${words(inv.total)}</div>
 <div class="tot"><div><span>Subtotal</span><span>${tk(inv.subtotal)}</span></div>${discLine}<div><span>VAT</span><span>${tk(inv.vat)}</span></div>
 <div class="g"><span>TOTAL</span><span>${tk(inv.total)}</span></div><div class="p"><span>Paid</span><span>${tk(inv.paid)}</span></div><div><span>Balance due</span><span><b>${tk(due)}</b></span></div></div></div>
-<div class="notes"><b style="color:#0f172a">Notes &amp; terms</b><br>Thank you for trusting MY ROSE BD with your website. Your website, hosting and support stay active for the service period above, and the plan renews only when you pay again. Refund policy: myrosebd.com/refund. For any help, write to info@myrosebd.com or WhatsApp 01719188777.</div>
+<div class="notes"><b style="color:#0f172a">Notes &amp; terms</b><br>Thank you for choosing MY ROSE BD. This invoice is for the plan above; it renews only when you pay again. Refunds follow myrosebd.com/refund. For any question write to info@myrosebd.com with the invoice number.</div>
 <div class="stamp${paid ? '' : ' due'}">${paid ? 'PAID' : pre ? 'UNPAID' : 'DUE'}</div>
 ${pre ? '' : `<div class="qr">${qrSvg || ''}<div>Scan to check this invoice<br><b style="color:#0f172a">myrosebd.com/i/…${esc(String(inv.token || '').slice(-6))}</b></div></div>`}
 <div class="sign">${pre ? '' : '<div class="vf">✔ Verified by ROSE</div>'}<div class="cn">MY ROSE BD</div><div class="cw">Web Development Company · Dhaka, Bangladesh</div>Computer-generated invoice, valid without a signature.</div>

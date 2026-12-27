@@ -6,7 +6,7 @@ create or replace function public._bill_site(p_user uuid, p_email text, p_name t
 language sql stable security definer set search_path to 'public' as $$
   with mine as (select s.* from stores s join profiles p on p.id = s.owner_id where s.owner_id = p_user or (p_user is null and lower(p.email) = lower(trim(p_email))))
   select jsonb_build_object('name', trim(m.name), 'template', m.template,
-      'url', case when m.custom_domain is not null and m.domain_ready then m.custom_domain when m.subdomain_ready then m.slug || '.myrosebd.com' else 'myrosebd.com/shop/' || m.slug end)
+      'url', case when m.custom_domain is not null and m.domain_ready then m.custom_domain when m.subdomain_ready then m.slug || '.myrosebd.com' else 'www.myrosebd.com/shop/' || m.slug end)
   from mine m where (select count(*) from mine) = 1 or lower(trim(m.name)) = lower(trim(coalesce(p_name, ''))) order by m.created_at desc limit 1
 $$;
 revoke all on function public._bill_site(uuid,text,text) from public, anon, authenticated;
@@ -17,8 +17,7 @@ begin
   return new;
 end $$;
 revoke all on function public._inv_site() from public, anon, authenticated;
-drop trigger if exists inv_site on public.admin_invoices;
-create trigger inv_site before insert or update of status on public.admin_invoices for each row execute function public._inv_site();
+create or replace trigger inv_site before insert or update of status on public.admin_invoices for each row execute function public._inv_site();
 
 -- 2) the page reads it; older bills and shops opened after the payment are looked up live. A preview bill lasts 1 day.
 create or replace function public.invoice_by_token(p_token text) returns jsonb
@@ -40,7 +39,6 @@ begin
   st := case when sh.owner_id is not null then _bill_site(sh.owner_id, sh.email, sh.name) when nullif(trim(p_name),'') is null then _bill_site(pr.id, pr.email, null) end;
   select price into amt from store_plan_totals_now where plan = pl and months = mo;
   pt := _store_bill_parts(pl, mo, amt); lst := coalesce((pt->>'list')::numeric, amt);
-  delete from sample_bills where created_at < now() - interval '1 day';
   insert into sample_bills(data, created_by) values (jsonb_build_object('preview', true, 'no', 'After payment', 'created_at', now(), 'name', coalesce(sh.name, nullif(left(trim(p_name),60),''), nullif(pr.full_name,''), 'MY ROSE BD'),
     'email', case when sh.email is not null then sh.email when nullif(trim(p_name),'') is null then pr.email end, 'site', st, 'account_label', 'Website — ' || initcap(pl) || ' plan · ' || mo || ' months',
     'items', jsonb_build_array(jsonb_build_object('title', 'Website — ' || initcap(pl) || ' plan · ' || mo || ' months', 'sub', 'Online shop on myrosebd.com, hosting, SSL, admin app', 'qty', 1, 'unit', lst))
