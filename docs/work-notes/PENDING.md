@@ -93,11 +93,11 @@ Customers' names and numbers are never written here (public repo).
 59. Dec 27 12:20 WHERE THE $41 WENT (owner thought SERVER AI was off): it was turned ON Dec 15 for the Google Play reviewer and never turned OFF again. Google's chart: Dec 1-15 about $18 = mostly the owner's own live voice talks (108 talks); Dec 16-23 about $4.6 = background jobs, few MIRA replies; Dec 24-26 about $15 = 647 recorded MIRA test questions + 184 real replies (about $0.02 each). People other than the owner: 2 voice talks, $0.40 at most. Rule from now: no tests on the paid key without telling him the cost first. Asked him: keep SERVER AI OFF by hand (so that new money does not start it by itself)? Before the Play production review: reviewer access must work without this key.
 60. PAID KEY: "off = nobody, not even me or the team; only the owner turns it ON; ON = only whom he gave AI" (owner 12:18, 12:19). MAIN switch set OFF by hand at 12:20 although he put $20 on the key (Dec 26 PST, $19.21 left).
    DONE in code (Dec 27 13:00): _shared/givenKey.ts, no admin shortcut (whoPays, agentKeys, mira-draft, shop-brain, team-ideas, rose-companion), old secret keys never read (they were used beside the switch by fb-webhook, rose-brain, rose-kb, shop-oneline, store-image-search, rose-knowledge ...), rose-knowledge no longer open to everybody, shop chat takes the owner's tokens, build check in security-doors.mjs.
-   NOT DONE, the database part (the confirmation could not be shown, call cancelled 12:4x; do not repeat before he writes again), migration "paid_key_only_who_the_owner_gave":
+   DONE 12:45 after his "ঠিক আছে করো", the database part, migration "paid_key_only_who_the_owner_gave":
    a) view ai_given_keys (needed before a customer can be given AI) and view ai_server_keys only while _ours_ai_on() (MAIN + his own Gmail's AI switch); grants select to service_role only;
    b) MAIN switch ON only from the owner's own login (set_server_ai_on + trigger on site_settings), also not by a job or by SQL without his login; AI on admin Gmails ON only by him (trigger on profiles);
    c) watcher only switches OFF, never ON (_server_ai_flip / _server_ai_watch);
    d) server_ai_ok_user / _store: AI switch ON and not paused and (given by hand or tokens left); Business plan alone no longer enough; the free slugs (iyabd, shad-sodai) only while his own use is ON;
    e) crons rose-knowledge-6h, rose-selftest-daily, rose-syllabus-weekly, mira-practice, self-check only while _ours_ai_on(); naira-check-daily always (each shop on its own key);
    f) his own Gmail ai_gemini / ai_groq = false.
-
+61. ASK HIM: a Gmail with SERVER GEMINI ON but no tokens is unlimited on our money → should tokens always be needed (he writes "টোকেন লাগবে")?
