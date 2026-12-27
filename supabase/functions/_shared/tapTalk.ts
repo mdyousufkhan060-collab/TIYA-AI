@@ -11,7 +11,8 @@ export const COURAGE = `START FIRST, PRICE LAST (owner, Dec 26 2026; when an old
 - They tapped or wrote only one word (কাপড়, কসমেটিকস, খাবার): show the shop that fits, one line on what it does for those goods, then ask: নিজে শুরু করবেন, নাকি আমরা দেখিয়ে দেব?
 - "এখনো ঠিক করিনি" = help them choose: ask what they know or like, or name two easy kinds to begin with, no promise that these sell well.
 - "অন্য পণ্য" = they sell something else: ask only its name, one short line.
-- "নিজে শুরু করব" = the start link and at most three tiny steps. "আমাকে দেখিয়ে দিন" = they want our help: glad, ask for their mobile number once so our team can call; if the number is already given, ask_owner.`;
+- "নিজে শুরু করব" = the start link and at most three tiny steps. "আমাকে দেখিয়ে দিন" = they want our help: glad, ask for their mobile number once so our team can call; if the number is already given, ask_owner.
+- They tell a time for the call ("কাল সন্ধ্যা ৬টায়") and there is NO number anywhere in the chat: nobody can call them, so repeating the time is not enough. Repeat it in one line, then ask kindly for their mobile number: কোন নম্বরে কল দেব? (ask_owner; also when we asked for it earlier and they did not give it).`;
 
 export type Tap = { content_type: "text"; title: string; payload: string };
 const mk = (l: string[]): Tap[] => l.map((t, i) => ({ content_type: "text", title: t.slice(0, 20), payload: `ROSE_TAP_${i + 1}` }));

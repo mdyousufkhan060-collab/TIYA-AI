@@ -58,6 +58,5 @@
 # 2026-12-27 08:55 own editor named, fitting last line (test copy again)
 # 2026-12-27 09:00 no letters of other scripts; golden run on the test copy
 # 2026-12-27 09:10 live: any kind of question (golden 67 of 67 good on the test copy)
-fb-webhook --no-verify-jwt
-rose-chat --no-verify-jwt
-mira-practice --no-verify-jwt
+# 2026-12-27 10:35 a time for the call but no number: ask for the number (_shared/tapTalk.ts); test copy first
+mira-test --no-verify-jwt
