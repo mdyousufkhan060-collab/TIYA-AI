@@ -99,7 +99,7 @@ let lastPicErr = '';
 const picFails: string[] = [];
 const soon = <T,>(p: Promise<T>, ms: number): Promise<T> => Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
 /** why a picture could not be read (no picture, no words of it, no key) */
-async function logEyes(why: string): Promise<void> {
+export async function logEyes(why: string): Promise<void> {
   try { const { data } = await supabase.auth.getUser(); if (data?.user?.id) await supabase.from('system_logs').insert({ user_id: data.user.id, level: 'info', source: 'pc_eyes', message: `picture not read: ${why.slice(0, 400)}` }); } catch { /* only a note */ }
 }
 export async function askPicture(img: string, ask: string, maxTokens: number): Promise<string> {
@@ -112,7 +112,7 @@ export async function askPicture(img: string, ask: string, maxTokens: number): P
     const order = modelsNow(Array.from(new Set(maxTokens >= 300 ? [...light, ...big] : [...big.slice(0, 2), ...light, ...big.slice(2)]))).slice(0, 5);
     const one = async (model: string): Promise<string> => {
       try {
-        const t = await soon(quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0 } }, maxTokens), 14000);
+        const t = await soon(quickGemini(key, model, { contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: img } }, { text: ask }] }], generationConfig: { temperature: 0, ...(/ONLY JSON/i.test(ask) ? { responseMimeType: 'application/json' } : {}) } }, maxTokens), 14000);
         if (t) { modelWorked(model); return t; }
         lastPicErr = `${model}: খালি উত্তর`;
       } catch (e) { modelFailed(model, Number((e as { status?: number })?.status) || 0, (e as Error)?.message); picFails.push(`${model} ${String((e as Error)?.message || e).slice(0, 90)}`); lastPicErr = `${model}: ${String((e as Error)?.message || e).slice(0, 120)}`; }
