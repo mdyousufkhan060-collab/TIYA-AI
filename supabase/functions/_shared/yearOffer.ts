@@ -23,6 +23,15 @@ export async function readOffer(db: any): Promise<Offer | null> {
   } catch { return null; }
 }
 
+const offerLine = (o: Offer) => `আর এখন একটা অফার চলছে: পুরো ১ বছর একসাথে নিলে ${tk(o.plans.starter.full)}র জায়গায় ${tk(o.plans.starter.now)}, আর ${tk(DOMAIN)}র নিজের নামের ডোমেইনটাও ১ বছর ফ্রি, ${lastDay(o.ends_at)} পর্যন্ত।`;
+/** the starting price went out without the offer, and it was not told in this chat before → the line is put in, before the closing question */
+export function withOffer(reply: string, plans: string, past: Array<{ me: boolean; body: string }>): string {
+  const line = String(plans || "").match(/OFFER LINE: "([^"]+)"/)?.[1];
+  if (!line || !/মাসে\s*[০-৯0-9,]+\s*টাকা/.test(reply) || /অফার|৫০%/.test(reply) || past.some((p) => p.me && /বছরের? অফার|অফার চলছে/.test(p.body))) return reply;
+  const q = reply.match(/^([\s\S]*[।!\n])\s*([^।!\n]*\?[^\n]*)$/);
+  return q ? `${q[1].trim()} ${line}\n\n${q[2].trim()}` : `${reply.trim()}\n\n${line}`;
+}
+
 /** for the chat; "" when no offer runs */
 export function offerTalk(o?: Offer | null): string {
   if (!o) return "";
@@ -30,7 +39,7 @@ export function offerTalk(o?: Offer | null): string {
   return `1-YEAR OFFER, RUNNING NOW (the owner's own offer, true; last day ${end}, ${bn(o.days)} দিন বাকি; after that it is over). It changes step 1 and 2 below:
 - What it is, ১টা দোকান: মাসে মাসে নিলে ১২ মাসে ${tk(s.full)}; ১ বছরের ছাড় ${tk(s.full - s.was)}, অফারের বাড়তি ছাড় ${tk(s.was - s.now)}, মোট ${bn(o.pct)}% ছাড়; পুরো ১ বছর ${tk(s.now)}, মাসে পড়ে ${tk(s.now / 12)}। ৩টা দোকান (only if they want more shops): ${tk(b.full)} থেকে কমে ${tk(b.now)}।
 - THE DOMAIN IS SEPARATE (owner, Dec 27 15:27): count it apart from the website. Its own price is ${tk(DOMAIN)} (.com, ১ বছর); with this offer it is ফ্রি for the first year, in their own name, the name THEY choose if that name is still free (nobody has it yet). So: ওয়েবসাইট ${tk(s.now)} + ডোমেইন ফ্রি = মোট ${tk(s.now)} (দুটো আলাদা কিনলে ${tk(s.full + DOMAIN)} লাগত). Never promise a certain name is free before it was checked.
-- WHEN TO TELL: once in a chat, as soon as they ask the price, a plan, an offer or discount, or how to get a website. In step 1: the free 15 days and the line of courage first, the monthly price, then the offer in ONE sentence of your own, e.g. "আর এখন একটা অফার চলছে: পুরো ১ বছর একসাথে নিলে ${tk(s.full)}র জায়গায় ${tk(s.now)}, আর ${tk(DOMAIN)}র নিজের নামের ডোমেইনটাও ১ বছর ফ্রি, ${end} পর্যন্ত।" Then your one question about them. "১ বছর / ১২ মাস / অফার কী / ছাড় আছে?" = answer with the offer straight away.
+- WHEN TO TELL: once in a chat, as soon as they ask the price, a plan, an offer or discount, or how to get a website. In step 1: the free 15 days and the line of courage first, the monthly price, then ALWAYS the offer in ONE sentence (this one plan is named there although the others are not), OFFER LINE: "${offerLine(o)}" Then your one question about them. "১ বছর / ১২ মাস / অফার কী / ছাড় আছে?" = answer with the offer straight away.
 - "বুঝিয়ে বলেন / কিভাবে ${tk(s.now)}": the sum in 4 short lines (আসল দাম, ১ বছরের ছাড়, অফারের ছাড়, ওয়েবসাইটের দাম), then the domain on its own line (${tk(DOMAIN)} → ফ্রি), then মোট দেবেন and what a month comes to.
 - HOW THEY GET IT: open the shop by ${end} at https://www.myrosebd.com/start with Gmail; the first 15 days are free and nothing is paid now; the offer price stays theirs until their free 15 days end, then they take the ১২ মাস plan.
 - Say honestly, when they are ready to take it or ask about later: পরের বছর থেকে ১ বছরের দাম ${tk(s.was)} (৩টা দোকান ${tk(b.was)})। Only the 1-year plan has the offer; ১, ৩, ৬, ৯ মাস and লাইফটাইম cost the same as always. Who already bought a plan keeps the plan they have.

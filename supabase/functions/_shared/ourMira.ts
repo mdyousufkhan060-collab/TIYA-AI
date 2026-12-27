@@ -15,6 +15,7 @@ import { NO_REPEAT } from "./noRepeat.ts";
 import { HUMAN_LINE } from "./freshReply.ts";
 import { SURE_LINE } from "./sureGate.ts";
 import { gaveNumber, VOICE_LINE, withVoiceAsk } from "./leaveVoice.ts"; // 🔒 Dec 25 2026
+import { withOffer } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the running offer is never left out of the first price answer
 import { free15 } from "./planTalk.ts"; // 🔒 Dec 25 2026
 import { noFreeSite, PLAIN_LINE } from "./plainWords.ts"; // 🔒 Dec 25 2026
 import { dropAsked, noSpeedPromise, STEADY, steadyNow } from "./steadyAnswers.ts"; // 🔒 Dec 25 2026 21:10: true answers under pressure
@@ -97,6 +98,7 @@ export async function ourMira(i: OurIn, ask: Ask): Promise<OurOut | null> {
     if (k && typeof k.reply === "string" && k.reply.trim() && !offLang(k.reply, lang)) j.reply = k.reply;
     j.reply = dropStray(j.reply);
   }
+  if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
   return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs, lang,

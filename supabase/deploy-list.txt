@@ -80,3 +80,4 @@ mira-test --no-verify-jwt
 mira-practice --no-verify-jwt
 mira-draft
 # 1-YEAR OFFER, domain apart (15:30)
+# the offer is never left out of the first price answer (15:45)
