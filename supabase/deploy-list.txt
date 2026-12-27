@@ -62,4 +62,5 @@
 # 2026-12-27 10:45 same line: gives our WhatsApp instead of asking the number again; test copy again
 # 2026-12-27 10:55 live: a time for the call but no number → our WhatsApp (_shared/tapTalk.ts)
 # 2026-12-27 11:05 helping them get the shop ready, one part at a time (_shared/helpSteps.ts); test copy first
+# 2026-12-27 11:15 same, both ways of the address, WhatsApp voice asked; test copy again
 mira-test --no-verify-jwt
