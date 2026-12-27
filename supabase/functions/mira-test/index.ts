@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     const u = String(c.user || ""), m = u.match(/^([\s\S]*?)CUSTOMER [^\n]*? ?WROTE NOW: ([\s\S]*)$/);
     const past = String(m?.[1] || "").split("\n").map((l) => l.match(/^(MIRA|CUSTOMER): (.*)$/)).filter(Boolean).map((x) => ({ me: x![1] === "MIRA", body: x![2] }));
     // {"draft":"…"} = only NAIRA: what does she say about this reply? (planted mistakes must be caught, good lines must pass)
-    if (c.draft) { const n = await nairaReads(c.draft, m?.[2] || u, past, plans, true, async (s, x) => (await gemAsk(s, x, [CHECK]))?.t || null).catch(() => null); return { k: c.k, by: "naira", text: JSON.stringify({ reply: n ? n.reply : "GOOD", why: n?.why || "" }) }; }
+    if (c.draft) { let raw = ""; const n = await nairaReads(c.draft, m?.[2] || u, past, plans, true, async (s, x) => (raw = (await gemAsk(s, x, [CHECK]))?.t || "") || null).catch(() => null); return { k: c.k, by: "naira", text: JSON.stringify({ reply: n ? n.reply : "GOOD", why: n?.why || "", raw: raw.slice(0, 900) }) }; }
     let by = "none";
     const o = await ourMira({ data, text: m?.[2] || u, past, lessons, talk, plans, now: c.now ? Date.parse(c.now) : undefined }, async (s, x) => { const a = (await gemAsk(s, x)) || (body.try ? null : await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }, body.nocheck || c.nocheck ? undefined : async (s, x) => { const a = await gemAsk(s, x, [CHECK]); return a?.t || null; }).catch(() => null);
     return { k: c.k, by, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0, m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).join("\n")).map((t) => t.title) : [] };
