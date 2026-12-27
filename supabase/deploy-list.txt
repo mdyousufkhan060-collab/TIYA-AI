@@ -103,3 +103,4 @@ mira-test --no-verify-jwt
 # 23:00 test copy: two questions
 # 23:10 test copy: only real mistakes, name always said
 # 23:15 again: the last upload stopped before it began
+# 21:42 test copy: NAIRA lists what was asked
