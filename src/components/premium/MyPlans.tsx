@@ -13,7 +13,7 @@ import { useRefDiscount, withRef } from '../workspace/ShopReferral';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Crown, Globe, Sparkles } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { planTotals } from '../../utils/yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER
+import { onOfferEnd, planTotals } from '../../utils/yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER
 import { YearOfferLine } from '../site/YearOfferCard';
 import { YearlyPremiumCard } from './YearlyPremiumCard';
 import { STORE_PLANS, STORE_TOTALS, type StorePlanId } from '../../utils/storePlans';
@@ -182,7 +182,7 @@ export const MyPlans: React.FC<{ email?: string | null; isAdmin?: boolean; profi
     if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((z) => [`${z.plan}:${z.months}`, Number(z.price)])) }));
     setLifePrice(Number((l.data as { monthly?: number } | null)?.monthly) || 0);
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); return onOfferEnd(() => void load()); }, [load]);
 
   // ---------- AI CREDITS ----------
   const [pick, setPick] = useState<Pack | null>(null);
@@ -266,7 +266,7 @@ export const ShopPlanPage: React.FC<{ onPaid?: () => void }> = ({ onPaid }) => {
     if (r.length) setTotals((x) => ({ ...x, ...Object.fromEntries(r.map((z) => [`${z.plan}:${z.months}`, Number(z.price)])) }));
     setLifePrice(Number((l.data as { monthly?: number } | null)?.monthly) || 0);
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); return onOfferEnd(() => void load()); }, [load]);
   return (
     <div className="space-y-2 rounded-2xl border-2 border-blue-600 bg-slate-50 p-3" data-testid="shop-plan-page">
       <div className="flex items-center gap-3">

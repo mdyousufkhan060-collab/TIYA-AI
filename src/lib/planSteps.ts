@@ -5,7 +5,7 @@
  * voice) and agentTalk.ts (ROSE and all four teammates) use it. ROSE's own plans are never mixed in.
  */
 import { livePrices } from '../utils/roseFiles/livePrices';
-import { lastDay } from '../utils/yearOffer';
+import { DOMAIN_TK, lastDay } from '../utils/yearOffer';
 
 const MONTHS = [1, 3, 6, 9, 12];
 const bn = (n: number) => Math.round(n).toLocaleString('en-US').replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
@@ -17,7 +17,7 @@ const offerOn = () => { const o = livePrices().offer; return o && new Date(o.end
 const OFFER = /অফার|অফাৱ|offer|ডিসকাউন্ট|discount|ছাড়(?!া)|ছাড়(?!া)/i;
 const offerText = (plan: string): string => {
   const o = offerOn(), p = o?.plans[plan];
-  return o && p ? `১ বছরের অফার চলছে, ${lastDay(o.ends_at)} পর্যন্ত: ${bn(p.full)} টাকার জায়গায় ${bn(p.now)} টাকা (মোট ${bn(o.pct)}% ছাড়), মাসে পড়ে ${bn(p.now / 12)} টাকা। সাথে নিজের .com ডোমেইন ১ বছর ফ্রি।` : '';
+  return o && p ? `১ বছরের অফার চলছে, ${lastDay(o.ends_at)} পর্যন্ত: ${bn(p.full)} টাকার জায়গায় ${bn(p.now)} টাকা (মোট ${bn(o.pct)}% ছাড়), মাসে পড়ে ${bn(p.now / 12)} টাকা। ডোমেইন আলাদা, দাম ${bn(DOMAIN_TK)} টাকা, এই অফারে ১ বছর ফ্রি, আপনার পছন্দের নামে (নামটা খালি থাকলে)।` : '';
 };
 const offerHow = 'আগে ১৫ দিন ফ্রি চালিয়ে দেখবেন, এখন কোনো টাকা লাগবে না।';
 

@@ -79,3 +79,4 @@ mira-call --no-verify-jwt
 mira-test --no-verify-jwt
 mira-practice --no-verify-jwt
 mira-draft
+# 1-YEAR OFFER, domain apart (15:30)

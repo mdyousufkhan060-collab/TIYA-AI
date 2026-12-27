@@ -85,3 +85,6 @@ create or replace function public.ref_discount_for(p_user uuid) returns integer 
              where s.owner_id = p_user and sr.paid_at is not null and sr.used_at is null)
   select case when public._year_offer_pct() > 0 then 0 when c >= 5 then 50 when c >= 3 then 15 when c >= 1 then 10 else 0 end::int from n;
 $function$;
+
+-- switched on by the owner's word (Dec 27 2026 15:25): 15 days, the last one is January 10
+insert into public.year_offers(pct, ends_at) select 50, timestamptz '2027-01-11 00:00:00+06' where not exists (select 1 from public.year_offers);

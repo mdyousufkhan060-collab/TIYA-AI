@@ -55,6 +55,11 @@ export async function refreshLivePrices(): Promise<void> {
 
 /** The prices ROSE uses now (starts a background refresh when older than 10 minutes). */
 export function livePrices(): LivePrices {
+  const o = cache.offer; // the offer's last second has passed → the normal 12-month price at once, then a fresh read
+  if (o && new Date(o.ends_at).getTime() <= Date.now()) {
+    cache = { ...cache, offer: null, store: { ...cache.store, ...Object.fromEntries(Object.entries(o.plans).map(([k, p]) => [`${k}:12`, p.was])) } };
+    at = 0;
+  }
   if (Date.now() - at > 10 * 60 * 1000) void refreshLivePrices();
   return cache;
 }

@@ -5,7 +5,10 @@
  */
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { DOMAIN_PRICES } from './storePlans';
 
+/** the domain is a thing of its own (owner, Dec 27 2026 15:27): its own price, free with this offer for the first year */
+export const DOMAIN_TK = DOMAIN_PRICES.find((d) => d.tld === '.com')?.sell || 1800;
 export type OfferPlan = { full: number; was: number; now: number };
 export type YearOffer = { on: boolean; pct: number; days: number; ends_at: string; held: boolean; plans: Record<string, OfferPlan> };
 type TotalRow = { plan: string; months: number; price: number };
@@ -24,14 +27,24 @@ export async function readOffer(): Promise<YearOffer | null> {
   return !error && o?.on && o.plans?.starter && new Date(o.ends_at).getTime() > Date.now() ? o : null;
 }
 
+/** runs cb once, a moment after the offer's last second (a page left open goes back to the normal prices by itself). Returns the clean-up. */
+export function onOfferEnd(cb: () => void): () => void {
+  let t = 0, on = true;
+  void readOffer().then((o) => { if (on && o) t = window.setTimeout(cb, Math.min(2 ** 31 - 1, new Date(o.ends_at).getTime() - Date.now() + 1500)); });
+  return () => { on = false; window.clearTimeout(t); };
+}
+
 /** the running offer, or null. It goes away by itself when the time is over, also on a page that stays open. */
 export function useYearOffer(): YearOffer | null {
   const [o, setO] = useState<YearOffer | null>(null);
   useEffect(() => {
-    let on = true;
-    void readOffer().then((x) => { if (on) setO(x); });
-    const t = window.setInterval(() => setO((x) => (x && new Date(x.ends_at).getTime() <= Date.now() ? null : x)), 60000);
-    return () => { on = false; window.clearInterval(t); };
+    let on = true, t = 0;
+    void readOffer().then((x) => {
+      if (!on) return;
+      setO(x);
+      if (x) t = window.setTimeout(() => setO(null), Math.min(2 ** 31 - 1, new Date(x.ends_at).getTime() - Date.now()));
+    });
+    return () => { on = false; window.clearTimeout(t); };
   }, []);
   return o;
 }
