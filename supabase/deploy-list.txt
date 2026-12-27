@@ -100,3 +100,4 @@ mira-test --no-verify-jwt
 # 21:58 test copy: MIRA thinks (thinkWays.ts)
 # 22:12 live: MIRA thinks (thinkWays.ts), free days never forgotten (freeFirst.ts)
 # 22:50 test copy: NAIRA reads the reply before it goes (nairaReads.ts)
+# 23:00 test copy: two questions
