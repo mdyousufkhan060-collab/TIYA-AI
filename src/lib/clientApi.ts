@@ -46,6 +46,7 @@ import {
   responseCalls,
   responseText,
 } from './geminiRest';
+import { modelFailed, modelsNow, modelWorked } from './ownKeyModels'; // 🔒 Dec 27 2026
 import { offlineAnswer } from './offlineAi';
 import { diag } from './voiceDiag';
 import { vtrace } from './voiceTrace';
@@ -350,6 +351,9 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       // 🔒 Dec 3 2026 8:19 PM (owner's PC test): shop numbers / order lists / "open my shop's … page" run every time
       // (before, plain questions went to Groq, which has no shop tool, and ROSE said "I don't have it")
       if (!image) {
+        // 🔒 Dec 27 2026 17:20 (owner): "স্ক্রিনে কী আছে" → she looks at once and says it (screenAsk.ts)
+        { const { isScreenAsk, screenTurn } = await import('./screenAsk'); const said = isScreenAsk(message) ? await screenTurn(message).catch(() => null) : null;
+          if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'eyes' }); }
         // Dec 4 2026 (owner): jobs for his staff (staffIntent.ts) — read back, saved only after his YES
         const staffSaid = await staffTurn(message).catch(() => null);
         if (staffSaid) return ok({ ok: true, text: staffSaid, action: null, navigate: null, needsMotivation: false, model: 'staff' });
@@ -475,7 +479,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               : [{ text: message }],
           },
         ];
-        for (const model of await pickChatModels(key, body?.model)) {
+        // 🔒 Dec 27 2026 17:15 (test on his laptop: 30 s before she even began): a model at its free limit is not asked again and nobody is waited for longer than 14 s
+        for (const model of modelsNow(await pickChatModels(key, body?.model))) {
           try {
             const res = await generateContent(key, model, {
               contents,
@@ -497,7 +502,8 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                   ],
                 },
               ],
-            });
+            }, 14000);
+            modelWorked(model);
             let action = null;
             let navigate = null;
             let needsMotivation = false;
@@ -511,7 +517,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                   const again = await generateContent(key, model, {
                     contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r).slice(0, 4000)}` }] }],
                     systemInstruction: { parts: [{ text: system }] },
-                  });
+                  }, 14000);
                   savedLine = responseText(again) || savedLine;
                 } catch { savedLine = call.name === 'take_screenshot' && r.ok ? shotChatLine(r) : call.name === 'customer_inbox' ? inboxPlainLine(r) : call.name === 'shop_control' ? shopPlainLine(r) : r.ok ? 'হয়ে গেছে।' : String((r as any).question || (typeof (r as any).result === 'string' ? (r as any).result : '') || 'দুঃখিত, কাজটা এখন হলো না। আবার বলবে?'); }
                 if (!savedLine && call.name === 'take_screenshot') savedLine = shotChatLine(r);
@@ -542,6 +548,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             return ok({ ok: true, text: text || savedLine || (remembered ? 'আচ্ছা, মনে রাখলাম।' : 'হুম, বলো।'), action, navigate, needsMotivation, model });
           } catch (err) {
             lastErr = err;
+            modelFailed(model, Number((err as { status?: number })?.status) || 0, (err as Error)?.message);
             if (isBadKey(err)) break;
           }
         }
