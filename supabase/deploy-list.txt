@@ -70,5 +70,7 @@
 # 2026-12-27 14:00 own closed room per message, every use counted, tokens back when no answer; Google's new AQ. keys everywhere
 # 2026-12-27 13:40 the team too works on the person's own free key when ours is not given (keyRoom.ts)
 # 2026-12-27 14:00 MIRA answers sooner when Google is busy; photo look for the herbal products
-mira-test --no-verify-jwt
+# 2026-12-27 14:20 Oshudhghor also herbal, Ayurvedic, Unani, homeopathy: the team knows it
 fb-webhook --no-verify-jwt
+mira-practice --no-verify-jwt
+mira-test --no-verify-jwt

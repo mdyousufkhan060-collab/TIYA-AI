@@ -1137,6 +1137,17 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
   window.ROSE_KIND_OF.electrohaat = 'appliance'; window.ROSE_DEMO_KG.appliance = 10;
   T.appliance = [['📺', 'TV, Fridge & Machines', 'appliance']]; if (T.electronics) T.electronics.push(T.appliance[0]); if (window.ROSE_TYPES) window.ROSE_TYPES.splice(window.ROSE_TYPES.length - 1, 0, T.appliance[0]);
 
+  // 🔒 Dec 27 2026 13:49 (owner: "গাছ লতাপাতা দিয়ে ওষুধ তৈরি করে ওগুলো যেন মানুষ চাইলে ওয়েবসাইটে দিয়ে বিক্রি করতে পারে"): the kind for herbal,
+  // Ayurvedic, Unani and homeopathy things. Own boxes (licence / DAR no., expiry, how to use). No cure is promised anywhere.
+  K.herbal = { tabs: [['desc', 'Details', 'বিবরণ'], ['specs', 'Ingredients', 'উপাদান'], ['ship', 'Safety', 'সতর্কতা']],
+    specs: [['ingredient', 'Made from', 'যা দিয়ে তৈরি', '', '*'], ['form', 'Form', 'ধরন', '', '*'], ['howto', 'How to use', 'ব্যবহারের নিয়ম', '', '*'], ['expiry', 'Expiry date', 'মেয়াদ', '', '*'], ['maker', 'Made by', 'প্রস্তুতকারক', '', ''], ['licence', 'Licence / DAR no.', 'লাইসেন্স / DAR নং', '', ''], ['storage', 'Storage', 'রাখার নিয়ম', '', '']],
+    ship: ['👩‍⚕️ Pregnant, ill or taking other medicine? Ask your doctor first', '📄 Licence number and expiry date are on the pack', '🌿 Keep dry and cool, away from children', '💵 Cash on delivery'],
+    form: { details: 'Herbal & Ayurvedic Details', stock: 'Stock (packs / bottles)', ship: 'Safety & Delivery', more: [['warning', 'Warning', 'সতর্কতা', '', '']], sw: [['natural', 'No added chemicals', 'কেমিক্যাল মেশানো নেই'], ['handmade', 'Made by us', 'নিজেদের তৈরি']], hide: ['kg'] },
+    opt: { labels: ['Weight', 'Size', 'Pack'], sets: [['Powder / leaves', ['100 g', '250 g', '500 g']], ['Oil / syrup', ['50 ml', '100 ml', '200 ml']], ['Tablets', ['30 pcs', '60 pcs']]], quick: { Weight: ['50 g', '100 g', '200 g', '250 g', '500 g', '1 kg'], Size: ['30 ml', '50 ml', '100 ml', '200 ml', '450 ml'], Pack: ['1 pack', '3 packs', '30 pcs', '60 pcs', '100 pcs'] } } };
+  window.ROSE_DEMO_KG.herbal = 0.2;
+  var HERB = ['🌿', 'Herbal & Ayurvedic', 'herbal']; T.herbal = [HERB]; ['grocery', 'beauty'].forEach(function (k) { if (T[k]) T[k].push(HERB); });
+  if (window.ROSE_TYPES) window.ROSE_TYPES.splice(window.ROSE_TYPES.length - 1, 0, HERB);
+
   // 1 · GADGETS
   fill('gadgetzone', {
     __pk: 'appliance', name: 'Gadgetbari', nameBn: 'গ্যাজেটবাড়ি', tagline: 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট', logo: '🎧', type: 'Gadgets & mobile accessories',
@@ -1729,17 +1740,18 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
 
   // 10 · PHARMACY (00:59 "কোন ওয়েবসাইটের সাথে কোন প্রোডাক্ট যায় … এড কর"; no people)
   fill('medicare', {
-    tagline: 'ওষুধ, ভিটামিন, স্বাস্থ্যের যন্ত্র, বেবি কেয়ার', logo: '💊', type: 'Pharmacy & health',
+    tagline: 'ওষুধ, ভেষজ ও আয়ুর্বেদিক, স্বাস্থ্যের যন্ত্র, বেবি কেয়ার', logo: '💊', type: 'Pharmacy & health',
     banners: [
       { title: 'Medicine & Vitamins at Your Door', badge: 'Same day in Dhaka', icon: '💊', bg: 'linear-gradient(120deg,#cffafe,#67e8f9)', img: 'photo-1584308666744-24d5c474f2ae' },
+      { title: 'Herbal & Ayurvedic, from Leaves and Roots', badge: 'New', icon: '🌿', bg: 'linear-gradient(120deg,#dcfce7,#86efac)', img: 'photo-1759064716219-ba8c60a7ce07' },
       { title: 'BP, Sugar & Fever Machines', badge: '1 year warranty', icon: '🩺', bg: 'linear-gradient(120deg,#dbeafe,#93c5fd)', img: 'photo-1714642596931-2293df25c4a3' },
       { title: 'For Mother & Baby', badge: 'Up to 12% OFF', icon: '👶', bg: 'linear-gradient(120deg,#fce7f3,#f9a8d4)', img: 'photo-1623707430616-d9f956bcac2b' },
       { title: 'First Aid for Home & Office', badge: 'Full set', icon: '⛑️', bg: 'linear-gradient(120deg,#fee2e2,#fca5a5)', img: 'photo-1563260324-5ebeedc8af7c' },
     ],
     trust: ['📄 Rx needs a prescription', '🌡️ Kept at the right cold', '🚚 Same day in Dhaka', '💵 Cash on delivery'],
-    categories: [['Medicine', '💊'], ['Vitamins', '🍊'], ['Health Machines', '🩺'], ['First Aid', '⛑️'], ['Mother & Baby', '👶'], ['Mask & Sanitizer', '😷'], ['Daily Care', '🪥']],
+    categories: [['Medicine', '💊'], ['Herbal & Ayurvedic', '🌿'], ['Leaves & Powder', '🍃'], ['Herbal Oil & Honey', '🍯'], ['Vitamins', '🍊'], ['Health Machines', '🩺'], ['First Aid', '⛑️'], ['Mother & Baby', '👶'], ['Mask & Sanitizer', '😷'], ['Daily Care', '🪥']],
     sectionTitle: 'For Your Home',
-    note: 'Medicine marked (Rx) is sent only after we see the prescription. Ask your doctor before taking any medicine.',
+    note: 'Medicine marked (Rx) is sent only after we see the prescription. Ask your doctor before taking any medicine, herbal ones too.',
   }, [
     ['Paracetamol 500 mg', 'Medicine', '💊', 12, 15, '1584308666744-24d5c474f2ae', '', 'Pack', ['1 strip', '1 box'], 0.05],
     ['Digital Thermometer', 'Health Machines', '🌡️', 280, 350, '1609725236589-d987ffc8133a', '', 'Pack', ['1 pc'], 0.1],
@@ -1753,23 +1765,41 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Multivitamin (60 pcs)', 'Vitamins', '💊', 890, 990, '1664786908163-85ca46f85138', '', 'Pack', ['30 pcs', '60 pcs'], 0.2],
     ['Hand Sanitizer 100 ml', 'Mask & Sanitizer', '🧴', 120, 150, '1608564348103-2b78891150cf', '', 'Size', ['100 ml', '250 ml'], 0.2],
     ['BP Machine with Stethoscope', 'Health Machines', '🩺', 1850, 2250, '1700832082200-af7deeb63d9b', '', 'Set', ['1 set'], 0.8],
+    ['Moringa Leaf Powder (Sojne Pata)', 'Leaves & Powder', '🍃', 220, 280, '1781377012601-93162be3a433', '', 'Weight', ['100 g', '250 g', '500 g'], 0.12, { _kind: 'herbal', ingredient: 'Dried moringa leaves', form: 'Powder', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Toothbrush & Toothpaste', 'Daily Care', '🪥', 180, 220, '1763048819607-ea55217cff34', '', 'Pack', ['1 set', '3 sets'], 0.2],
+    ['Herbal Oil, Glass Bottle', 'Herbal Oil & Honey', '🫒', 350, 450, '1666694890460-37ec16b0df47', '', 'Size', ['100 ml', '200 ml'], 0.3, { _kind: 'herbal', ingredient: 'Plant oil and leaves', form: 'Oil', howto: 'For outside use', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Cotton Bandage', 'First Aid', '🩹', 60, 80, '1776047129625-50b8c7299705', '', 'Size', ['2 inch', '4 inch'], 0.1],
+    ['Herbal Powder Set (6 kinds)', 'Herbal & Ayurvedic', '🌿', 650, 800, '1633509817627-5a29634475af', '', 'Set', ['Small set', 'Big set'], 0.4, { _kind: 'herbal', ingredient: 'Six ground herbs', form: 'Powder', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Herbal Bath Soap', 'Daily Care', '🧼', 150, 190, '1600857544200-b2f666a9a2ec', '', 'Pack', ['1 pc', '3 pcs'], 0.2],
+    ['Black Seed (Kalojira)', 'Leaves & Powder', '⚫', 180, 230, '1608797179015-0f64ad48744b', '', 'Weight', ['100 g', '250 g', '500 g'], 0.12, { _kind: 'herbal', ingredient: 'Black seed', form: 'Seed', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Baby Lotion', 'Mother & Baby', '🧴', 450, 550, '1738892248212-80f7d1f5fc94', '', 'Size', ['200 ml', '400 ml'], 0.3],
+    ['Neem Leaf Powder', 'Leaves & Powder', '🍃', 160, 200, '1652757359639-575cbb557a38', 'x', 'Weight', ['100 g', '250 g', '500 g'], 0.12, { _kind: 'herbal', ingredient: 'Dried neem leaves', form: 'Powder', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Omega-3 Soft Capsules (30)', 'Vitamins', '🟡', 650, 750, '1565071783280-719b01b29912', 'x', 'Pack', ['30 pcs', '60 pcs'], 0.1],
+    ['Black Seed Oil 100 ml', 'Herbal Oil & Honey', '🫒', 420, 520, '1608571702600-5a5419d31475', 'x', 'Size', ['50 ml', '100 ml'], 0.2, { _kind: 'herbal', ingredient: 'Black seed oil', form: 'Oil', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Antacid Tablets', 'Medicine', '💊', 30, 35, '1631549916768-4119b2e5f926', 'x', 'Pack', ['1 strip', '1 box'], 0.05],
+    ['Aloe Vera Leaf (Ghritokumari)', 'Leaves & Powder', '🪴', 120, 150, '1570295835271-04c05b4ed943', 'x', 'Weight', ['500 g', '1 kg'], 0.6, { _kind: 'herbal', ingredient: 'Fresh aloe vera', form: 'Fresh leaf', howto: 'Wash before use', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Wheelchair, Folding', 'Health Machines', '♿', 9500, 11500, '1675671112655-ecadd57432e9', 'x', 'Type', ['Standard'], 16],
+    ['Homeopathy Drops & Globules', 'Herbal & Ayurvedic', '💧', 150, 180, '1725267882596-2d08e560b250', 'x', 'Size', ['10 ml', '30 ml'], 0.1, { _kind: 'herbal', ingredient: 'As on the label', form: 'Drops, globules', howto: 'As the homeopath says', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Doctor\'s Stethoscope', 'Health Machines', '🩺', 950, 1250, '1655913197692-012897652d13', 'x', 'Colour', ['Black'], 0.3],
+    ['Dried Rose Buds (Golap)', 'Leaves & Powder', '🌹', 240, 300, '1778423618436-75f7620ebd10', 'x', 'Weight', ['50 g', '100 g'], 0.1, { _kind: 'herbal', ingredient: 'Rose buds', form: 'Dried flower', howto: 'For tea or skin care', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Travel First Aid Kit', 'First Aid', '🎒', 890, 1090, '1624638760852-8ede1666ab07', 'x', 'Size', ['Small', 'Big'], 0.8],
+    ['Mixed Roots & Leaves', 'Herbal & Ayurvedic', '🌿', 280, 350, '1723879683308-0c8542c02ee4', 'x', 'Weight', ['100 g', '250 g', '500 g'], 0.15, { _kind: 'herbal', ingredient: 'Dried leaves, seeds and roots', form: 'Dried herbs', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Diaper Pack, Large', 'Mother & Baby', '👶', 1290, 1450, '1695998575483-b215c8b2f619', 'x', 'Size', ['L', 'XL'], 1.8],
+    ['Herbal Honey 500 g', 'Herbal Oil & Honey', '🍯', 550, 650, '1590518563786-901882bf6f82', 'x', 'Weight', ['250 g', '500 g'], 0.7, { _kind: 'herbal', ingredient: 'Honey', form: 'Honey', howto: '1 spoon, not for babies under 1 year', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Calcium + D3 (30)', 'Vitamins', '💊', 320, 380, '1707129785947-ddc627a8bab9', 'x', 'Pack', ['30 pcs', '60 pcs'], 0.1],
+    ['Fresh Moringa Leaves', 'Leaves & Powder', '🌱', 60, 80, '1771643033515-0028fd03b708', 'x', 'Weight', ['250 g', '500 g'], 0.3, { _kind: 'herbal', ingredient: 'Moringa leaves', form: 'Fresh leaf', howto: 'Wash and cook', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Moisturizing Cream 50 g', 'Daily Care', '🧴', 350, 450, '1585945037805-5fd82c2e60b1', 'x', 'Size', ['50 g', '100 g'], 0.1],
+    ['Massage Oil with Dropper', 'Herbal Oil & Honey', '🫒', 390, 490, '1722933375700-e297a7996265', 'x', 'Size', ['30 ml', '50 ml'], 0.15, { _kind: 'herbal', ingredient: 'Plant oils', form: 'Oil', howto: 'For outside use', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Blue Mask Pack (10 pcs)', 'Mask & Sanitizer', '😷', 50, 70, '1597440658768-f3ffdf64223c', 'x', 'Pack', ['10 pcs', '50 pcs'], 0.1],
+    ['Herbal Flower Tea, 4 Jars', 'Herbal & Ayurvedic', '🍵', 690, 850, '1764272778267-ffaec1cd766a', 'x', 'Set', ['4 jars'], 0.5, { _kind: 'herbal', ingredient: 'Dried flower petals', form: 'Tea', howto: '1 spoon in hot water', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Cotton Buds', 'Daily Care', '🧻', 60, 80, '1655913197709-787cd447f1bd', 'x', 'Pack', ['100 pcs', '200 pcs'], 0.1],
+    ['Mint Leaves (Pudina)', 'Leaves & Powder', '🌱', 50, 70, '1618130070080-91f4d55a2383', 'x', 'Weight', ['100 g', '250 g'], 0.15, { _kind: 'herbal', ingredient: 'Mint leaves', form: 'Fresh leaf', howto: 'Wash before use', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Zinc Tablets (30)', 'Vitamins', '💊', 210, 250, '1778036086681-17b229d095a4', 'x', 'Pack', ['30 pcs'], 0.1],
+    ['Chamomile & Dried Herbs', 'Herbal & Ayurvedic', '🌼', 320, 400, '1780253481026-951abd1c164f', 'x', 'Weight', ['50 g', '100 g'], 0.1, { _kind: 'herbal', ingredient: 'Chamomile and green herbs', form: 'Dried herbs', howto: 'For tea', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Glass Baby Bottle', 'Mother & Baby', '🍼', 450, 550, '1747921719174-2d385e2f52b5', 'x', 'Size', ['125 ml', '250 ml'], 0.3],
+    ['Herbal Drops 30 ml', 'Herbal & Ayurvedic', '💧', 260, 320, '1564278453360-c65eda0a200e', 'x', 'Size', ['30 ml'], 0.1, { _kind: 'herbal', ingredient: 'Herbal extract', form: 'Drops', howto: 'As written on the pack', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Antiseptic Liquid', 'First Aid', '🧴', 110, 130, '1654618062825-61d3528094e9', 'x', 'Size', ['100 ml', '500 ml'], 0.2],
+    ['Balm & Oil Jar Set', 'Herbal Oil & Honey', '🧴', 480, 590, '1624454002302-36b824d7bd0a', 'x', 'Set', ['1 set'], 0.4, { _kind: 'herbal', ingredient: 'Plant oils and wax', form: 'Balm, oil', howto: 'For outside use', expiry: 'On the pack', storage: 'Dry, cool place' }],
     ['Black Bristle Toothbrush', 'Daily Care', '🪥', 90, 120, '1676897288522-e8a081e71430', 'x', 'Pack', ['1 pc', '4 pcs'], 0.05],
     ['Home Medicine Set', 'First Aid', '💼', 650, 790, '1600091474842-83bb9c05a723', 'x', 'Set', ['1 set'], 0.6],
     ['Daily Fibre Capsules', 'Vitamins', '💊', 590, 690, '1670850757263-6efc07d410f8', 'x', 'Pack', ['60 pcs'], 0.2],
@@ -1780,8 +1810,8 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Green Mask Pack', 'Mask & Sanitizer', '😷', 160, 210, '1614290501125-d72aeb735c10', 'x', 'Pack', ['50 pcs'], 0.3],
     ['Iron & Folic Acid', 'Vitamins', '💊', 180, 220, '1628771065518-0d82f1938462', 'x', 'Pack', ['30 pcs'], 0.1],
   ]);
-  every('pharmacy');
-  Object.assign(window.ROSE_CAT_BN, { 'Medicine': 'ওষুধ', 'Vitamins': 'ভিটামিন', 'Health Machines': 'স্বাস্থ্যের যন্ত্র', 'First Aid': 'ফার্স্ট এইড', 'Mother & Baby': 'মা ও শিশু', 'Mask & Sanitizer': 'মাস্ক, স্যানিটাইজার', 'Daily Care': 'রোজকার যত্ন' });
+  every('pharmacy'); T.pharmacy = [T.pharmacy[0], HERB].concat(T.pharmacy.slice(1).filter(function (t) { return t[2] !== 'herbal'; }));
+  Object.assign(window.ROSE_CAT_BN, { 'Medicine': 'ওষুধ', 'Herbal & Ayurvedic': 'ভেষজ ও আয়ুর্বেদিক', 'Leaves & Powder': 'গাছ, পাতা ও গুঁড়া', 'Herbal Oil & Honey': 'ভেষজ তেল ও মধু', 'Vitamins': 'ভিটামিন', 'Health Machines': 'স্বাস্থ্যের যন্ত্র', 'First Aid': 'ফার্স্ট এইড', 'Mother & Baby': 'মা ও শিশু', 'Mask & Sanitizer': 'মাস্ক, স্যানিটাইজার', 'Daily Care': 'রোজকার যত্ন' });
 
   // 11 · BEAUTY (no people in any picture)
   fill('glowbeauty', {

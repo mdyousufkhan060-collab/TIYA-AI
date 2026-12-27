@@ -153,7 +153,7 @@ export function loadDemos(): Promise<Record<string, Demo>> {
   if (w.ROSE_STORES) return Promise.resolve(w.ROSE_STORES);
   return new Promise((resolve) => {
     const s = document.createElement('script');
-    s.src = '/demos/stores.js?v=n18'; // the same ?v= in ShopPhoneRail.tsx, main.tsx and the demo pages
+    s.src = '/demos/stores.js?v=n19'; // the same ?v= in ShopPhoneRail.tsx, main.tsx and the demo pages
     s.onload = () => resolve(w.ROSE_STORES || {});
     s.onerror = () => resolve({});
     document.head.appendChild(s);

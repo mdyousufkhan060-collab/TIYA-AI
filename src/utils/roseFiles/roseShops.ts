@@ -14,7 +14,7 @@ const DEMOS: Array<[string, string, string]> = [
   ['sotadari', 'Bazarjhuri', 'rice, dal, spices, ginger, garlic, milk powder, dried fish (shutki), dates, nuts, honey, oil, vegetables, fish'],
   ['gadgetzone', 'Gadgetbari', 'phones, covers, chargers, earbuds, headphones, speakers, smart watches, selfie sticks, tripods, video lights, microphones, CCTV'],
   ['homenest', 'Furniturebari', 'sofas, beds, wardrobes, dining, office furniture, TV cabinets, shelves, mirrors, lamps, rugs, curtains, mattresses, jute, bamboo and cane things'],
-  ['medicare', 'Oshudhghor', 'medicine, vitamins, BP and sugar machines, thermometer, first aid, masks, diapers, baby care, soap'],
+  ['medicare', 'Oshudhghor', 'medicine, vitamins, BP and sugar machines, thermometer, first aid, masks, diapers, baby care, soap; herbal, Ayurvedic, Unani and homeopathy medicine made from leaves, roots and plants, herbal powder, oil and honey'],
   ['printpack', 'Printghor', 'stickers, labels, cards, banners, calendars, paper bags, boxes, mug, T-shirt and cap print'],
   ['glowbeauty', 'Beautymela', 'makeup, skincare, hair care, hair dryer, nail polish, perfume, soap, lotion, combo gifts, earrings'],
   ['thalabati', 'Thalabati', 'cups, saucers, plates, bowls, glasses, jugs, glass and plastic jars, bottles, trays, spoons, clay pots and plates, showpieces, wall pictures, vases, home decor'],

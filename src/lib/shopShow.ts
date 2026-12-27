@@ -14,7 +14,7 @@ export const SHOPS: Shop[] = [
   S('sotadari', '🧺', 'Bazarjhuri', 'Dry food & grocery', 'চাল, ডাল, মসলা, শুঁটকি', 'photo-1771541897176-44a3e01dc484'),
   S('gadgetzone', '🎧', 'Gadgetbari', 'Gadgets & mobile accessories', 'মোবাইল, হেডফোন, মাইক, ভিডিও লাইট', 'photo-1678852524356-08188528aed9'),
   S('homenest', '🛋️', 'Furniturebari', 'Furniture & home', 'সোফা, খাট, আলমারি, ডাইনিং', 'photo-1583847268964-b28dc8f51f92'),
-  S('medicare', '💊', 'Oshudhghor', 'Pharmacy & health', 'ওষুধ, ভিটামিন, বেবি কেয়ার', 'photo-1584308666744-24d5c474f2ae'),
+  S('medicare', '💊', 'Oshudhghor', 'Pharmacy & health', 'ওষুধ, ভেষজ ও আয়ুর্বেদিক, বেবি কেয়ার', 'photo-1584308666744-24d5c474f2ae'),
   S('printpack', '🏷️', 'Printghor', 'Printing & packaging', 'প্রিন্টিং, প্যাকেজিং', 'photo-1621252756235-7f37e5e5125e'),
   S('glowbeauty', '💄', 'Beautymela', 'Beauty & cosmetics', 'মেকআপ, স্কিন কেয়ার, পারফিউম', 'photo-1596462502278-27bfdc403348'),
   S('thalabati', '🍽️', 'Thalabati', 'Kitchen & home items', 'কাপ, প্লেট, মাটির জিনিস, শোপিস', 'photo-1551051828-9ef7b1303a05'),

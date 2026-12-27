@@ -88,7 +88,7 @@ const SEARCH_SITES: Record<string, { label: string; url: (q: string) => string }
 export function storeDesign(q: string): string {
   const t = decodeURIComponent(q || '').toLowerCase();
   if (/tour|travel|holiday|trip|visa|ট্যুর|টুর|ভ্রমণ|ট্রাভেল|ট্রাভেলস|বিদেশ|ভিসা/.test(t)) return 'tour'; // Dec 5 2026
-  if (/medic|pharma|ঔষধ|ওষুধ|ফার্মেসি|medicare/.test(t)) return 'medicare';
+  if (/medic|pharma|ঔষধ|ওষুধ|ফার্মেসি|medicare|herbal|ayurved|আয়ুর্বেদ|আয়ুর্বেদ|হারবাল|ভেষজ/.test(t)) return 'medicare';
   if (/islam|attar|ittar|আতর|তসবি|তাসবি|জায়নামাজ|জায়নামাজ|হিজাব|বোরকা|আবায়া|কুরআন|কোরআন|ইসলামিক|quran|hijab|abaya|prayer mat|noorislamic/.test(t)) return /হিজাব|বোরকা|আবায়া|hijab|abaya/.test(t) ? 'fashionhub' : 'boighor'; // Dec 27 2026: Islamic things are in Boibari
   if (/electrohaat|electronic|\btv\b|television|fridge|refrigerator|air ?condition|washing ?machine|blender|air ?fryer|oven|ইলেকট্রনিক|টিভি|ফ্রিজ|ওয়াশিং|ব্লেন্ডার|এয়ার ?ফ্রায়ার|ওভেন|ইস্ত্রি/.test(t)) return 'electrohaat'; // Dec 27 2026
   if (/pitha|mishti|sweets|jilapi|chocolate|পিঠা|মিষ্টি|জিলাপি|রসমালাই|চকলেট/.test(t)) return 'foodbazaar'; // Dec 27 2026
