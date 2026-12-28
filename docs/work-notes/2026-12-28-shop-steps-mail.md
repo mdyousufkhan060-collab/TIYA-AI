@@ -5,5 +5,5 @@ He asked: owners who took a website and do nothing get, by itself, one video aft
 - Function `shop-steps-mail` (our timer only). Words and look: `_shared/shopSteps.ts`; pictures `public/mail/step-*.jpg`. `{"dry":true}` shows who gets what; `{"test":"courier"}` sends an example only to our own Page owner's Gmail.
 - Videos: `_shared/guideLink.ts` = the YouTube short once it is public, before that the 10-minute video at the right minute. The same videos on Facebook are "Only me" until their own day: never use those links in a mail (the new welcome mail used them for an hour, only in the test).
 - "বন্ধ" in an answer → insert (store_id,'stop').
-- **OFF until his yes:** the timer (cron) is not set. On: `select cron.schedule('shop-steps-mail','17 4-14 * * *', …same call as shop-welcome-run…)`. Off: `select cron.unschedule('shop-steps-mail')`.
+- **ON since Dec 28 10:37 (owner yes 10:36; first run 5 sent, 0 failed).** On: `select cron.schedule('shop-steps-mail','17 4-14 * * *', …same call as shop-welcome-run…)`. Off: `select cron.unschedule('shop-steps-mail')`.
 Undo: unschedule; revert the commit; the table can stay.

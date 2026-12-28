@@ -15,6 +15,7 @@ import { RoseBrainPanel } from './RoseBrainPanel';
 import { WorkHabitsPanel } from './WorkHabitsPanel';
 import { PcSkills } from './PcSkills';
 import { OwnerFaceRow } from './OwnerFaceRow';
+import { MemoryCopyCard } from './MemoryCopyCard';
 
 type Meta = Record<string, { pin?: boolean; title?: string }>;
 const KEY = 'rose_chat_meta';
@@ -121,6 +122,7 @@ export const ChatsList: React.FC<{
   const memoryView = (
     <div className="space-y-3 pt-3">
       <RoseBrainPanel />
+      <MemoryCopyCard C={C} light={light} onAdded={(k) => setBrainN((x) => x + k)} />{/* Dec 28 2026 (owner OK): COPY MEMORY · BRING BACK */}
       {p.isAdmin && <OwnerFaceRow C={C} />}{/* Dec 23 2026 (owner OK): MY FACE, admin only */}
       <PcSkills C={C} />{/* Dec 23 2026 (owner OK): SKILLS on the PC app only */}
       {p.memories.length > 0 && (
