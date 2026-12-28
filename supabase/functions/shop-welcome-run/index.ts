@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { welcomeHtml, welcomeText } from "../_shared/welcomeMail.ts"; // 🔒 Dec 28 2026: the new look (owner OK 09:07)
 const OUR_BIZ = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD
-const NEW_LOOK = false; // true after the owner has seen the test mail in his own Gmail and says OK; false = the old look below
+const NEW_LOOK = true; // ON since Dec 28 2026 10:40 (owner 10:36 "ঠিক আছে সবগুলো কমপ্লিট কর তুমি"); false = the old look below
 
 const SITE = "https://www.myrosebd.com";
 const WA = "01719188777";

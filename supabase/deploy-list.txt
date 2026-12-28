@@ -118,4 +118,5 @@ shop-welcome-run --no-verify-jwt
 # 2026-12-28 10:35 test copy: nudgeText.ts (reminder that fits the person)
 # 2026-12-28 10:45 live: nudgeText.ts (fb-webhook)
 # 2026-12-28 10:40 step-by-step help mail for new shop owners (timer not set until his OK)
-shop-steps-mail --no-verify-jwt
+# shop-steps-mail --no-verify-jwt
+# 2026-12-28 10:40 new welcome mail ON
