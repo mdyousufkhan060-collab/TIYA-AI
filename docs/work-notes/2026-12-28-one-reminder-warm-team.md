@@ -10,3 +10,7 @@
 - scripts/old-mistakes.mjs: 3 new lines.
 **Test:** "কাল সকাল ১০টায় মনে করিয়ে দিও, আমার একটা কাজ আছে" → one line; TASKS & REMINDERS shows one row. Not tested on his real PC.
 **Undo:** revert the commit; fb-webhook deploy again. **Store update:** none (website code).
+
+# Our first video did not come (owner 08:40)
+Real chats: "কিভাবে দেখবো" (08:39), "নিজে শুরু করব", "ট্রাই করতে চাই", and answers in which MIRA sent the start link without showing how. giveVideo.ts now covers these; the first video once per chat, the long one only when they ask again. Fallback answers (ourAnswers) bring it too.
+Test copy found one bad case: the video under "আম্মা হাসপাতালে" → TROUBLE guard + a line in old-mistakes.mjs. 13 test talks looked at. Live 09:15.
