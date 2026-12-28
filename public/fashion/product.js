@@ -1,7 +1,7 @@
 /* MY ROSE FASHION · one product, shown the way big shops do it (owner's video, Dec 28 2026 17:17): full picture with the search lying on it,
    price box, sizes, promises, real reviews, more of the same, details, size chart, then endless more products. Own look, own code. */
 (function () {
-  var D = window.MRF, U = null, now = null, rev = [], all8 = false;
+  var D = window.MRF, U = null, now = null, rev = [], all8 = false, rph = false;
   var FACT = { fabric: 'কাপড়', fit: 'ফিট', care: 'যত্ন', origin: 'তৈরি', material: 'উপকরণ', brand: 'ব্র্যান্ড', colour: 'রং', color: 'রং', size: 'মাপ', weight: 'ওজন', warranty: 'ওয়ারেন্টি', pattern: 'নকশা', sleeve: 'হাতা', neck: 'গলা', gsm: 'GSM', set: 'সেটে আছে', sole: 'সোল', season: 'কখন পরবেন' };
   var C = window.MRF_COL, full = function () { return C.join(now.opt, now.col); };
   var ops = function () { return (now.p.options || []).filter(Boolean); }, room = function () { var s = now.p.stock; return s == null ? 99 : Math.max(0, +s); };
@@ -18,7 +18,7 @@
   }
   // the card he tapped is already here: the page stands at once, the rest (details, reviews) comes a moment later
   function open(id) {
-    U = window.MRF_UI; var app = U.$('app'), k = U.known(id), here = function () { return location.hash === '#/p/' + id; }; rev = []; all8 = false;
+    U = window.MRF_UI; var app = U.$('app'), k = U.known(id), here = function () { return location.hash === '#/p/' + id; }; rev = []; all8 = rph = false;
     var show = function (p) { D.saw.put(p.id); var o = (p.options || []).filter(Boolean); now = { p: p, col: (C.of(p)[0] || {}).n || '', opt: o.indexOf(U.size()) >= 0 ? U.size() : o.length === 1 ? o[0] : '', q: 1 }; page(); D.seen('product', { id: p.id, name: p.name, amount: p.price }); more(p, id); };
     if (k) show(k); else app.innerHTML = '<div class="wait">আনছি…</div>';
     var all = D.one(id).then(function (p) {
@@ -40,8 +40,11 @@
   // the same order as in our other shops: the mark, how many gave 5 4 3 2 1 stars, write one, then what everybody said
   function revs() {
     var n = rev.length, star = U.ico('star'), bars = [5, 4, 3, 2, 1].map(function (k) { var c = rev.filter(function (r) { return r.stars === k; }).length; return '<div class="rb"><span>' + U.bn(k) + ' ' + star + '</span><i><b style="width:' + (n ? Math.round(c / n * 100) : 0) + '%"></b></i><span>' + U.bn(c) + '</span></div>'; }).join('');
-    return '<h2>কাস্টমারের মতামত</h2><div class="rg"><div class="rl"><div class="rs"><div class="ra"><b>' + (n ? U.bn(avg().toFixed(1)) : '–') + '</b>' + stars(avg()) + '<span>' + U.bn(n) + 'টা মতামত</span></div><div class="rbs">' + bars + '</div></div><button class="wr" data-write>' + star + 'মতামত দিন</button><div id="rf"></div></div><div class="rr">' +
-      (n ? rev.slice(0, all8 ? 60 : 6).map(function (r) { return '<div class="rv"><i>' + U.esc((r.name || 'ক').charAt(0)) + '</i><div><b>' + U.esc(r.name) + '</b><small>' + when(r.created_at) + '</small>' + stars(r.stars) + '<p>' + U.esc(r.body) + '</p>' + ((r.photos || []).length ? '<div class="rp">' + r.photos.slice(0, 4).map(function (u) { return '<button data-big aria-label="ছবি বড় করুন">' + U.img(u, 300) + '</button>'; }).join('') + '</div>' : '') + (r.reply ? '<p class="re"><b>দোকান:</b> ' + U.esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') + (n > 6 && !all8 ? '<button class="bt o rm" data-allrev>সব মতামত দেখুন</button>' : '') : '<div class="r0">' + U.ico('chat') + '<span>এখনো কেউ মতামত দেননি। পণ্যটা কিনে থাকলে আপনিই প্রথম দিতে পারেন, ছবিও দিতে পারবেন।</span></div>') + '</div></div>';
+    var pc = rev.filter(function (r) { return (r.photos || []).length; }).length, l = rph && pc ? rev.filter(function (r) { return (r.photos || []).length; }) : rev;
+    return '<h2 class="rvh">কাস্টমারের মতামত' + (n ? '<small>(' + U.bn(n) + ')</small><span class="rva"><b>' + U.bn(avg().toFixed(1)) + '</b>' + stars(avg()) + '</span>' : '') + '</h2><div class="rg"><div class="rl"><div class="rs"><div class="ra"><b>' + (n ? U.bn(avg().toFixed(1)) : '–') + '</b>' + stars(avg()) + '<span>' + U.bn(n) + 'টা মতামত</span></div><div class="rbs">' + bars + '</div></div><button class="wr" data-write>' + star + 'মতামত দিন</button><div id="rf"></div></div><div class="rr">' +
+      (pc ? '<button class="rpc' + (rph ? ' on' : '') + '" data-rph aria-pressed="' + !!rph + '">' + U.ico('cam') + '<span>ছবিসহ (' + U.bn(pc) + ')</span></button>' : '') +
+      // 23:53 (owner): a card each: the words left, the photos right, stars and name under the words
+      (n ? l.slice(0, all8 ? 60 : 6).map(function (r) { var ph = r.photos || []; return '<div class="rv"><div class="rvt"><p data-rvx>' + U.esc(r.body) + '</p><div class="rvn">' + stars(r.stars) + '<b>' + U.esc(r.name) + '</b><small>' + when(r.created_at) + '</small></div>' + (r.reply ? '<p class="re"><b>দোকান:</b> ' + U.esc(r.reply) + '</p>' : '') + '</div>' + (ph.length ? '<div class="rp">' + ph.slice(0, 2).map(function (u, i) { return '<button data-big aria-label="ছবি বড় করুন">' + U.img(u, 300) + (i === 1 && ph.length > 2 ? '<em>+' + U.bn(ph.length - 2) + '</em>' : '') + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + (n > 6 && !all8 ? '<button class="bt o rm" data-allrev>সব মতামত দেখুন</button>' : '') : '<div class="r0">' + U.ico('chat') + '<span>এখনো কেউ মতামত দেননি। পণ্যটা কিনে থাকলে আপনিই প্রথম দিতে পারেন, ছবিও দিতে পারবেন।</span></div>') + '</div></div>';
   }
   // short description: a few words, one point a line
   function sdesc(p) { var l = String(p.short_description || '').split(/\n/).map(function (x) { return x.replace(/^[•\-\s]+/, '').trim(); }).filter(Boolean); return l.length > 1 ? '<ul class="sd">' + l.map(function (x) { return '<li>' + U.esc(x) + '</li>'; }).join('') + '</ul>' : l.length ? '<p class="sd">' + U.esc(l[0]) + '</p>' : ''; }
@@ -78,8 +81,10 @@
     D.seen('cart', { id: p.id, name: p.name, amount: p.price * n }); now.q = 1; U.frame(); if (scrollY > 330) U.$('hd').classList.add('sol'); if (go) { D.only(p.id, full()); location.hash = '#/checkout'; } else { U.toast('কার্টে রাখা হয়েছে' + (n > 1 ? ', ' + U.bn(n) + ' পিস' : '')); buy(); }
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-pic],[data-col],[data-opt],[data-q],[data-add],[data-buy],[data-to],[data-share],[data-love],[data-write],[data-big],[data-allrev],[data-more]') : null; if (!t || !now) return; var d = t.dataset;
+    var t = e.target.closest ? e.target.closest('[data-pic],[data-col],[data-opt],[data-q],[data-add],[data-buy],[data-to],[data-share],[data-love],[data-write],[data-big],[data-allrev],[data-rph],[data-rvx],[data-more]') : null; if (!t || !now) return; var d = t.dataset;
     if ('share' in d) { var u = location.href; if (navigator.share) navigator.share({ title: now.p.name, url: u }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { U.toast('লিংক কপি হয়েছে'); }); return; }
+    if ('rvx' in d) { t.classList.toggle('all'); return; }
+    if ('rph' in d) { rph = !rph; U.$('revs').innerHTML = revs(); return; }
     if ('allrev' in d) { all8 = true; D.reviewPics(rev.map(function (x) { return x.id; }).slice(0, 60)).then(function (x) { x.forEach(function (y) { rev.forEach(function (z) { if (z.id === y.id) z.photos = y.photos; }); }); }).catch(function () {}).then(function () { U.$('revs').innerHTML = revs(); }); return; }
     if ('more' in d) { t.previousElementSibling.classList.remove('cut'); return t.remove(); }
     if ('write' in d) return window.MRF_REVIEW(U.$('rf'), { id: now.p.id, name: now.p.name }); if ('big' in d) { var im = t.querySelector('img'); if (im) U.$('layer').innerHTML = '<div class="ov big3" data-close><img src="' + U.esc(im.src) + '" alt=""></div>'; return; }
