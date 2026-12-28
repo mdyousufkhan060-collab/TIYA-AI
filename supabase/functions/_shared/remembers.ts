@@ -39,3 +39,6 @@ export function problemNow(text: string): string {
 - Paid boost only as "পরে, ছবি আর দাম গোছানো হলে". Never promise customers or sales. Say honestly that a website does not bring buyers by itself; it helps those who come to see everything and order.
 - Then at most one line about our shop, only if it helps this problem. No number asked, no "১৫ দিন" unless he asks.`;
 }
+
+/** the small model's slips of the pen seen in real answers ("আমারা", "ডিম শীঘ্রই যোগাযোগ করবে" for টিম) */
+export const cleanSlips = (r: string): string => r.replace(/আমারা(?=\s|,|।)/g, "আমরা").replace(/আমদের/g, "আমাদের").replace(/ডিম(?=\s+(খুব\s+)?(শিগগির|শীঘ্র|শিগ্গির|দ্রুত|আপনার সাথে|আপনাকে|থেকে (কল|ফোন|যোগাযোগ)))/g, "টিম");

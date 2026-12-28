@@ -23,6 +23,8 @@ const out = await build({ stdin: { resolveDir: root, contents: `
   export { sameThing, alreadyKept, savedForLive, savedLine, reminderSpeech, niceWhen } from './src/lib/remindOnce';
   export { lookFromWords, LOOK_COLORS } from './src/lib/roseLook';
   export { withVideo } from './supabase/functions/_shared/giveVideo';
+  export { free15Once, numberForCall, problemNow } from './supabase/functions/_shared/remembers';
+  export { isHard } from './supabase/functions/_shared/brainPick';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
 globalThis.window ??= globalThis;
 const m = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
@@ -63,6 +65,10 @@ const list = [
   ['Dec 27 · one reminder was saved two times', !!m.alreadyKept([{ id: '1', title: 'আমার একটা কাজ আছে', remind_at: '2026-12-28T04:00:00Z' }], 'কাজ আছে', new Date('2026-12-28T04:00:00Z')) && !m.sameThing('ওষুধ খাওয়া', 'মিটিং আছে')],
   ['Dec 27 · reminder told, then told again and "ঠিক বুঝিনি"', m.savedForLive({ saved: true, remind_at: 'x' }, true).scheduling === 'SILENT' && !/বুঝিনি/.test(m.savedLine({ saved: true, remind_at: 'কাল সকাল ১০টায়' }))],
   ['Dec 28 · at the time his words come once', /আমার একটা কাজ আছে।$/.test(m.reminderSpeech('⏰ আমার একটা কাজ আছে · শেষ সময় 28 Dec, 10:00 AM')) && m.reminderSpeech('⏰ কাজ আছে') === ''],
+  ['Dec 28 · "15 days free" said again and again', !/১৫/.test(m.free15Once('আপনার হুডির জন্য দোকানটা মানাবে। প্রথম ১৫ দিন একদম ফ্রি। ছবি আর দাম বসালেই হবে।', 'হুডি বিক্রি করি', [{ me: true, body: 'প্রথম ১৫ দিন ফ্রি।' }])) && /১৫/.test(m.free15Once('প্রথম ১৫ দিন ফ্রি।', 'কত টাকা', [{ me: true, body: '১৫ দিন ফ্রি' }]))],
+  ['Dec 28 · a call was promised, the number was never asked', /নম্বরটা এখানে লিখে দিন/.test(m.numberForCall('আমাদের টিম আপনাকে ফোন করে দেখিয়ে দেবে।', 'আমাকে দেখিয়ে দিন', [], true)) && !/লিখে দিন/.test(m.numberForCall('আমাদের টিম কল করবে।', '01719188777', [], true))],
+  ['Dec 28 · "no customers, what to do" got only our website', !!m.problemNow('এখনো কোনো কাস্টমার পাইনি কি করা যায়') && !m.problemNow('কাপড় বিক্রি করি')],
+  ['Dec 28 · the good model was used up by one-word messages', !m.isHard('CUSTOMER X WROTE NOW: কাপড়') && m.isHard('CUSTOMER X WROTE NOW: আগে একজন ঠকিয়েছে, ভয় লাগে')],
   ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
 ];
 const bad = list.filter(([, ok]) => !ok).map(([n]) => n);
