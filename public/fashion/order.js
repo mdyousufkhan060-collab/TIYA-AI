@@ -40,40 +40,38 @@
       note((window.MRF_LANG.en ? r.message_en : r.message_bn) || 'একটু সমস্যা হয়েছে, আবার চাপুন।'); if (r.action === 'address') U.$('fAddr').focus(); return '';
     }, function () { note('ইন্টারনেটে সমস্যা, আবার চাপুন।'); return ''; });
   }
-  var P = window.MRF_PAY, pay = 'cod', dist = '';
+  var P = window.MRF_PAY, F = window.MRF_CO, pay = 'cod';
   var ph = function (v) { v = String(v || '').replace(/[০-৯]/g, function (x) { return '০১২৩৪৫৬৭৮৯'.indexOf(x); }).replace(/\D/g, ''); return v.indexOf('880') === 0 ? v.slice(2) : v; };
   var goods = {}, who = function () { var u = window.MRF_AUTH.user(); if (u) { if (!me.name) me.name = u.name; if (!me.phone) me.phone = ph(u.phone); } };
   function bill() {
-    var b = U.$('bill'); if (!b) return; var t = U.sums(goods), d = dist ? D.delivery(dist === 'Dhaka', t.kg) : 0;
-    b.innerHTML = D.chosen().map(function (c) { var p = goods[c.id], e = D.each(p, c.opt, D.pickQ(c.id)); return '<div class="rw"><span style="flex:1">' + U.esc(p.name) + (c.opt ? ', ' + U.esc(window.MRF_COL.say(c.opt)) : '') + ' × ' + U.bn(c.q) + '</span><b>' + U.tk(e * c.q) + '</b></div>'; }).join('') + (t.save ? '<div class="rw"><span>পাইকারিতে বাঁচল</span><b>' + U.tk(t.save) + '</b></div>' : '') + '<div class="rw"><span>ডেলিভারি</span><b>' + (dist ? U.tk(d) : 'জেলা বাছুন') + '</b></div><div class="rw tt"><span>মোট</span><b>' + U.tk(t.sub + d) + '</b></div>';
+    var b = U.$('bill'); if (!b) return; var t = U.sums(goods), d = D.delivery(F.dhaka(), t.kg); F.zone(d);
+    b.innerHTML = D.chosen().map(function (c) { var p = goods[c.id], e = D.each(p, c.opt, D.pickQ(c.id)); return '<div class="rw it1">' + U.img(window.MRF_COL.pic(p, window.MRF_COL.of(p).map(function (k) { return k.n; }).filter(function (n) { return String(c.opt || '').split(' · ').indexOf(n) >= 0; })[0]) || (p.images || [])[0], 120) + '<span style="flex:1">' + U.esc(p.name) + '<small>' + (c.opt ? U.esc(window.MRF_COL.say(c.opt)) + ' × ' : '× ') + U.bn(c.q) + '</small></span><b>' + U.tk(e * c.q) + '</b></div>'; }).join('') + (t.save ? '<div class="rw"><span>পাইকারিতে বাঁচল</span><b>' + U.tk(t.save) + '</b></div>' : '') + '<div class="rw"><span>ডেলিভারি</span><b>' + U.tk(d) + '</b></div><div class="rw tt"><span>মোট</span><b>' + U.tk(t.sub + d) + '</b></div>';
     var x = document.querySelector('[data-sum]'); if (x) x.textContent = U.tk(t.sub + d);
   }
   function field(id, label, html, bad) { return '<label class="fd" id="w' + id + '"><span>' + label + '</span>' + html + '<em>' + bad + '</em></label>'; }
   function checkout() {
     if (!D.chosen().length) { location.hash = '#/cart'; return; }
     return U.lines().then(function (m) {
-      if (location.hash !== '#/checkout') return; if (!D.chosen().length) { location.hash = '#/cart'; return; } goods = m; who(); window.__coStart = Date.now(); D.seen('checkout'); dist = me.district || ''; pay = P.list()[0];
-      U.$('app').innerHTML = '<div class="w pg"><div class="sh"><h2>কোথায় পাঠাব</h2></div><form id="co" class="two" novalidate><div>' +
-        field('Name', 'পুরো নাম', '<input id="fName" autocomplete="name" value="' + U.esc(me.name || '') + '">', 'পুরো নাম লিখুন, দুই শব্দে। যেমন: রহিম উদ্দিন') + field('Phone', 'মোবাইল নম্বর', '<input id="fPhone" inputmode="tel" autocomplete="tel" value="' + U.esc(me.phone || '') + '">', '১১ সংখ্যার মোবাইল নম্বর লিখুন।') +
-        field('Dist', 'জেলা', '<select id="fDist"><option value="">জেলা বাছুন</option>' + window.MRF_BD.map(function (v) { return '<optgroup label="' + v[1] + '">' + v[2].map(function (d) { return '<option value="' + U.esc(d[0]) + '"' + (d[0] === dist ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>', 'জেলা বাছুন।') +
-        field('Addr', 'থানা, এলাকা, বাসা ও রাস্তা', '<textarea id="fAddr" rows="3" autocomplete="street-address">' + U.esc(me.address || '') + '</textarea>', 'পুরো ঠিকানা লিখুন, যাতে কুরিয়ার খুঁজে পায়।') + '<input class="hp" id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true"></div>' +
-        '<div class="bx"><div id="bill"></div><div style="height:14px"></div><h3 class="ph">কীভাবে টাকা দেবেন</h3>' + P.tiles(pay) + '<div id="trxw"></div><div id="note"></div><button class="bt gr f" id="go">অর্ডার কনফার্ম করুন</button></div></form></div>'; bill();
-      U.$('fDist').onchange = function () { dist = this.value; bill(); }; U.$('co').onsubmit = function (e) { e.preventDefault(); send(); };
+      if (location.hash !== '#/checkout') return; if (!D.chosen().length) { location.hash = '#/cart'; return; } goods = m; who(); window.__coStart = Date.now(); D.seen('checkout'); if (!me.email) me.email = (window.MRF_AUTH.user() || {}).email || ''; pay = P.list()[0];
+      U.$('app').innerHTML = '<div class="w pg"><form id="co" class="two" novalidate><div>' +
+        F.html(me) + '<input class="hp" id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true"></div>' +
+        '<section class="cs1"><h3><i>' + U.bn(3) + '</i>পেমেন্ট</h3>' + P.tiles(pay) + '<div id="trxw"></div></section><section class="cs1"><h3><i>' + U.bn(4) + '</i>অর্ডারের সারাংশ</h3><div id="bill"></div><div id="note"></div><button class="bt gr f" id="go">অর্ডার কনফার্ম করুন</button></section></form></div>'; F.bind(me, bill); bill();
+      U.$('co').onsubmit = function (e) { e.preventDefault(); send(); };
       [].forEach.call(document.querySelectorAll('[data-pay]'), function (b) { b.onclick = function () { pay = b.dataset.pay; [].forEach.call(document.querySelectorAll('[data-pay]'), function (x) { x.className = x === b ? 'on' : ''; }); U.$('trxw').innerHTML = P.box(pay, ''); bill(); }; }); U.$('trxw').innerHTML = P.box(pay, ''); bill();
-      var dt = 0; U.$('co').oninput = function () { clearTimeout(dt); dt = setTimeout(function () { var p = ph((U.$('fPhone') || {}).value); if (!/^01[3-9]\d{8}$/.test(p) || !D.chosen().length) return; D.rpc('save_checkout_draft', { p_slug: D.SLUG, p_phone: p, p_name: U.$('fName').value, p_district: dist, p_address: U.$('fAddr').value, p_items: D.chosen().map(function (c) { var g = goods[c.id]; return { name: g.nameB || g.name, opt: c.opt || '', q: c.q, price: D.each(g, c.opt, D.pickQ(c.id)) }; }), p_total: U.sums(goods).sub }).catch(function () {}); }, 1500); };
+      var dt = 0; U.$('co').oninput = function () { clearTimeout(dt); dt = setTimeout(function () { var p = ph((U.$('fPhone') || {}).value); if (!/^01[3-9]\d{8}$/.test(p) || !D.chosen().length) return; D.rpc('save_checkout_draft', { p_slug: D.SLUG, p_phone: p, p_name: U.$('fName').value, p_district: F.read().district, p_address: U.$('fAddr').value, p_items: D.chosen().map(function (c) { var g = goods[c.id]; return { name: g.nameB || g.name, opt: c.opt || '', q: c.q, price: D.each(g, c.opt, D.pickQ(c.id)) }; }), p_total: U.sums(goods).sub }).catch(function () {}); }, 1500); };
     });
   }
   var busy = false;
   function send() {
-    if (busy) return; var v = function (x) { return U.$(x).value.trim(); }, name = v('fName').replace(/\s+/g, ' '), phone = ph(v('fPhone')), addr = v('fAddr'), trx = U.$('fTrx') ? v('fTrx').toUpperCase() : '';
-    var bad = { Name: name.split(' ').length < 2 || name.replace(/ /g, '').length < 5 || /[0-9০-৯]/.test(name), Phone: !/^01[3-9]\d{8}$/.test(phone), Dist: !dist, Addr: addr.length < 15 }; if (P.mob(pay)) { bad.Trx = !/^[A-Z0-9]{8,12}$/.test(trx); bad.Shot = !P.shot(); } else if (pay === 'bank') bad.Trx = trx.length < 4;
+    if (busy) return; var o = F.read(), trx = U.$('fTrx') ? U.$('fTrx').value.trim().toUpperCase() : '';
+    var bad = F.bad(o); if (P.mob(pay)) { bad.Trx = !/^[A-Z0-9]{8,12}$/.test(trx); bad.Shot = !P.shot(); } else if (pay === 'bank') bad.Trx = trx.length < 4;
     var first = ''; Object.keys(bad).forEach(function (k) { U.$('w' + k).className = 'fd' + (bad[k] ? ' bad' : ''); if (bad[k] && !first) first = k; }); if (first) { U.$('w' + first).scrollIntoView({ block: 'center', behavior: 'smooth' }); if (first !== 'Shot') U.$('f' + first).focus({ preventScroll: true }); return; }
-    var t = U.sums(goods), div = window.MRF_BD.filter(function (d) { return d[2].some(function (x) { return x[0] === dist; }); })[0], O = { name: name, phone: phone, address: addr, pay: pay, total: t.sub + D.delivery(dist === 'Dhaka', t.kg) }, go = U.$('go'), free = function () { busy = false; if (go) { go.disabled = false; go.textContent = 'অর্ডার কনফার্ম করুন'; } };
+    var t = U.sums(goods), O = { name: o.name, phone: o.phone, address: o.address, email: o.email, pay: pay, total: t.sub + D.delivery(F.dhaka(), t.kg) }, go = U.$('go'), free = function () { busy = false; if (go) { go.disabled = false; go.textContent = 'অর্ডার কনফার্ম করুন'; } };
     busy = true; go.disabled = true; go.textContent = 'অর্ডার হচ্ছে…'; note('');
     var items = D.chosen().map(function (c) { return { id: c.id, q: c.q, opt: c.opt }; }), kept = D.chosen().map(function (c) { var p = goods[c.id]; return { id: p.id, name: p.name, opt: c.opt, q: c.q }; });
     guard(O).then(function (pass) { if (!pass) return free();
-      return P.send().then(function (proof) { return D.rpc('place_store_order_v5', { p_slug: D.SLUG, p_name: name, p_phone: phone, p_email: (window.MRF_AUTH.user() || {}).email || '', p_division: div ? div[0] : '', p_district: dist, p_upazila: '', p_address: addr, p_items: items, p_payment: pay, p_trx: trx, p_note: pay === 'bank' ? 'Bank ref: ' + trx : '', p_proof: proof, p_coupon: '', p_pass: pass }); }).then(function (r) {
-        me = { name: name, phone: phone, district: dist, address: addr }; try { localStorage.setItem('mrf_me', JSON.stringify(me)); var a = orders(); a.unshift({ no: r.order_no, phone: phone, total: r.total, at: Date.now(), pay: pay, items: kept }); localStorage.setItem(KEY, JSON.stringify(a.slice(0, 30))); } catch (e) {}
+      return P.send().then(function (proof) { return D.rpc('place_store_order_v5', { p_slug: D.SLUG, p_name: o.name, p_phone: o.phone, p_email: o.email || (window.MRF_AUTH.user() || {}).email || '', p_division: o.division, p_district: o.district, p_upazila: o.upazila, p_address: o.address, p_items: items, p_payment: pay, p_trx: trx, p_note: pay === 'bank' ? 'Bank ref: ' + trx : '', p_proof: proof, p_coupon: '', p_pass: pass }); }).then(function (r) {
+        if (o.save) me = { name: o.name, phone: o.phone, email: o.email, division: o.division, district: o.district, upazila: o.upazila, address: o.address }; try { if (o.save) localStorage.setItem('mrf_me', JSON.stringify(me)); var a = orders(); a.unshift({ no: r.order_no, phone: o.phone, total: r.total, at: Date.now(), pay: pay, items: kept }); localStorage.setItem(KEY, JSON.stringify(a.slice(0, 30))); } catch (e) {}
         D.seen('order', { amount: r.total }); D.bought(); busy = false; location.replace('#/done/' + r.order_no);
       });
     }).catch(function (e) { note(e.message || 'আবার চেষ্টা করুন।'); free(); });

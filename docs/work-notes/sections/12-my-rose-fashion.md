@@ -96,3 +96,10 @@ Updated Dec 28 2026.
 - [x] The first admin account's staff row is 'manager' now (it is a ROSE admin, so it keeps every right). Undo: set it back to 'full'
 - [ ] MUST before a second owner is added: index store_staff_one_full lets one 'full' per shop. Migration fashion_many_owners (same index with `and store_id <> MY ROSE FASHION`) was cancelled by itself (the question could not be shown); ask again when he writes. Until then ADD OWNER gives an error
 - [ ] A Gmail that is not of the shop sees "choose a design" in the admin app; better: one line "this Gmail is not of this shop, use another"
+
+## Dec 28 2026 22:42, 22:44
+- [x] Admin home for the owners of this shop: the same top as every shop (greeting, name, address, 6 banners, INSTALL ADMIN APP, OPEN ROSE); address = myrosebd.com/fashion (StorePanel `ownLook`)
+- [x] Order form as in our other shops (public/fashion/coform.js + upz.json): full name, mobile, full address are a must and never short; division, district, upazila, Gmail free; delivery, payment, summary with pictures
+- [x] Laptop: the shirt drawing and its words stand on the left under the details, the size table on the right
+- [ ] Coupon box (the server's coupon does not know the wholesale price yet)
+- [ ] 22:44: the product page of ALL shops (demos and customers) like this one: see the next lines

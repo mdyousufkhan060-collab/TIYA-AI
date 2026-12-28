@@ -490,10 +490,12 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   // LOCKED (owner, Nov 29 3:05 PM): this shop's own admin look from 13 SITE STUDIO (order, name, icon, colour, hide); the
   // studio's preview passes its draft as adminLook. Staff rules above still decide which bars a person may open.
   const barsFor = (r: string, money = false) => applyAdminStudio(barsForBase(r, money), adminLook !== undefined ? adminLook : ((store as Store & { admin_studio?: AdminStudio | null }).admin_studio || null));
-  const url = store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : store.subdomain_ready ? `https://${store.slug}.myrosebd.com` : `${window.location.origin}/shop/${store.slug}`;
+  const url = store.slug === 'my-rose-fashion' && !store.domain_ready ? 'https://www.myrosebd.com/fashion' : store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : store.subdomain_ready ? `https://${store.slug}.myrosebd.com` : `${window.location.origin}/shop/${store.slug}`;
   // Dec 1 11:15 AM (owner): the owner sees the shop's name, logo and address on top already (StoreOwnerTop) — here only
   // PUBLISH / OPEN STORE, no second copy
-  const ownerTopShown = myRole === 'owner' && !previewRole;
+  // 🔒 Dec 28 2026 22:42 (owner): the owners of MY ROSE FASHION come in as 'full'; their home has the same top (banners, OPEN ROSE, app)
+  const ownLook = myRole === 'owner' || (store.slug === 'my-rose-fashion' && myRole === 'full');
+  const ownerTopShown = ownLook && !previewRole;
   const header = (
     <div className={box + ' space-y-2'}>
       {!ownerTopShown && <div className="flex items-center gap-2">
@@ -710,7 +712,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       {myRole === 'owner' && !previewRole && !isAdmin && <ShopPlanBar endsAt={access?.ends_at} hostingUntil={(access as (Access & { hosting_until?: string | null }) | null)?.hosting_until} onPaid={() => void load()} />}
       {/* 🔒 Dec 25 2026 (owner OK, easy-start-phone 5): the first card of a new shop — name + WhatsApp, then 3 small steps */}
       {myRole === 'owner' && !previewRole && !isAdmin && forceStoreId !== 'demo-store' && <FirstShopCard store={store as unknown as Parameters<typeof FirstShopCard>[0]['store']} onSaved={() => void load()} onTab={(t) => setTab(t as typeof tab)} />}
-      {myRole === 'owner' && !previewRole && (
+      {ownerTopShown && (
         <StoreOwnerTop
           store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}
           demo={forceStoreId === 'demo-store'}
@@ -734,7 +736,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           <button type="button" className={btn} onClick={() => { setPreviewRole(''); setTab(staffSel ? 'viewas' : 'home'); }}>EXIT</button>
         </div>
       ) : (
-        myRole !== 'owner' && <p className="px-1 text-[11px] font-bold text-amber-300">You are STAFF here · role: {myRole.toUpperCase()}</p>
+        !ownLook && <p className="px-1 text-[11px] font-bold text-amber-300">You are STAFF here · role: {myRole.toUpperCase()}</p>
       )}
       <AdminDashboard store={store} seeOrders={can('orders') || can('money')} canConfirm={can('ordersWrite')} canPlan={['owner', 'full', 'manager'].includes(myRole)} onOpen={(t) => setTab(t as typeof tab)} onAdd={() => { setAddSignal((n) => n + 1); setTab('products'); }} top={null} />
     </div>
