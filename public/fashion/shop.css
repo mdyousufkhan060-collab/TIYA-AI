@@ -222,3 +222,7 @@ table{width:100%;border-collapse:collapse;text-align:center}th,td{border:1px sol
  .ft{margin-top:30px;padding:22px 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 🔒 Dec 28 2026 17:35 (owner): the search box has round corners, its button sits inside (only the search and the two buttons beside it; the rest stays square) */
+.se{border-radius:16px;padding:3px}.se button{border-radius:11px}.se input{border-radius:12px}
+.se input::-webkit-search-cancel-button{-webkit-appearance:none}
+@media(max-width:760px){.hm .hd .se,.lm .hd .se{height:52px}.hm .hd .se{box-shadow:0 4px 14px rgba(0,0,0,.14)}.pp .hd .se{border-radius:21px;height:44px}.pp .hd .se button{border-radius:18px}.pp .hd [data-back],.pp .hd .sharer{border-radius:50%}}
