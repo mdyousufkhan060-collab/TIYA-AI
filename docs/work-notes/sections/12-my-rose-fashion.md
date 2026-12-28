@@ -126,3 +126,15 @@ Updated Dec 28 2026.
 - [x] Team bar: four owners, number 1 cannot be removed
 - [ ] Staff places (manager, moderator, support): apply supabase/migrations/20261228_fashion_team.sql
 - [ ] Connect our courier (Orders › Delivery & Courier), then sent orders are booked by themselves
+
+## Dec 28 2026 23:40 to 23:54
+- [x] "Your size" bar off the home and category pages; no empty room over All products
+- [x] Size table low and wide, big drawing on top; numbers follow the language
+- [x] Everybody starts in English; Bangla by the visitor's own choice (button beside the search); product names in English word by word (public/fashion/names.js)
+- [x] Offers of 10% and more change one after another in the middle of the bottom bar (offertab.js)
+- [x] Shop admin in Bangla or English, button beside the moon, every shop (adminLang.ts, lang/adminBn.ts, lang/adminEn.ts); MY ROSE FASHION starts in English, other shops as before until somebody chooses
+- [x] Reviews as cards in every shop (review text left, photos right, "with photos"); product.js, pdp2.js v4
+- [x] Our own shop shows no trial days and no Upgrade
+- [ ] Shop name was changed to "FASHION" in the admin on Dec 28 23:35: ask if he wants that
+- [ ] Forms and pop-ups of the admin that open only with data may still have an English line in Bangla: add it to lang/adminBn.ts
+- [ ] RETURNS for every shop (23:54): design sent (Return-System-Design.jpg). Only after Google login, own delivered order, inside the shop's return days; the courier fetches it. Steadfast's return request to be tried with a real key first; Pathao and RedX have no known way. Waits for his OK and: who pays the return courier, automatic for all shops or only ours

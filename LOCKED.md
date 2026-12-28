@@ -1652,3 +1652,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED Dec 28 2026 22:55 (owner): SHOP ADMIN APP opens the shop admin on computers too, every shop (App.tsx open=store step, WrongGmail.tsx). Test before any change there: docs/work-notes/2026-12-28-admin-app-opens-rose.md
 
 - Dec 28 2026 23:29 (owner): MY ROSE FASHION reseller flow: an order comes to us only when the partner confirms / presses SEND; only our courier takes it; the main Gmail (owner 1) is never removable. Files: FashionSend, FashionWeeks, FashionAddShop, FashionTeam, FashionShopCards, supabase fashion_send / fashion_access. LOCKED.
+- Dec 28 2026 23:49 to 23:54 (owner): MY ROSE FASHION starts in English; review cards (words left, photos right) in every shop; adminLang.ts never touches what the shop wrote or what is printed. LOCKED.
