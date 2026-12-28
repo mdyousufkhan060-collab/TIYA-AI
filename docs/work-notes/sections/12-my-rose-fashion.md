@@ -59,3 +59,8 @@ Updated Dec 28 2026.
 - [ ] Before the first real shop joins: store-courier must refuse a parcel that we send (order in fashion_orders, not mixed); the sticker must show the shop's name, not ours; the shop's product counter in the admin must not count our products
 - [ ] His answers: who pays the courier when a parcel comes back; which day the profit is paid
 
+
+## Dec 28 2026 19:35, 19:38
+- [x] The five foot buttons (Home, Categories, Offers, Cart, Account) stand on laptops too; from 1500 px the whole shop grows with the screen (`body{zoom}` at the end of shop.css)
+- [ ] MAIN Gmail: he gave the address in the chat; it is written in FASHION NETWORK › Owners by an admin login (it never logged in to ROSE yet, it must come in once with Continue with Google)
+- [ ] Look at both pages on his own laptop after he signs in there (his Chrome was not signed in)
