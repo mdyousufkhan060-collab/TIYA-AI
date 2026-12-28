@@ -55,11 +55,19 @@ export function buildManageAdsTool(): Rec {
 const line = 'Say it in short, warm spoken Bangla with the real numbers; add nothing of your own.';
 const bad = (r: any): Rec => ({ ok: false, result: [r?.message, r?.fix_step].filter(Boolean).join(' ') || 'এখন করা গেল না।', instruction: 'Say this honestly in one or two short Bengali lines. Nothing was changed.' });
 
-export async function runManageAds(args: Rec | undefined): Promise<Rec> {
+/** live voice: when he last said something, and what. A yes counts only if HE spoke after the question (test Dec 28: the voice model called "yes" twice in one go) */
+export type Heard = () => { at: number; text: string };
+export function hisYes(askedAt: number, h: { at: number; text: string }): 'yes' | 'no' | 'silent' {
+  if (h.at <= askedAt) return 'silent';
+  const t = h.text.toLowerCase();
+  const no = /(^|[\s,।!])(না|নাহ|থাক|লাগবে না|দরকার নেই|পরে|no|not now|stop)([\s,।!]|$)/i.test(t), yes = /হ্যাঁ|হ্যা|হা(?=[\s,।!]|$)|জি|জ্বি|ঠিক আছে|ওকে|আচ্ছা|করো|কর(?=[\s,।!]|$)|করে দাও|চালাও|চালু|বানাও|দাও|ok|yes|sure/i.test(t);
+  return no ? 'no' : yes ? 'yes' : 'silent';
+}
+export async function runManageAds(args: Rec | undefined, heard?: Heard): Promise<Rec> {
   const act = String(args?.action || 'check');
   try {
     if (act === 'no') { asked = null; return { ok: true, instruction: 'Say in one short Bengali line that nothing was changed.' }; }
-    if (act === 'yes') return await yes();
+    if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
     const r = await call('ads-care', { action: 'review', all: act === 'resume' });
     if (!r?.ok) return bad(r);
@@ -77,10 +85,16 @@ export async function runManageAds(args: Rec | undefined): Promise<Rec> {
   } catch (e) { return bad({ message: String((e as Error)?.message || '').slice(0, 120) }); }
 }
 
-async function yes(): Promise<Rec> {
+async function yes(heard?: Heard): Promise<Rec> {
   const a = fresh();
   if (!a) return { ok: false, instruction: 'There is no open question about an ad. Ask him in one short Bengali line what to change. Nothing was changed.' };
   if (Date.now() - a.at < 2500) return { ok: false, question_open: true, instruction: 'He has not answered yet: ask him the question first and wait for his own yes.' };
+  if (heard) {
+    let w = hisYes(a.at, heard());
+    for (let i = 0; w === 'silent' && i < 8; i++) { await new Promise((d) => setTimeout(d, 250)); w = hisYes(a.at, heard()); } // his words can come a moment after the call
+    if (w === 'no') { asked = null; return { ok: false, instruction: 'He did not agree. Say in one short Bengali line that nothing was changed.' }; }
+    if (w === 'silent') return { ok: false, question_open: true, instruction: 'His own clear yes has not come yet. Ask the open question once and wait. Nothing was changed.' };
+  }
   asked = null;
   if (a.kind === 'change') {
     const r = await call('ads-care', { action: 'do', id: a.id, confirm: 'YES' });

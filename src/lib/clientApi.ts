@@ -978,6 +978,7 @@ export class LocalLiveSocket {
   private liveUserText = '';
   // Dec 3 2026 (owner list #7): his words of this live turn + whether the model called a PC tool in it
   private turnHeard = '';
+  private heardAt = 0; // 🔒 Dec 28 2026: when he last said a word (manageAds.ts: a yes counts only after the question)
   private billNoted = false;
   private orderNoted = false;
   private expenseNoted = false;
@@ -1830,7 +1831,7 @@ export class LocalLiveSocket {
       this.repeatFixed = false;
       this.liveUserText += content.inputTranscription.text;
       if (!this.turnHeard) vtrace('heard', content.inputTranscription.text.slice(0, 30), Date.now() - this.readyAt); // Dec 23 2026: first words heard, ms after ready
-      this.turnHeard += content.inputTranscription.text;
+      this.turnHeard += content.inputTranscription.text; this.heardAt = Date.now();
       // 🔒 Dec 12 2026: a spoken MY ROSE BD bill ask → tell the model once which tool (billTool.ts)
       if (!this.billNoted && /বিল|ইনভয়েস|invoice/i.test(this.turnHeard) && /তৈরি|বানা|দেখা|পাঠা|make|send|show/i.test(this.turnHeard) && this.session && !this.closedByClient) {
         this.billNoted = true;
@@ -2229,7 +2230,7 @@ export class LocalLiveSocket {
         void runMyTasks(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'my_tasks', r)); // 🔒 Dec 28 2026 (myTasks.ts)
       } else if (call.name === 'manage_ads') {
         const id = call.id; this.turnAds = true;
-        this.jobAnswer(id, 'manage_ads', runManageAds(call.args as Record<string, unknown>)); // 🔒 Dec 28 2026 (manageAds.ts)
+        this.jobAnswer(id, 'manage_ads', runManageAds(call.args as Record<string, unknown>, () => ({ at: this.heardAt, text: this.turnHeard }))); // 🔒 Dec 28 2026 (manageAds.ts)
       } else if (call.name === 'think_deeply') {
         const id = call.id; // 🔒 Dec 28 2026 13:57 (deepThink.ts): she says she is thinking, the answer comes a moment later
         this.jobAnswer(id, 'think_deeply', runDeepThink(call.args as Record<string, unknown>, [...this.talkLog.slice(-16).map((l) => `${l.who}: ${l.text.slice(0, 500)}`), this.turnHeard.trim() && `HIM: ${this.turnHeard.trim()}`].filter(Boolean).join('\n')));
