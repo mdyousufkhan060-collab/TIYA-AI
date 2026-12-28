@@ -137,7 +137,8 @@ Deno.serve(async (req) => {
           account: { id: ACT, name: a.d.name, currency: cur, funded, status: a.d.account_status },
           page: { id: page.page_id, name: page.name }, pages: pages || [],
           budget, days, total: Math.round(budget * days * 100) / 100, currency: cur, start: when,
-          start_at: dhaka(st), end_at: dhaka(en), country: "BD", age_min: 18, age_max: 65,
+          start_at: dhaka(st), end_at: dhaka(en), country: "BD", age_min: Math.min(64, Math.max(18, Math.round(Number(body?.age_min) || 18))), age_max: Math.max(Math.min(64, Math.max(18, Number(body?.age_min) || 18)) + 1, Math.min(65, Math.round(Number(body?.age_max) || 65))),
+          goal: postAd && body?.goal === "messages" ? "messages" : undefined, // 🔒 Dec 28 2026 (owner 14:37): an ad that brings Messenger messages
           text, headline, link, button: "LEARN_MORE",
           post_id: /^\d+_\d+$/.test(String(body?.post_id || "")) ? String(body.post_id) : undefined,
         },
@@ -189,8 +190,8 @@ Deno.serve(async (req) => {
       if (!job.adset_id) {
         const s = await gpost(`${ACT}/adsets`, {
           name: `${name} · BD ${P.age_min}+`, campaign_id: job.campaign_id, status: "PAUSED",
-          daily_budget: String(Math.round(Number(P.budget) * 100)), billing_event: "IMPRESSIONS", optimization_goal: POST ? "THRUPLAY" : "LINK_CLICKS",
-          bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: POST ? "ON_VIDEO" : "WEBSITE", // a Page video post: more people watch it
+          daily_budget: String(Math.round(Number(P.budget) * 100)), billing_event: "IMPRESSIONS", optimization_goal: POST ? (P.goal === "messages" ? "CONVERSATIONS" : "THRUPLAY") : "LINK_CLICKS", ...(POST && P.goal === "messages" ? { promoted_object: JSON.stringify({ page_id: P.page.id }) } : {}),
+          bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: POST ? (P.goal === "messages" ? "MESSENGER" : "ON_VIDEO") : "WEBSITE", // a Page video post: more people watch it
           targeting: JSON.stringify({ geo_locations: { countries: [P.country || "BD"] }, age_min: P.age_min || 18, age_max: P.age_max || 65, targeting_automation: { advantage_audience: 0 } }),
           start_time: P.start === "now" ? dhaka(new Date(Date.now() + 10 * 60e3)) : P.start_at, end_time: P.end_at, access_token: T,
         });
@@ -201,7 +202,7 @@ Deno.serve(async (req) => {
       // d. wait for Facebook to finish the video (the app calls again)
       if (!job.creative_id && POST) {
         // the ad is the Page post itself (same video, its likes and comments stay)
-        const c = await gpost(`${ACT}/adcreatives`, { name: `${name} · post`, object_story_id: POST, access_token: T });
+        const c = await gpost(`${ACT}/adcreatives`, { name: `${name} · post`, object_story_id: POST, ...(P.goal === "messages" ? { call_to_action: JSON.stringify({ type: "MESSAGE_PAGE", value: { app_destination: "MESSENGER" } }) } : {}), access_token: T });
         if (!c.ok || !c.d?.id) return await fail(c.d);
         job.creative_id = String(c.d.id);
         await upd({ creative_id: job.creative_id });
@@ -242,6 +243,7 @@ Deno.serve(async (req) => {
         { k: "Budget", ok: Number(ss.d?.daily_budget) === Math.round(Number(P.budget) * 100), v: `${P.budget} ${P.currency} / day` },
         { k: "Days", ok: Boolean(ss.d?.end_time), v: `${P.days} · total ${P.total} ${P.currency}` },
         { k: "Area · Age", ok: JSON.stringify(ss.d?.targeting?.geo_locations?.countries || []).includes(P.country || "BD"), v: `Bangladesh · ${P.age_min}+` },
+        ...(P.goal === "messages" ? [{ k: "Brings", ok: true, v: "Messenger messages" }] : []),
         { k: "Video · Text · Button", ok: Boolean(job.creative_id), v: POST ? "Page post (its own text)" : "Learn more" },
         { k: "Paused until your YES", ok: aa.d?.status === "PAUSED" && cc.d?.status === "PAUSED", v: "PAUSED" },
       ];
