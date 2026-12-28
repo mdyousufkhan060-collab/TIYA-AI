@@ -14,6 +14,7 @@ import { TEAM_REPORT } from './teamReport';
 import { PAGE_INBOX } from './pageInbox';
 import { TEAM_IDEAS } from './teamIdeas';
 import { OWNER_PHONE_RULES } from './ownerPhoneRules';
+import { DEMO_SHOPS_FILE } from '../../lib/liveShort';
 
 /** Marks the parts of the voice prompt: GUIDE = full files (standard voice only), LIVE = short core (live voice only). */
 export const G_OPEN = '⟦G⟧';
@@ -36,6 +37,7 @@ export function promptForTurns(prompt: string): string {
 }
 
 const EXTRA: Record<string, string> = {
+  demo_shops: 'our 16 ready shop designs: what each one can sell, which one fits some goods', // 🔒 Dec 28 2026 13:57
   facebook: 'Facebook app on the phone (comments, messages, moving inside)', youtube: 'YouTube app on the phone', instagram: 'Instagram app on the phone', tiktok: 'TikTok app on the phone',
   website_admin: 'myrosebd.com store admin, products, banners, design, orders', landing_pages: 'shop landing pages for ads (Website › 5.4): designs, edit, order form', rose_brain: 'how ROSE understands PC jobs, WORK HABITS, QUIET MODE, MY VOICE, noise', news: 'world news / AI tools news',
   comment_safety: 'rules for comment work on the phone (no comments, wrong post, safety)', team_work: 'team reports and team ideas (how the helpers report and suggest ideas)', page_inbox: 'PAGE INBOX · LIVE (Facebook Page messages inside ROSE)', speak_to_someone: 'when he asks you to tell or explain something to another person near him', phone_control: 'his phone from ROSE Android: phone settings, screen control, moving inside Facebook/YouTube/TikTok/Instagram, comment replies, reading/replying messages',
@@ -67,6 +69,7 @@ export function runRoseGuide(args: unknown, isOwner: boolean): { ok: boolean; gu
   const texts = topics.map((t) => {
     if (t === 'facebook' || t === 'youtube' || t === 'instagram' || t === 'tiktok') return socialGuidesFor(t, 'chat');
     if (t === 'website_admin') return websiteGuidesFor('website admin design how');
+    if (t === 'demo_shops') return DEMO_SHOPS_FILE;
     if (t === 'landing_pages') return websiteGuidesFor('website landing'); // Dec 9 2026
     if (t === 'rose_brain') return ROSE_BRAIN;
     if (t === 'phone_control') return OWNER_PHONE_RULES;

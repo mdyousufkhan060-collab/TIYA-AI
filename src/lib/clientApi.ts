@@ -11,6 +11,8 @@ import { buildMyTasksTool, runMyTasks, tasksLine } from './myTasks'; // 🔒 Dec
 import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 28 2026: she knows what is on his screen
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote';
+import { buildDeepThinkTool, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
+import { shortForLive } from './liveShort'; // 🔒 Dec 28 2026 13:57
 import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
 import { clearWords, notAgainNote, pauseWait, startsTelling, TalkGate, wentQuietNote, wordsIn } from './talkGate'; // 🔒 Dec 28 2026 13:34: she lets him finish
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
@@ -507,7 +509,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
                     buildSwitchSpeakerTool(), buildLookTool(),
-                    buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(),
+                    buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(),
                   ],
                 },
               ],
@@ -537,6 +539,11 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               }
               if (call.name === 'show_shops') { const r = runShowShops(call.args); savedLine = String((r as any).showing || ((r as any).opened ? 'খুলে দিচ্ছি।' : 'ঠিক আছে।')); continue; }
               if (call.name === 'my_tasks') { savedLine = tasksLine(await runMyTasks(call.args)); continue; } // 🔒 Dec 28 2026 (myTasks.ts)
+              if (call.name === 'think_deeply') { // 🔒 Dec 28 2026 13:57 (deepThink.ts): in the chat the thought itself is the answer
+                const th = await runDeepThink(call.args as Record<string, unknown>, history.slice(-14).map((h) => `${h.role === 'user' ? 'HIM' : 'ROSE'}: ${h.text.slice(0, 500)}`).join('\n') + `\nHIM: ${message.slice(0, 900)}`);
+                savedLine = th.answer || responseText(await generateContent(key, model, { contents, systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine;
+                continue;
+              }
               if (call.name === 'draw_board') { // 🔒 Dec 28 2026: the drawing is on his screen → she explains it in her own words
                 const r = await runBoard(call.args);
                 try {
@@ -1379,9 +1386,9 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
-    const sysText = agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona();
+    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
     // 12:12: gemini-live-1 trial stopped (wrong tool for calling an agent, slow after tools) — see work note
@@ -1471,9 +1478,9 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
-    const sysText = agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona();
+    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
 
     for (const modelId of this.resume ? [candidates[0], ...candidates] : candidates) { // a refused handle → once more without it
       if (this.closedByClient) return;
@@ -2214,6 +2221,9 @@ export class LocalLiveSocket {
       } else if (call.name === 'my_tasks') {
         const id = call.id; this.turnTasks = true;
         void runMyTasks(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'my_tasks', r)); // 🔒 Dec 28 2026 (myTasks.ts)
+      } else if (call.name === 'think_deeply') {
+        const id = call.id; // 🔒 Dec 28 2026 13:57 (deepThink.ts): she says she is thinking, the answer comes a moment later
+        this.jobAnswer(id, 'think_deeply', runDeepThink(call.args as Record<string, unknown>, [...this.talkLog.slice(-16).map((l) => `${l.who}: ${l.text.slice(0, 500)}`), this.turnHeard.trim() && `HIM: ${this.turnHeard.trim()}`].filter(Boolean).join('\n')));
       } else if (call.name === 'draw_board') {
         const id = call.id;
         void runBoard(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'draw_board', r)); // 🔒 Dec 28 2026 (roseBoard.ts)

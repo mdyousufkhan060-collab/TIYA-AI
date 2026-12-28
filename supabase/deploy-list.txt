@@ -126,5 +126,5 @@
 # 13:55 + comes back with the handle, order of two answers
 # live-lab --no-verify-jwt
 # 2026-12-28 14:15 lab: her second brain · live: his words and her lessons are learned (companionPlus.ts)
-live-lab --no-verify-jwt
-rose-companion
+# live-lab --no-verify-jwt  (deployed Dec 28 2026, 14:1x)
+# rose-companion  (deployed Dec 28 2026, 14:1x)

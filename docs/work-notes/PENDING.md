@@ -142,3 +142,4 @@ Customers' names and numbers are never written here (public repo).
 - 95. Dec 28 12:05 Sayeba Fashion (WhatsApp group of a wholesaler, about 1,036 members): message for the group admin given, he sends it himself. If they agree: group guide, test IMPORT on their link first, mail only after his yes.
 - Amber IT: they answered Dec 27 17:05 and asked for a phone number; it was sent 17:25; no new mail until Dec 28 12:18.
 - 96. Dec 28 14:10 SHE REMEMBERS THE TALK live. Look at his voice log in the evening: he_went_on / no_repeat rows, no "ঠিক বুঝিনি" after clear words, talk over 10 minutes. Paid key: measure the cost per minute (needs his word) before it is switched on.
+97. DONE 14:30: second mind for hard questions, learns his words and her mistakes, shorter live rules (deepThink.ts, companionPlus.ts, liveShort.ts). Evening: voice log deep_think rows; new "শব্দ:" / "শিক্ষা:" lines sensible? Left: phone test book, plan first, SHOW ONCE and work card (mockups first).
