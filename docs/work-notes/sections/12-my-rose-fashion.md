@@ -55,14 +55,14 @@ Updated Dec 28 2026.
 - [x] 26 main categories and 129 under them ("বাংলা | English"); the shop's menu follows shop admin › Products › Categories
 - [x] Reviews with up to 2 photos, only by a buyer, shown after REVIEWS › approve
 - [x] FASHION NETWORK (Shops, Retail, Owners, CLEAR, whole year) and SELL OUR PRODUCTS: live since Dec 28 19:4x, database part in and tested
-- [ ] Main Gmail (owner number 1) to be written in FASHION NETWORK › Owners
+- [x] Main Gmail (owner number 1) written Dec 28 22:4x, see below
 - [ ] Before the first real shop joins: store-courier must refuse a parcel that we send (order in fashion_orders, not mixed); the sticker must show the shop's name, not ours; the shop's product counter in the admin must not count our products
 - [ ] His answers: who pays the courier when a parcel comes back; which day the profit is paid
 
 
 ## Dec 28 2026 19:35, 19:38
 - [x] The five foot buttons (Home, Categories, Offers, Cart, Account) stand on laptops too; from 1500 px the whole shop grows with the screen (`body{zoom}` at the end of shop.css)
-- [ ] MAIN Gmail: he gave the address in the chat; it is written in FASHION NETWORK › Owners by an admin login (it never logged in to ROSE yet, it must come in once with Continue with Google)
+- [x] MAIN Gmail: he gave the address in the chat; it is written in FASHION NETWORK › Owners by an admin login (it never logged in to ROSE yet, it must come in once with Continue with Google)
 - [ ] Look at both pages on his own laptop after he signs in there (his Chrome was not signed in)
 - [x] 19:42: open for everybody (row in store_hidden taken out by his word); all 35 products still say they are samples; Google still kept out (noindex) until real products are in. Close again: FASHION NETWORK, switch at the top
 - [x] Chrome no longer translates the shop by itself (own বাংলা / English in Settings)
@@ -89,3 +89,10 @@ Updated Dec 28 2026.
 ## Dec 28 2026 21:05
 - [x] ADMIN APP: the same shop admin app as every shop (public/shop-admin.html + api/admin-manifest.js, both unchanged). Short link: myrosebd.com/fashion-app → INSTALL. Name under the icon = MY ROSE FASHION, opens this shop's admin only after the owner's / staff's own Gmail
 - [ ] He installs it on his phone and says it opens
+
+## Dec 28 2026 22:32
+- [x] The admin app showed "MY STORE, choose a design": he was logged in with his MAIN Gmail, which was not yet an owner of this shop. It is now (fashion_owners main + store_staff full), tested as that Gmail: opens this shop, FASHION NETWORK, can save payment numbers
+- [x] PAYMENT NUMBERS also for the main Gmail (useFashionMain.ts); the other owners do not see it
+- [x] The first admin account's staff row is 'manager' now (it is a ROSE admin, so it keeps every right). Undo: set it back to 'full'
+- [ ] MUST before a second owner is added: index store_staff_one_full lets one 'full' per shop. Migration fashion_many_owners (same index with `and store_id <> MY ROSE FASHION`) was cancelled by itself (the question could not be shown); ask again when he writes. Until then ADD OWNER gives an error
+- [ ] A Gmail that is not of the shop sees "choose a design" in the admin app; better: one line "this Gmail is not of this shop, use another"

@@ -6,6 +6,7 @@ import { ColourBox } from './ColourBox'; // Dec 28 2026 19:56: MY ROSE FASHION
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
 import { finishAddress } from '../../lib/shopAddress';
 import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
+import { useFashionMain } from './useFashionMain';
 import { ShopAccounts } from './ShopAccounts'; // 🔒 Dec 26 2026: ACCOUNTS (was PAYMENTS) = profit, costs, stock + all payments (ShopMoney)
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
@@ -658,7 +659,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           </div>
         )}
         {tab === 'reviews' && <ReviewsTab store={store} />}
-        {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} owner={myRole === 'owner'} onOpen={(t) => setTab(t as typeof tab)} />}
+        {tab === 'payments' && <PaymentsTab store={store} onSaved={() => void load()} owner={myRole === 'owner'} role={myRole} onOpen={(t) => setTab(t as typeof tab)} />}
         {tab === 'print' && <DeliveryTab store={store} part="print" onSaved={() => void load()} />}
         {tab === 'seo' && <SeoTab store={store} onSaved={() => void load()} onGo={(t) => setTab(t as typeof tab)} />}
         {tab === 'landing' && <React.Suspense fallback={null}><LandingLazy store={store} demo={Boolean((window as unknown as { __roseDemoDb?: unknown }).__roseDemoDb)} /></React.Suspense>}
@@ -2466,9 +2467,10 @@ const ReviewRow: React.FC<{ x: { name: string; stars: number; body: string; repl
 // ---------------------------------------------------------------- payments (owner only: where the money goes)
 // 🔒 Dec 18 2026 (owner OK, Shop-payments-mockup-v2): PAYMENTS = all the shop's money (ShopMoney.tsx, own file);
 // the payment numbers (PaySetup) open from its PAYMENT NUMBERS bar
-const PaymentsTab: React.FC<{ store: Store; onSaved: () => void; owner: boolean; onOpen: (tab: string) => void }> = ({ store, onSaved, owner, onOpen }) => (
-  <ShopAccounts storeId={store.id} payNumbers={store.pay_numbers || {}} kinds={EXP_KINDS} onOpen={onOpen} setup={owner ? <PaySetup value={store.pay_numbers || {}} onChange={() => onSaved()} storeId={store.id} /> : null} />
-);
+const PaymentsTab: React.FC<{ store: Store; onSaved: () => void; owner: boolean; role?: string; onOpen: (tab: string) => void }> = ({ store, onSaved, owner, onOpen, role }) => {
+  const main = useFashionMain(store.slug, role || ''); // Dec 28 2026: MY ROSE FASHION's main Gmail sets the numbers too
+  return <ShopAccounts storeId={store.id} payNumbers={store.pay_numbers || {}} kinds={EXP_KINDS} onOpen={onOpen} setup={owner || main ? <PaySetup value={store.pay_numbers || {}} onChange={() => onSaved()} storeId={store.id} /> : null} />;
+};
 
 // ---------------------------------------------------------------- SEO (Google search)
 // 🔒 Dec 10 2026 (owner OK, shop_admin_seo_google_checklist_mockup): ONE Google checklist in this bar — every line not yet
