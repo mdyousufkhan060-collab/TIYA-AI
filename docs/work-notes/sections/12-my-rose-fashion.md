@@ -64,3 +64,5 @@ Updated Dec 28 2026.
 - [x] The five foot buttons (Home, Categories, Offers, Cart, Account) stand on laptops too; from 1500 px the whole shop grows with the screen (`body{zoom}` at the end of shop.css)
 - [ ] MAIN Gmail: he gave the address in the chat; it is written in FASHION NETWORK › Owners by an admin login (it never logged in to ROSE yet, it must come in once with Continue with Google)
 - [ ] Look at both pages on his own laptop after he signs in there (his Chrome was not signed in)
+- [x] 19:42: open for everybody (row in store_hidden taken out by his word); all 35 products still say they are samples; Google still kept out (noindex) until real products are in. Close again: FASHION NETWORK, switch at the top
+- [x] Chrome no longer translates the shop by itself (own বাংলা / English in Settings)
