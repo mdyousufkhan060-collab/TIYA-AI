@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
       const a = await gget(ACT, { fields: "name,account_status,currency,min_daily_budget,funding_source_details,disable_reason", access_token: T });
       if (!a.ok) return json({ ok: false, ...fix(a.d, ACT) });
       const cur = String(a.d.currency || "USD");
-      const min0 = Number(a.d.min_daily_budget || 0) / 100, min = body?.goal === "messages" && min0 ? (min0 >= 100 ? Math.ceil((min0 * 1.15) / 5) * 5 : Math.ceil(min0 * 115) / 100) : min0; // 🔒 Dec 28 2026: messages need a little more than the account's minimum
+      const min0 = Number(a.d.min_daily_budget || 0) / 100, min = body?.goal === "messages" && min0 ? (min0 >= 100 ? Math.ceil((min0 * 1.25) / 5) * 5 : Math.ceil(min0 * 125) / 100) : min0; // 🔒 Dec 28 2026: messages need a little more than the account's minimum
       const notes: string[] = [];
       let budget = Number(body?.budget) || (cur === "BDT" ? 130 : 1);
       if (min && budget < min) { budget = Math.ceil(min); notes.push(`Facebook-এ এই অ্যাকাউন্টে দিনে কমপক্ষে ${min} ${cur} লাগে, তাই বাজেট ${budget} ${cur} ধরেছি।`); }

@@ -24,3 +24,9 @@ test('the plain reading of an ad job', () => {
   assert.deepEqual(adJob('ROSE অ্যাডের বাজেট ১৫০ করো'), { action: 'budget', budget: 150, ad: 'ROSE' });
   assert.deepEqual(adJob('২ নম্বর অ্যাডটা বন্ধ করো'), { action: 'pause', ad: '2' }); assert.equal(adJob('অ্যাডটা চালু করো').action, 'resume');
 });
+test('a new ad with a date in its name is told apart from the running one (test on his PC, Dec 28 15:14)', () => {
+  const two = [rows[0], { no: 2, name: 'ROSE MY ROSE BD 2026-12-28 · BD 18+' }, { no: 3, name: 'ROSE MY ROSE BD 2026-12-20 · BD 18+' }];
+  const j = adJob('ROSE MY ROSE BD 2026-12-28 অ্যাডটার বাজেট দিনে ১৬০ টাকা করো') as { action: string; budget: number; ad: string };
+  assert.equal(j.action, 'budget'); assert.equal(j.budget, 160); assert.deepEqual(pickAd(two, j.ad).map((r) => r.no), [2]);
+  assert.deepEqual(pickAd(two, 'ROSE').map((r) => r.no), [2, 3]);
+});

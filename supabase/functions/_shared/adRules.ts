@@ -2,7 +2,7 @@
 // Plain sums, no AI, so the same numbers always give the same advice and it costs nothing. An ad is compared only with HIS OWN earlier ads of the same goal,
 // never with a made-up "good price". Too early to judge = she says so. Advice only: nothing is changed from here.
 export type Nums = { spend: number; results: number; freq: number; ctr: number };
-export type Ad = { status: string; hours: number; budget: number; endsIn: number | null; life: Nums; d3: Nums; usual: number | null; changedDaysAgo: number | null; problem?: string };
+export type Ad = { status: string; hours: number; budget: number; endsIn: number | null; life: Nums; d3: Nums; usual: number | null; changedDaysAgo: number | null; problem?: string; note?: string };
 export type Verdict = { v: "fix" | "wait" | "stop" | "lower" | "new_video" | "raise" | "hold" | "off"; why: string; budget?: number };
 
 export const RESULT: Record<string, [RegExp, string]> = { // what Facebook was asked to bring → which action counts, and its name
@@ -26,6 +26,7 @@ const step = (b: number, k: number) => (b >= 100 ? Math.round((b * k) / 5) * 5 :
 
 export function judge(a: Ad): Verdict {
   if (a.problem) return { v: "fix", why: a.problem };
+  if (a.note) return { v: "wait", why: a.note };
   if (!/^ACTIVE$/.test(a.status)) return { v: "off", why: "not running" };
   const c3 = cost(a.d3), u = a.usual;
   const nothing = a.d3.results === 0 && a.d3.spend >= (u ? Math.max(3 * u, 0.7 * a.budget) : 2 * a.budget);
@@ -43,6 +44,7 @@ export const bn = (x: number, d = 1) => (Number(x) || 0).toLocaleString("en-IN",
 export function say(name: string, unit: string, cur: string, a: Ad, v: Verdict): string {
   const m = cur === "BDT" ? "টাকা" : cur === "USD" ? "ডলার" : cur, c = cost(a.d3), got = a.d3.results ? `শেষ ৩ দিনে ${bn(a.d3.results, 0)}টা ${unit}, প্রতিটা ${bn(c || 0)} ${m}` : `শেষ ৩ দিনে ${bn(a.d3.spend)} ${m} খরচ, কোনো ${unit} আসেনি`;
   const us = a.usual ? ` (আপনার আগের অ্যাডে লাগত ${bn(a.usual)} ${m})` : "";
+  if (a.note && v.v === "wait") return `“${name}” অ্যাডটা ${a.note} দিনের বাজেট ${bn(a.budget)} ${m}।`; // switched on, but not in front of people yet
   switch (v.v) {
     case "fix": return `“${name}” অ্যাডে সমস্যা: ${v.why}`;
     case "stop": return `“${name}” অ্যাডে টাকা নষ্ট হচ্ছে। ${got}${us}। আমার মতে এটা বন্ধ করা উচিত।`;

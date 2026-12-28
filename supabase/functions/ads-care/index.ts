@@ -16,8 +16,10 @@ const call = async (T: string, path: string, params: Record<string, string>, pos
   const d = r ? await r.json().catch(() => null) : null;
   return { ok: Boolean(r?.ok && d && !d.error), d };
 };
-const err = (d: any) => String(d?.error?.error_user_msg || d?.error?.message || "Facebook উত্তর দেয়নি").replace(/access_token=[^&\s]+/g, "").slice(0, 240);
+const err = (d: any) => { const low = String(d?.error?.error_user_msg || "").match(/budget must be (?:more than|at least)\D{0,6}([\d.,]+)/i); return low ? `Facebook বলছে, এই অ্যাডে দিনে ${low[1]}-এর বেশি লাগবে। আগের বাজেটই আছে।` : errRaw(d); };
+const errRaw = (d: any) => String(d?.error?.error_user_msg || d?.error?.message || "Facebook উত্তর দেয়নি").replace(/access_token=[^&\s]+/g, "").slice(0, 240);
 const day = (ms: number) => new Date(ms + 6 * 3600e3).toISOString().slice(0, 10); // Dhaka
+const bnTime = (ms: number) => new Date(ms).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
 const STOPPED: Record<string, string> = { DISAPPROVED: "Facebook অ্যাডটা বাতিল করেছে।", WITH_ISSUES: "Facebook একটা সমস্যা দেখাচ্ছে।", PENDING_BILLING_INFO: "পেমেন্টের কার্ড ঠিক করতে হবে, না হলে অ্যাড চলবে না।" };
 
 type Row = { ad_id: string; adset_id: string; name: string; account: string; account_id: string; currency: string; goal: string; unit: string; status: string; budget: number; start: string | null; end: string | null; life: Nums; d3: Nums; usual: number | null; verdict: Verdict; say: string };
@@ -30,7 +32,7 @@ async function review(db: any, uid: string, f: any, all = false): Promise<{ rows
   const { data: ch } = await db.from("ad_changes").select("ad_id,done_at").eq("user_id", uid).eq("status", "done").gte("done_at", new Date(now - 10 * 864e5).toISOString());
   const out: Row[] = []; let error = "", gone = false;
   await Promise.all(accs.map(async (A) => {
-    const r = await call(T, `${A.id}/ads`, { limit: "60", fields: `id,name,effective_status,adset{id,daily_budget,start_time,end_time,optimization_goal},campaign{daily_budget},ad_review_feedback,issues_info,insights.date_preset(maximum).as(life){${F}},insights.time_range(${recent}).as(recent){${F}}` });
+    const r = await call(T, `${A.id}/ads`, { limit: "60", fields: `id,name,status,effective_status,adset{id,status,daily_budget,start_time,end_time,optimization_goal},campaign{status,daily_budget},ad_review_feedback,issues_info,insights.date_preset(maximum).as(life){${F}},insights.time_range(${recent}).as(recent){${F}}` });
     if (!r.ok) { error = err(r.d); if (Number(r.d?.error?.code) === 190) gone = true; return; }
     const list = (r.d.data || []).map((a: any) => {
       const goal = String(a.adset?.optimization_goal || "LINK_CLICKS");
@@ -39,13 +41,14 @@ async function review(db: any, uid: string, f: any, all = false): Promise<{ rows
     });
     for (const x of list) {
       const a = x.a, st = String(a.effective_status || "");
-      if (/ARCHIVED|DELETED/.test(st) || (!all && !/^(ACTIVE|DISAPPROVED|WITH_ISSUES|PENDING_BILLING_INFO)$/.test(st))) continue;
+      const on = a.status === "ACTIVE" && a.adset?.status === "ACTIVE" && a.campaign?.status === "ACTIVE"; // 🔒 Dec 28 2026 (test): a new ad in Facebook's review is switched on too, so he can stop it or change its budget
+      if (/ARCHIVED|DELETED/.test(st) || (!all && !on && !/^(ACTIVE|DISAPPROVED|WITH_ISSUES|PENDING_BILLING_INFO)$/.test(st))) continue;
       if (a.adset?.end_time && Date.parse(a.adset.end_time) < now) continue;
       const start = a.adset?.start_time ? Date.parse(a.adset.start_time) : now;
       const why = [st === "DISAPPROVED" ? Object.values(a.ad_review_feedback?.global || {}).join(" ") : "", ...(a.issues_info || []).map((i: any) => String(i.error_summary || ""))].filter(Boolean).join(" ").slice(0, 200);
       const done = (ch || []).filter((c: any) => c.ad_id === String(a.id)).map((c: any) => (now - Date.parse(c.done_at)) / 864e5);
       const ad: Ad = { status: st, hours: (now - start) / 36e5, budget: Number(a.adset?.daily_budget || a.campaign?.daily_budget || 0) / 100, endsIn: a.adset?.end_time ? (Date.parse(a.adset.end_time) - now) / 36e5 : null,
-        life: x.life, d3: x.d3, usual: usualCost(list.filter((o: any) => o.a.id !== a.id && o.goal === x.goal).map((o: any) => o.life)), changedDaysAgo: done.length ? Math.min(...done) : null, problem: STOPPED[st] ? `${STOPPED[st]}${why ? ` কারণ: ${why}` : ""}` : undefined };
+        life: x.life, d3: x.d3, usual: usualCost(list.filter((o: any) => o.a.id !== a.id && o.goal === x.goal).map((o: any) => o.life)), changedDaysAgo: done.length ? Math.min(...done) : null, note: !on || STOPPED[st] ? undefined : /IN_PROCESS|PENDING_REVIEW|PREAPPROVED/.test(st) ? `চালু করা আছে, Facebook এখন দেখছে (রিভিউ)।${start > now ? ` শুরু হবে ${bnTime(start)}, তার আগে খরচ নেই।` : ""}` : start > now ? `তৈরি, শুরু হবে ${bnTime(start)}। তার আগে খরচ নেই।` : undefined, problem: STOPPED[st] ? `${STOPPED[st]}${why ? ` কারণ: ${why}` : ""}` : undefined };
       const v = judge(ad), unit = (RESULT[x.goal] || RESULT.LINK_CLICKS)[1], cur = String(A.currency || "BDT");
       out.push({ ad_id: String(a.id), adset_id: String(a.adset?.id || ""), name: String(a.name || ""), account: String(A.name || ""), account_id: A.id, currency: cur, goal: x.goal, unit, status: st, budget: ad.budget, start: a.adset?.start_time || null, end: a.adset?.end_time || null, life: x.life, d3: x.d3, usual: ad.usual, verdict: v, say: say(String(a.name || ""), unit, cur, ad, v) });
     }
@@ -100,6 +103,9 @@ Deno.serve(async (req) => {
       const m = A.currency === "BDT" ? "টাকা" : A.currency === "USD" ? "ডলার" : String(A.currency), old = Number(a.d.adset?.daily_budget || a.d.campaign?.daily_budget || 0) / 100;
       const end = a.d.adset?.end_time ? Date.parse(a.d.adset.end_time) : 0, days = end > Date.now() ? Math.max(1, Math.ceil((end - Date.now()) / 864e5)) : 0;
       let after: any = {}, q = "";
+      const isOn = a.d.status === "ACTIVE" && a.d.adset?.status === "ACTIVE" && a.d.campaign?.status === "ACTIVE";
+      if (what === "pause" && !isOn) return json({ ok: false, message: `“${a.d.name}” অ্যাডটা আগে থেকেই বন্ধ আছে।` });
+      if (what === "resume" && isOn) return json({ ok: false, message: `“${a.d.name}” অ্যাডটা আগে থেকেই চালু আছে।` });
       if (what === "pause") { after = { status: "PAUSED" }; q = `“${a.d.name}” অ্যাডটা বন্ধ করব? সাথে সাথে খরচ থামবে, পরে আবার চালু করা যাবে।`; }
       if (what === "resume") {
         if (end && end < Date.now()) return json({ ok: false, message: "এই অ্যাডের সময় শেষ হয়ে গেছে। চালাতে হলে নতুন অ্যাড বানাতে হবে।" });

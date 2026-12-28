@@ -15,6 +15,7 @@ const call = async (fn: string, body: Rec): Promise<any> => {
 type AdRow = { no: number; ad_id: string; name: string; say: string; advice: string; new_budget?: number; budget_a_day: number; currency: string };
 let list: AdRow[] = [];
 let asked: { kind: 'change' | 'plan' | 'start'; id: string; data?: any; at: number } | null = null;
+let which: { act: string; budget?: number; at: number } | null = null; // "কোন অ্যাডটা?" is open: "১ নম্বর" answers it
 const fresh = () => (asked && Date.now() - asked.at < 15 * 60000 ? asked : null);
 
 const digits = (s: string) => s.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c)));
@@ -27,7 +28,8 @@ export function pickAd<T extends { no: number; name: string }>(rows: T[], said: 
   const full = rows.filter((r) => t && (r.name.toLowerCase().includes(t) || t.includes(r.name.toLowerCase())));
   if (full.length) return full;
   const w = t.split(/[\s_\-·]+/).filter((x) => x.length > 2 && !/^(ads?|the|video|অ্যাড|অ্যাডটা|এড)$/.test(x));
-  const hit = rows.filter((r) => w.some((x) => r.name.toLowerCase().includes(x)));
+  const score = rows.map((r) => w.filter((x) => r.name.toLowerCase().includes(x)).length), top = Math.max(0, ...score);
+  const hit = top ? rows.filter((_, i) => score[i] === top) : []; // the name that fits best
   return hit.length ? hit : t ? [] : rows;
 }
 
@@ -67,6 +69,7 @@ let ranAt = 0;
 /** typed "হ্যাঁ" / "না" to an open question about an ad: done at once, whatever AI is free (test on his PC, Dec 28 14:58) */
 export async function adYesNo(message: string): Promise<string | null> {
   const a = fresh(), t = String(message || '').trim();
+  if (!a && which && Date.now() - which.at < 10 * 60000 && (/^[\d০-৯]{1,2}\s*(?:(?:নম্বর|নাম্বার|নং).{0,14})?$/.test(t) || list.some((x) => t.toLowerCase().includes(x.name.toLowerCase()))) && pickAd(list, t).length === 1) return manageAdsLine(await runManageAds({ action: which.act, budget: which.budget, ad: t }));
   if (!a || t.length > 40) return null;
   const w = hisYes(0, { at: 1, text: t });
   return w === 'silent' ? null : manageAdsLine(await runManageAds({ action: w }));
@@ -74,7 +77,7 @@ export async function adYesNo(message: string): Promise<string | null> {
 /** the plain reading of an ad job, used only when the AI did not use its tool (busy free line → a small AI said "দেখছি, একটু সময় দাও" and nothing ran) */
 export function adJob(message: string): Rec {
   const t = digits(String(message || '')), num = (re: RegExp) => Number(t.match(re)?.[1]?.replace(/,/g, '') || 0) || undefined;
-  const no = t.match(/(\d{1,2})\s*(?:নম্বর|নাম্বার|নং)/)?.[1], ad = no || (t.match(/[A-Za-z][A-Za-z-]{2,}/g) || []).filter((w) => !/^(ads?|facebook|video|messenger|budget)$/i.test(w)).join(' ');
+  const no = t.match(/(\d{1,2})\s*(?:নম্বর|নাম্বার|নং)/)?.[1], ad = no || (t.match(/\d{4}-\d\d-\d\d|[A-Za-z][A-Za-z-]{1,}/g) || []).filter((w) => !/^(ads?|facebook|video|messenger|budget)$/i.test(w)).join(' ');
   const money = num(/দিনে\s*([\d,]{2,7})/) || num(/([\d,]{2,7})\s*(?:টাকা|tk|taka)/i), asks = /কি না|কিনা|উচিত|দরকার|\?|কেমন/.test(t);
   if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages' };
   if (!asks && /বাজেট/.test(t)) { const b = (t.match(/[\d,]{2,7}/g) || []).map((x) => Number(x.replace(/,/g, ''))).filter((x) => x > 0).pop(); if (b) return { action: 'budget', budget: b, ad }; }
@@ -91,6 +94,7 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
   const act = String(args?.action || 'check');
   try {
     if (act === 'no') { asked = null; return { ok: true, instruction: 'Say in one short Bengali line that nothing was changed.' }; }
+    if (act !== 'yes') which = null;
     if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
     const r = await call('ads-care', { action: 'review', all: act === 'resume' });
@@ -100,8 +104,10 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
       if (!list.length) return { ok: true, result: 'এখন কোনো অ্যাড চলছে না।', instruction: 'Say this, and offer in one line to make one on a video of his Page.' };
       return { ok: true, ads: r.ads, instruction: `${line} Tell each ad's "say". If one advises stop / raise / lower, end with ONE question whether to do it; when he agrees call manage_ads with pause or budget (budget = new_budget), then ask the question it gives.` };
     }
-    const hit = pickAd(list, String(args?.ad || ''));
-    if (hit.length !== 1) return { ok: false, ads: (hit.length ? hit : list).map((x) => `${x.no}. ${x.name}`), instruction: list.length ? 'Ask in one short Bengali line which of these ads he means.' : 'Say in one short Bengali line that no such ad was found.' };
+    let hit = pickAd(list, String(args?.ad || ''));
+    if (!hit.length && act !== 'resume') { const w = await call('ads-care', { action: 'review', all: true }); if (w?.ok) { const more = pickAd(w.ads as AdRow[], String(args?.ad || '')); if (more.length) { list = w.ads; hit = more; } } } // a stopped ad he named
+    if (hit.length !== 1) which = { act, budget: Number(args?.budget) || undefined, at: Date.now() };
+    if (hit.length !== 1) return { ok: false, result: list.length ? `কোন অ্যাডটা? নম্বরটা বলুন।\n${(hit.length ? hit : list).slice(0, 8).map((x) => `${x.no}. ${x.name}`).join('\n')}` : 'এমন কোনো অ্যাড পেলাম না।', ads: (hit.length ? hit : list).map((x) => `${x.no}. ${x.name}`), instruction: list.length ? 'Ask in one short Bengali line which of these ads he means.' : 'Say in one short Bengali line that no such ad was found.' };
     const q = await call('ads-care', { action: 'ask', ad_id: hit[0].ad_id, do: act, budget: Number(args?.budget) || hit[0].new_budget });
     if (!q?.ok) return bad(q);
     asked = { kind: 'change', id: q.id, at: Date.now() };
