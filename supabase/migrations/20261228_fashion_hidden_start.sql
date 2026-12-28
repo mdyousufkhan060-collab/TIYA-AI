@@ -1,0 +1,2 @@
+-- applied Dec 28 2026 as "fashion_hidden_and_start": store_hidden (a shop seen only by its owner, staff and the main admin; _public_store_ids leaves it out)
+-- and fashion_start(p_slug) (the shop's whole first screen in one question, security invoker). Open for everybody: delete from store_hidden where store_id = (select id from stores where slug = 'my-rose-fashion');

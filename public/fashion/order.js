@@ -87,10 +87,9 @@
   var KIND = { new: ['new', 'confirmed'], pack: ['packed'], ship: ['shipped'], done: ['delivered'], back: ['returned', 'cancelled'] };
   // a buyer writes what he thinks after the parcel has arrived; the shop looks at it first
   function ask(b, o) {
-    var done = []; try { done = JSON.parse(localStorage.getItem('mrf_rev')) || []; } catch (e) {} var key = b.dataset.o + b.dataset.p; if (done.indexOf(key) >= 0) return; var n = 0;
-    b.innerHTML = '<div class="stp" role="group" aria-label="কত তারা">' + [1, 2, 3, 4, 5].map(function (x) { return '<button data-n="' + x + '" aria-label="' + U.bn(x) + ' তারা">' + U.ico('star') + '</button>'; }).join('') + '<span>পণ্যটা কেমন লেগেছে?</span></div><div class="stf" hidden><textarea rows="2" maxlength="500" aria-label="আপনার মতামত" placeholder="আপনার মতামত লিখুন"></textarea><button class="bt gr">পাঠান</button></div>';
-    [].forEach.call(b.querySelectorAll('[data-n]'), function (x) { x.onclick = function () { n = +x.dataset.n; [].forEach.call(b.querySelectorAll('[data-n]'), function (y) { y.className = +y.dataset.n <= n ? 'on' : ''; }); b.querySelector('.stf').hidden = false; }; });
-    b.querySelector('.bt').onclick = function () { D.rpc('add_store_review_order', { p_slug: D.SLUG, p_product: b.dataset.p, p_order_no: +o.no, p_phone: o.phone, p_name: me.name || 'ক্রেতা', p_stars: n, p_text: b.querySelector('textarea').value.trim() }).then(function () { done.push(key); try { localStorage.setItem('mrf_rev', JSON.stringify(done)); } catch (e) {} b.innerHTML = '<p class="hint">ধন্যবাদ। দোকান দেখে নিলে সবার সামনে আসবে।</p>'; }).catch(function (e) { U.toast(e.message); }); };
+    var done = []; try { done = JSON.parse(localStorage.getItem('mrf_rev')) || []; } catch (e) {} var key = b.dataset.o + b.dataset.p; if (done.indexOf(key) >= 0) return;
+    b.innerHTML = '<button class="wr" type="button">' + U.ico('star') + 'মতামত দিন</button><div></div>';
+    b.firstChild.onclick = function () { window.MRF_REVIEW(b.lastChild, { id: b.dataset.p, phone: o.phone }, function () { b.firstChild.remove(); done.push(key); try { localStorage.setItem('mrf_rev', JSON.stringify(done)); } catch (e) {} }); };
   }
   // where every order of this phone is now (asked once, kept for the account page)
   function states() { return Promise.all([local(), window.MRF_AUTH.mine()]).then(function (r) { var l = r[0], m = r[1], have = {}; l.forEach(function (o) { have[o.no] = 1; }); O2.owner = !!(m && m.owner); ((m && m.orders) || []).forEach(function (o) { if (!have[o.no]) l.push({ no: o.no, phone: o.phone, total: +o.total, st: o.status, tr: o.tracking || '', items: o.items || [] }); }); return l.sort(function (a, b) { return b.no - a.no; }); }); }
