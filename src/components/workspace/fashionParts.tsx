@@ -4,14 +4,15 @@ import './dash/mixHome.css';
 import './fashion-net.css';
 
 export type FLine = { name: string; opt: string; q: number; ours: number; sold: number; img?: string };
-export type FOrder = { no: number; ono: number; sno?: number; shop?: string; items: FLine[]; pcs: number; sold: number; ours: number; profit: number; state: string; cash: 'us' | 'shop'; mixed: boolean; created_at: string; due: number };
+export type FOrder = { no: number; ono: number; sno?: number; shop?: string; items: FLine[]; pcs: number; sold: number; ours: number; profit: number; state: string; cash: 'us' | 'shop'; mixed: boolean; created_at: string; due: number; courier?: string | null; tracking?: string | null };
 export type FPay = { id: string; amount: number; method: string; trx: string; note: string; undone: boolean; created_at: string };
 export type FShop = {
   id: string; name: string; slug: string; city: string; logo: string; phone: string; active: boolean; profit: number; take_all: boolean; joined: string; code: string; products: number;
   today_n: number; today_sales: number; today_ours: number; today_profit: number; orders: number; pcs: number; sales: number; ours: number; delivered: number; delivered_pcs: number; returned: number; cancelled: number; running: number;
-  coming: number; earned: number; paid: number; balance: number;
+  coming: number; earned: number; paid: number; balance: number; all: number; waiting: number; road: number; sent: number;
 };
-export type FFull = FShop & { boss: boolean; can: boolean; list: FOrder[]; pays: FPay[]; top: Array<{ name: string; q: number }> };
+export type FMonth = { m: string; orders: number; pcs: number; sales: number; ours?: number; profit?: number; returned?: number };
+export type FFull = FShop & { boss: boolean; can: boolean; list: FOrder[]; pays: FPay[]; months: FMonth[]; top: Array<{ name: string; q: number }> };
 
 type CSS = React.CSSProperties;
 export const col = (c: string) => ({ ['--c' as string]: `var(${c})` }) as CSS;
@@ -21,6 +22,7 @@ export const pic = (u?: string | null, w = 100) => (!u ? '' : /^(https?:|data:|\
 const ST: Record<string, [string, string]> = { new: ['New', 'New'], confirmed: ['Confirmed', 'Processing'], packed: ['Packed', 'Processing'], shipped: ['On the way', 'Processing'], delivered: ['Delivered', 'Delivered'], returned: ['Returned', 'Returned'], cancelled: ['Cancelled', 'Cancelled'] };
 export const State: React.FC<{ s: string }> = ({ s }) => <span className={`pi ${ST[s]?.[1] || 'New'}`}>{ST[s]?.[0] || s}</span>;
 export const lineText = (l: FLine[]) => (l || []).map((i) => `${i.name}${i.opt ? ` ${i.opt}` : ''} × ${i.q}`).join(', ');
+export const parcel = (o: { courier?: string | null; tracking?: string | null }) => [o.courier, o.tracking].filter(Boolean).join(' ');
 const dead = (o: FOrder) => o.state === 'returned' || o.state === 'cancelled';
 export const Face: React.FC<{ s: { name: string; logo?: string } }> = ({ s }) => (s.logo ? <img className="av" src={pic(s.logo, 90)} alt="" loading="lazy" /> : <span className="av" aria-hidden="true">{(s.name || '?').trim().charAt(0)}</span>);
 export const Box: React.FC<{ ic: React.FC<{ size?: number }>; c: string; l: string; n: React.ReactNode; s: string; solid?: boolean }> = ({ ic: Ic, c, l, n, s, solid }) => <div className={`c k ${solid ? 'f' : ''}`} style={col(c)}><span className="ic"><Ic size={19} /></span><u>{l}</u><b className="n">{n}</b><small>{s}</small></div>;
@@ -36,11 +38,11 @@ export const Ring4: React.FC<{ parts: Array<[string, string, number]>; mid: stri
 export const Sales: React.FC<{ list: FOrder[]; title?: string; who?: boolean }> = ({ list, title = 'Orders', who }) => (
   <section className="c"><div className="h"><h3>{title}</h3><small>{list.length ? `last ${list.length}` : ''}</small></div>
     {!list.length ? <p className="em">এখনও কোনো অর্ডার আসেনি। এলে এখানে দেখাবে।</p> : <table><thead><tr><th>Product</th><th className="w">Our money</th><th className="w">{who ? 'Shop profit' : 'Profit'}</th><th className="w">Status</th><th>Total</th></tr></thead><tbody>
-      {list.map((o) => <tr key={o.ono ?? o.no} data-testid="fn-order" style={{ cursor: 'default' }}><td><div className="cu">{o.items?.[0]?.img ? <img className="im" src={pic(o.items[0].img)} alt="" loading="lazy" /> : <span className="im" aria-hidden="true" />}<div className="tx">{who ? o.shop || 'Shop' : lineText(o.items)}<span>{who ? `${lineText(o.items)} · ` : ''}#{o.no} · {day(o.created_at)}{o.cash === 'shop' ? ' · paid to the shop' : ''}{o.mixed ? ' · with own products' : ''}</span></div></div></td>
+      {list.map((o) => <tr key={o.ono ?? o.no} data-testid="fn-order" style={{ cursor: 'default' }}><td><div className="cu">{o.items?.[0]?.img ? <img className="im" src={pic(o.items[0].img)} alt="" loading="lazy" /> : <span className="im" aria-hidden="true" />}<div className="tx">{who ? o.shop || 'Shop' : lineText(o.items)}<span>{who ? `${lineText(o.items)} · ` : ''}#{o.no} · {day(o.created_at)}{o.cash === 'shop' ? ' · paid to the shop' : ''}{o.mixed ? ' · with own products' : ''}{parcel(o) ? ` · ${parcel(o)}` : ''}</span></div></div></td>
         <td className="w n">{tk(o.ours)}</td><td className={`w n ${dead(o) ? '' : 'gt'}`}>{tk(dead(o) ? 0 : o.profit)}</td><td className="w"><State s={o.state} /></td><td><b className="n">{tk(o.sold)}</b><span className="mo"><State s={o.state} /></span></td></tr>)}
     </tbody></table>}</section>
 );
 export const Pays: React.FC<{ list: FPay[]; undo?: (p: FPay) => void }> = ({ list, undo }) => (
   <section className="c"><div className="h"><h3>Payments</h3></div>{!list.length && <p className="em">এখনও কোনো টাকা দেওয়া হয়নি।</p>}
-    {list.map((p) => <div className={`it ${p.undone ? 'off' : ''}`} key={p.id}><div className="tx">{[p.method, p.trx].filter(Boolean).join(' · ') || 'Paid'}<span>{day(p.created_at)}{p.undone ? ' · taken back' : ''}</span></div><div className="e n gt">{p.undone ? <s>{tk(p.amount)}</s> : tk(p.amount)}</div>{undo && !p.undone && <button type="button" className="bt" style={{ marginLeft: 0 }} onClick={() => undo(p)}>Undo</button>}</div>)}</section>
+    {list.map((p) => <div className={`it ${p.undone ? 'off' : ''}`} key={p.id}><div className="tx">{[p.amount < 0 ? 'Received' : 'Cleared', p.method, p.trx].filter(Boolean).join(' · ')}<span>{day(p.created_at)}{p.undone ? ' · taken back' : ''}</span></div><div className="e n gt">{p.undone ? <s>{tk(Math.abs(p.amount))}</s> : tk(Math.abs(p.amount))}</div>{undo && !p.undone && <button type="button" className="bt" style={{ marginLeft: 0 }} onClick={() => undo(p)}>Undo</button>}</div>)}</section>
 );

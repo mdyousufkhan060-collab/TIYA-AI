@@ -72,9 +72,9 @@ const Wave: React.FC<{ v: number[]; c: string; solid?: boolean }> = ({ v, c, sol
   return <svg className="sp" viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path d={`${d}V38H0Z`} fill={c} opacity={solid ? 0.25 : 0.14} /><path d={d} fill="none" stroke={c} strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
 };
 
-export const Bars: React.FC<{ x: string[]; tip: string[]; a: number[]; b: number[] }> = ({ x, tip, a, b }) => {
+export const Bars: React.FC<{ x: string[]; tip: string[]; a: number[]; b: number[]; two?: string; at?: number }> = ({ x, tip, a, b, two = 'Before', at }) => {
   const [box, w] = useWidth(); const [pick, setPick] = useState<number | null>(null);
-  const n = a.length; const q = pick === null || pick >= n ? n - 1 : pick;
+  const n = a.length; const q = pick === null || pick >= n ? at ?? n - 1 : pick;
   const h = w > 520 ? 248 : 212; const L = 40; const bot = 24; const t = 10;
   const top = Math.max(...a, ...b, 100); const u = 10 ** Math.floor(Math.log10(top / 4));
   const st = [1, 1.5, 2, 2.5, 3, 4, 5, 8, 10].map((k) => k * u).find((k) => k * 4 >= top * 1.12) || 10 * u;
@@ -96,7 +96,7 @@ export const Bars: React.FC<{ x: string[]; tip: string[]; a: number[]; b: number
           </g>
         ))}
       </svg>
-      <div className="tip" style={{ left: Math.max(84, Math.min(w - 66, X(q) + 9)), top: Math.max(76, Y(a[q]) - 4) }}><strong>{tip[q]}</strong><span>Sales<b className="n">{taka(a[q])}</b></span><span>Before<b className="n">{taka(b[q])}</b></span></div>
+      <div className="tip" style={{ left: Math.max(84, Math.min(w - 66, X(q) + 9)), top: Math.max(76, Y(a[q]) - 4) }}><strong>{tip[q]}</strong><span>Sales<b className="n">{taka(a[q])}</b></span>{two && <span>{two}<b className="n">{taka(b[q])}</b></span>}</div>
     </div>
   );
 };
