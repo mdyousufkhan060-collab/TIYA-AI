@@ -1,6 +1,6 @@
 /**
  * 🔒 Dec 28 2026 (owner 16:48, MY ROSE FASHION): wholesale price of a product — own file. Shown only in the shop that sells both ways.
- * Kept in the product's own specs (_wp = price of one piece, _wm = from how many pieces, _sc = size chart shown on the product page), so nothing new to save or guard;
+ * Kept in the product's own specs (_wp = price of one piece, _wm = from how many pieces, _sc = size chart shown on the product page, _en / _den = name and details in English), so nothing new to save or guard;
  * the order's price is worked out again by the database (trigger a_wholesale_price).
  */
 import React from 'react';
@@ -23,6 +23,8 @@ export const WholesaleBox: React.FC<{ edit: P; setEdit: (fn: (e: P | null) => P)
         : m < 2 ? <p className="pf-h">Write from how many pieces (2 or more).</p>
         : <p className="pf-ok">{m} pieces or more: {taka(w)} each{buy > 0 ? ` · ${w >= buy ? 'Profit' : 'Loss'} ${taka(Math.abs(w - buy))} a piece` : ''}</p>)}
       <label className="pf-f"><span>Size chart in inches (size, chest, length)</span><textarea data-testid="pf-sc" rows={3} value={s._sc || ''} onChange={(e) => set('_sc', e.target.value.slice(0, 600))} placeholder={'M 38 27\nL 40 28\nXL 42 29'} /></label>
+      <label className="pf-f"><span>Name in English</span><input data-testid="pf-en" value={s._en || ''} onChange={(e) => set('_en', e.target.value.slice(0, 160))} placeholder="Shown when a customer chooses English" /></label>
+      <label className="pf-f"><span>Details in English</span><textarea data-testid="pf-den" rows={3} value={s._den || ''} onChange={(e) => set('_den', e.target.value.slice(0, 3000))} placeholder="Optional" /></label>
       <p className="pf-h">All sizes of this product count together. Leave empty when you sell it only retail.</p>
     </div>
   );

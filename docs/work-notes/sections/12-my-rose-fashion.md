@@ -42,3 +42,8 @@ Updated Dec 28 2026.
 - [x] Search box with round corners (Dec 28 17:35), then the whole shop round (17:36)
 - [x] Account page with our own details from COMPANY INFO, new cart, no footer (Dec 28 17:36)
 - [ ] Page links (Facebook, Instagram …) on the account page: show by themselves when `stores.social` is filled; the admin has no box for them yet
+- [x] Settings page (gear on the account page), whole shop Bangla / English, login (Google, new account, password, link by mail) with our existing sign-in system (Dec 28 17:45, 17:47)
+- [x] Real product photos in the category tiles, banners and account cards, no drawn clothes there (Dec 28 17:49); a new category picture = the category's logo in the shop admin
+- [ ] He signs in once with Gmail on his phone and checks that he comes back to the account page
+- [ ] Sample MRF-0002 (black T-shirt) is hidden: words of another faith are printed on it
+- [ ] English name and details of real products: two boxes in the product form; without them the Bangla name shows

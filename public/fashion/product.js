@@ -5,7 +5,7 @@
   var FACT = { fabric: 'কাপড়', fit: 'ফিট', care: 'যত্ন', origin: 'তৈরি', material: 'উপকরণ', brand: 'ব্র্যান্ড', colour: 'রং', color: 'রং', size: 'মাপ', weight: 'ওজন', warranty: 'ওয়ারেন্টি', pattern: 'নকশা', sleeve: 'হাতা', neck: 'গলা', gsm: 'GSM', set: 'সেটে আছে', sole: 'সোল', season: 'কখন পরবেন' };
   var ops = function () { return (now.p.options || []).filter(Boolean); }, room = function () { var s = now.p.stock; return s == null ? 99 : Math.max(0, +s); };
   var stars = function (n) { var o = ''; for (var i = 1; i <= 5; i++) o += '<svg class="i' + (i <= Math.floor(+n + 0.3) ? ' f' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z"/></svg>'; return '<span class="str" role="img" aria-label="' + U.bn(n) + ' তারা">' + o + '</span>'; };
-  var when = function (t) { return new Date(t).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  var when = function (t) { return new Date(t).toLocaleDateString(window.MRF_LANG.en ? 'en-GB' : 'bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }); };
   // size chart written in the product form: "M 38 27" a line = size, chest, length in inches (a 4th number = sleeve)
   function chart(p) {
     var t = String((p.specs || {})._sc || ''), r = t.split(/[\n;,]+/).map(function (l) { return l.trim().split(/\s+/); }).filter(function (c) { return c.length >= 3 && c.slice(1).every(function (x) { return /^\d+(\.\d+)?$/.test(x); }); });

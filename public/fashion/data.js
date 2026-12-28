@@ -14,11 +14,13 @@ window.MRF = (function () {
       return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw new Error((j && j.message) || 'আবার চেষ্টা করুন'); return j; });
     });
   }
-  var store = null, cats = [];
+  var store = null, cats = [], EN = window.MRF_LANG && window.MRF_LANG.en;
+  // English on: the product's own English name and details (written in the product form) take the place of the Bangla ones
+  function say(p) { if (!p) return p; var s = p.specs || {}; p.nameB = p.name; if (EN) { if (s._en) p.name = s._en; if (s._den) { p.description = s._den; p.short_description = ''; } } return p; }
   function open() {
     return get('stores?select=id,slug,name,name_bn,tagline,logo_url,phone,phone2,whatsapp,email,email2,address,city,licence,owner_name,social,showrooms,delivery_inside,delivery_outside,delivery_kg_inside,delivery_kg_outside,pay_numbers,policies&slug=eq.' + SLUG).then(function (r) {
       if (!r[0]) throw new Error('shop'); store = r[0];
-      return get('store_categories?select=id,name,parent_id,logo_url,sort&store_id=eq.' + store.id + '&order=sort').then(function (c) { cats = c; return { store: store, cats: cats }; });
+      return get('store_categories?select=id,name,parent_id,logo_url,sort&store_id=eq.' + store.id + '&order=sort').then(function (c) { cats = c; cats.forEach(function (x) { var n = String(x.name).split('|'); x.nameB = n[0].trim(); x.name = EN ? (n[1] || '').trim() || window.MRF_LANG.T(x.nameB) : x.nameB; }); return { store: store, cats: cats }; });
     });
   }
   function family(id) { var out = [id], i = 0; while (i < out.length) { cats.forEach(function (c) { if (c.parent_id === out[i] && out.indexOf(c.id) < 0) out.push(c.id); }); i++; } return out; }
@@ -29,12 +31,12 @@ window.MRF = (function () {
     if (o.offer) q += '&or=(on_offer.eq.true,old_price.gt.0)';
     if (o.whole) q += '&specs->>_wp=not.is.null';
     if (o.size) q += '&options=cs.' + encodeURIComponent('{"' + o.size.replace(/["\\]/g, '') + '"}');
-    (o.q || '').replace(/[(),"\\*%:]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 5).forEach(function (w) { q += '&or=' + encodeURIComponent('(name.ilike.*' + w + '*,sku.ilike.*' + w + '*)'); });
+    (o.q || '').replace(/[(),"\\*%:]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 5).forEach(function (w) { q += '&or=' + encodeURIComponent('(name.ilike.*' + w + '*,sku.ilike.*' + w + '*,specs->>_en.ilike.*' + w + '*)'); });
     q += '&order=' + (o.sort === 'low' ? 'price.asc,id' : o.sort === 'high' ? 'price.desc,id' : 'created_at.desc,sort.asc,id') + '&limit=' + (o.limit || PER) + '&offset=' + (o.from || 0);
-    return get(q, !o.from && !o.limit);
+    return get(q, !o.from && !o.limit).then(function (r) { (r.rows || r).forEach(say); return r; });
   }
-  function some(ids) { return ids.length ? get('store_products?select=' + CARD + '&active=eq.true&store_id=eq.' + store.id + '&id=in.(' + ids.join(',') + ')') : Promise.resolve([]); }
-  function one(id) { return get('store_products?select=' + CARD + ',description,short_description,sku,options_label,return_days,created_at&store_id=eq.' + store.id + '&id=eq.' + encodeURIComponent(id)).then(function (r) { return r[0] || null; }); }
+  function some(ids) { return ids.length ? get('store_products?select=' + CARD + '&active=eq.true&store_id=eq.' + store.id + '&id=in.(' + ids.join(',') + ')').then(function (r) { r.forEach(say); return r; }) : Promise.resolve([]); }
+  function one(id) { return get('store_products?select=' + CARD + ',description,short_description,sku,options_label,return_days,created_at&store_id=eq.' + store.id + '&id=eq.' + encodeURIComponent(id)).then(function (r) { return say(r[0]) || null; }); }
   /* only real reviews: written by buyers, shown after the shop's OK */
   function reviews(id) { return get('store_reviews?select=name,stars,body,reply,photos,created_at&store_id=eq.' + store.id + '&product_id=eq.' + id + '&approved=eq.true&order=created_at.desc&limit=100'); }
   // ---- prices: the wholesale price counts from _wm pieces of one product (all sizes together); the server works it out again by itself
