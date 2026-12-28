@@ -357,3 +357,8 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 - Business তথ্য ঠিক এজেন্ট দেবে (ARIN অর্ডার, NAIRA রিপোর্ট…), সব বিজনেস ইউজারের জন্য।
 - এডমিনের সাথে ভালোবাসার ধরন: শুধু ROSE, নাকি সবাই? (উত্তরের অপেক্ষা)
 - লাইভ প্রম্পট ছোট করা (দ্রুত উত্তর)।
+
+## Dec 28 2026 11:00
+88. DONE: COPY MEMORY · BRING BACK (☰ › Chats › MEMORY › MY COPY); help mails + new welcome mail ON.
+89. DONE: ROSE speaks first while his camera is on (cameraFirst.ts).
+90. WAITING FOR HIS OK: ROSE DRAWS ON THE SCREEN (ROSE-Draws-Design.jpg; drawing code ready outside the repo in /home/claude/board). After OK: a tool show_board (chart · picture · list) for live, step voice and chat; shop numbers only from real data; SAVE = picture; ✕ or "সরাও" closes.
