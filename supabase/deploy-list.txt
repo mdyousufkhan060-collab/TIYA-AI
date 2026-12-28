@@ -131,3 +131,5 @@
 # 2026-12-28 15:10 ARIN looks after running ads (new) + an ad that brings messages
 # ads-care --no-verify-jwt
 # fb-ad-create --no-verify-jwt
+# 2026-12-28 15:15 messages ad: the day budget Facebook asks for, in Bangla
+fb-ad-create --no-verify-jwt

@@ -31,6 +31,8 @@ const emsg = (d: any) => String(d?.error?.error_user_msg || d?.error?.message ||
 function fix(d: any, act: string) {
   const m = emsg(d), n = act.replace(/^act_/, "");
   const t = `${m} ${d?.error?.error_user_title || ""}`;
+  const low = m.match(/budget must be (?:more than|at least)\D{0,6}([\d.,]+)/i); // 🔒 Dec 28 2026 (test on his account): an ad for messages needs more a day than the account's own minimum
+  if (low) { const n = Number(low[1].replace(/,/g, "")); return { message: `Facebook বলছে, এই ধরনের অ্যাডে দিনে ${n}-এর বেশি লাগবে।`, fix_url: "", fix_step: "", raw: m, need_budget: n >= 100 ? Math.ceil((n + 1) / 5) * 5 : Math.round((n + 0.1) * 100) / 100 }; }
   if (/payment|funding|billing|card/i.test(t)) return { message: "এই Ad Account-এ পেমেন্ট মেথড নেই। কার্ড আপনাকে নিজে যোগ করতে হবে।", fix_url: `https://business.facebook.com/billing_hub/payment_settings/?asset_id=${n}`, fix_step: "Payment settings পাতায় Add payment method চাপুন → কার্ডের তথ্য দিন → Save। তারপর ROSE-কে বলুন \"আবার চালাও\"।", raw: m };
   if (/phone|verif|security check|confirm your identity/i.test(t)) return { message: "Facebook ফোন নাম্বার যাচাই চাইছে।", fix_url: `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${n}`, fix_step: "Ads Manager খুললে উপরে Verify / Add phone number আসবে → নাম্বার দিন → SMS-এর কোড দিন। তারপর ROSE-কে বলুন \"আবার চালাও\"।", raw: m };
   if (/permission|ads_management|\(#200\)|\(#10\)|not authorized/i.test(t)) return { message: "অ্যাড বানানোর অনুমতি (ads_management) ROSE পায়নি।", fix_url: "", fix_step: "Tracking & Pixels › META BUSINESS & ADS › CONNECT ADS আবার চাপুন, অনুমতির পাতায় সব কিছুতে হ্যাঁ দিন।", raw: m };
@@ -107,10 +109,10 @@ Deno.serve(async (req) => {
       const a = await gget(ACT, { fields: "name,account_status,currency,min_daily_budget,funding_source_details,disable_reason", access_token: T });
       if (!a.ok) return json({ ok: false, ...fix(a.d, ACT) });
       const cur = String(a.d.currency || "USD");
-      const min = Number(a.d.min_daily_budget || 0) / 100;
+      const min0 = Number(a.d.min_daily_budget || 0) / 100, min = body?.goal === "messages" && min0 ? (min0 >= 100 ? Math.ceil((min0 * 1.15) / 5) * 5 : Math.ceil(min0 * 115) / 100) : min0; // 🔒 Dec 28 2026: messages need a little more than the account's minimum
       const notes: string[] = [];
       let budget = Number(body?.budget) || (cur === "BDT" ? 130 : 1);
-      if (min && budget < min) { budget = Math.ceil(min); notes.push(`Facebook-এ এই অ্যাকাউন্টে দিনে কমপক্ষে ${min} ${cur} লাগে, তাই বাজেট ${budget} ${cur} করেছি।`); }
+      if (min && budget < min) { budget = Math.ceil(min); notes.push(`Facebook-এ এই অ্যাকাউন্টে দিনে কমপক্ষে ${min} ${cur} লাগে, তাই বাজেট ${budget} ${cur} ধরেছি।`); }
       const days = Math.min(30, Math.max(1, Math.round(Number(body?.days) || 5)));
       const when = body?.start === "now" ? "now" : "00:01";
       const st = startAt(when), en = new Date(+st + days * 864e5 - 60e3);
@@ -164,6 +166,11 @@ Deno.serve(async (req) => {
       }
       if (!job) return json({ ok: false, message: "কাজটা পাওয়া যায়নি।" });
       if (job.status === "ready" || job.status === "active") return json({ ok: true, job_id: job.id, status: job.status, check: job.plan?.check || [] });
+      if (body?.job_id && Number(body?.budget) > 0 && !job.adset_id && job.status === "failed") { // 🔒 Dec 28 2026: the owner agreed to the budget Facebook asks for → the same job goes on
+        const b = Math.round(Number(body.budget) * 100) / 100;
+        job.plan = { ...job.plan, budget: b, total: Math.round(b * Number(job.plan.days) * 100) / 100 };
+        await db.from("fb_ad_jobs").update({ plan: job.plan, status: "building", note: null }).eq("id", job.id);
+      }
       const P = job.plan;
       const upd = (x: Record<string, unknown>) => db.from("fb_ad_jobs").update({ ...x, updated_at: new Date().toISOString() }).eq("id", job.id);
       const fail = async (d: any) => { const x = fix(d, ACT); await upd({ status: "failed", note: x.raw.slice(0, 300) }); return json({ ok: false, job_id: job.id, status: "failed", ...x }); };

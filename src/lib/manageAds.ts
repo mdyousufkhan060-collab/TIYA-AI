@@ -125,9 +125,14 @@ async function yes(heard?: Heard): Promise<Rec> {
     return r?.ok ? { ok: true, result: r.message, budget_now: r.budget, state: r.status, instruction: 'Say in one short Bengali line that it is done and checked on Facebook.' } : bad(r);
   }
   if (a.kind === 'plan') {
-    let job = '', r: any = null;
+    let job = a.id, r: any = null;
     for (let i = 0; i < 8; i++) {
-      r = await call('fb-ad-create', { action: 'ad_build', ...(job ? { job_id: job } : { plan: a.data }) });
+      r = await call('fb-ad-create', { action: 'ad_build', ...(job ? { job_id: job, ...(i === 0 && a.id ? { budget: a.data.budget } : {}) } : { plan: a.data }) });
+      if (!r?.ok && r?.need_budget && r.job_id && !a.id) { // Facebook wants more a day for this kind of ad: a new question with the new total, nothing by itself
+        const d = { ...a.data, budget: r.need_budget, total: Math.round(r.need_budget * a.data.days * 100) / 100 }, cur = d.currency === 'BDT' ? 'টাকা' : d.currency === 'USD' ? 'ডলার' : d.currency;
+        asked = { kind: 'plan', id: r.job_id, data: d, at: Date.now() };
+        return { ok: true, needs_yes: true, question: `${r.message} দিনে ${d.budget} ${cur} করলে ${d.days} দিনে মোট ${d.total} ${cur} হবে। এভাবে বানাব?`.replace(/\d/g, (x) => '০১২৩৪৫৬৭৮৯'[Number(x)]), instruction: 'Ask him exactly this and wait. Call action "yes" only after his clear yes. Nothing is running.' };
+      }
       if (!r?.ok) return bad(r);
       job = r.job_id;
       if (r.status === 'ready') break;
@@ -136,7 +141,7 @@ async function yes(heard?: Heard): Promise<Rec> {
     if (r?.status !== 'ready') return bad({ message: 'Facebook এখনো অ্যাডটা তৈরি করছে। একটু পরে আবার বলুন।' });
     if (r.all_ok === false) return { ok: false, issues: r.issues, check: r.check, instruction: 'Say in short Bengali what NAIRA found wrong. The ad stays off.' };
     asked = { kind: 'start', id: job, data: a.data, at: Date.now() };
-    return { ok: true, needs_yes: true, question: `অ্যাডটা তৈরি, এখনো বন্ধ আছে। NAIRA মিলিয়ে দেখেছে। চালু করব? দিনে ${a.data.budget} ${a.data.currency}, ${a.data.days} দিন, মোট ${a.data.total} ${a.data.currency}।`, instruction: 'Ask him exactly this and wait. Call action "yes" only after his clear yes.' };
+    return { ok: true, needs_yes: true, question: `অ্যাডটা তৈরি, এখনো বন্ধ আছে। NAIRA মিলিয়ে দেখেছে। চালু করব? দিনে ${a.data.budget}, ${a.data.days} দিন, মোট ${a.data.total} ${a.data.currency === 'BDT' ? 'টাকা' : a.data.currency === 'USD' ? 'ডলার' : a.data.currency}।`.replace(/\d/g, (x) => '০১২৩৪৫৬৭৮৯'[Number(x)]), instruction: 'Ask him exactly this and wait. Call action "yes" only after his clear yes.' };
   }
   const r = await call('fb-ad-create', { action: 'ad_start', job_id: a.id, confirm: 'YES' });
   return r?.ok ? { ok: true, result: 'অ্যাড চালু করা হয়েছে। Facebook আগে রিভিউ করবে, তারপর মানুষ দেখবে।', instruction: `${line} Add that you will look at it twice a day and tell him if something must be changed.` } : bad(r);
