@@ -3,6 +3,9 @@
 // Cron every 5 min (cron key only). RPC _shop_welcome_list (no grants) gives shops of the last 7 days with no mail yet;
 // a shop is claimed (stores.welcome_mail_at) before sending, so a mail never goes twice. Brevo from info@myrosebd.com.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { welcomeHtml, welcomeText } from "../_shared/welcomeMail.ts"; // 🔒 Dec 28 2026: the new look (owner OK 09:07)
+const OUR_BIZ = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD
+const NEW_LOOK = false; // true after the owner has seen the test mail in his own Gmail and says OK; false = the old look below
 
 const SITE = "https://www.myrosebd.com";
 const WA = "01719188777";
@@ -90,6 +93,17 @@ Deno.serve(async (req) => {
   if (!ck?.value || req.headers.get("x-cron-key") !== ck.value) return json({ error: "no" }, 403);
   const brevo = Deno.env.get("BREVO_API_KEY") || "";
   if (!brevo) return json({ ok: false, reason: "no_brevo" });
+  // 🔒 Dec 28 2026: TEST = the new mail with an example shop, only to our own Page owner's Gmail (looked up here, never taken from the call)
+  const body = await req.json().catch(() => ({}));
+  if (body?.test === true) {
+    const { data: biz } = await db.from("businesses").select("owner_id").eq("id", OUR_BIZ).maybeSingle();
+    const { data: own } = biz?.owner_id ? await db.auth.admin.getUserById(biz.owner_id) : { data: null };
+    const to = own?.user?.email; if (!to) return json({ ok: false, reason: "no_owner" });
+    const w = { name: "Rahim", shop: "Rahim Fashion", url: `${SITE}/demos/store.html?s=fashionhub`, mail: "rahim@gmail.com", trialTill: new Date(Date.now() + 15 * 864e5).toISOString() };
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "MY ROSE BD", email: Deno.env.get("MAIL_FROM") || MAIL }, to: [{ email: to }], replyTo: { email: MAIL }, subject: "TEST · আপনার দোকান তৈরি, Rahim Fashion", htmlContent: welcomeHtml(w), textContent: welcomeText(w) }) });
+    return json({ ok: r.ok, test: true, status: r.status });
+  }
   const { data: list } = await db.rpc("_shop_welcome_list");
   let sent = 0; const errors: string[] = [];
   for (const s of (list || []) as Array<{ id: string; name: string; slug: string; email: string; owner_name: string; domain: string | null }>) {
@@ -101,11 +115,15 @@ Deno.serve(async (req) => {
     const url = s.domain ? `https://${s.domain}` : temp ? `${SITE}/go.html?s=${s.id}` : `https://${s.slug}.myrosebd.com`;
     if (temp) s.name = "আমার দোকান";
     const name = String(s.owner_name || "").split(" ")[0];
+    // the new look: first real name (not MD / Md. / মোঃ) and the free days only for a shop that is on the free trial
+    const { data: acc } = NEW_LOOK ? await db.from("website_access").select("plan,ends_at").eq("email", s.email).maybeSingle() : { data: null };
+    const call = String(s.owner_name || "").trim().split(/\s+/).find((x) => !/^(md|mohammad|mohammed|muhammad|mst|মোঃ|মো|মোহাম্মদ|মোছাঃ|মোসাঃ)[.:]?$/i.test(x)) || name;
+    const w = { name: call, shop: s.name, url, mail: s.email, trialTill: acc?.plan === "trial" ? acc.ends_at : null };
     try {
       const r = await fetch("https://api.brevo.com/v3/smtp/email", {
         method: "POST", headers: { "api-key": brevo, "Content-Type": "application/json", accept: "application/json" },
         body: JSON.stringify({ sender: { name: "MY ROSE BD", email: Deno.env.get("MAIL_FROM") || MAIL }, to: [{ email: s.email }], replyTo: { email: MAIL },
-          subject: `${temp ? "আপনার দোকান তৈরি হয়েছে — এডমিনে ঢুকুন" : `আপনার দোকান ${s.name} তৈরি — অসংখ্য ধন্যবাদ`}`, htmlContent: html(name, s.name, url, s.email), textContent: text(name, s.name, url, s.email) }),
+          subject: `${temp ? "আপনার দোকান তৈরি হয়েছে — এডমিনে ঢুকুন" : `আপনার দোকান ${s.name} তৈরি — অসংখ্য ধন্যবাদ`}`, htmlContent: NEW_LOOK ? welcomeHtml(w) : html(name, s.name, url, s.email), textContent: NEW_LOOK ? welcomeText(w) : text(name, s.name, url, s.email) }),
       });
       if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 200));
       sent++;

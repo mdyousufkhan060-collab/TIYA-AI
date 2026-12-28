@@ -1,7 +1,8 @@
 // Vercel routing middleware: the home page "/" of a shop address (shop.myrosebd.com or the shop's own domain)
 // must open the shop, not the ROSE app. "/" is a real file (index.html), so vercel.json rewrites never reach it;
 // this runs first. Other paths are handled by vercel.json.
-export const config = { matcher: ['/', '/robots.txt', '/lp/:path*', '/llms.txt'] };
+import { DEMO_CARDS, CARD_BOTS, demoCard } from './api/_demoCards.js';
+export const config = { matcher: ['/', '/robots.txt', '/lp/:path*', '/llms.txt', '/demos/store.html'] };
 
 const ROSE_HOSTS = ['www.myrosebd.com', 'myrosebd.com', 'localhost'];
 const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
@@ -9,6 +10,14 @@ const NOT_SHOPS = ['www', 'app', 'api', 'admin', 'mail', 'webmail'];
 export default function middleware(request) {
   const url = new URL(request.url);
   const host = url.hostname.toLowerCase();
+  // 🔒 Dec 28 2026 (owner OK 09:07): a demo shop's link gets its own picture on Facebook, Messenger and WhatsApp. Only their
+  // link-preview robots get the small card page; everybody else gets the shop as before (this path never goes further down).
+  if (url.pathname === '/demos/store.html') {
+    const key = url.searchParams.get('s') || '';
+    if (!url.searchParams.has('go') && Object.prototype.hasOwnProperty.call(DEMO_CARDS, key) && CARD_BOTS.test(request.headers.get('user-agent') || ''))
+      return new Response(demoCard(key), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+    return undefined;
+  }
   // 🔒 Dec 14 2026 23:57 (owner OK): the main home page www.myrosebd.com/ shows the new design (public/home-new/index.html,
   // also at /new). A sign-in coming back (?code= / ?error=), ROSE TOUR (?tour=1), ?open= and ?buy= still go to the app page.
   // Undo: delete these 2 lines (the old React home page, Landing.tsx, is untouched).

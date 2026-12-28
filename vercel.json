@@ -20,6 +20,17 @@
       "destination": "/share/beta.html"
     },
     {
+      "source": "/start",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview).*"
+        }
+      ],
+      "destination": "/share/start.html"
+    },
+    {
       "source": "/api/geo",
       "destination": "/api/geo"
     },
