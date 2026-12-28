@@ -20,6 +20,7 @@ const out = await build({ stdin: { resolveDir: root, contents: `
   export { videoTopic } from './src/lib/videoTopic';
   export { sameJobAgain, jobResult, resetSameJob } from './src/lib/sameJob';
   export { doneLine } from './src/lib/jobDone';
+  export { sameThing, alreadyKept, savedForLive, savedLine, reminderSpeech, niceWhen } from './src/lib/remindOnce';
   export { lookFromWords, LOOK_COLORS } from './src/lib/roseLook';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
 globalThis.window ??= globalThis;
@@ -57,6 +58,9 @@ const list = [
   ['Dec 26 · "hello" to big ROSE waited 30 s', m.plainAsk('হ্যালো বড় রোজ') !== null && !/পিসিতে/.test(m.plainAsk('হ্যালো'))],
   ['Dec 27 · comment replies asked, customers\' messages opened', !!m.staleJob('customer_inbox', {}, 'তুমি এক নম্বর ভিডিওটাতে রিপ্লাই কমেন্ট করো।') && !m.staleJob('customer_inbox', {}, 'মেসেঞ্জারে কে কে মেসেজ দিছে')],
   ['Dec 27 · "shut the PC down in an hour" was only promised', m.parseLater('রোজ তুমি ঠিক এক ঘণ্টা পরে পিসিটা শাটডাউন দিয়ে দিবা')?.secs === 3600 && !m.parseLater('৫ মিনিট পরে দোকান বন্ধ করব') && !m.parseLater('পিসি বন্ধ করো')],
+  ['Dec 27 · one reminder was saved two times', !!m.alreadyKept([{ id: '1', title: 'আমার একটা কাজ আছে', remind_at: '2026-12-28T04:00:00Z' }], 'কাজ আছে', new Date('2026-12-28T04:00:00Z')) && !m.sameThing('ওষুধ খাওয়া', 'মিটিং আছে')],
+  ['Dec 27 · reminder told, then told again and "ঠিক বুঝিনি"', m.savedForLive({ saved: true, remind_at: 'x' }, true).scheduling === 'SILENT' && !/বুঝিনি/.test(m.savedLine({ saved: true, remind_at: 'কাল সকাল ১০টায়' }))],
+  ['Dec 28 · at the time his words come once', /আমার একটা কাজ আছে।$/.test(m.reminderSpeech('⏰ আমার একটা কাজ আছে · শেষ সময় 28 Dec, 10:00 AM')) && m.reminderSpeech('⏰ কাজ আছে') === ''],
   ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
 ];
 const bad = list.filter(([, ok]) => !ok).map(([n]) => n);

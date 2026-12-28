@@ -33,6 +33,7 @@ import { asksEnterPage, asksFacebookHome, asksFeedScroll, asksPhoneHome, asksLis
 import { phoneActionToolDeclaration } from '../lib/clientApi';
 // Dec 2 2026 (owner): ROSE saves tasks / notes / ideas from voice (lib/saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
+import { savedLine } from '../lib/remindOnce'; // 🔒 Dec 28 2026
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { ackLine } from '../lib/ackFirst'; // 🔒 Dec 24 2026
 import { buildLookTool, runLookTool } from '../lib/roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
@@ -588,7 +589,9 @@ export function usePremiumVoice(opts: Options) {
       if (saveCall) {
         const r = await runSaveItem(saveCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
-        await runTurn(`save_item result: ${JSON.stringify(r)}`, true);
+        // 🔒 Dec 28 2026 (owner): her own ready line, once — asking the AI to say it made "দুঃখিত, ঠিক বুঝিনি" (remindOnce.ts)
+        await speakRef.current?.(savedLine(r));
+        if (activeRef.current) listen();
         return;
       }
       const parsed = extractActionFromText(res.text || '');

@@ -1,0 +1,1 @@
+-- Dec 28 2026: the reminder text says the end time only when it differs from the reminder time (applied by hand the same day; see _rose_fire_task_reminders)

@@ -16,6 +16,7 @@ import { FIELD_CRAFT } from './agentBrains/fieldCraft'; // 🔒 Dec 25 2026: wha
 import { SHOP_CRAFT } from './agentBrains/shopCraft'; // 🔒 Dec 24 2026: selling craft, one part per lane
 import { TRUTH_NOW } from './agentBrains/nowTruth'; // 🔒 Dec 19 2026: all six say only what is true now
 import { ACK_RULE } from './ackFirst';
+import { HEART_TALK } from './heartTalk';
 import { lookRule } from './roseLook'; // 🔒 Dec 25 2026: her real colours, call the tool
 import { SCREENSHOT_RULE } from './shotTool'; // 🔒 Dec 24 2026
 import { CUSTOMER_INBOX_RULE } from './customerInboxTool'; // 🔒 Dec 24 2026
@@ -69,7 +70,8 @@ export function agentCall(message: string): string | null {
 }
 
 /** the chat speaks AS the called agent (added to the system prompt while she is here) */
-export function agentPersona(): string {
+export const agentPersona = (): string => personaNow() + HEART_TALK; // 🔒 Dec 28 2026: talks like a person who cares (heartTalk.ts)
+function personaNow(): string {
   const id = talkAgent();
   if (id === 'iris') return irisAllowed() ? `${irisPersona()}\n${TRUTH_NOW}${lookRule('iris')}` : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${TRUTH_NOW}`; // Dec 15 2026: owner only
   const a = id ? AGENTS.find((x) => x.id === id) : null;

@@ -57,6 +57,7 @@ import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
 import { brainRecall, buildBrainTools, RECALL_HINT, runBrainTool } from './brain';
 // Dec 2 2026 (owner): tasks / notes / ideas from chat and live voice (saveItemTool.ts, LOCKED)
 import { buildSaveItemTool, runSaveItem } from './saveItemTool';
+import { savedForLive, savedLine as keptLine } from './remindOnce'; // 🔒 Dec 28 2026
 import { buildShopTool, runShopTool } from './shopTool';
 import { ackThenRun, isJob } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
 import { heardNow, staleJob } from './freshAsk'; // 🔒 Dec 26 2026 21:36: only what he said NOW is done
@@ -532,7 +533,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               if (call.name === 'switch_speaker') { const r = runSwitchSpeaker(call.args); const w = switchLine(call.args); if (r.ok && w) savedLine = w; continue; }
               if (call.name === 'save_item') {
                 const r = await runSaveItem(call.args);
-                savedLine = r.saved ? `ঠিক আছে, ${String(r.where || '')}-এ রাখলাম।${r.remind_at ? ` ${r.remind_at}-এ মনে করিয়ে দেব।` : ''}` : 'দুঃখিত, এটা রাখা গেল না।';
+                savedLine = keptLine(r);
                 continue;
               }
               if (call.name === 'trigger_phone_action' && !action) action = validatePhoneAction(call.args);
@@ -2067,7 +2068,8 @@ export class LocalLiveSocket {
         } else this.sendTool(call.id, call.name, { ok: false, instruction: 'That page was not opened. Answer what he really said now.' });
       } else if (call.name === 'save_item') {
         const id = call.id;
-        void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', resp));
+        const told = () => this.turnSaid.trim().length > 12; const before = told();
+        void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', savedForLive(resp, before || told()))); // 🔒 Dec 28 2026: told once (remindOnce.ts)
       } else if (call.name === 'make_bill') {
         const id = call.id;
         this.jobAnswer(id, 'make_bill', runBillTool(call.args || {}));

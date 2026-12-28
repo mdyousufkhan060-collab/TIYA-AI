@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { speakText } from '../lib/feedback';
 import { getReplyMode } from '../lib/replyMode';
+import { reminderSpeech } from '../lib/remindOnce';
 import { AGENT_VOICE } from '../lib/agentTalk';
 
 /**
@@ -78,6 +79,7 @@ export function useOwnerAlerts({ userId, voiceName, apiKey, busy }: Opts) {
         // Dec 3 2026 5:08 PM (owner): a new website order is said out loud too (PC and phone, when the app is open)
         // 🔒 Dec 14 2026 (owner OK): ARIN (orders lane) says it in HIS voice with the full picture — order no., name, what, total
         else if (/^🛒 New order/.test(title)) { say = await orderLine(title, body); voice = AGENT_VOICE.arin; }
+        else if (/^ROSE · রিমাইন্ডার/.test(title)) say = reminderSpeech(body); // 🔒 Dec 28 2026: his own words, once (remindOnce.ts)
         else if (/^ROSE ·/.test(title)) say = `${title.replace(/^ROSE ·\s*/, '')}। ${body}`;
         // Nov 30 (owner): REPLY STYLE "শুধু লেখা" → the alert stays in the bell, not said aloud
         if (!say || getReplyMode() === 'text' || !(await allowed())) return;

@@ -4,12 +4,13 @@
  * Only the signed-in user's own rows (RLS). Nothing is sent anywhere else.
  */
 import { supabase } from './supabase';
+import { alreadyKept, niceWhen } from './remindOnce'; // 🔒 Dec 28 2026: one reminder, said once
 
 export function buildSaveItemTool(): Record<string, unknown> {
   return {
     name: 'save_item',
     description:
-      'Save something for this user in their ROSE workspace when they ask: a TASK or reminder ("মনে করিয়ে দিও", "রিমাইন্ডার দাও", "কাজ যোগ করো", "remind me"), a STUDY NOTE ("নোট রাখো", "এই পড়াটা নোট করো"), or a CONTENT IDEA for a post/video ("ভিডিও আইডিয়া রাখো"). Call it once per item, then say in one short line what was saved and when it will remind.',
+      'Save something for this user in their ROSE workspace when they ask: a TASK or reminder ("মনে করিয়ে দিও", "রিমাইন্ডার দাও", "কাজ যোগ করো", "remind me"), a STUDY NOTE ("নোট রাখো", "এই পড়াটা নোট করো"), or a CONTENT IDEA for a post/video ("ভিডিও আইডিয়া রাখো"). Call it once per item, then say in one short line what was saved and when it will remind. Never call it again for something already saved in this talk, and never for a sentence that does not ask to save or remind.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -26,7 +27,7 @@ export function buildSaveItemTool(): Record<string, unknown> {
   };
 }
 
-const whenText = (d: Date) => d.toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka', dateStyle: 'medium', timeStyle: 'short' });
+const whenText = (d: Date) => niceWhen(d);
 
 export async function runSaveItem(args: any): Promise<Record<string, unknown>> {
   try {
@@ -57,6 +58,16 @@ export async function runSaveItem(args: any): Promise<Record<string, unknown>> {
     }
     if (remind && remind.getTime() < Date.now() - 60000) remind = null;
     const iso = remind ? remind.toISOString() : null;
+    // 🔒 Dec 28 2026: the same thing for the same time is kept once (his own open rows only, RLS)
+    if (remind) {
+      const { data: near } = await supabase.from('user_tasks').select('id,title,remind_at').eq('user_id', uid).eq('done', false).is('reminded_at', null)
+        .gte('remind_at', new Date(remind.getTime() - 90000).toISOString()).lte('remind_at', new Date(remind.getTime() + 90000).toISOString()).limit(20);
+      const old = alreadyKept((near as Array<{ id: string; title: string; remind_at: string | null }>) || [], title, remind);
+      if (old) {
+        if (title.length > old.title.length) await supabase.from('user_tasks').update({ title }).eq('id', old.id).eq('user_id', uid);
+        return { saved: true, already: true, where: 'WORKSPACE › TASKS & REMINDERS', remind_at: whenText(remind), instruction: 'It was already kept; do not say it a second time.' };
+      }
+    }
     const { error } = await supabase.from('user_tasks').insert({ user_id: uid, title, notes: details, due_at: iso, remind_at: iso });
     if (error) return { saved: false, error: error.message };
     return {
