@@ -98,4 +98,6 @@ Customers see a short line near the price ("↩ ৭ দিনে ফেরত"),
 এখনও কোনো দোকান যোগ হয়নি = No shop yet
 এই চারটা ঘরে যা লেখা থাকবে, কাস্টমার শুধু সেটাই দেখবে। যেটা দেখাতে চান না, কেটে SAVE চাপুন। = Customers see only what is written in these four boxes. Clear what you want to hide and press SAVE.
 শুধু লগইনের জন্য। এই লেখাটা কাস্টমার দেখে না। = Only for login. Customers do not see this.
+নিচ থেকে দোকানটা বেছে Add চাপুন। = Choose the shop below and press Add.
+আগে দোকানের নাম, Gmail বা RS কোড লিখুন। = First write the shop's name, Gmail or RS code.
 `;

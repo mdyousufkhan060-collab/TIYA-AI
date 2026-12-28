@@ -18,16 +18,19 @@ export const FashionAddShop: React.FC<{ empty: boolean; onAdded: () => Promise<v
     if (name && !window.confirm(`Add ${name} to Fashion Network?`)) return;
     setBusy(c); setErr(''); setOk(''); const { data, error } = await supabase.rpc('fashion_add_shop', { p_code: c }); setBusy('');
     const r = data as { ok?: boolean; why?: string; name?: string } | null; if (error || !r?.ok) return setErr(error?.message || r?.why || 'Try again.');
-    setQ(''); setHits(null); setOk(`${r.name || name} যোগ হয়েছে।`); await onAdded();
+    setQ(''); setHits(null); setOk(`${r.name || name} যোগ হয়েছে, সবসময় এখানে থাকবে।`); await onAdded();
   };
+  // 🔒 Dec 29 2026 00:08 (owner: "বাটন কোথায়"): the button always stands beside the box; one shop found = it adds it, more = he chooses below
+  const press = () => { const free = (hits || []).filter((h) => !h.in); if (code) return void add(q); if (hits?.length === 1 && free.length === 1) return void add(free[0].code, free[0].name); if (hits?.length === 1) return onOpen(hits[0].id); if (free.length > 1) return setErr('নিচ থেকে দোকানটা বেছে Add চাপুন।'); setErr(q.trim().length < 3 ? 'আগে দোকানের নাম, Gmail বা RS কোড লিখুন।' : 'এই নামে কোনো দোকান নেই। বানান দেখুন, বা Gmail লিখুন।'); };
   return (
     <section className="c fa" data-testid="fn-add-box">
       <div className="h"><h3>Add Shop</h3></div>
-      <label className="fas"><Search size={19} /><input value={q} onChange={(e) => { setQ(e.target.value.slice(0, 80)); setOk(''); }} placeholder="দোকানের নাম, Gmail বা RS কোড" aria-label="Find a shop" autoCapitalize="none" autoComplete="off" data-testid="fn-code" />
-        {code && !hits?.length && <button type="button" className="bt p" disabled={Boolean(busy)} onClick={() => void add(q)} data-testid="fn-add">Add</button>}</label>
+      <div className="far"><label className="fas"><Search size={19} /><input value={q} onChange={(e) => { setQ(e.target.value.slice(0, 80)); setOk(''); }} onKeyDown={(e) => { if (e.key === 'Enter') press(); }} placeholder="দোকানের নাম, Gmail বা RS কোড" aria-label="Find a shop" autoCapitalize="none" autoComplete="off" data-testid="fn-code" />
+</label>
+        <button type="button" className="bt p xl" disabled={Boolean(busy)} onClick={press} data-testid="fn-add"><Plus size={17} /> Add shop</button></div>
       {hits && hits.map((h) => <div className="it" key={h.id} data-testid="fn-hit"><Face s={h} /><div className="tx">{h.name}<span>{h.gmail}</span><span>{[h.code, h.city].filter(Boolean).join(' · ')}</span></div>
         {h.in ? <button type="button" className="bt" onClick={() => onOpen(h.id)}>Open</button> : <button type="button" className="bt p" disabled={Boolean(busy)} onClick={() => void add(h.code, h.name)}><Plus size={15} style={{ display: 'inline', verticalAlign: '-3px' }} /> Add</button>}</div>)}
-      {hits && !hits.length && !code && <p className="em">এই নামে কোনো দোকান নেই। বানান দেখুন, বা Gmail লিখুন।</p>}
+      {hits && !hits.length && !code && !err && <p className="em">এই নামে কোনো দোকান নেই। বানান দেখুন, বা Gmail লিখুন।</p>}
       {err && <p className="er" role="alert">{err}</p>}{ok && <p className="okm" role="status">{ok}</p>}
       {empty && !q && <ol className="fah"><li>উপরের ঘরে দোকানের নাম বা Gmail লিখুন, দোকানটা চলে আসবে।</li><li><b>Add</b> চাপুন। দোকানটা নিচে কার্ড হয়ে বসবে।</li><li>তার নিজের অ্যাডমিনে <b>Sell Our Products</b> বার চলে আসবে। সেখান থেকে সে আমাদের পণ্য নেবে আর কনফার্ম অর্ডার <b>Send</b> করবে।</li><li>কার্ডের <b>Dashboard</b> চাপলে তার বিক্রি ও পাওনা, <b>Open admin</b> চাপলে তার পুরো দোকান।</li></ol>}
     </section>

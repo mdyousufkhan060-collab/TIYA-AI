@@ -145,3 +145,5 @@ Updated Dec 28 2026.
 - [ ] Staff places of Team: he may run supabase/migrations/20261228_fashion_team.sql himself in Supabase (question cannot be shown, four times)
 - [ ] Trade licence box holds "Dhaka": he should put the number or clear it
 - [ ] Bar name Fashion Network: maybe "Reseller Shops", ask
+- [x] Add Shop: the button always stands beside the box (00:08); the shop's Gmail is covered until the eye is tapped
+- [ ] Vercel (free, 100 uploads a day) refused the uploads after 00:07 on Dec 29 ("Deployment rate limited"). Everything is on GitHub main; push again (empty commit) until the state is success, then look at SHOP DETAILS and Add Shop live

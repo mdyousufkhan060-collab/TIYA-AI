@@ -1,7 +1,7 @@
 /** 🔒 Dec 28 2026 23:07 (owner): every shop of FASHION NETWORK as a card: its logo and name, the Gmail it signs in with, address, website, and what it sold; a tap opens
  *  that shop's own dashboard. One card in a row on a phone, two or three on a computer. Who the shop is comes from fashion_people (only our owners may ask). Own file. */
 import React, { useEffect, useState } from 'react';
-import { Globe, Mail, MapPin, Phone, UserRound } from 'lucide-react';
+import { Eye, Globe, Mail, MapPin, Phone, UserRound } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { FShop, Face, day, tk } from './fashionParts';
 import './fashion-cards.css';
@@ -18,9 +18,11 @@ export function useOpenable(): (id: string) => boolean {
   useEffect(() => { void Promise.all([supabase.rpc('is_admin'), supabase.rpc('my_staff_stores')]).then(([a, s]) => setM({ all: a.data === true, ids: ((s.data as Array<{ store_id: string }>) || []).map((x) => x.store_id) })); }, []);
   return (id) => m.all || m.ids.includes(id);
 }
+/** 🔒 Dec 29 2026 00:08 (owner): the shop's login Gmail stays covered until he taps the eye */
+const Hid: React.FC<{ t: string }> = ({ t }) => { const [on, setOn] = useState(false); return on ? <>{t}</> : <button type="button" className="hid" aria-label="Show Gmail" onClick={(e) => { e.stopPropagation(); setOn(true); }}>{t.replace(/^(.{2})[^@]*/, '$1•••')}<Eye size={15} /></button>; };
 const Rows: React.FC<{ w?: Who; full?: boolean }> = ({ w, full }) => (!w ? null : (
   <dl className="fw">
-    <div><Mail size={16} /><dt>Gmail</dt><dd>{w.gmail || '–'}</dd></div>
+    <div><Mail size={16} /><dt>Gmail</dt><dd>{w.gmail ? <Hid t={w.gmail} /> : '–'}</dd></div>
     {full && w.owner && <div><UserRound size={16} /><dt>Owner</dt><dd>{w.owner}</dd></div>}
     <div><Phone size={16} /><dt>Phone</dt><dd>{w.phone ? <a href={`tel:${w.phone}`} onClick={(e) => e.stopPropagation()}>{w.phone}</a> : '–'}</dd></div>
     <div><MapPin size={16} /><dt>Address</dt><dd>{[w.address, w.city && !w.address.includes(w.city) ? w.city : ''].filter(Boolean).join(', ') || '–'}</dd></div>

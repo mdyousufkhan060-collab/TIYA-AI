@@ -31,3 +31,7 @@
 .fnx .fc .fcb{display:grid;gap:8px}.fnx .fc .fcb.two{grid-template-columns:1fr 1fr}.fnx .fc .fcb .bt{width:100%;margin:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 /* a long hint in any box of the admin ends with … and is never cut in the middle of a letter */
 .rose-adm input{text-overflow:ellipsis}
+/* Add shop: the button always beside the box; covered Gmail */
+.fnx .far{display:flex;gap:10px;margin:0 16px 14px}.fnx .far .fas{flex:1;min-width:0;margin:0}.fnx .far .bt{margin:0;height:52px;border-radius:12px!important;padding:0 20px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none;font-size:15px}@media(max-width:560px){.fnx .far{flex-direction:column}.fnx .far .fas{flex:none}.fnx .far .bt{justify-content:center;width:100%}}
+.fnx .hid{display:inline-flex;align-items:center;gap:7px;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer}.fnx .hid svg{color:var(--mut)}
+.fnx .k u{padding-right:44px;overflow-wrap:anywhere}
