@@ -61,6 +61,30 @@ Deno.serve(async (req) => {
     key = String((ks || [])[0]?.value || "").split(/[,\s]+/)[0];
   }
   if (!key) return json({ error: "no key" }, 500);
+  // 🔒 Dec 28 2026: {"resume":true} = says b.say[0..-2], hangs up, comes back with Google's own handle and says the last line: is everything still known?
+  // {"again":true} = she is made to say "ঠিক বুঝিনি", the app's note is sent at once: in which order do the two answers come?
+  if (b.resume || b.again) {
+    const log: Ev[] = [], t0 = Date.now(); let handle = ""; const lines: string[] = (b.say || []).slice(0, 8);
+    const one = (says: string[], h: string) => new Promise<void>((end) => {
+      const w = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`);
+      let said = "", i = 0, noted = false; const t = setTimeout(() => { log.push({ late: true }); try { w.close(); } catch { /* closed */ } end(); }, 60000);
+      const next = () => { if (i >= says.length) { clearTimeout(t); setTimeout(() => { try { w.close(); } catch { /* closed */ } end(); }, 1500); return; } log.push({ at: Date.now() - t0, he: says[i] }); w.send(JSON.stringify({ realtimeInput: { text: says[i++] } })); };
+      w.onopen = () => w.send(JSON.stringify({ setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) }] }, outputAudioTranscription: {}, sessionResumption: h ? { handle: h } : {}, contextWindowCompression: { triggerTokens: 50000, slidingWindow: { targetTokens: 30000 } } } }));
+      w.onclose = (e) => { log.push({ at: Date.now() - t0, closed: `${e.code} ${String(e.reason).slice(0, 160)}` }); clearTimeout(t); end(); };
+      w.onmessage = async (e) => {
+        const m = JSON.parse(typeof e.data === "string" ? e.data : await new Response(e.data).text()), c = m.serverContent || {};
+        if (m.setupComplete) next();
+        if (m.sessionResumptionUpdate?.resumable && m.sessionResumptionUpdate.newHandle) { if (!handle) log.push({ at: Date.now() - t0, handle: true }); handle = m.sessionResumptionUpdate.newHandle; }
+        if (c.outputTranscription?.text) { said += c.outputTranscription.text; if (b.again) log.push({ at: Date.now() - t0, her: c.outputTranscription.text }); }
+        if (b.again && (c.generationComplete || c.interrupted || c.turnComplete)) log.push({ at: Date.now() - t0, ev: [c.generationComplete && "gen_end", c.interrupted && "interrupted", c.turnComplete && "TURN_END"].filter(Boolean).join("+") });
+        if (b.again && c.generationComplete && !noted) { noted = true; log.push({ at: Date.now() - t0, note: "sent" }); w.send(JSON.stringify({ realtimeInput: { text: String(b.note || "") } })); return; }
+        if (c.turnComplete && said && !(b.again && noted && !log.some((x) => x.second))) { log.push({ at: Date.now() - t0, she: said }); said = ""; next(); }
+        else if (c.turnComplete && b.again) { log.push({ second: true }); said = ""; }
+      };
+    });
+    if (b.resume) { await one(lines.slice(0, -1), ""); log.push({ came_back_with_handle: !!handle }); await one(lines.slice(-1), handle); } else await one(lines, "");
+    return json({ log });
+  }
   const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 14).map((x: unknown) => String(x).slice(0, 700));
   const sched = String(b.scheduling || ""), nudge = String(b.nudge || ""), log: Ev[] = [], t0 = Date.now();
   const at = () => Date.now() - t0;
