@@ -3,6 +3,7 @@
 // Google, found through their sitemap. One product link = that product only. Only public pages, the same way a visitor sees them; a website whose
 // robots.txt closes everything is left alone. Own file, stock: a number only when the website tells it,
 // 0 = sold out there, null = in stock but it does not say how many. No secrets, no database: `get` is given from outside, so it can be tested.
+import { isMohasagor, mohasagorProduct } from "./finderMohasagor.ts"; // Dec 28 2026: shops made by Mohasagor IT (own file)
 export type Found = { name: string; price: number; old: number | null; stock: number | null; sku: string; short: string; desc: string; cat: string; images: string[]; label: string; options: string[]; optPrices: Record<string, number>; specs: Record<string, string>; url: string };
 export type Page = { ok: boolean; status: number; text: string; type: string; url: string };
 export type Get = (u: string, ms?: number) => Promise<Page>;
@@ -87,6 +88,8 @@ export async function findProducts(link: string, get: Get, from = 0, until = Dat
     if (w.ok && /^\s*\[/.test(w.text)) { try { const d = JSON.parse(w.text); if (d.length) return { kind: "WooCommerce", currency: d[0].prices?.currency_code || "", products: good([fromWoo(d[0], u.origin)]), more: false }; } catch { /* read the page */ } }
     const pg = await get(u.toString(), 12000), r = fromPage(pg.text, pg.url || u.toString());
     if (r.p) return { kind: "page", currency: r.currency, products: good([r.p]), more: false };
+    const mp = isMohasagor(pg.text) ? await mohasagorProduct(u.toString(), get, plain) : null;
+    if (mp) return { kind: "Mohasagor", currency: "BDT", products: good([mp]), more: false };
     if (/\/products?\/[^/]+/i.test(u.pathname)) throw new Error("empty"); // that one product could not be read: never the whole shop instead
   }
   const home = await get(u.toString(), 12000);
@@ -116,7 +119,8 @@ export async function findProducts(link: string, get: Get, from = 0, until = Dat
   }
   if (list.length) { const g = good(list); return { kind: "WooCommerce", currency: money, products: g.slice(0, MAX), more: g.length > MAX || list.length >= MAX }; }
   // ---- any other shop: product pages from the sitemap and the first page ----
-  const same = (x: string) => { try { return new URL(x).origin === origin; } catch { return false; } }, looks = /\/(products?|item|p|shop|details?)\/[^/?#]+/i, links: string[] = [];
+  const host = (x: string) => new URL(x).hostname.replace(/^www\./i, ""); // Dec 28: www.shop.com and shop.com are the same shop
+  const same = (x: string) => { try { return host(x) === host(origin); } catch { return false; } }, looks = /\/(products?|item|p|shop|details?)\/[^/?#]+/i, links: string[] = [];
   const maps = uniq([...[...rob.text.matchAll(/^sitemap:\s*(\S+)/gim)].map((m) => m[1]), origin + "/sitemap.xml"], 3).filter(same), done = new Set<string>();
   while (maps.length && done.size < 8 && links.length < 400 && left() > 40_000) {
     const m = maps.shift() as string; if (done.has(m)) continue; done.add(m);
@@ -126,7 +130,8 @@ export async function findProducts(link: string, get: Get, from = 0, until = Dat
   }
   for (const m of home.text.matchAll(/<a[^>]+href=["']([^"'#]+)["']/gi)) { const x = abs(m[1], origin); if (x && same(x) && looks.test(new URL(x).pathname)) links.push(x.split("#")[0]); }
   const todo = uniq(links, 400), pick = todo.slice(from, from + MAX_PAGES), got: (Found | null)[] = []; let i = 0;
-  await Promise.all(Array.from({ length: 6 }, async () => { while (i < pick.length && left() > 6000) { const l = pick[i++], r = await get(l, 9000); if (!r.ok) continue; const x = fromPage(r.text, l); if (x.currency) money ||= x.currency; got.push(x.p); } }));
+  const ms = isMohasagor(home.text); if (ms) money ||= "BDT"; // their pages hold no product data: read their own product data instead
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < pick.length && left() > 6000) { const l = pick[i++]; if (ms) { got.push(await mohasagorProduct(l, get, plain)); continue; } const r = await get(l, 9000); if (!r.ok) continue; const x = fromPage(r.text, l); if (x.currency) money ||= x.currency; got.push(x.p); } }));
   const g = good(got); if (!g.length && !from) { const x = fromPage(home.text, home.url || u.toString()); if (x.p) { money ||= x.currency; g.push(...good([x.p])); } }
   return { kind: "pages", currency: money, products: g, more: todo.length > from + pick.length, next: todo.length > from + pick.length ? from + pick.length : undefined };
 }
