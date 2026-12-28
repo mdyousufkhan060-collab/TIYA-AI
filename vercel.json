@@ -198,6 +198,9 @@
     },
     { "source": "/call", "destination": "/call/index.html" },
     { "source": "/call/", "destination": "/call/index.html" },
+    { "source": "/fashion", "destination": "/fashion/index.html" },
+    { "source": "/fashion/", "destination": "/fashion/index.html" },
+    { "source": "/shop/my-rose-fashion", "destination": "/fashion/index.html" },
     {
       "source": "/mall",
       "destination": "/mall/index.html"

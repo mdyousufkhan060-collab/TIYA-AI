@@ -8,7 +8,7 @@ import { supabase } from './supabase';
 const WHO = /(যারা|কারা|কে কে|যাদের|which|who).{0,60}(নিয়েছে|নিয়েছেন|নিয়েছে|নিয়েছেন|চালাচ্ছে|চালায়|ব্যবহার|took|use|using|have)/i;
 const SHOP = /ওয়েবসাইট|ওয়েবসাইট|দোকান|শপ|website|shop|store|ক্লায়েন্ট|ক্লায়েন্ট|client|customer/i;
 const CLIENTS = /(তোমাদের|আপনাদের|rose(এর)?) (ক্লায়েন্ট|ক্লায়েন্ট|কাস্টমার|client|customer)/i;
-const OWN = ['my-rose-bd'];
+const OWN = ['my-rose-bd', 'my-rose-fashion'];
 
 export const isClientShopsAsk = (m: string) => (WHO.test(m) && SHOP.test(m)) || CLIENTS.test(m);
 

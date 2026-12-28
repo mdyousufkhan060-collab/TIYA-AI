@@ -1,0 +1,14 @@
+# MY ROSE FASHION, first version (Dec 28 2026, owner 16:48 + 16:53)
+He asked: our own shop, dashboard stays as it is, thousands of products, retail + wholesale, name can change later, first page like the big sites.
+
+## What it is
+- A normal shop row (`stores.slug = my-rose-fashion`, template fashionhub, max 100,000 products) so orders, stock, courier, accounts, IMPORT and the shop admin work as they are.
+- Owner row = his SECOND admin account, his first account is staff `full`. Do not move it to the first account: that account owns the MY ROSE BD Facebook business, and fb-webhook takes "the owner's shop" for MIRA, so MIRA on our page would start selling clothes.
+- Shop front (own look): `public/fashion/` index.html, shop.css, theme.js, places.js, data.js (reads, cart, prices), shop.js (pages), order.js (checkout through store-shield + place_store_order_v5, my orders). Addresses /fashion and /shop/my-rose-fashion (vercel.json). noindex while the products are samples.
+- Wholesale: product `specs._wp` (price) and `specs._wm` (from how many). `WholesaleBox.tsx` in the product form, only for this shop. DB trigger `a_wholesale_price` on store_orders works the price out again; every other shop's orders are untouched. Tested: 6 pieces 3,120, 5 pieces 3,495.
+- Thousands of products: `src/lib/allProducts.ts` reads 1,000 at a time in the shop admin, 100 rows drawn, SHOW MORE. The shop front asks 24 at a time. Index `store_products_newest`.
+- 36 sample products (specs._sample = 1, photos from the free photo site already used in the demos, no people). A line on the home page says so and disappears with them.
+- No invented sold numbers, stars or vouchers.
+
+## Undo
+Remove the three vercel.json lines and public/fashion; `published = false` on the shop.

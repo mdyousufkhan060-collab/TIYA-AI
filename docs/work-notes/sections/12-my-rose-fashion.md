@@ -23,3 +23,15 @@ Updated Dec 28 2026.
 - MY PROFIT: he writes one amount (200) → it is added to EVERY product by itself (300 → 500, 500 → 700); when our price changes his price follows. He runs the ads and everything else himself.
 - Mockups sent 16:5x: Fashion-1-Customer, Fashion-2-Shop-Owner, Fashion-3-Our-Dashboard (script /home/claude/fashmock/m.py; garments drawn by code). Waits for his OK.
 - [ ] Still open: whose stock, who packs and sends, who gets the COD money, who pays a return
+
+## Built Dec 28 2026 (first version, note 2026-12-28-my-rose-fashion-first-version.md)
+- [x] Shop front /fashion: moving banners, category row, offers, wholesale room, sizes, endless list, product, cart, checkout, my orders; phone, PC, light, dark (looked at locally with stand-in pictures)
+- [x] Retail + wholesale price, checked by the database
+- [x] Up to 100,000 products; admin list reads page by page
+- [ ] Look at the live page with the real photos on a phone and a PC
+- [ ] One real test order by him, then see it in the dashboard
+- [ ] Real products in, the 36 samples out (his word), then take noindex out and tell Google
+- [ ] Picture storage: count the cost before thousands of photos go up
+- [ ] Over 1,000 products: ADD ORDER, landing pages, coupons and the dashboard's product counts still read only the first 1,000
+- [ ] SELL OUR PRODUCTS button + MY PROFIT, network dashboard (all shops in one place)
+- [ ] Final name, logo, own domain

@@ -1,5 +1,7 @@
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
 import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
+import { allProducts, ROWS } from '../../lib/allProducts'; // Dec 28 2026
+import { WholesaleBox, sellsWholesale } from './WholesaleBox'; // Dec 28 2026: MY ROSE FASHION
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
 import { finishAddress } from '../../lib/shopAddress';
 import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
@@ -3369,14 +3371,15 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const [q, setQ] = useState('');
   const [fCat, setFCat] = useState('');
   const [fSt, setFSt] = useState('');
+  const [rows, setRows] = useState(ROWS); // Dec 28 2026: thousands of products (allProducts.ts)
   const [pubLive, setPubLive] = useState(store.published);
   const kind = kindOf(store.template);
   const load = useCallback(async () => {
     const [p, c] = await Promise.all([
-      supabase.from('store_products').select('*').eq('store_id', store.id).order('sort'),
+      allProducts<Prod>(store.id),
       supabase.from('store_categories').select('*').eq('store_id', store.id).order('sort'),
     ]);
-    setProds((p.data as Prod[]) || []);
+    setProds(p.data);
     setCats((c.data as Cat[]) || []);
   }, [store.id]);
   useEffect(() => {
@@ -3539,7 +3542,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
         icon={<IconPick value={edit.emoji || ''} onPick={(v) => set('emoji', v)} />}
         category={<CategoryWrite cats={cats} labels={catTree(cats).map(({ c, label }) => ({ id: c.id, icon: c.icon, label }))} value={edit.category_id} fresh={newCat} inputCls={input} onFresh={setNewCat}
               onPick={(id, icon) => setEdit((x) => ({ ...(x || {}), category_id: id, ...(icon ? { emoji: icon } : {}) }))} />}
-        priceCheck={<NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} />}
+        priceCheck={<>{sellsWholesale(store) && <WholesaleBox edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} />}<NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} /></>}
         extraPrice={<OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => set('option_prices', v)} />}
         sizeKg={<SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => set('size_kg', v)} />}
         returns={<ProductReturnPick value={edit.return_days} note={edit.return_note} capCls={cap} inputCls={input}
@@ -3627,7 +3630,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
             <span /><span>PRODUCT</span><span>STOCK</span><span>PRICE</span><span>ON</span><span />
           </div>
         )}
-        {shown.map((p) => {
+        {shown.slice(0, rows).map((p) => {
           const [lbl, cls] = STOCK_CHIP[stockOf(p)];
           const pic = imgUrl(p.images?.[0], 120);
           return (
@@ -3662,6 +3665,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           );
         })}
       </div>
+      {shown.length > rows && <button type="button" onClick={() => setRows((n) => n + ROWS * 3)} className="h-10 w-full border border-slate-400 bg-slate-500/10 text-[12px] font-extrabold text-slate-100" data-testid="more-rows">SHOW MORE ({shown.length - rows})</button>}
       <p className="px-1 text-[11.5px] font-semibold text-slate-500" data-testid="product-quota">Products {prods.length} / {limit > 10000 ? 'unlimited' : limit}{limit <= 10000 ? ` · ${Math.max(limit - prods.length, 0)} left` : ''}{shown.length !== prods.length ? ` · showing ${shown.length}` : ''}</p>
       {prods.length > 0 && (
         <div className={box + ' space-y-1'}>
@@ -3691,10 +3695,10 @@ const OffersTab: React.FC<{ store: Store; limit: number; onSaved: () => void }> 
   const [newCat, setNewCat] = useState(''); // CategoryWrite.tsx
   const load = useCallback(async () => {
     const [p, c] = await Promise.all([
-      supabase.from('store_products').select('*').eq('store_id', store.id).order('sort'),
+      allProducts<Prod>(store.id),
       supabase.from('store_categories').select('*').eq('store_id', store.id).order('sort'),
     ]);
-    setProds((p.data as Prod[]) || []);
+    setProds(p.data);
     setCats((c.data as Cat[]) || []);
   }, [store.id]);
   useEffect(() => { void load(); }, [load]);
