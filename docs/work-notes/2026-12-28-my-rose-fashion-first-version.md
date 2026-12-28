@@ -12,3 +12,8 @@ He asked: our own shop, dashboard stays as it is, thousands of products, retail 
 
 ## Undo
 Remove the three vercel.json lines and public/fashion; `published = false` on the shop.
+
+## 17:06, first screen like the big sites (his two screenshots: header and the "sample" line crossed out)
+- Phone home: no header, the search bar lies on the banner; ☰, light/dark and the name stay on the other pages. PC keeps its header.
+- Five banners with products on podiums and confetti, category icons and the three rooms: all pictures drawn by our own code (docs/work-notes/fashion-art/cloth.py = clothes, scene.py = banners) → public/fashion/art/*.webp. No outside picture, no AI cost. Canva credits were finished.
+- The discount number in the banner is the biggest real one among the offers.
