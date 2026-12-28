@@ -36,11 +36,9 @@
   var small = function (p, wh) { known[p.id] = p; var o = off(p), w = D.whole(p); return '<a href="#/p/' + p.id + '"><span class="im">' + img((p.images || [])[0], 360) + '</span>' + (!wh && o ? '<span class="off">-' + bn(o) + '%</span>' : '') + '<span class="tx"><small>' + esc(p.name) + '</small>' + (wh && w ? '<b>' + tk(w.price) + '</b><small>' + bn(w.from) + ' পিস থেকে</small>' : '<b>' + tk(p.price) + '</b>' + (o ? '<s>' + tk(p.old_price) + '</s>' : '')) + '</span></a>'; };
   var sizes = function () { return '<div class="size"><div class="w"><b>আপনার সাইজ</b>' + ['S', 'M', 'L', 'XL', 'XXL'].map(function (z) { return '<button data-size="' + z + '"' + (z === size ? ' class="on" aria-pressed="true"' : '') + '>' + z + '</button>'; }).join('') + '<small>' + (size ? 'শুধু এই সাইজের পণ্য দেখাচ্ছে' : 'একবার বাছুন, শুধু আপনার সাইজ দেখবেন') + '</small></div></div>'; };
 
-  // on a phone the cards stand like bricks, each as tall as it is
-  var phone = matchMedia('(max-width:760px)');
+  // the cards stand like bricks, each as tall as it is, on every screen
   function bricks(anew) {
     [].forEach.call(document.querySelectorAll('.g'), function (x) {
-      if (!phone.matches) { if (x.classList.contains('brk')) { x.classList.remove('brk'); [].forEach.call(x.children, function (c) { c.style.gridRowEnd = ''; }); } return; }
       var l = [].filter.call(x.children, function (c) { return c.firstChild && (anew === true || !c.style.gridRowEnd); }); x.classList.add('brk'); if (!l.length) return;
       if (anew === true) l.forEach(function (c) { c.style.gridRowEnd = ''; }); var h = l.map(function (c) { return c.firstChild.offsetHeight + c.lastChild.offsetHeight; }); l.forEach(function (c, i) { c.style.gridRowEnd = 'span ' + Math.ceil(h[i] + 12); });
     });
@@ -111,8 +109,9 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
   function catsPage(id) {
     var top = cats.filter(function (c) { return !c.parent_id; }), on = top.filter(function (c) { return c.id === id; })[0] || top[0]; if (!on) { $('app').innerHTML = '<div class="w pg"><div class="none">এখানে এখনো কোনো পণ্য নেই।</div></div>'; return; }
     var kids = cats.filter(function (c) { return c.parent_id === on.id; }).sort(function (a, b) { return (b.n ? 1 : 0) - (a.n ? 1 : 0) || a.sort - b.sort; });
-    $('app').innerHTML = '<div class="w ct2"><nav class="cl" aria-label="সব ক্যাটাগরি">' + top.map(function (c) { return '<button data-cat="' + c.id + '"' + (c === on ? ' class="on" aria-current="true"' : '') + '>' + (window.MRF_CI(c.nameB + ' ' + c.nameE) || ico('tag')) + '<span>' + esc(c.name) + '</span></button>'; }).join('') + '</nav><div class="cs"><a class="ca" href="#/c/' + on.id + '"><b>' + esc(on.name) + '</b><span>সব দেখুন ›</span></a><div class="cg">' + kids.map(function (c) { return '<a href="#/c/' + c.id + '"><span' + (c.pic ? '' : ' class="nop"') + '>' + cpic(c, 200) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div></div></div>';
+    $('app').innerHTML = '<div class="w ct2"><nav class="cl" aria-label="সব ক্যাটাগরি">' + top.map(function (c) { return '<button data-cat="' + c.id + '"' + (c === on ? ' class="on" aria-current="true"' : '') + '>' + (window.MRF_CI(c.nameB + ' ' + c.nameE) || ico('tag')) + '<span>' + esc(c.name) + '</span></button>'; }).join('') + '</nav><div class="cs"><a class="ca" href="#/c/' + on.id + '"><b>' + esc(on.name) + '</b><span>সব দেখুন ›</span></a><div class="cg">' + kids.map(function (c) { return '<a href="#/c/' + c.id + '"><span' + (c.pic ? '' : ' class="nop"') + '>' + cpic(c, 200) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div><div id="ls"></div></div></div>';
     var b = document.querySelector('.cl .on'); if (b) b.parentNode.scrollTop = Math.max(0, b.offsetTop - 120);
+    if (on.all || on.n || kids.some(function (c) { return c.n; })) return listInto($('ls'), { cat: on.id }); // no empty room under the pictures
   }
 
   // ---- cart: the price and stock are asked again every time it opens
@@ -157,7 +156,7 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
   setInterval(function () { hintN = (hintN + 1) % HINT.length; if (!document.hidden) [].forEach.call(document.querySelectorAll('.se input'), function (i) { i.placeholder = hint(); }); }, 4200);
   document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true); // a missing picture leaves a quiet square
 
-  window.MRF_UI = { $: $, esc: esc, bn: bn, tk: tk, num: num, toast: toast, lines: lines, sums: sums, frame: frame, card: card, small: small, img: img, pic: pic, ico: ico, off: off, catName: catName, size: function () { return size; }, listInto: listInto, bricks: bricks, S: function () { return S; }, catPic: function (re) { var c = cats.filter(function (x) { return re.test(x.nameB) && x.pic; })[0]; return c ? c.pic : ''; }, dark: function () { return document.documentElement.className === 'dark'; }, seen1: function (p) { known[p.id] = p; }, known: function (id) { return known[id]; }, fresh: function () { kept = {}; }, name: shop, shop: function () { return S; } };
+  window.MRF_UI = { $: $, esc: esc, bn: bn, tk: tk, num: num, toast: toast, lines: lines, sums: sums, frame: frame, card: card, small: small, img: img, pic: pic, ico: ico, off: off, catName: catName, catUp: function (id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c && c.parent_id; }, catBn: function (id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? c.nameB + ' ' + c.nameE : ''; }, size: function () { return size; }, listInto: listInto, bricks: bricks, S: function () { return S; }, catPic: function (re) { var c = cats.filter(function (x) { return re.test(x.nameB) && x.pic; })[0]; return c ? c.pic : ''; }, dark: function () { return document.documentElement.className === 'dark'; }, seen1: function (p) { known[p.id] = p; }, known: function (id) { return known[id]; }, fresh: function () { kept = {}; }, name: shop, shop: function () { return S; } };
   // the shop is not open for everybody yet: only we come in, with our own Gmail (the database decides who)
   function shut() {
     var u = window.MRF_AUTH.user(); document.body.className = 'shut'; $('hd').innerHTML = ''; $('bn').innerHTML = '';

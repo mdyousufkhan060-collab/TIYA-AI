@@ -66,3 +66,10 @@ Updated Dec 28 2026.
 - [ ] Look at both pages on his own laptop after he signs in there (his Chrome was not signed in)
 - [x] 19:42: open for everybody (row in store_hidden taken out by his word); all 35 products still say they are samples; Google still kept out (noindex) until real products are in. Close again: FASHION NETWORK, switch at the top
 - [x] Chrome no longer translates the shop by itself (own বাংলা / English in Settings)
+
+## Dec 28 2026 19:45 to 19:48
+- [x] Laptop = the phone's shop, 100 %: search on the banner, no ☰, no name (the name stands in the account), no side lists, strip, two rows of categories, product page with Chat · Cart · Add · Buy at the foot. How: every `@media(max-width:760px)` in shop.css became `@media all`; the last block (min-width:761px) only gives more room. A change for phones is now a change for laptops too.
+- [x] Reviews in the order of the other shops: mark, bars 5 to 1, write one (stars, words, 2 photos), the list, "সব মতামত দেখুন"; the shop approves them in the admin › Products › REVIEWS
+- [x] Size chart by itself (public/fashion/sizes.js): S M L, 30 32 (waist), 39 40 (foot), 52 54 (borka), 2-3Y (kids); a chart written by hand wins; the page says "usual measures"
+- [x] Categories page: products of the category under the pictures, no empty room; "same kind" takes from the main category when there are few
+- [x] Short link of the admin: myrosebd.com/fashion-admin

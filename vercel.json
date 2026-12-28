@@ -273,6 +273,7 @@
     }
   ],
   "redirects": [
+    { "source": "/fashion-admin", "destination": "/app?open=store&store=4bf7d9c5-1c4f-405c-9e47-2c9a6e40f385", "permanent": false },
     {
       "source": "/android",
       "destination": "/apk/rose-65.apk",
