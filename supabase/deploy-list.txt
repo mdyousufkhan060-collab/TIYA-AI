@@ -111,7 +111,7 @@
 # 2026-12-28 09:10 test copy: no video under a word about illness
 # 2026-12-28 09:15 live: first video + warmth (fb-webhook)
 # 2026-12-28 new welcome mail: test only (NEW_LOOK=false)
-shop-welcome-run --no-verify-jwt
+# shop-welcome-run --no-verify-jwt
 # 2026-12-28 09:55 test copy: remembers.ts (his problem first, free days once, number when a call is promised)
 # 2026-12-28 10:25 test copy: brainPick.ts (the good free model is kept for the hard questions)
 # 2026-12-28 10:45 live: remembers.ts + brainPick.ts (fb-webhook)
@@ -120,3 +120,5 @@ shop-welcome-run --no-verify-jwt
 # 2026-12-28 10:40 step-by-step help mail for new shop owners (timer not set until his OK)
 # shop-steps-mail --no-verify-jwt
 # 2026-12-28 10:40 new welcome mail ON
+# 2026-12-28 10:58 test copy: which tool does ROSE pick (draw_board)
+mira-test --no-verify-jwt

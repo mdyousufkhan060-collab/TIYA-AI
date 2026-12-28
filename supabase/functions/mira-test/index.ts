@@ -54,6 +54,19 @@ Deno.serve(async (req) => {
     }
     return json({ error: "busy", tried });
   }
+  // 🔒 Dec 28 2026: {"tools":[…],"system":"…","asks":["…"]} = which of ROSE's tools does the AI pick for these words? Own free key, nothing is run or sent.
+  if (Array.isArray(body.tools) && Array.isArray(body.asks)) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", OUR).maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    const key = String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/)[0].trim(), out: unknown[] = [];
+    if (!key) return json({ error: "no own key" });
+    for (const q of body.asks.map(String).slice(0, 12)) {
+      const x = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: String(body.system || "").slice(0, 6000) }] }, contents: [{ role: "user", parts: [{ text: q.slice(0, 600) }] }], tools: [{ functionDeclarations: body.tools.slice(0, 20) }], generationConfig: { maxOutputTokens: 1200 } }), signal: AbortSignal.timeout(20000) }).catch(() => null);
+      const d = x ? await x.json().catch(() => null) : null;
+      out.push({ q, status: x?.status || 0, got: (d?.candidates?.[0]?.content?.parts || []).filter((z: any) => !z?.thought).map((z: any) => z?.functionCall ? { [z.functionCall.name]: z.functionCall.args } : z?.text) });
+    }
+    return json({ tools_test: out });
+  }
   // 🔒 Dec 27 2026 20:35: {"photo":"<message id of our own Page>"} = what do MIRA's eyes say about this customer photo? Own free key, sends nothing.
   if (body.photo) {
     const { data: pg } = await db.from("fb_pages").select("token,user_id").eq("page_id", "1576685345519418").maybeSingle();

@@ -170,6 +170,7 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
+import { RoseBoard } from './components/board/RoseBoard';
 import { LookStage } from './components/look/LookStage'; // 🔒 Dec 25 2026 (owner OK): entry scenes; old look = AgentStage
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
 import { usePanelLight } from './hooks/usePanelLight';
@@ -3347,6 +3348,7 @@ export default function App() {
         />
       )}
       {/* 🔒 Dec 10 2026 16:35 (owner): a called agent (or ROSE) fills the whole screen, PC and phone alike (AgentStage.tsx) */}
+      <RoseBoard still={Boolean(settings.reduceMotion)} />{/* 🔒 Dec 28 2026 (owner OK 10:46): ROSE draws while she talks (roseBoard.ts) */}
       <ShopShowcase />{/* 🔒 Dec 10 2026: our shops one by one (shopShow.ts) */}
       {session?.user?.id && <LookStage messages={messages} still={Boolean(settings.reduceMotion)} userId={session.user.id} level={orbLevel} onAsk={(t) => void handleSendChat(t)} userName={settings.yourName} />}
       {/* 🔒 Dec 2 2026 (owner OK): ROSE Windows app asks ALLOW PC CONTROL? once (DesktopAllow.tsx) */}
