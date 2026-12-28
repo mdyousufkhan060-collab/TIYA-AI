@@ -113,3 +113,7 @@ Updated Dec 28 2026.
 ## Dec 28 2026 23:04
 - [x] Product page: short description under the name, long one with "আরো পড়ুন", and "ডেলিভারি, ফেরত ও শর্ত" (public/fashion/terms.js); the same in every shop (pdp2.js part 6). Only what the shop has set is promised (charges, return days, ways to pay, warranty)
 - [ ] His answer: return days of MY ROSE FASHION (admin has none, so the page says only: wrong or damaged → tell us)
+
+## Dec 28 2026 23:07
+- [x] FASHION NETWORK › Shops: a card for every shop (logo, name, Gmail, phone, address, website, today, to send, sales, to pay) and "Open dashboard"; its own dashboard has the same block with owner's name and last login (FashionShopCards.tsx, fashion-cards.css, database function fashion_people, only our owners). Numbers renew every 30 s
+- [x] fashion_people tested as the main Gmail with a rolled-back shop; anon refused; walls and shop checks ok

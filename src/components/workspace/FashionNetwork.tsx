@@ -12,6 +12,7 @@ import { Box, FFull, FMonth, FOrder, FPay, FShop, Face, Pays, Ring4, Sales, tk }
 import { FashionYear } from './FashionYear';
 import { FashionRetail, Retail } from './FashionRetail';
 import { FashionOwners } from './FashionOwners';
+import { FashionShopCards, ShopWho } from './FashionShopCards';
 
 type Net = { shops: FShop[]; days: Array<{ d: string; sales: number }>; recent: FOrder[]; open: boolean; main: boolean; months: FMonth[]; retail: Retail };
 const TABS = [['shops', 'Shops'], ['retail', 'Retail'], ['owners', 'Owners']] as const;
@@ -21,7 +22,8 @@ const dn = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00
 export const FashionNetwork: React.FC = () => {
   const [n, setN] = useState<Net | null>(null), [err, setErr] = useState(''), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [one, setOne] = useState(''), [tab, setTab] = useState<(typeof TABS)[number][0]>('shops');
   const load = useCallback(async () => { const { data, error } = await supabase.rpc('fashion_network'); if (error) setErr(error.message); else { setErr(''); setN(data as Net); } }, []);
-  useEffect(() => { void load(); }, [load]);
+  // the numbers renew by themselves while the page is open (owner, Dec 28 23:07)
+  useEffect(() => { void load(); const t = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 30000); return () => window.clearInterval(t); }, [load]);
   if (one) return <OneShop id={one} onBack={() => { setOne(''); void load(); }} />;
   if (!n) return <div className="mx fnx"><section className="c"><p className="em">{err || 'Loading…'}</p></section></div>;
   const sum = (k: keyof FShop) => n.shops.reduce((a, s) => a + (Number(s[k]) || 0), 0), pay = n.shops.reduce((a, s) => a + Math.max(0, Number(s.balance)), 0);
@@ -50,10 +52,10 @@ export const FashionNetwork: React.FC = () => {
       <section className="c"><div className="h"><h3>Shops</h3><div className="rt"><input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 12))} placeholder="Shop code RS-…" aria-label="Shop code" style={{ width: 158 }} data-testid="fn-code" /><button type="button" className="bt p xl" disabled={busy || code.trim().length < 6} onClick={() => void add()} data-testid="fn-add"><Plus size={15} style={{ display: 'inline', verticalAlign: '-3px' }} /> Add shop</button></div></div>
         {err && <p className="er" role="alert" style={{ paddingTop: 10 }}>{err}</p>}
         {!n.shops.length && <p className="em">এখনও কোনো দোকান যুক্ত হয়নি। দোকানের RS কোড লিখে Add shop চাপুন।</p>}
+        {n.shops.length > 0 && <FashionShopCards shops={n.shops} onOpen={setOne} />}
         {n.shops.length > 0 && <div className="onlypc tw" style={{ marginTop: 8 }}><table><thead><tr><th>Shop</th><th>Took</th><th>Orders</th><th>We sent</th><th>To send</th><th>Pieces</th><th>Sales</th><th>Our money</th><th>Delivered</th><th>Returned</th><th>Profit paid</th><th>To pay</th></tr></thead><tbody>
           {n.shops.map((s) => <tr key={s.id} {...row(s)} data-testid="fn-shop"><td><div className="cu"><Face s={s} /><div className="tx">{s.name}<span>{s.city} · +{tk(s.profit)} a product{s.active ? '' : ' · paused'}</span></div></div></td><td>{s.products}</td><td>{s.all}</td><td>{s.sent}</td><td className={s.waiting ? 'vt' : ''}>{s.waiting}</td><td>{s.pcs}</td><td className="n">{tk(s.sales)}</td><td className="n">{tk(s.ours)}</td><td>{s.delivered}</td><td className={s.returned ? 'rd' : ''}>{s.returned}</td><td className="n">{tk(s.paid)}</td><td><b className={`n ${s.balance < 0 ? 'rd' : 'vt'}`}>{tk(s.balance)}</b></td></tr>)}
         </tbody></table></div>}
-        <div className="onlyph" style={{ marginTop: 6 }}>{n.shops.map((s) => <div className="it go" key={s.id} {...row(s)}><Face s={s} /><div className="tx">{s.name}<span>{s.all} orders · {s.sent} sent · {s.waiting} to send · {tk(s.sales)}{s.active ? '' : ' · paused'}</span></div><div className={`e n ${s.balance < 0 ? 'rd' : 'vt'}`}>{tk(Math.abs(s.balance))}<span>{s.balance < 0 ? 'he owes us' : 'to pay'}</span></div></div>)}</div>
       </section>
       <div className="r r1">
         <section className="c"><div className="h"><h3>Revenue</h3><div className="lg" style={{ marginLeft: 'auto' }}><span style={{ ['--c' as string]: 'var(--v)' } as React.CSSProperties}><i />Sales</span><span style={{ ['--c' as string]: 'var(--mut)' } as React.CSSProperties}><i className="ln" />Week before</span></div></div><div className="big"><b className="n">{tk(week)}</b><small style={{ color: 'var(--mut)' }}>7 days</small></div>
@@ -85,6 +87,7 @@ const OneShop: React.FC<{ id: string; onBack: () => void }> = ({ id, onBack }) =
   return (
     <div className="mx fnx" data-testid="fashion-one">{back}
       <div className="hd"><Face s={s} /><div><h2>{s.name}</h2><p>{[s.city, s.code, s.phone].filter(Boolean).join(' · ')}</p></div><div className="rt"><a className="ex" href={`/app?open=store&store=${s.id}`} target="_blank" rel="noreferrer"><Store size={16} />Open admin</a><button type="button" className="bt xl" onClick={() => void pause()}>{s.active ? 'Pause' : 'Start'}</button></div></div>
+      <ShopWho id={s.id} />
       <div className="k4 six">
         <Box ic={ShoppingCart} c="--v" l="Ordered" n={s.all} s={`${s.pcs} pieces`} solid /><Box ic={Send} c="--p" l="We Sent" n={s.sent} s="given to courier" /><Box ic={Clock} c="--o" l="To Send" n={s.waiting} s="still with us" />
         <Box ic={Truck} c="--v" l="On the Way" n={s.road} s="with the courier" /><Box ic={PackageCheck} c="--g" l="Delivered" n={s.delivered} s={`${s.delivered_pcs} pieces`} /><Box ic={Undo2} c="--p" l="Returned" n={s.returned} s="no profit" />
