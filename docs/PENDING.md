@@ -364,4 +364,4 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 90. DONE (OK 10:46): ROSE DRAWS ON THE SCREEN (roseBoard.ts, components/board). No new bar. To test on his phone: "এঁকে দেখাও".
 91. DONE 11:20: she answered old words (adminHeart.ts), accounts and new websites are drawn (roseBoard.ts), sleeping mic at the start (micGuard.ts). Check his voice log in the evening: no old answers, drawings came.
 92. DONE 11:30: "এটা কেটে দাও" closes the open chart / bill / news / shops, not the talk; she knows the lines on the screen (onScreen.ts).
-93. IDEAS from the Mac assistant video he sent 11:11 (waiting for his yes): (a) 2-4 jobs in one sentence on the PC, each ticked off; (b) "সব অ্যাপ বন্ধ করো" closes everything open after one yes; (c) "আজ কয়টা কাজ বাকি, কয়টা শেষ" with overdue ones and moving them to tomorrow by voice.
+93. DONE (yes 11:23): several PC jobs in one sentence, close all apps, my tasks. To do: try all three on his laptop when it is on; Windows 1.8.9: pywinauto ("apps") does not start in the Python helper, add list_windows / close_window in Rust.

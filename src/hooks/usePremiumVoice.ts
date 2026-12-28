@@ -43,6 +43,7 @@ import { buildBillTool, runBillTool } from '../lib/billTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
+import { buildMyTasksTool, runMyTasks } from '../lib/myTasks'; // 🔒 Dec 28 2026
 import { buildBoardTool, chartToo, drawIfMissed, runBoard, wantsBoard } from '../lib/roseBoard'; // 🔒 Dec 28 2026
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { runPcJob } from '../lib/phonePc'; // 🔒 Dec 27 2026
@@ -530,7 +531,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: [...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: [...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -571,6 +572,13 @@ export function usePremiumVoice(opts: Options) {
         const r = runShowShops(shCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`show_shops result: ${JSON.stringify(r)}`, true);
+        return;
+      }
+      const mtCall = !note ? (res.calls || []).find((c) => c.name === 'my_tasks') : undefined;
+      if (mtCall) {
+        const r = await runMyTasks(mtCall.args as Record<string, unknown>);
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`my_tasks result: ${JSON.stringify(r)}`, true);
         return;
       }
       const bdCall = !note && (res.calls || []).length === 1 ? (res.calls || []).find((c) => c.name === 'draw_board') : undefined;

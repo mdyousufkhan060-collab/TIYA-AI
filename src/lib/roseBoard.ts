@@ -150,14 +150,13 @@ async function realBoard(source: string, shopName: string, days = 1): Promise<Pa
   if (source === 'new_websites') return newWebsites(days);
   if (source === 'today_business') return todayBusiness(shopName);
   if (source === 'my_tasks_today') {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u?.user?.id) return 'He is not signed in.';
-    const a = dayStart();
-    const { data, error } = await supabase.from('user_tasks').select('title,done,due_at').eq('user_id', u.user.id).gte('due_at', new Date(a).toISOString()).lt('due_at', new Date(a + DAY).toISOString()).order('due_at').limit(10);
-    if (error) return 'His tasks could not be read just now.';
-    const rows = (data as Array<{ title: string; done: boolean; due_at: string }>) || [];
+    const { heaps, loadTasks } = await import('./myTasks');
+    const all = await loadTasks();
+    if (!all) return 'His tasks could not be read just now.';
+    const h = heaps(all), at = (t: { due_at: string | null; remind_at: string | null }) => { const d = new Date((t.due_at || t.remind_at)!); return +d < dayStart() ? `${d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'long' })}, ${clockBn(d)}` : clockBn(d); };
+    const rows = [...h.late.map((t) => ({ name: clean(t.title, 60), small: at(t), right: 'সময় পার' })), ...h.today.map((t) => ({ name: clean(t.title, 60), small: at(t), right: 'বাকি' })), ...h.done.map((t) => ({ name: clean(t.title, 60), small: at(t), right: 'শেষ', done: true }))];
     if (!rows.length) return 'He has no task written for today. Say so and ask what to write; nothing is drawn.';
-    return { kind: 'list', title: 'আজকের কাজ', items: rows.map((r) => ({ name: clean(r.title, 60), small: clockBn(new Date(r.due_at)), done: r.done })) };
+    return { kind: 'list', title: 'আজকের কাজ', items: rows.slice(0, 12), note: `বাকি ${bnNo(h.late.length + h.today.length)}টা · শেষ ${bnNo(h.done.length)}টা` };
   }
   const s = await myShop(shopName);
   const every = !s && !shopName && (await isAdmin()); // the admin owns no shop: all shops together
@@ -233,6 +232,7 @@ const TOOK = R(/(ওয়েব ?সাইট|সাইট|দোকান|webs
 /** which real data his words are about, '' = none of ours (a study picture, his own list) */
 export function sourceFor(words: string): { source: string; days?: number } | null {
   const t = String(words || '').normalize('NFC');
+  if (/আজকের কাজ|আজ .{0,14}কাজ|কাজের তালিকা/.test(t) && !/দোকান|অর্ডার|টিম/.test(t)) return { source: 'my_tasks_today' };
   if (TOOK.test(t)) return { source: 'new_websites', days: /সপ্তাহ|৭ দিন|7 দিন|সাত দিন/.test(t) ? 7 : /মাস/.test(t) ? 30 : /গতকাল|কালকে|কালকের|কাল /.test(t) ? 2 : 1 };
   if (/অর্ডার|\borders?\b/i.test(t) && /সপ্তাহ|দিনে|দিনের|চার্ট|গ্রাফ/.test(t) && !/আজ/.test(t)) return { source: 'shop_orders_7_days' };
   if (/বিক্রি|সেল|\bsales?\b/i.test(t) && (/সপ্তাহ|দিনে|দিনের|চার্ট|গ্রাফ/.test(t)) && !/আজ/.test(t)) return { source: 'shop_sales_7_days' };

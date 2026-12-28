@@ -6,6 +6,8 @@
  */
 import { plainAsk } from './oneRose'; // 🔒 Dec 27 2026: one ROSE
 import { pcLater, laterWaits } from './pcLater';
+import { closeAllWaits, pcCloseAll } from './pcCloseAll'; // 🔒 Dec 28 2026
+import { manyWaits, maybeMany, pcMany } from './pcMany'; // 🔒 Dec 28 2026
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
@@ -74,14 +76,31 @@ export async function routePcMessage(message: string): Promise<string | null> {
   // (Dec 10 2026 16:57: who talks is now decided by the AI itself — switch_speaker tool, agentTalk.ts)
   // Dec 6 2026 (owner OK): "থামো / stop" while ROSE is working on the PC → the job stops before its next step
   if (pcJobBusy() && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(message || '')) { stopPcJob(); return 'ঠিক আছে, পিসির কাজ থামাচ্ছি।'; }
+  // 🔒 Dec 28 2026 11:23 (owner): "সব অ্যাপ বন্ধ করো" (pcCloseAll.ts) · several jobs in one sentence, one after another (pcMany.ts)
+  if (!manyWaits() && !maybeMany(message) && (!pending || Date.now() - pending.at >= 120000)) { const shut = await pcCloseAll(message).catch(() => null); if (shut) return shut; }
+  const many = await pcMany(message, oneOfMany, pcAsked).catch(() => null);
+  if (many) return many;
   const at = Date.now();
   const said = await routePcInner(message);
   if (said && !inRoseDesktop() && /✅/.test(said) && !/^ফোনে/.test(said) && !/Download\/ROSE/.test(said)) void capturePcShot(at + 1000).catch(() => null);
   return said;
 }
 
+/** one job of a row: the same way as if he had said it alone; what no fast way takes goes to the look-and-act agent */
+async function oneOfMany(job: string): Promise<string> {
+  const j = PC_WORD.test(job) || /^(হ্যাঁ|হা|হ্যা|হুম|জি|জ্বি|ঠিক আছে|ওকে|ok|yes|করো|কর|দাও|পাঠাও|না|নাহ|no|থাক)/i.test(job) ? job : `পিসিতে ${job}`;
+  const shut = await pcCloseAll(j).catch(() => null);
+  if (shut) return shut;
+  const said = await routePcInner(j);
+  if (said) return said;
+  const r = (await runPcAgent({ task: job })) as { ok?: boolean; result?: unknown; question?: unknown; needs_yes?: boolean; needs_choice?: boolean; options?: unknown[] };
+  if (r.needs_choice && Array.isArray(r.options)) return `হয়নি, কোন Gmail-এ করব জানি না (${r.options.map(String).join(', ')})`;
+  if (r.needs_yes) { pending = { cmd: job, single: false, at: Date.now() }; return String(r.question || 'এটা করব? হ্যাঁ বললে করছি।'); }
+  return r.ok ? `${String(r.result || 'করেছি')} ✅` : `হয়নি, ${String(r.result || 'আবার বলুন')}`;
+}
+
 /** she asked him something about a PC job and waits for his yes */
-export const pcAsked = (): boolean => laterWaits() || (!!pending && Date.now() - pending.at < 120000);
+export const pcAsked = (): boolean => laterWaits() || closeAllWaits() || (!!pending && Date.now() - pending.at < 120000);
 
 async function routePcInner(message: string): Promise<string | null> {
   try {

@@ -7,6 +7,7 @@ import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
 import { buildShowShopsTool, runShowShops } from './shopShow';
+import { buildMyTasksTool, runMyTasks, tasksLine } from './myTasks'; // 🔒 Dec 28 2026: how many tasks are left / finished / moved
 import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 28 2026: she knows what is on his screen
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
@@ -504,7 +505,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
                     buildSwitchSpeakerTool(), buildLookTool(),
-                    buildShowShopsTool(), buildBoardTool(),
+                    buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(),
                   ],
                 },
               ],
@@ -533,6 +534,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 continue;
               }
               if (call.name === 'show_shops') { const r = runShowShops(call.args); savedLine = String((r as any).showing || ((r as any).opened ? 'খুলে দিচ্ছি।' : 'ঠিক আছে।')); continue; }
+              if (call.name === 'my_tasks') { savedLine = tasksLine(await runMyTasks(call.args)); continue; } // 🔒 Dec 28 2026 (myTasks.ts)
               if (call.name === 'draw_board') { // 🔒 Dec 28 2026: the drawing is on his screen → she explains it in her own words
                 const r = await runBoard(call.args);
                 try {
@@ -980,6 +982,7 @@ export class LocalLiveSocket {
   private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
   private turnMuted = false;
   private screenTold = false; // onScreen.ts
+  private turnTasks = false; // myTasks.ts answered this turn → no second summary
   private turnLook = false; // 🔒 Dec 26 2026: this turn was a colour / look change, so no PC or phone job is guessed from it
   private lookAskAt = 0;
   private turnOutAt = 0; // 🔒 Dec 26 2026: when this answer began (turnGate.ts)
@@ -1307,7 +1310,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
@@ -1397,7 +1400,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
 
     for (const modelId of candidates) {
@@ -1932,7 +1935,8 @@ export class LocalLiveSocket {
       // Dec 4 2026 17:32 (owner): in the app ROSE opened (YouTube / Instagram / TikTok / Facebook), "… সার্চ করো" that the
       // model only answered in words is run for real there (currentApp.ts)
       // Dec 4 2026 (owner): "আজকের আপডেট" in LIVE voice → the real summary is read out (digestIntent.ts)
-      if (heard && detectDigestAsk(heard)) {
+      const tasksTold = this.turnTasks; this.turnTasks = false;
+      if (heard && !tasksTold && detectDigestAsk(heard)) {
         void digestAnswer().then((said) => {
           if (said && this.session && !this.closedByClient) {
             try { this.session.sendRealtimeInput({ text: `[App result, not his words] today's update from his own data: ${said}\nSay it now in short, warm spoken Bangla, every item, nothing added.` }); } catch { /* ignore */ }
@@ -2114,6 +2118,9 @@ export class LocalLiveSocket {
         this.jobAnswer(id, 'phone_task', runPhoneAgent(call.args));
       } else if (call.name === 'show_shops') {
         this.sendTool(call.id, call.name, runShowShops(call.args));
+      } else if (call.name === 'my_tasks') {
+        const id = call.id; this.turnTasks = true;
+        void runMyTasks(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'my_tasks', r)); // 🔒 Dec 28 2026 (myTasks.ts)
       } else if (call.name === 'draw_board') {
         const id = call.id;
         void runBoard(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'draw_board', r)); // 🔒 Dec 28 2026 (roseBoard.ts)

@@ -12,6 +12,8 @@ import { routePcMessage, pcAsked } from './pcRoute';
 import { PC_WORDS, plainAsk } from './oneRose';
 import { lastWords } from './freshAsk';
 import { laterWaits, parseLater } from './pcLater';
+import { closeAllWaits, parseCloseAll } from './pcCloseAll';
+import { manyRuns, manyWaits, maybeMany } from './pcMany';
 
 type Args = { task?: unknown; command?: unknown; confirmed?: unknown; profile?: unknown };
 const old = (tool: string, args: Args) => (tool === 'pc_task' ? runPcAgent(args) : runPcTool(args));
@@ -35,6 +37,10 @@ export async function runPcJob(tool: 'pc_task' | 'pc_control', args: Args | unde
     const said = await routePcMessage(parseLater(his) ? his : wordsOf(a));
     if (said) return answer(said);
   }
+  // 🔒 Dec 28 2026 11:23 (owner): "সব অ্যাপ বন্ধ করো" and several jobs in one sentence go by his own words, at the PC too; the row runs once
+  if (a.confirmed === true && (closeAllWaits() || manyWaits())) { const said = await routePcMessage('হ্যাঁ'); if (said) return answer(said); }
+  if (manyRuns()) return { ok: true, result: 'running', scheduling: 'SILENT', instruction: 'The jobs of his sentence are already running one after another. Say nothing, call nothing; the result comes by itself.' };
+  if (parseCloseAll(his) || maybeMany(his)) { const said = await routePcMessage(his); if (said) return answer(said); }
   if (inRoseDesktop() || a.profile) return old(tool, a);
   if (a.confirmed === true) {
     if (!pcAsked()) return old(tool, a);
