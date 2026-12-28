@@ -34,3 +34,6 @@
 - Play Store: 62 is out, 68 in review. 69 is not needed there (SHOW ONCE needs ROSE Access, not allowed on Play).
 - Microsoft Store: 1.8.8 is out. 1.8.9 waits for "মাইক্রোসফটেরটা বানাও": ball follows the mouse, newest file with date and size, Calculator buttons, closing apps the sure way, SHOW ONCE for the PC.
 - Tonight's work (returns, reseller, SAVE, tick) is all website: no store update.
+
+## Imtiaz's check list
+Claude Sheet "ROSE চেকের লিস্ট (ইমতিয়াজ)" (93 checks: phone by voice / typed, PC by voice / typed, website and shop; last sheet = store updates), copy in docs/team/. The owner shares it with him. Read the "ফল" column before fixing.
