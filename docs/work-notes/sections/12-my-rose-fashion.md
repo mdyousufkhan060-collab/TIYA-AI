@@ -47,3 +47,14 @@ Updated Dec 28 2026.
 - [ ] He signs in once with Gmail on his phone and checks that he comes back to the account page
 - [ ] Sample MRF-0002 (black T-shirt) is hidden: words of another faith are printed on it
 - [ ] English name and details of real products: two boxes in the product form; without them the Bangla name shows
+
+## Dec 28 2026 18:10 (note 2026-12-28-my-rose-fashion-network.md)
+- [x] Seen only by us: table store_hidden; we open it with Google (admin Gmail or staff of the shop); everybody else sees "opening soon"
+- [x] Fast: one file (scripts/fashion-pack.mjs), one question for the first screen (fashion_start), last screen kept on the phone, product page stands at once, BACK returns to the same place
+- [x] Smaller text on every page
+- [x] 26 main categories and 129 under them ("বাংলা | English"); the shop's menu follows shop admin › Products › Categories
+- [x] Reviews with up to 2 photos, only by a buyer, shown after REVIEWS › approve
+- [ ] FASHION NETWORK (our dashboard) and SELL OUR PRODUCTS (the shop's page): built on local branch `fashion-network`; the database part (supabase/migrations/20261228_fashion_network.sql) waits for his approval in the Supabase question, then test in a rolled-back transaction, then push
+- [ ] Before the first real shop joins: store-courier must refuse a parcel that we send (order in fashion_orders, not mixed); the sticker must show the shop's name, not ours; the shop's product counter in the admin must not count our products
+- [ ] His answers: who pays the courier when a parcel comes back; which day the profit is paid
+

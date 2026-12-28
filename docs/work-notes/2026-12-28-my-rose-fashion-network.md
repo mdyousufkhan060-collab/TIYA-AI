@@ -1,0 +1,6 @@
+# MY ROSE FASHION: hidden, fast, categories, reviews, network (Dec 28 2026, owner 18:10)
+**Hidden:** `store_hidden` has the shop's id; `_public_store_ids()` leaves it out, so table rules give nothing to strangers. The page reads with the signed-in person's pass (data.js hd()). Open for all: FASHION NETWORK switch, or delete the row.
+**Fast:** public/fashion/*.js are packed by scripts/fashion-pack.mjs into all.js / all.css in every build; edit the single files, never all.*. `fashion_start(slug)` = first screen. localStorage mrf_home2 = last answer. shop.js hold()/kept = pages kept for BACK.
+**Reviews:** review.js → add_store_review (buyer by phone number, photos made small on the phone).
+**Network (waits for the database):** fashion_shops, fashion_orders, fashion_payouts; a taken product = row in the shop's store_products with specs._src; triggers: _fashion_product_guard, _fashion_sync, _fashion_order_new, _fashion_order_guard, _fashion_order_move. Money: delivered + cash on delivery → his profit; customer paid the shop → he owes our price and the delivery; returned or cancelled → 0.
+**Test:** /home/claude/fashtest/v.cjs, net/b.cjs. **Undo:** drop the five triggers, then the tables; the page: git revert.

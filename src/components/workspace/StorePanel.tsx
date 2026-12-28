@@ -80,6 +80,8 @@ import { EditQty, EditPricing, CustomerContact, DeliveryZone, CourierNote, useSh
 import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
+import { FashionNetwork } from './FashionNetwork'; // Dec 28 2026: our dashboard of the shops that sell our products
+import { SellOurProducts, useFashionShop } from './SellOurProducts';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
 import { saveSmallCopy, backfillSmallCopies } from '../../lib/shopThumbs';
 import { useBackHandler } from '../../lib/backStack';
@@ -250,6 +252,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [access, setAccess] = useState<Access>(null);
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
+  const fashionOn = useFashionShop(store?.id || '');
   const [demos, setDemos] = useState<Record<string, Demo>>({});
   const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'incomplete' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
@@ -463,6 +466,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [r === 'owner', 'inbox', 'INBOX', '📥', '#0f766e', isAdmin || access?.plan === 'business' ? 'WHATSAPP · PAGE · EMAIL' : '🔒 BUSINESS'],
             [c('products') || c('productsView'), 'products', 'PRODUCTS', '📦', '#0d9488', ''],
             [c('categories'), 'categories', 'CATEGORIES', '🗂️', '#ca8a04', ''],
+            [store.slug === 'my-rose-fashion' && c('money'), 'network', 'FASHION NETWORK', '🏬', '#c2185b', 'SHOPS · PROFIT'],
+            [fashionOn && store.slug !== 'my-rose-fashion' && c('money'), 'oursell', 'SELL OUR PRODUCTS', '🛍️', '#c2185b', 'MY PROFIT'],
             [c('coupons'), 'offers', 'OFFERS & COUPONS', '🏷️', '#ea580c', ''],
             [c('reviews'), 'reviews', 'REVIEWS', '⭐', '#eab308', ''],
             [c('money'), 'payments', 'ACCOUNTS', '💳', '#4f46e5', ''], // Dec 26 2026: profit, costs, stock, payments on one page
@@ -662,6 +667,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'shield' && <OrderShieldTab store={store} />}
         {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} />}
         {tab === 'categories' && <CategoriesTab store={store} />}
+        {(tab as string) === 'network' && store.slug === 'my-rose-fashion' && <FashionNetwork />}
+        {(tab as string) === 'oursell' && <SellOurProducts storeId={store.id} />}
         {tab === 'design' && <DesignTab store={store} onSaved={() => void load()} />}
         {tab === 'delivery' && <DeliveryTab store={store} part="delivery" onSaved={() => void load()} />}
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
@@ -2116,7 +2123,7 @@ const AdminFrame: React.FC<{
   // 02 Orders, then the others. A group with one bar the role may open is a plain bar. Search shows matching bars flat.
   // Same in the demo admin, customers' own admin and the admin inside ROSE (all use this AdminFrame). LOCKED.
   const SHOP_GROUPS: Array<{ k: string; t: string; s: string; ic: string; c: string; keys: string[] }> = [
-    { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['products', 'categories', 'offers', 'reviews'] },
+    { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['network', 'oursell', 'products', 'categories', 'offers', 'reviews'] },
     { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'incomplete', 'shield', 'print', 'delivery', 'customers', 'payments'] },
     { k: 'g_messages', t: 'Messages', s: 'live chat · inbox', ic: '💬', c: '#0d9488', keys: ['chat', 'inbox'] },
     { k: 'g_website', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo', 'landing'] },
