@@ -15,7 +15,9 @@ const fix = (t: string) => String(t || "").normalize("NFC").replace(/য়/g, "
 const LOOK = /(কিভাবে|কীভাবে|কি ভাবে|কী ভাবে|কেমনে|ki\s?vabe|ki\s?bhabe|kemne|how).{0,20}(দেখ|dekh|see)/i;
 const SELF = /(নিজে|নিজেই|নিজে নিজে)\s*[^।?!\n]{0,14}(শুরু|খুল|বানা|চালা|সাজা|চেষ্টা|করব|করবো|করতে চাই)|^\s*নতুন শুরু কর/i;
 const WANT = /(ওয়েবসাইট|দোকান|শপ|ফ্রি|ট্রায়াল|১৫\s*দিন|15\s*(din|day)|website|shop|trial)[^।?!\n]{0,40}(খুলতে|বানাতে|নিতে|চালাতে|শুরু করতে|চালু করতে|ট্রাই করতে|ট্রাই করে|দেখতে)\s*(চাই|চাচ্ছি|চায়|চাইতেছি|দেখতে চাই)|(khulte|banate|nite|try korte|start korte)\s*(chai|cai|chacchi)/i;
-const STUCK = /(খুল|বানা|চালা|সাজা|লগ\s?ইন|ওয়েবসাইট|দোকান|মোবাইল|অনলাইন|এসব|এগুলা|কিছু(ই)?)[^।?!\n]{0,24}(পারি না|পারছি না|পারতেছি না|পারব না|বুঝি না|বুঝতেছি না|বুঝতে পারছি না|জানি না|হচ্ছে না|হইতেছে না)/i;
+const STUCK = /(খুল|বানা|চালা|সাজা|লগ\s?ইন|ওয়েবসাইট|দোকান|মোবাইল|অনলাইন|এসব|এগুলা)[^।?!\n]{0,24}(পারি না|পারছি না|পারতেছি না|পারব না|বুঝি না|বুঝতেছি না|বুঝতে পারছি না|জানি না|হচ্ছে না|হইতেছে না)/i;
+/** trouble at home (illness, a death, an accident): nothing of ours is added under a kind word, unless they asked how (test copy, Dec 28 2026) */
+const TROUBLE = /হাসপাতাল|হসপিটাল|অসুস্থ|অসুখ|মারা (গেছে|গেছেন|গেলো|গেল)|ইন্তেকাল|দাফন|জানাজা|এক্সিডেন্ট|দুর্ঘটনা|অপারেশন|আইসিইউ|বিপদে (আছি|পড়)|hospital|osustho|mara gese|accident/i;
 /** they are about to open a shop, or are stuck with it: the first video helps, given one time */
 export const aboutToOpen = (text: string): boolean => { const t = fix(text); return LOOK.test(t) || SELF.test(t) || WANT.test(t) || STUCK.test(t); };
 
@@ -26,7 +28,7 @@ export function asksHow(text: string): boolean {
 }
 export function withVideo(said: string, text: string, past: Array<{ me: boolean; body: string }>, lang: "bn" | "en", now = Date.now()): string {
   const reply = String(said || "").trim();
-  const asks = asksHow(text), start = /myrosebd\.com\/start/i.test(reply) || aboutToOpen(text); // 🔒 Dec 28 2026
+  const asks = asksHow(text), start = !TROUBLE.test(fix(text)) && (/myrosebd\.com\/start/i.test(reply) || aboutToOpen(text)); // 🔒 Dec 28 2026
   if (!reply || /youtu\.?be/i.test(reply) || (!asks && !start)) return reply;
   const first = SHORT_GUIDES.find((g) => g.n === 1 && now >= Date.parse(g.from));
   const v = first ? shortGuideUrl(first.id) : LONG;
