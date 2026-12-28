@@ -35,3 +35,5 @@ Updated Dec 28 2026.
 - [ ] Over 1,000 products: ADD ORDER, landing pages, coupons and the dashboard's product counts still read only the first 1,000
 - [ ] SELL OUR PRODUCTS button + MY PROFIT, network dashboard (all shops in one place)
 - [ ] Final name, logo, own domain
+- [x] First screen like the big sites (Dec 28 17:06): search on the banner, five podium banners, own category icons, no header on the phone home
+- [ ] Category pictures in the database point to /fashion/art/c-*.webp once that page is live
