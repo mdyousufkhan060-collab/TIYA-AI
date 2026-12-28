@@ -5,3 +5,6 @@
 - Tests: src/lib/pcMany.test.ts (fake PC), src/lib/myTasks.test.ts; which tool the AI picks and how it cuts: 11 of 11 right with his own free key.
 - NOT tested on his real laptop (it was off).
 - Undo: take the calls out of pcRoute.ts / phonePc.ts and buildMyTasksTool() out of the tool lists.
+
+## Which AI is in the video (owner asked Dec 28 16:04)
+He says "open ChatGPT and call my agent Hathi"; the screen shows the ChatGPT app in a call. So: OpenAI ChatGPT on the Mac. The part that works the Mac by voice = most likely SKYDIVE (Dec 14 2026, Mac only, Pro from $100, about 5 h a week). The agent he calls = most likely his DOT (named by the user, Plus $20 and up). Order of the video: Facebook profile → page → back, a Messenger message, minimise, CapCut + DaVinci Resolve new projects, call the agent (tasks left / done), end the call, call again (Bangla), close all apps.
