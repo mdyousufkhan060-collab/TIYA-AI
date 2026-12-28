@@ -23,7 +23,7 @@ export async function runLeadNudge(db: Db, sendDm: Send): Promise<number> {
       .eq("business_id", b.id).eq("channel", "messenger").eq("direction", "in").gte("created_at", from).lte("created_at", to)
       .not("sender_id", "is", null).limit(200);
     const seen = new Set<string>();
-    for (const m of (ins || []) as Array<{ sender_id: string; page_id: string; customer_name: string }>) {
+    for (const m of (ins || []) as Array<{ sender_id: string; page_id: string; customer_name: string; created_at: string }>) {
       if (seen.has(m.sender_id)) continue;
       seen.add(m.sender_id);
       // nothing newer from them, and the last word was ours (they went quiet after an answer)

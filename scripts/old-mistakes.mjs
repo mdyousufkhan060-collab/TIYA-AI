@@ -25,6 +25,7 @@ const out = await build({ stdin: { resolveDir: root, contents: `
   export { withVideo } from './supabase/functions/_shared/giveVideo';
   export { free15Once, numberForCall, problemNow } from './supabase/functions/_shared/remembers';
   export { isHard } from './supabase/functions/_shared/brainPick';
+  export { nudgeFor } from './supabase/functions/_shared/nudgeText';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
 globalThis.window ??= globalThis;
 const m = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
@@ -69,6 +70,7 @@ const list = [
   ['Dec 28 · a call was promised, the number was never asked', /নম্বরটা এখানে লিখে দিন/.test(m.numberForCall('আমাদের টিম আপনাকে ফোন করে দেখিয়ে দেবে।', 'আমাকে দেখিয়ে দিন', [], true)) && !/লিখে দিন/.test(m.numberForCall('আমাদের টিম কল করবে।', '01719188777', [], true))],
   ['Dec 28 · "no customers, what to do" got only our website', !!m.problemNow('এখনো কোনো কাস্টমার পাইনি কি করা যায়') && !m.problemNow('কাপড় বিক্রি করি')],
   ['Dec 28 · the good model was used up by one-word messages', !m.isHard('CUSTOMER X WROTE NOW: কাপড়') && m.isHard('CUSTOMER X WROTE NOW: আগে একজন ঠকিয়েছে, ভয় লাগে')],
+  ['Dec 28 · one reminder line for everybody, also at night', (() => { const T = 'কাল আপনি {পণ্য} দোকানের কথা', y = '2026-12-27T09:00:00Z', noon = Date.parse('2026-12-28T06:00:00Z'), night = Date.parse('2026-12-27T20:00:00Z'); return /কসমেটিকসের/.test(m.nudgeFor(T, ['কসমেটিকস'], y, noon) || '') && m.nudgeFor(T, ['কসমেটিকস'], y, night) === null && m.nudgeFor(T, ['না', 'কাপড়'], y, noon) === null && m.nudgeFor(T, ['01719188777', 'কাপড়'], y, noon) === null && m.nudgeFor(T, ['নতুন শুরু করব'], y, noon) === null; })()],
   ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
 ];
 const bad = list.filter(([, ok]) => !ok).map(([n]) => n);
