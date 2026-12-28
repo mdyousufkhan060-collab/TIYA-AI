@@ -2385,10 +2385,14 @@ export default function App() {
             return;
           }
           // Dec 4 2026 (owner): ad results (adsIntent.ts, read only)
+          { // 🔒 Dec 28 2026 (manageAds.ts): his typed yes / no to an open question about an ad
+            const said = await (await import('./lib/manageAds')).adYesNo(text).catch(() => null);
+            if (said) { updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]); return; }
+          }
           const adsAsk = detectAdsAsk(text);
           if (adsAsk) {
-            const { manageAdsLine, runManageAds } = await import('./lib/manageAds'); // 🔒 Dec 28 2026
-            const said = adsAsk.job ? `${manageAdsLine(await runManageAds({ action: 'check' }))}\nকিছু বদলাতে বা নতুন অ্যাড চালাতে ভয়েসে বলুন।` : await adsAnswer(adsAsk);
+            const { adJob, manageAdsLine, runManageAds } = await import('./lib/manageAds'); // 🔒 Dec 28 2026
+            const said = adsAsk.job ? manageAdsLine(await runManageAds(adJob(text))) : await adsAnswer(adsAsk);
             updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
             return;
           }
