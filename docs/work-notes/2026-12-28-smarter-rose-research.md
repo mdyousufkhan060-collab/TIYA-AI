@@ -24,4 +24,4 @@ He asked: look online for what makes an assistant intelligent, and add it.
 Take `think_deeply` out of the tool lists and THINK_RULE out of sysText in clientApi.ts; learned lines can be seen and removed where his other learned style lines are.
 
 ## Left (needs him)
-Phone test book with ROSE 68 · plan first, then do · SHOW ONCE (mockup first) · "where she works now" card (mockup first) · fewer rules per message for the team.
+Phone test book with ROSE 68 · plan first, then do · SHOW ONCE (mockup first) · fewer rules per message for the team.
