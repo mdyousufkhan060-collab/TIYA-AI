@@ -1,0 +1,121 @@
+/**
+ * 🔒 Dec 28 2026 (owner 14:37): ARIN AND THE ADS, by voice or chat. One tool, manage_ads, for the live voice, the step voice and the typed chat:
+ * check = every running ad with advice (server: ads-care, plain sums) · pause / resume / budget = asks first, changes only with the id of that question
+ * after his yes · new_ad = a plan on a video already posted on his Page, then built PAUSED, then started after a second yes (server: fb-ad-create).
+ * No money is ever spent by one call alone: every change needs a question that was really asked before. Own file.
+ */
+import { supabase } from './supabase';
+
+type Rec = Record<string, unknown>;
+const call = async (fn: string, body: Rec): Promise<any> => {
+  const { data, error } = await supabase.functions.invoke(fn, { body });
+  if (!error) return data;
+  try { return await (error as any).context.json(); } catch { return { ok: false, message: 'Facebook-এর সার্ভার উত্তর দেয়নি।' }; }
+};
+type AdRow = { no: number; ad_id: string; name: string; say: string; advice: string; new_budget?: number; budget_a_day: number; currency: string };
+let list: AdRow[] = [];
+let asked: { kind: 'change' | 'plan' | 'start'; id: string; data?: any; at: number } | null = null;
+const fresh = () => (asked && Date.now() - asked.at < 15 * 60000 ? asked : null);
+
+const digits = (s: string) => s.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c)));
+/** "১ নম্বর", "page malik", or the only one there is */
+export function pickAd<T extends { no: number; name: string }>(rows: T[], said: string): T[] {
+  const t = digits(String(said || '')).toLowerCase().trim();
+  if (rows.length === 1 && !t) return rows;
+  const n = t.match(/^\D{0,12}(\d{1,2})\D{0,14}$/)?.[1];
+  if (n) return rows.filter((r) => r.no === Number(n));
+  const full = rows.filter((r) => t && (r.name.toLowerCase().includes(t) || t.includes(r.name.toLowerCase())));
+  if (full.length) return full;
+  const w = t.split(/[\s_\-·]+/).filter((x) => x.length > 2 && !/^(ads?|the|video|অ্যাড|অ্যাডটা|এড)$/.test(x));
+  const hit = rows.filter((r) => w.some((x) => r.name.toLowerCase().includes(x)));
+  return hit.length ? hit : t ? [] : rows;
+}
+
+export function buildManageAdsTool(): Rec {
+  return {
+    name: 'manage_ads',
+    description: 'ARIN runs and looks after his Facebook / Instagram ADS. action "check": is each running ad going well, should the budget go up, down, or the ad be stopped ("ক্যাম্পেইন ঠিক চলছে?", "বাজেট বাড়াব?", "টাকা নষ্ট হচ্ছে?") → real advice for each ad. '
+      + '"pause" / "resume" / "budget": the app gives a question; ask him exactly that. "new_ad": he wants to run an ad on a video of his Page → a plan with the total cost. "yes": call it ONLY when he has just clearly said yes to the question you asked; "no" when he refuses. '
+      + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy or ads. Never say an ad was changed or started unless this tool says so.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'yes', 'no'] },
+        ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
+        budget: { type: 'NUMBER', description: 'budget / new_ad: money a day in the ad account\'s own currency, only if he said a number (or yes to the advised one)' },
+        days: { type: 'NUMBER', description: 'new_ad: how many days (default 5)' },
+        goal: { type: 'STRING', enum: ['messages', 'views'], description: 'new_ad: messages = people write in Messenger (best for selling, default); views = more people watch the video' },
+        video: { type: 'STRING', description: 'new_ad: words from the video post he means; empty = the newest video on his Page' },
+        age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' },
+      },
+      required: ['action'],
+    },
+  };
+}
+const line = 'Say it in short, warm spoken Bangla with the real numbers; add nothing of your own.';
+const bad = (r: any): Rec => ({ ok: false, result: [r?.message, r?.fix_step].filter(Boolean).join(' ') || 'এখন করা গেল না।', instruction: 'Say this honestly in one or two short Bengali lines. Nothing was changed.' });
+
+export async function runManageAds(args: Rec | undefined): Promise<Rec> {
+  const act = String(args?.action || 'check');
+  try {
+    if (act === 'no') { asked = null; return { ok: true, instruction: 'Say in one short Bengali line that nothing was changed.' }; }
+    if (act === 'yes') return await yes();
+    if (act === 'new_ad') return await plan(args || {});
+    const r = await call('ads-care', { action: 'review', all: act === 'resume' });
+    if (!r?.ok) return bad(r);
+    list = r.ads as AdRow[];
+    if (act === 'check') {
+      if (!list.length) return { ok: true, result: 'এখন কোনো অ্যাড চলছে না।', instruction: 'Say this, and offer in one line to make one on a video of his Page.' };
+      return { ok: true, ads: r.ads, instruction: `${line} Tell each ad's "say". If one advises stop / raise / lower, end with ONE question whether to do it; when he agrees call manage_ads with pause or budget (budget = new_budget), then ask the question it gives.` };
+    }
+    const hit = pickAd(list, String(args?.ad || ''));
+    if (hit.length !== 1) return { ok: false, ads: (hit.length ? hit : list).map((x) => `${x.no}. ${x.name}`), instruction: list.length ? 'Ask in one short Bengali line which of these ads he means.' : 'Say in one short Bengali line that no such ad was found.' };
+    const q = await call('ads-care', { action: 'ask', ad_id: hit[0].ad_id, do: act, budget: Number(args?.budget) || hit[0].new_budget });
+    if (!q?.ok) return bad(q);
+    asked = { kind: 'change', id: q.id, at: Date.now() };
+    return { ok: true, needs_yes: true, question: q.question, instruction: 'Ask him exactly this question and wait. Call manage_ads action "yes" only after he clearly says yes. NOTHING is changed yet.' };
+  } catch (e) { return bad({ message: String((e as Error)?.message || '').slice(0, 120) }); }
+}
+
+async function yes(): Promise<Rec> {
+  const a = fresh();
+  if (!a) return { ok: false, instruction: 'There is no open question about an ad. Ask him in one short Bengali line what to change. Nothing was changed.' };
+  if (Date.now() - a.at < 2500) return { ok: false, question_open: true, instruction: 'He has not answered yet: ask him the question first and wait for his own yes.' };
+  asked = null;
+  if (a.kind === 'change') {
+    const r = await call('ads-care', { action: 'do', id: a.id, confirm: 'YES' });
+    return r?.ok ? { ok: true, result: r.message, budget_now: r.budget, state: r.status, instruction: 'Say in one short Bengali line that it is done and checked on Facebook.' } : bad(r);
+  }
+  if (a.kind === 'plan') {
+    let job = '', r: any = null;
+    for (let i = 0; i < 8; i++) {
+      r = await call('fb-ad-create', { action: 'ad_build', ...(job ? { job_id: job } : { plan: a.data }) });
+      if (!r?.ok) return bad(r);
+      job = r.job_id;
+      if (r.status === 'ready') break;
+      await new Promise((d) => setTimeout(d, 4000));
+    }
+    if (r?.status !== 'ready') return bad({ message: 'Facebook এখনো অ্যাডটা তৈরি করছে। একটু পরে আবার বলুন।' });
+    if (r.all_ok === false) return { ok: false, issues: r.issues, check: r.check, instruction: 'Say in short Bengali what NAIRA found wrong. The ad stays off.' };
+    asked = { kind: 'start', id: job, data: a.data, at: Date.now() };
+    return { ok: true, needs_yes: true, question: `অ্যাডটা তৈরি, এখনো বন্ধ আছে। NAIRA মিলিয়ে দেখেছে। চালু করব? দিনে ${a.data.budget} ${a.data.currency}, ${a.data.days} দিন, মোট ${a.data.total} ${a.data.currency}।`, instruction: 'Ask him exactly this and wait. Call action "yes" only after his clear yes.' };
+  }
+  const r = await call('fb-ad-create', { action: 'ad_start', job_id: a.id, confirm: 'YES' });
+  return r?.ok ? { ok: true, result: 'অ্যাড চালু করা হয়েছে। Facebook আগে রিভিউ করবে, তারপর মানুষ দেখবে।', instruction: `${line} Add that you will look at it twice a day and tell him if something must be changed.` } : bad(r);
+}
+
+async function plan(args: Rec): Promise<Rec> {
+  const v = await call('fb-ad-create', { action: 'page_videos' });
+  if (!v?.ok) return bad(v);
+  const vids = (v.videos || []) as Array<{ post_id: string; text: string; at: string }>;
+  if (!vids.length) return bad({ message: 'আপনার পেজে কোনো ভিডিও পোস্ট পাইনি। আগে পেজে ভিডিওটা দিন, তারপর আমি অ্যাড বানাব।' });
+  const w = String(args.video || '').toLowerCase().split(/\s+/).filter((x) => x.length > 2);
+  const vid = (w.length && vids.map((x) => ({ x, n: w.filter((k) => x.text.toLowerCase().includes(k)).length })).filter((x) => x.n).sort((p, q) => q.n - p.n)[0]?.x) || vids[0];
+  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : 'messages', age_min: args.age_min, age_max: args.age_max });
+  if (!r?.ok) return bad(r);
+  const p = r.plan;
+  asked = { kind: 'plan', id: '', data: p, at: Date.now() };
+  return { ok: true, needs_yes: true, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
+}
+/** what the typed chat shows when no AI can word it */
+export function manageAdsLine(r: Rec): string { return String(r.question || r.result || ((r.ads as Array<{ say?: string }> | undefined) || []).map((x) => (typeof x === 'string' ? x : x.say)).filter(Boolean).join('\n') || 'এখন করা গেল না।'); }

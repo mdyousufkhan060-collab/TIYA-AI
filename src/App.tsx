@@ -2387,7 +2387,8 @@ export default function App() {
           // Dec 4 2026 (owner): ad results (adsIntent.ts, read only)
           const adsAsk = detectAdsAsk(text);
           if (adsAsk) {
-            const said = await adsAnswer(adsAsk);
+            const { manageAdsLine, runManageAds } = await import('./lib/manageAds'); // 🔒 Dec 28 2026
+            const said = adsAsk.job ? `${manageAdsLine(await runManageAds({ action: 'check' }))}\nকিছু বদলাতে বা নতুন অ্যাড চালাতে ভয়েসে বলুন।` : await adsAnswer(adsAsk);
             updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
             return;
           }
@@ -2422,7 +2423,7 @@ export default function App() {
             const { detectAdsAsk, adsAnswer } = await import('./lib/adsIntent');
             const ask = detectAdsAsk(text);
             const { lifeAnswer } = await import('./lib/lifeAnswer');
-            const realSaid = (ask ? await adsAnswer(ask) : null) || (pcFirstAsk(text) ? null : await lifeAnswer(text)) || (await routePcMessage(text));
+            const realSaid = (ask && !ask.job ? await adsAnswer(ask) : null) || (pcFirstAsk(text) ? null : await lifeAnswer(text)) || (await routePcMessage(text));
             if (realSaid) {
               updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: realSaid, timestamp: Date.now(), source: 'chat' }]);
               return;

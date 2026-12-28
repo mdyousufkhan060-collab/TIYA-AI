@@ -129,5 +129,5 @@
 # live-lab --no-verify-jwt  (deployed Dec 28 2026, 14:1x)
 # rose-companion  (deployed Dec 28 2026, 14:1x)
 # 2026-12-28 15:10 ARIN looks after running ads (new) + an ad that brings messages
-ads-care --no-verify-jwt
-fb-ad-create --no-verify-jwt
+# ads-care --no-verify-jwt
+# fb-ad-create --no-verify-jwt

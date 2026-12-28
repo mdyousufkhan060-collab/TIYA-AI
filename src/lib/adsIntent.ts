@@ -11,7 +11,10 @@ const ADS = /অ্যাড|এড\b|এডের|অ্যাডের|বি�
 const ASK = /অবস্থা|রিপোর্ট|report|কেমন|কত|খরচ|রেজাল্ট|result|ফল|চলছে|চলতেছে|যাইতেছে|যাচ্ছে|দেখাও|বলো|analysis|অ্যানালাইসিস|status|ঠিক আছে|চালু হয়েছে|চালু হইছে|চালু আছে|চলে কি|অ্যাপ্রুভ|approve|খবর/i;
 const RUN = /চালাও|চালু কর|বানাও|create|start|বন্ধ কর|stop|pause|বাজেট বাড়াও|বাজেট কমাও/i;
 
-export function detectAdsAsk(m: string): { days: number; run: boolean; q?: string } | null {
+// 🔒 Dec 28 2026 (owner 14:37): judging or changing an ad ("ঠিক চলছে?", "বাজেট বাড়াব?", "বন্ধ করো", "একটা অ্যাড চালাও") is ARIN's job with the AI (manageAds.ts), not this ready report
+const JOB = /বাজেট|বাড়া|বাড়া|কমা(?:ব|ও|নো|ই)|বন্ধ|থামাও|উচিত|দরকার|নষ্ট|লস|লাভ|ঠিক (?:মতো |ভাবে |করে )?চল|ঠিকমতো|পর্যালোচনা|বিশ্লেষণ|পরামর্শ|budget|pause|resume|scale/i;
+
+export function detectAdsAsk(m: string): { days: number; run: boolean; q?: string; job?: boolean } | null {
   // "অ্যাড্রেস" (address) and "অ্যাড করো" (add something) are not ads
   const t = m.replace(/অ্যাড্রেস|এড্রেস|এ্যাড্রেস|address|অ্যাড কর\S*|এড কর\S*|add to cart/gi, ' ');
   if (!ADS.test(t)) return null;
@@ -19,9 +22,10 @@ export function detectAdsAsk(m: string): { days: number; run: boolean; q?: strin
   if (/কীভাবে|কিভাবে|কি ভাবে|কেমনে|ক্যামনে|ধাপ|গাইড|how to|how do|কানেক্ট|connect|পার্টনার|partner|বিজনেস আইডি|business id|যুক্ত কর|অনুমতি|permission/i.test(t) && !/অবস্থা|রিপোর্ট|report|কত খরচ|রেজাল্ট|result|status/i.test(t)) return null;
   if (/পিক্সেল|pixel/i.test(t) && !ASK.test(t)) return null;
   const run = RUN.test(t);
-  if (!run && !ASK.test(t)) return null;
+  const job = run || JOB.test(t);
+  if (!job && !ASK.test(t)) return null;
   const days = /আজ|today/i.test(m) ? 1 : /মাস|৩০|30|month/i.test(m) ? 30 : 7;
-  return { days, run, q: m };
+  return { days, run, q: m, job };
 }
 
 const bn = (x: number, d = 0) => (Number(x) || 0).toLocaleString('en-IN', { maximumFractionDigits: d }).replace(/\d/g, (c) => '০১২৩৪৫৬৭৮৯'[+c]);

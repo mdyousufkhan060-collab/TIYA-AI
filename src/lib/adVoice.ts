@@ -15,6 +15,8 @@ export type AdAsk = { words: string; from: 'phone' | 'pc' | ''; name: string; at
 export function isNewAdAsk(text: string): boolean {
   const t = String(text || '');
   // Dec 6 2026: a how-to question (কীভাবে / ধাপ / অন্য বিজনেস আইডি) is answered from the guide, not by opening NEW VIDEO AD
+  // 🔒 Dec 28 2026 (owner 14:37): ROSE now makes the ad in the talk itself (manageAds.ts); the page opens only when he asks for the page
+  if (!/NEW VIDEO AD|(?:ঘর|পাতা|পেজটা|page)[^।]{0,12}(?:খোল|open)/i.test(t)) return false;
   return AD.test(t) && MAKE.test(t) && !NOT.test(t) && !/কীভাবে|কিভাবে|কেমনে|ধাপগুলো|how to|পার্টনার|partner/i.test(t);
 }
 
