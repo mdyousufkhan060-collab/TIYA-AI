@@ -10,7 +10,7 @@
   var ico = function (k) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; };
   var off = function (p) { return +p.old_price > +p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0; };
   var catName = function (id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; };
-  var size = ''; try { size = localStorage.getItem('mrf_size') || ''; } catch (e) {}
+  var size = ''; try { localStorage.removeItem('mrf_size'); } catch (e) {} // 🔒 Dec 28 2026 23:40 (owner): no "your size" bar on the lists; a size is chosen only on the product's own page
   var toastT = 0;
   function toast(t) { var e = $('toast'); e.textContent = t; e.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = 'toast'; }, 2600); }
   function shop() { return S.name_bn && !/[A-Z]/.test(S.name || '') ? S.name_bn : S.name; }
@@ -34,7 +34,6 @@
       (no ? '<div class="wh out">স্টক শেষ</div>' : w ? '<div class="wh">পাইকারি <b>' + tk(w.price) + '</b> (' + bn(w.from) + '+ পিস)</div>' : '') + '</div></a>';
   }
   var small = function (p, wh) { known[p.id] = p; var o = off(p), w = D.whole(p); return '<a href="#/p/' + p.id + '"><span class="im">' + img((p.images || [])[0], 360) + '</span>' + (!wh && o ? '<span class="off">-' + bn(o) + '%</span>' : '') + '<span class="tx"><small>' + esc(p.name) + '</small>' + (wh && w ? '<b>' + tk(w.price) + '</b><small>' + bn(w.from) + ' পিস থেকে</small>' : '<b>' + tk(p.price) + '</b>' + (o ? '<s>' + tk(p.old_price) + '</s>' : '')) + '</span></a>'; };
-  var sizes = function () { return '<div class="size"><div class="w"><b>আপনার সাইজ</b>' + ['S', 'M', 'L', 'XL', 'XXL'].map(function (z) { return '<button data-size="' + z + '"' + (z === size ? ' class="on" aria-pressed="true"' : '') + '>' + z + '</button>'; }).join('') + '<small>' + (size ? 'শুধু এই সাইজের পণ্য দেখাচ্ছে' : 'একবার বাছুন, শুধু আপনার সাইজ দেখবেন') + '</small></div></div>'; };
 
   // the cards stand like bricks, each as tall as it is, on every screen
   function bricks(anew) {
@@ -89,7 +88,7 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
         (of2.length ? '<section class="dl"><div class="dh"><h2>আজকের অফার</h2><em>' + bn(best) + '% পর্যন্ত ছাড়</em><a href="#/offers">সব ›</a></div><div class="rowx">' + of2.map(function (p) { return small(p); }).join('') + '</div></section>' : '') +
         '<section class="st">' + pick.map(function (c) { return '<a href="#/c/' + c.id + '">' + img(c.pic, 420) + '<span>' + esc(c.name) + '<i>›</i></span></a>'; }).join('') + '</section>' +
         (wh.length ? '<section class="dl w2"><div class="dh"><h2>পাইকারি বাজার</h2><em>কম দামে বেশি পণ্য</em><a href="#/whole">সব ›</a></div><div class="rowx">' + wh.map(function (p) { return small(p, 1); }).join('') + '</div></section>' : '') +
-        '</div><div style="height:26px"></div>' + sizes() + '<div class="w"><div class="sh"><h2>সব পণ্য</h2><small id="cnt"></small></div><div class="tabs" id="tabs"><button class="on" data-tab="">আপনার জন্য</button>' + full.map(function (c) { return '<button data-tab="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div><div id="ls"></div></div>';
+        '</div><div style="height:26px"></div><div class="w"><div class="sh"><h2>সব পণ্য</h2><small id="cnt"></small></div><div class="tabs" id="tabs"><button class="on" data-tab="">আপনার জন্য</button>' + full.map(function (c) { return '<button data-tab="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div><div id="ls"></div></div>';
       play(); $('cnt').textContent = bn(H.total) + 'টা পণ্য'; return size ? listInto($('ls'), {}) : listInto($('ls'), {}, H.all);
   }
   function play() {
@@ -102,7 +101,7 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
   }
 
   function listPage(title, o, kids) {
-    $('app').innerHTML = sizes() + '<div class="w pg"><div class="sh"><h2>' + esc(title) + ' <small id="cnt"></small></h2><select data-sort aria-label="সাজান"><option value="">নতুন আগে</option><option value="low">কম দাম আগে</option><option value="high">বেশি দাম আগে</option></select></div>' + (kids && kids.length ? '<div class="tabs">' + kids.map(function (c) { return '<button data-go="#/c/' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' : '') + '<div id="ls"></div></div>';
+    $('app').innerHTML = '<div class="w pg"><div class="sh"><h2>' + esc(title) + ' <small id="cnt"></small></h2><select data-sort aria-label="সাজান"><option value="">নতুন আগে</option><option value="low">কম দাম আগে</option><option value="high">বেশি দাম আগে</option></select></div>' + (kids && kids.length ? '<div class="tabs">' + kids.map(function (c) { return '<button data-go="#/c/' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' : '') + '<div id="ls"></div></div>';
     return listInto($('ls'), o);
   }
   var cpic = function (c, w) { return c.pic ? img(c.pic, w) : window.MRF_CI(c.nameB + ' ' + c.nameE) || window.MRF_CI((function (p) { return p ? p.nameB + ' ' + p.nameE : ''; })(cats.filter(function (x) { return x.id === c.parent_id; })[0])) || ico('tag'); };
@@ -139,7 +138,6 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
     if ('close' in d) { if (e.target === t || t.tagName === 'BUTTON') $('layer').innerHTML = ''; return; }
     if ('menu' in d) return menu(); if ('back' in d) return history.length > 1 ? history.back() : void (location.hash = '#/');
     if ('theme' in d) { var k = document.documentElement.className !== 'dark'; document.documentElement.className = k ? 'dark' : ''; try { localStorage.setItem('mrf_dark', k ? '1' : '0'); } catch (x) {} return frame(); }
-    if ('size' in d) { size = size === d.size ? '' : d.size; try { localStorage.setItem('mrf_size', size); } catch (x) {} kept = {}; var s = document.querySelector('.size'); if (s) s.outerHTML = sizes(); if (L) listInto($('ls'), L.o); return; }
     if ('more' in d) return void more(); if ('again' in d) return S ? route() : start(); if ('go' in d) return void (location.hash = d.go);
     if ('cat' in d) { history.replaceState(null, '', '#/cats/' + d.cat); last = location.hash; var y = document.querySelector('.cl').scrollTop; catsPage(d.cat); document.querySelector('.cl').scrollTop = y; return scrollTo(0, 0); }
     if ('in' in d) { t.disabled = true; return window.MRF_AUTH.google(); } if ('out1' in d) { window.MRF_AUTH.out(); return shut(); }
