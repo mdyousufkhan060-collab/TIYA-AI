@@ -8,6 +8,7 @@
 // Saved with the SHOP DETAILS SAVE button (stores.owner_name, stores.showrooms, stores.online_shop).
 // Used by the demo admin, every shop's own admin and the admin inside ROSE (all use StorePanel › CompanyTab).
 import React, { useEffect, useRef, useState } from 'react';
+import { SavedTick } from './SavedTick';
 
 export type Places = { owner_name: string; showrooms: string[]; online_shop: boolean };
 
@@ -22,7 +23,7 @@ const Grow: React.FC<{ value: string; placeholder: string; onChange: (v: string)
   return <textarea ref={ref} rows={1} autoFocus={autoFocus} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={className + ' resize-none overflow-hidden'} />;
 };
 
-export const ShopPlaces: React.FC<{ value: Places; onChange: (v: Places) => void; input: string }> = ({ value, onChange, input }) => {
+export const ShopPlaces: React.FC<{ value: Places; onChange: (v: Places) => void; input: string; saved?: string }> = ({ value, onChange, input, saved }) => {
   const filled = value.showrooms.filter((x) => x.trim()).length;
   const [open, setOpen] = useState(filled === 0);
   const [focusLast, setFocusLast] = useState(false);
@@ -30,14 +31,14 @@ export const ShopPlaces: React.FC<{ value: Places; onChange: (v: Places) => void
   // tap anywhere outside the SHOWROOM bar = fold it (addresses stay inside)
   useEffect(() => {
     if (!open) return;
-    const h = (e: PointerEvent) => {
+    const h = (e: MouseEvent) => { // Dec 29 2026: on the finished tap, not on its start: folding moved the SAVE button away under the finger and the tap was lost
       if (boxRef.current && !boxRef.current.contains(e.target as Node)) {
         setOpen(false);
         onChange({ ...value, showrooms: value.showrooms.filter((x) => x.trim()) });
       }
     };
-    document.addEventListener('pointerdown', h);
-    return () => document.removeEventListener('pointerdown', h);
+    document.addEventListener('click', h);
+    return () => document.removeEventListener('click', h);
   }, [open, value, onChange]);
   const bar = 'min-w-0 rounded-lg border-2 border-teal-500/70 bg-black/20 p-2';
   const lbl = 'text-[10.5px] font-bold tracking-wide text-slate-400';
@@ -45,7 +46,7 @@ export const ShopPlaces: React.FC<{ value: Places; onChange: (v: Places) => void
     <div className="grid grid-cols-1 items-start gap-2 lg:grid-cols-3" data-testid="shop-places">
       <label className={bar + ' block'}>
         <span className={lbl}>OWNER NAME</span>
-        <input className={input + ' mt-1'} value={value.owner_name} placeholder="optional · only you see it" onChange={(e) => onChange({ ...value, owner_name: e.target.value.slice(0, 80) })} data-testid="shop-owner-name" />
+        <span className="relative block"><SavedTick on={Boolean(value.owner_name.trim()) && value.owner_name === saved} /><input style={{ paddingRight: 34 }} className={input + ' mt-1 h-10'} value={value.owner_name} placeholder="optional · only you see it" onChange={(e) => onChange({ ...value, owner_name: e.target.value.slice(0, 80) })} data-testid="shop-owner-name" /></span>
       </label>
       <div ref={boxRef} className={bar}>
         <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left" data-testid="showroom-toggle">

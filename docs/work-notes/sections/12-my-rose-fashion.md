@@ -137,4 +137,11 @@ Updated Dec 28 2026.
 - [x] Our own shop shows no trial days and no Upgrade
 - [ ] Shop name was changed to "FASHION" in the admin on Dec 28 23:35: ask if he wants that
 - [ ] Forms and pop-ups of the admin that open only with data may still have an English line in Bangla: add it to lang/adminBn.ts
-- [ ] RETURNS for every shop (23:54): design sent (Return-System-Design.jpg). Only after Google login, own delivered order, inside the shop's return days; the courier fetches it. Steadfast's return request to be tried with a real key first; Pathao and RedX have no known way. Waits for his OK and: who pays the return courier, automatic for all shops or only ours
+- [ ] RETURNS for every shop (23:54): design sent (Return-System-Design.jpg). Only after Google login, own delivered order, inside the shop's return days; the courier fetches it. Checked Dec 29: Steadfast's API return request is only for a parcel not yet delivered (it refuses a delivered one); Pathao has Reverse Delivery in its merchant panel; RedX nothing found. So a return AFTER delivery needs one press by us in the courier's panel; ROSE can prepare everything. Waits for his OK and: who pays the return courier, automatic for all shops or only ours
+
+## Dec 28 23:58 to Dec 29 00:04
+- [x] SHOP DETAILS: SAVE lost the first tap because the SHOWROOM box folded on touch and moved the button (every shop had this); now it folds after the tap. Ticks in saved boxes, "✓ SAVED" on the button, the name on top changes at once, nothing stands over the Gmail (SavedTick.tsx)
+- [x] My details opens the shop that is open (before: always the owner's first shop, wrong for owners of several shops)
+- [ ] Staff places of Team: he may run supabase/migrations/20261228_fashion_team.sql himself in Supabase (question cannot be shown, four times)
+- [ ] Trade licence box holds "Dhaka": he should put the number or clear it
+- [ ] Bar name Fashion Network: maybe "Reseller Shops", ask

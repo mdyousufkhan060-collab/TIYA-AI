@@ -29,3 +29,5 @@
 @media(min-width:760px){.fnx .snb{grid-template-columns:auto auto auto;justify-content:end}.fnx .snb .bt{padding:0 18px}.fnx .snb .bt.p{grid-column:auto}}
 .fnx .tm .bt{margin:0;flex:none}.fnx .tm .tx span{overflow-wrap:anywhere}.fnx table.wk{min-width:470px}.fnx table.wk td,.fnx table.wk th{white-space:nowrap}
 .fnx .fc .fcb{display:grid;gap:8px}.fnx .fc .fcb.two{grid-template-columns:1fr 1fr}.fnx .fc .fcb .bt{width:100%;margin:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+/* a long hint in any box of the admin ends with … and is never cut in the middle of a letter */
+.rose-adm input{text-overflow:ellipsis}

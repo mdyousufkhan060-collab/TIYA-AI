@@ -23,7 +23,7 @@ export const FashionAddShop: React.FC<{ empty: boolean; onAdded: () => Promise<v
   return (
     <section className="c fa" data-testid="fn-add-box">
       <div className="h"><h3>Add Shop</h3></div>
-      <label className="fas"><Search size={19} /><input value={q} onChange={(e) => { setQ(e.target.value.slice(0, 80)); setOk(''); }} placeholder="দোকানের নাম, Gmail, ওয়েবসাইট বা RS কোড" aria-label="Find a shop" autoCapitalize="none" autoComplete="off" data-testid="fn-code" />
+      <label className="fas"><Search size={19} /><input value={q} onChange={(e) => { setQ(e.target.value.slice(0, 80)); setOk(''); }} placeholder="দোকানের নাম, Gmail বা RS কোড" aria-label="Find a shop" autoCapitalize="none" autoComplete="off" data-testid="fn-code" />
         {code && !hits?.length && <button type="button" className="bt p" disabled={Boolean(busy)} onClick={() => void add(q)} data-testid="fn-add">Add</button>}</label>
       {hits && hits.map((h) => <div className="it" key={h.id} data-testid="fn-hit"><Face s={h} /><div className="tx">{h.name}<span>{h.gmail}</span><span>{[h.code, h.city].filter(Boolean).join(' · ')}</span></div>
         {h.in ? <button type="button" className="bt" onClick={() => onOpen(h.id)}>Open</button> : <button type="button" className="bt p" disabled={Boolean(busy)} onClick={() => void add(h.code, h.name)}><Plus size={15} style={{ display: 'inline', verticalAlign: '-3px' }} /> Add</button>}</div>)}

@@ -29,7 +29,7 @@ Products: যে পণ্য বেচবেন সেটা অন করু�
 চাপলে তার বিক্রি ও পাওনা, = shows his sales and money,
 চাপলে তার পুরো দোকান। = his whole shop.
 এখনও কোনো দোকান যোগ হয়নি। উপরের ঘর থেকে যোগ করুন। = No shop yet. Add one above.
-দোকানের নাম, Gmail, ওয়েবসাইট বা RS কোড = Shop name, Gmail, website or RS code
+দোকানের নাম, Gmail বা RS কোড = Shop name, Gmail or RS code
 এই নামে কোনো দোকান নেই। বানান দেখুন, বা Gmail লিখুন। = No shop with this name. Check the spelling or write the Gmail.
 দোকানের RS কোড লিখুন, যেমন RS-123456। = Write the shop's RS code, e.g. RS-123456.
 কাস্টমারকে ফোন করে নিশ্চিত হোন, তারপর Send চাপুন। কুরিয়ারে আমরা পাঠাবো। = Call the customer first, then press Send. We give it to the courier.
@@ -96,4 +96,6 @@ ROSE নিজে উত্তর আর ছাড়ের নিয়ম (BUS
 আপনার ওয়েবসাইটের রং, বাটন বা থিম কেমন চান লিখুন। যেমন: "বাটন লাল আর গোল করো", "বার্থডে থিম দাও"। শুধু এই দোকানটাই বদলাবে। = Write the colour, buttons or theme you want for your website. Only this shop changes.
 Customers see a short line near the price ("↩ ৭ দিনে ফেরত"), the full text one tap away, on checkout and in the footer. Same text as SHOP INFO › POLICIES › RETURN & REFUND. = Customers see a short line near the price, the full text one tap away, on checkout and in the footer. Same text as SHOP INFO › POLICIES › RETURN & REFUND.
 এখনও কোনো দোকান যোগ হয়নি = No shop yet
+এই চারটা ঘরে যা লেখা থাকবে, কাস্টমার শুধু সেটাই দেখবে। যেটা দেখাতে চান না, কেটে SAVE চাপুন। = Customers see only what is written in these four boxes. Clear what you want to hide and press SAVE.
+শুধু লগইনের জন্য। এই লেখাটা কাস্টমার দেখে না। = Only for login. Customers do not see this.
 `;

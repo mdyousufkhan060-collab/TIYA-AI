@@ -85,6 +85,7 @@ import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { FashionTeam } from './FashionTeam';
 import { useAdminLang } from './adminLang';
+import { SavedTick, tellSaved, useSavedStore } from './SavedTick';
 import { FashionNetwork } from './FashionNetwork'; // Dec 28 2026: our dashboard of the shops that sell our products
 import { SellOurProducts, useFashionShop } from './SellOurProducts';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -258,6 +259,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
   const fashionOn = useFashionShop(store?.id || '');
+  useSavedStore(useCallback((id: string, patch: Record<string, unknown>) => { setStore((c) => (c && c.id === id ? { ...c, ...patch } as Store : c)); setStores((l) => l.map((x) => (x.id === id ? { ...x, ...patch } as Store : x))); }, []));
   const [demos, setDemos] = useState<Record<string, Demo>>({});
   const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'incomplete' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
@@ -688,7 +690,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {/* Dec 1 2026 (owner OK): MY DETAILS lives inside the admin — every shop detail is filled in only here (StoreOwnerTop.tsx) */}
         {tab === 'askrose' && <AskRosePanel store={store} inline onClose={() => setTab('home')} />}
         {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} onPlan={can('owner') && !isAdmin && forceStoreId !== 'demo-store' ? () => setTab('plan') : undefined} />}
-        {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} />)}
+        {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} shopId={store.id} />)}
         {tab === 'rose' && <AdminBrandPage />}
         {/* Dec 2 2026 12:34 (owner): the same WEBSITE plan chooser as ROSE › MY PLAN (MyPlans.tsx ShopPlanPage) */}
         {tab === 'plan' && <ShopReferralCard storeId={store.id} />}{/* 🔒 Dec 13 2026: REFER & EARN (ShopReferral.tsx) */}
@@ -1133,22 +1135,26 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
     setLogos((x) => ({ ...x, [k]: url })); setMsg(url ? 'Logo saved. Your store shows it now.' : 'Logo removed.'); onSaved();
   };
   const set = (k: keyof typeof s, v: string) => setS((x) => ({ ...x, [k]: v }));
+  // 🔒 Dec 28 2026 23:58 (owner): ticks in the boxes and on the button (SavedTick.tsx)
+  const [kept, setKept] = useState({ s, places }), [step, setStep] = useState<'' | 'busy' | 'ok'>('');
+  const tick = (k: keyof typeof s) => Boolean(s[k].trim()) && s[k] === kept.s[k];
   const save = async () => {
     const ph = (p: string) => !p || /^01[3-9]\d{8}$/.test(p);
     if (s.name.trim().length < 3) return setMsg('Write the company name.');
     if (!ph(s.whatsapp) || !ph(s.phone2)) return setMsg('Phone numbers must be 11 digits (01XXXXXXXXX).');
-    const { error } = await supabase
-      .from('stores')
-      .update({ ...s, name: s.name.trim(), phone: s.whatsapp /* 🔒 Dec 25 2026: a cleared number is really gone for customers */, owner_name: places.owner_name.trim() || null, showrooms: places.showrooms.map((x) => x.trim()).filter(Boolean), online_shop: places.online_shop, updated_at: new Date().toISOString() })
-      .eq('id', store.id);
-    setMsg(error ? error.message : 'Saved. Your store shows the new details now.');
-    if (!error) onSaved();
+    setStep('busy'); setMsg('');
+    const patch = { ...s, name: s.name.trim(), phone: s.whatsapp /* 🔒 Dec 25 2026: a cleared number is really gone for customers */, owner_name: places.owner_name.trim() || null, showrooms: places.showrooms.map((x) => x.trim()).filter(Boolean), online_shop: places.online_shop, updated_at: new Date().toISOString() };
+    const { data: hit, error } = await supabase.from('stores').update(patch).eq('id', store.id).select('id');
+    const ok = !error && (store.id === 'demo-store' || Boolean((hit as unknown[] | null)?.length));
+    setMsg(error ? error.message : ok ? 'Saved. Your store shows the new details now.' : 'Not saved. This Gmail may not change this shop.');
+    setStep(ok ? 'ok' : ''); if (!ok) return;
+    setKept({ s, places }); tellSaved(store.id, patch); window.setTimeout(() => setStep(''), 3000); onSaved();
   };
-  const row = (k: keyof typeof s, label: string, ph = '', mode?: 'email' | 'numeric') => (
-    <label className="block text-[10.5px] font-bold tracking-wide text-slate-400">
-      {label}
+  const row = (k: keyof typeof s, label: string, ph = '', mode?: 'email' | 'numeric', room = 34) => (
+    <label className="relative block text-[10.5px] font-bold tracking-wide text-slate-400">
+      {label}<SavedTick on={tick(k)} right={room - 26} />
       <input
-        className={input + ' mt-1'}
+        className={input + ' mt-1 h-10'} style={{ paddingRight: room, ...(mode === 'email' ? { fontSize: 13.5, letterSpacing: 0 } : {}) }}
         value={s[k]}
         placeholder={ph}
         inputMode={mode}
@@ -1183,25 +1189,25 @@ const CompanyTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, on
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {row('name', 'NAME (ENGLISH)', 'Rahim Fashion')}
         {row('name_bn', 'NAME (BANGLA)', 'রহিম ফ্যাশন')}
-        <div className="relative">{row('email', 'GMAIL 1', 'optional', 'email')}{s.email && <button type="button" onClick={() => set('email', '')} aria-label="Remove Gmail 1" className="absolute bottom-0 right-0 grid h-10 w-9 place-items-center text-[18px] font-bold text-rose-400">✕</button>}</div>
+        <div className="relative">{row('email', 'GMAIL 1', 'optional', 'email', 62)}{s.email && <button type="button" onClick={() => set('email', '')} aria-label="Remove Gmail 1" className="absolute bottom-0 right-0 grid h-10 w-9 place-items-center text-[18px] font-bold text-rose-400">✕</button>}</div>
         {row('email2', 'GMAIL 2', 'optional', 'email')}
         {row('whatsapp', 'WHATSAPP', '01XXXXXXXXX', 'numeric')}
         {row('phone2', 'OTHER PHONE', 'optional', 'numeric')}
       </div>
       <LoginGmailNote box={box} demo={store.id === 'demo-store'} />
-      <label className="block text-[10.5px] font-bold tracking-wide text-slate-400">
-        ADDRESS
-        <input className={input + ' mt-1'} value={s.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" />
+      <label className="relative block text-[10.5px] font-bold tracking-wide text-slate-400">
+        ADDRESS<SavedTick on={tick('address')} />
+        <input className={input + ' mt-1 h-10'} style={{ paddingRight: 34 }} value={s.address} onChange={(e) => set('address', e.target.value)} placeholder="House, road, area" />
       </label>
       <div className="grid grid-cols-2 gap-2">
         {row('city', 'CITY / DISTRICT')}
         {row('licence', 'LICENCE NO.', 'optional')}
       </div>
-      <ShopPlaces value={places} onChange={setPlaces} input={input} />
-      <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
+      <ShopPlaces value={places} onChange={setPlaces} input={input} saved={kept.places.owner_name} />
+      <button type="button" disabled={step === 'busy'} onClick={() => void save()} data-testid="details-save" className={btn + ' w-full'} style={step === 'ok' ? { background: '#059669' } : undefined}>{step === 'busy' ? 'SAVING…' : step === 'ok' ? '✓ SAVED' : 'SAVE'}</button>
       {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
     </div>
     {/* 🔒 Dec 4 2026 15:31 (owner OK, rose_contact_demo): 🌹 ROSE CONTACT — owner's personal WhatsApp + email (RoseContactBox.tsx) */}
@@ -2729,7 +2735,7 @@ export const PlansCard: React.FC<{ rose: RosePlan; web: WebPlan }> = ({ rose, we
   </>
 );
 
-export const SiteProfile: React.FC<{ userId: string }> = ({ userId }) => {
+export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ userId, shopId }) => {
   const [me, setMe] = useState<{ email: string; name: string; pic: string } | null>(null);
   const [pwOpen, setPwOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -2745,7 +2751,7 @@ export const SiteProfile: React.FC<{ userId: string }> = ({ userId }) => {
     const md = (u.user?.user_metadata || {}) as Record<string, string>;
     setMe({ email: u.user?.email || '', name: md.full_name || md.name || '', pic: md.avatar_url || md.picture || '' });
     const [{ data: st }, { data: sf }] = await Promise.all([
-      supabase.from('stores').select('*').eq('owner_id', userId).order('created_at').limit(1).then((x) => fillPrivate(x as never)),
+      (shopId ? supabase.from('stores').select('*').eq('id', shopId) : supabase.from('stores').select('*').eq('owner_id', userId).order('created_at').limit(1)).then((x) => fillPrivate(x as never)), // Dec 28 2026: the shop that is open, not always the first one
       supabase.rpc('my_staff_stores'),
     ]);
     setOwn(((st as Store[]) || [])[0] || null);
@@ -2755,7 +2761,7 @@ export const SiteProfile: React.FC<{ userId: string }> = ({ userId }) => {
       const m = new Map(((names as Array<{ id: string; name: string }>) || []).map((x) => [x.id, x.name]));
       setStaffOf(rows.map((x) => ({ name: m.get(x.store_id) || 'Store', role: x.role })));
     }
-  }, [userId]);
+  }, [userId, shopId]);
   useEffect(() => { void load(); }, [load]);
   const setPassword = async () => {
     if (!pwOk(pw)) return setMsg(pwProblem(pw)); // Dec 19 2026 (owner OK): PasswordRule.tsx
@@ -4085,7 +4091,7 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
         {/* Dec 3 2026 12:16 (owner OK): the LOGO is uploaded in MY DETAILS › SHOP DETAILS (CompanyTab), not here */}
         <div className="flex gap-2">
           {/* Dec 7 2026 22:55 (owner photo: a huge empty box): the icon box keeps its small size; the note stays beside it */}
-          <input className={input.replace('w-full', '') + ' w-14 shrink-0 text-center'} value={s.logo} onChange={(e) => set('logo', e.target.value)} aria-label="Icon if no logo" />
+          <input className={input.replace('w-full', '') + ' w-14 shrink-0 !px-1 text-center'} value={s.logo} onChange={(e) => set('logo', e.target.value)} aria-label="Icon if no logo" />
           <p className="flex-1 self-center text-[11px] text-slate-400">Icon shown when there is no logo. The logo and the store name are in MY DETAILS.</p>
         </div>
         {field('tagline', 'Tagline')}
@@ -4112,7 +4118,7 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
             ) : (
               <>
                 <div className="flex gap-2">
-                  <input className={input.replace('w-full', '') + ' w-14 shrink-0 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
+                  <input className={input.replace('w-full', '') + ' w-14 shrink-0 !px-1 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
                   <input className={input} value={b.title} onChange={(e) => setBanner(i, 'title', e.target.value)} placeholder="Banner title" />
                 </div>
                 <input className={input} value={b.badge} onChange={(e) => setBanner(i, 'badge', e.target.value)} placeholder="Offer text (Up to 50% OFF)" />
