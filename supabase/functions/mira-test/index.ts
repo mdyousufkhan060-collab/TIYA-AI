@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       const d = r ? await r.json().catch(() => null) : null;
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
       if (r?.ok && t) return { by: model, t };
-      if (T) { fails.push(`${r?.status || "timeout"} ${d?.candidates?.[0]?.finishReason || d?.error?.status || ""}`); if (r?.status === 429 || r?.status === 503) await new Promise((x) => setTimeout(x, 6000)); }
+      if (T) { fails.push(`${r?.status || "timeout"} ${d?.candidates?.[0]?.finishReason || d?.error?.status || ""} ${(d?.error?.details || []).flatMap((x: any) => x?.violations || []).map((v: any) => `${v.quotaId}=${v.quotaValue}`).join(" ")}`); if (r?.status === 429 || r?.status === 503) await new Promise((x) => setTimeout(x, 6000)); }
     }
     return null;
   };

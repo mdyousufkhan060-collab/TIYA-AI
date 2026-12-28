@@ -30,6 +30,7 @@ import { guideVideo } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is
 import { ANY_QUESTION, dropStray, strayScript, trueWords } from "./anyQuestion.ts"; // 🔒 Dec 27 2026: any kind of question, honestly
 import { helpSteps } from "./helpSteps.ts"; // 🔒 Dec 27 2026 10:52: videos, support, no computer, no goods, address: one part at a time
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
+import { free15Once, numberForCall, problemNow } from "./remembers.ts"; // 🔒 Dec 28 2026 09:50: his problem first, the free days once, the number when a call is promised
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
 import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
 
@@ -85,7 +86,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
-    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), i.extra || "",
+    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
@@ -118,7 +119,9 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   }
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
+  if (j.action !== "ignore") j.reply = free15Once(String(j.reply || ""), i.text, past);
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
+  if (j.action !== "ignore" && !i.extra) j.reply = numberForCall(String(j.reply || ""), i.text, past, lang === "bn");
   const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
   const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
   // 🔒 Dec 27 2026 21:20: she wrote the shop's name but forgot its picture card → the card still goes (never twice in a chat)
