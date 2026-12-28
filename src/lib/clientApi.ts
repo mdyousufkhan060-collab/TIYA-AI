@@ -7,7 +7,7 @@ import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
 import { buildShowShopsTool, runShowShops } from './shopShow';
-import { boardLine, buildBoardTool, runBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
+import { boardLine, buildBoardTool, chartToo, runBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { AGENTS as TEAM } from './agents';
@@ -516,6 +516,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             for (const call of responseCalls(res)) {
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
               if (call.name === 'take_screenshot' || call.name === 'shop_control' || call.name === 'customer_inbox' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
+                chartToo(message, call.name); // 🔒 Dec 28 2026 (roseBoard.ts)
                 const r = call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcJob('pc_task', call.args as any) : call.name === 'pc_control' ? await runPcJob('pc_control', call.args as any) : await runShopTool(call.args);
                 try {
                   const again = await generateContent(key, model, {
@@ -2082,6 +2083,7 @@ export class LocalLiveSocket {
         const id = call.id;
         this.jobAnswer(id, 'make_bill', runBillTool(call.args || {}));
       } else if (call.name === 'shop_control') {
+        chartToo(this.turnHeard || '', 'shop_control'); // 🔒 Dec 28 2026 (roseBoard.ts)
         const id = call.id;
         this.jobAnswer(id, 'shop_control', runShopTool(call.args));
       } else if (call.name === 'take_screenshot') {

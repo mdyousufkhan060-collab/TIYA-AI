@@ -51,9 +51,9 @@ export function buildBoardTool(): Record<string, unknown> {
   return {
     name: 'draw_board',
     description: 'DRAW ON HIS SCREEN while you talk. Use it when he asks to draw, show in a chart / picture / list, or to arrange something ("এঁকে দেখাও", "চার্টে দেখাও", "ছবি এঁকে বোঝাও", "কাজগুলো সাজিয়ে দাও", "তালিকা করো"), and when a study topic is really clearer as a picture. Not for small talk, not for every answer. '
-      + 'kind: chart = numbers side by side; picture = one thing in the middle, what goes in and what comes out (photosynthesis, a machine, a business); circle = a cycle that comes back (water cycle); list = steps, tasks, things to buy, comparison points. '
+      + 'kind: chart = numbers side by side; picture = one thing in the middle, what goes in and what comes out (photosynthesis, a machine, a business); circle = anything called a cycle (চক্র: water cycle, life cycle), always circle and never picture; list = steps, tasks, things to buy, comparison points. '
       + 'All words on the board in simple Bangla, short (1-4 words). Each item is ONE string: "name | value or short line | emoji", e.g. "পানি | 💧", "ভিডিও আপলোড | সকাল ১০টা | 🎬", for a chart "শুক্র | 6500". '
-      + 'His shop\'s sales or orders, or his tasks of today: give only source, the app puts the real numbers. "সরাও / মুছে দাও" → action clear. One more line on the same list → action add.',
+      + 'His shop\'s sales or orders IN A CHART / DRAWN ("এই সপ্তাহের বিক্রি চার্টে দেখাও") → THIS tool, not shop_control, with source shop_sales_7_days or shop_orders_7_days; his tasks of today → source my_tasks_today: give only source, the app puts the real numbers. "সরাও / মুছে দাও" → action clear. One more line on the same list → action add.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -65,7 +65,7 @@ export function buildBoardTool(): Record<string, unknown> {
         centre: { type: 'STRING', description: 'picture: the thing in the middle, "name | emoji"; circle: the word in the middle (optional)' },
         unit: { type: 'STRING', description: 'chart: ৳, %, kg… (optional)' },
         note: { type: 'STRING', description: 'one short line under the drawing (optional)' },
-        numbers_from: { type: 'STRING', enum: ['he_said', 'tool', 'general'], description: 'chart: where the numbers come from: he_said = he told them; tool = another tool gave them now; general = well-known facts, about right. Never made-up numbers.' },
+        numbers_from: { type: 'STRING', enum: ['he_said', 'tool', 'general'], description: 'chart: where the numbers come from: he_said = he told them; tool = another tool gave them now; general = well-known facts you are really sure of; not sure → do not draw, say so. Never made-up numbers.' },
         source: { type: 'STRING', enum: ['shop_sales_7_days', 'shop_orders_7_days', 'my_tasks_today'], description: 'real data of his own account, read by the app' },
         shop: { type: 'STRING', description: 'with a shop source: which shop, only if he named one' },
       },
@@ -150,16 +150,21 @@ export async function runBoard(args: Record<string, unknown> | undefined): Promi
       const from = String(a.numbers_from || '');
       if (!/^(he_said|tool|general)$/.test(from)) return { ok: false, instruction: 'Say where the numbers come from (numbers_from). If you do not have real numbers, do not draw a chart: ask him.' };
       if (from === 'general' && /বিক্রি|অর্ডার|আয়|আয়|লাভ|খরচ|sale|order|profit|income/i.test(`${title} ${note}`)) return { ok: false, instruction: 'These would be made-up numbers about his own business. For sales or orders call draw_board again with source; else ask him for the numbers.' };
-      const src = from === 'he_said' ? 'আপনার বলা হিসাব' : from === 'general' ? 'সাধারণ তথ্য, কাছাকাছি হিসাব' : '';
-      note = [note, src].filter(Boolean).join(' · ');
+      const src = from === 'he_said' ? 'আপনার বলা হিসাব' : from === 'general' ? 'সাধারণ তথ্য, মিলিয়ে নেবেন' : '';
+      const u = clean(a.unit, 12);
+      note = [note, u && !/^[৳$%]$/.test(u) && !title.includes(u) ? `হিসাব: ${u}` : '', src].filter(Boolean).join(' · ');
     }
     if (kind === 'picture' && (!centre || !(items.length + outs.length))) return { ok: false, instruction: 'A picture needs centre and at least one thing going in or coming out.' };
     if (kind === 'circle' && items.length < 3) return { ok: false, instruction: 'A circle needs at least 3 steps.' };
     if (kind === 'list' && !items.length) return { ok: false, instruction: 'Give the lines of the list in items.' };
-    b = { id: ++n, from: 0, kind, title, note: note || undefined, unit: clean(a.unit, 6) || undefined, centre, items, outs };
+    b = { id: ++n, from: 0, kind, title, note: note || undefined, unit: /^[৳$%]$/.test(clean(a.unit, 6)) ? clean(a.unit, 6) : undefined, centre, items, outs };
   }
   setBoard(b);
   return { ok: true, on_the_board: say(b), instruction: DRAWN };
 }
+/** he asked for his sales / orders in a chart, but the AI only read the numbers → the real chart comes up too */
+export const chartToo = (words: string, tool: string): void => {
+  if (tool === 'shop_control' && /চার্ট|গ্রাফ|আঁক|এঁকে|\b(chart|graph|draw)\b/i.test(words) && /বিক্রি|সেল|অর্ডার|\b(sales?|orders?)\b/i.test(words)) void runBoard({ action: 'draw', source: /অর্ডার|order/i.test(words) && !/বিক্রি|সেল|sale/i.test(words) ? 'shop_orders_7_days' : 'shop_sales_7_days' });
+};
 /** for the typed chat when the second answer does not come */
 export const boardLine = (r: Record<string, unknown>): string => (r.ok ? (r.on_the_board ? `এঁকে দিলাম। ${String(r.on_the_board).split(':')[0]}` : 'হয়ে গেছে।') : 'এটা আঁকতে পারলাম না। কী কী দেখাতে হবে একটু বলুন।');

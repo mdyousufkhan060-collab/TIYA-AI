@@ -15,7 +15,7 @@ test('no made-up numbers', async () => {
   assert.equal((await runBoard({ kind: 'chart', title: 'x', items })).ok, false);
   assert.equal((await runBoard({ kind: 'chart', title: 'আমার বিক্রি', items, numbers_from: 'general' })).ok, false);
   assert.equal((await runBoard({ kind: 'chart', title: 'বিভাগের মানুষ', items, numbers_from: 'general' })).ok, true);
-  assert.match(String(boardNow()?.note), /কাছাকাছি/);
+  assert.match(String(boardNow()?.note), /মিলিয়ে নেবেন/);
 });
 test('list: draw, add, clear', async () => {
   await runBoard({ action: 'draw', kind: 'list', title: 'বাজার', items: ['চাল', 'ডাল'] });
