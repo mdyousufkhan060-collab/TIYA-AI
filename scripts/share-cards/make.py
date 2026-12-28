@@ -89,6 +89,24 @@ def card_demo(k, img):
     o += '<rect x="54" y="330" width="420" height="84" rx="18" fill="#FFE27A"/>' + t(264, 388, 44, badge, '#7F0D30', 'middle', x2='textLength="370" lengthAdjust="spacingAndGlyphs"')
     return o + t(54, 478, 32, 'নমুনা দোকান, ঢুকে ঘুরে দেখুন' if k != 'tour' else 'নমুনা সাইট, ঢুকে ঘুরে দেখুন', w=600) + t(54, 526, 32, 'প্রথম ১৫ দিন ফ্রি', w=600)
 
+# ---- pictures of the step-by-step mails to shop owners (Dec 28 2026): one per step, the whole picture opens the video
+def play(x, y, r=58): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" filter="url(#sh)"/><path d="M{x-16},{y-26} L{x+28},{y} L{x-16},{y+26} Z" fill="#E11D48" stroke="#E11D48" stroke-width="8" stroke-linejoin="round"/>'
+STEP = {
+ 'product': ('প্রথম পণ্যটা তুলুন', 'ছবি, নাম আর দাম দিলেই হবে', lambda: g(300, 330, 3.1, shirt('#2F7DE1', '#1B57AD')) + '<circle cx="440" cy="440" r="56" fill="url(#grn)" stroke="#fff" stroke-width="8"/><path d="M440,412 v56 M412,440 h56" stroke="#fff" stroke-width="14" stroke-linecap="round"/>'),
+ 'more': ('আরো পণ্য তুলুন', 'কাস্টমার যেন বেছে নিতে পারে', lambda: g(170, 300, 1.75, shirt('#2F7DE1', '#1B57AD')) + g(330, 270, 1.75, shirt('#F59E0B', '#B66F00')) + g(250, 430, 1.75, shirt('#10B981', '#0A7C56')) + g(420, 420, 1.75, shirt('#8B5CF6', '#5B32B8'))),
+ 'logo': ('দোকানের লোগো বসান', 'দেখলেই যেন চেনা যায়', lambda: g(290, 390, .8, shop('আপনার লোগো'))),
+ 'courier': ('কুরিয়ার যোগ করুন', 'এক চাপে পার্সেল বুক', lambda: g(280, 340, 1.5, van()) + parcel(430, 470, .9)),
+ 'pay': ('টাকা নেওয়ার নাম্বার দিন', 'বিকাশ, নগদ সরাসরি আপনার কাছে', lambda: g(250, 330, 1.05, phone('টাকা এসেছে', '৳ ১,৪৫০')) + coin(400, 260, 1.7, 12) + coin(440, 420, 1.3, -10)),
+ 'share': ('দোকানের লিংকটা ছড়ান', 'পেজে, গ্রুপে, WhatsApp-এ', lambda: g(270, 390, .72, shop()) + star(90, 170, 1.4) + star(460, 200, 1.6)),
+}
+def step_pic(k):
+    a, b, art = STEP[k]
+    fs = 66 if len(a) < 19 else 56
+    o = '<rect width="1200" height="600" fill="url(#bg)"/>' + rays(300, 330) + '<circle cx="290" cy="330" r="330" fill="url(#gl)"/>' + f'<g filter="url(#sh)">{art()}</g>'
+    o += t(560, 210, fs, a) + t(560, 272, 36, b, w=600)
+    if k != 'share': o += play(618, 410) + t(700, 402, 40, 'ভিডিও দেখুন') + t(700, 446, 30, 'মাত্র ২ মিনিট', w=600, c='#FFE27A')
+    return o
+
 def title(k): return f"{DEMOS[k]['name']} · {S[k][0]} (নমুনা)"
 
 def main():
@@ -108,6 +126,7 @@ def main():
         # the mail
         jpg(shot(svg(1200, 700, hero()), 1200, 700), 'mail/hero.jpg', 82)
         shot(svg(1200, 300, strip()), 1200, 300, 1, True).quantize(200).save(PUB + 'mail/strip.png')
+        for k in STEP: jpg(shot(svg(1200, 600, step_pic(k)), 1200, 600), f'mail/step-{k}.jpg', 84)
         for k in IC: shot(svg(160, 160, IC[k]), 160, 160, 1.2, True).save(PUB + f'mail/{k}.png')
         b.close()
     for n in ('mira', 'arin', 'zayan', 'naira'): Image.open(PUB + f'agents/{n}.png').convert('RGB').resize((144, 144), Image.LANCZOS).save(PUB + f'mail/{n}.jpg', quality=86)

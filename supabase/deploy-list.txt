@@ -88,8 +88,8 @@
 # admin-invoice
 # 2026-12-27 20:12 the new ad asks how many orders a day: a bare number is orders, not products (leadTalk.ts rule 10)
 # 20:35 test copy first: photo eyes, candy and birds words
-fb-webhook --no-verify-jwt
-mira-test --no-verify-jwt
+# fb-webhook --no-verify-jwt
+# mira-test --no-verify-jwt
 # 20:52 test copy: sampleAsk.ts
 # 20:58 live: photo eyes + never silent on a photo, candy / birds, sampleAsk (fb-webhook)
 # 21:00 page question + shop name spelling
@@ -111,9 +111,11 @@ mira-test --no-verify-jwt
 # 2026-12-28 09:10 test copy: no video under a word about illness
 # 2026-12-28 09:15 live: first video + warmth (fb-webhook)
 # 2026-12-28 new welcome mail: test only (NEW_LOOK=false)
-# shop-welcome-run --no-verify-jwt
+shop-welcome-run --no-verify-jwt
 # 2026-12-28 09:55 test copy: remembers.ts (his problem first, free days once, number when a call is promised)
 # 2026-12-28 10:25 test copy: brainPick.ts (the good free model is kept for the hard questions)
 # 2026-12-28 10:45 live: remembers.ts + brainPick.ts (fb-webhook)
 # 2026-12-28 10:35 test copy: nudgeText.ts (reminder that fits the person)
 # 2026-12-28 10:45 live: nudgeText.ts (fb-webhook)
+# 2026-12-28 10:40 step-by-step help mail for new shop owners (timer not set until his OK)
+shop-steps-mail --no-verify-jwt

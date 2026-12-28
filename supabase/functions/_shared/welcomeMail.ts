@@ -2,6 +2,7 @@
 // welcome mail. Own drawings from www.myrosebd.com/mail/ (made by scripts/share-cards/make.py). Tables + inline styles, so
 // Gmail shows it the same on phone and computer; mail apps that support it get a dark version. Under 102 KB (Gmail cuts longer mails).
 // The old look stays in shop-welcome-run/index.ts (html()).
+import { videoOf } from "./guideLink.ts";
 const SITE = "https://www.myrosebd.com";
 const IMG = `${SITE}/mail/`;
 const V = "?v=1"; // raise when a picture changes (Gmail keeps pictures)
@@ -9,7 +10,7 @@ const WA = "01719188777";
 const MAIL = "info@myrosebd.com";
 const ADMIN = `${SITE}/app?open=store`;
 const GUIDE = "https://youtu.be/KksP2x77a8Q"; // the whole admin in 4 minutes (owner, Dec 19)
-const REEL = { add: "2456701435143410", ord: "2660036244503423", van: "1502967045134499" }; // our own guide videos on the Page
+const GUIDE_NO = { add: 2, ord: 4, van: 5 }; // which guide video (guideLink.ts gives the link that is open now)
 const esc = (t: string) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 const bn = (n: number | string) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
 const MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
@@ -24,8 +25,8 @@ export function welcomeHtml(w: Welcome): string {
   const host = /go\.html/.test(w.url) ? "দোকানটা খুলে দেখুন" : esc(w.url.replace(/^https?:\/\//, ""));
   const till = w.trialTill ? bnDay(w.trialTill) : "";
   const F = "font-family:'Hind Siliguri','Noto Sans Bengali','Segoe UI',Roboto,Arial,sans-serif;";
-  const tile = (k: keyof typeof REEL | "app", a: string, b: string, bg: string, cls: string) => {
-    const link = k === "app" ? ADMIN : `https://www.facebook.com/reel/${REEL[k]}/`, go = k === "app" ? "এডমিন খুলুন ›" : "▶ ভিডিও দেখুন";
+  const tile = (k: keyof typeof GUIDE_NO | "app", a: string, b: string, bg: string, cls: string) => {
+    const link = k === "app" ? ADMIN : videoOf(GUIDE_NO[k]), go = k === "app" ? "এডমিন খুলুন ›" : "▶ ভিডিও দেখুন";
     return `<td width="50%" valign="top" align="center" class="${cls}" style="background:${bg};border-radius:18px;padding:16px 6px;"><a href="${link}" style="text-decoration:none;display:block;${F}"><img src="${IMG}${k}.png${V}" width="84" height="84" alt="" style="display:block;margin:0 auto;border:0;"><span class="tx" style="display:block;font-weight:700;font-size:17px;line-height:1.35;color:#1c1116;margin-top:8px;">${a}</span><span class="sub" style="display:block;font-size:13px;line-height:1.45;color:#6b6168;margin-top:2px;">${b}</span><span class="lk" style="display:block;font-weight:700;font-size:14px;color:#be123c;margin-top:9px;">${go}</span></a></td>`;
   };
   const face = (k: string, j: string) => `<td width="25%" align="center" valign="top" style="padding:0 3px;"><img src="${IMG}${k}.jpg${V}" width="66" height="66" alt="${k.toUpperCase()}" style="display:block;border-radius:50%;border:0;"><div class="tx" style="font-weight:700;font-size:13.5px;color:#1c1116;margin-top:5px;">${k.toUpperCase()}</div><div class="sub" style="font-size:12px;line-height:1.35;color:#6b6168;">${j}</div></td>`;
@@ -60,5 +61,5 @@ ${em ? `<tr><td style="padding:2px 16px 0;"><table role="presentation" width="10
 }
 export const welcomeText = (w: Welcome) =>
   `${w.name ? `${w.name}, ` : ""}আপনার দোকান তৈরি!\n\n${w.shop}\n${w.url}\n${w.trialTill ? `${bnDay(w.trialTill)} পর্যন্ত একদম ফ্রি।\n` : ""}\nএডমিনে ঢুকুন: ${ADMIN}\n${w.mail ? `লগইন জিমেইল: ${w.mail}\n` : ""}\n` +
-  `ভিডিও দেখে শুরু করুন:\nপণ্য তোলা: https://www.facebook.com/reel/${REEL.add}/\nঅর্ডার: https://www.facebook.com/reel/${REEL.ord}/\nকুরিয়ার: https://www.facebook.com/reel/${REEL.van}/\nপুরো এডমিন, ৪ মিনিট: ${GUIDE}\n\n` +
+  `ভিডিও দেখে শুরু করুন:\nপণ্য তোলা: ${videoOf(2)}\nঅর্ডার: ${videoOf(4)}\nকুরিয়ার: ${videoOf(5)}\nপুরো এডমিন, ৪ মিনিট: ${GUIDE}\n\n` +
   `কোথাও আটকে গেলে কল না দিয়ে হোয়াটসঅ্যাপে একটা ভয়েস দিন: ${WA}\nমেইল: ${MAIL}\n\nMD YOUSUF KHAN\nপ্রতিষ্ঠাতা, MY ROSE BD\n${SITE}`;
