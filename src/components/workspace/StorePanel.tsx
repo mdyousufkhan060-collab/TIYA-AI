@@ -549,7 +549,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const frame = (content: React.ReactNode) => (
     <AdminFrame
       store={store} bars={barsFor(myRole)} current={tab} userName={userName} light={light} onTheme={flipTheme}
-      planLabel={isAdmin ? 'ROSE ADMIN' : access ? STORE_PLANS[access.plan]?.label || String(access.plan).toUpperCase() : ''}
+      planLabel={store.slug === 'my-rose-fashion' ? 'OUR OWN SHOP' : isAdmin ? 'ROSE ADMIN' : access ? STORE_PLANS[access.plan]?.label || String(access.plan).toUpperCase() : ''}
       onPick={(k) => setTab((k === 'dashboard' ? 'home' : k) as typeof tab)}
       onExit={() => { if (tab !== 'home') { setPreviewRole(''); setTab('home'); } else if (onExit) onExit(); else window.dispatchEvent(new Event('rose-admin-exit')); }}
       extra={can('owner') && !forceStoreId && stores.length < limit ? <button type="button" onClick={() => setTab('create')} data-testid="store-new" style={{ ...menuBtn, color: '#059669', borderLeft: '4px solid #059669' }}>＋ NEW STORE</button> : null}
@@ -730,7 +730,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             if (left !== null && left <= -3) return 'PAUSED · plan ended';
             if (left !== null && left <= 0) return 'LIVE · plan ended · RENEW';
             if (!store.published) return 'DRAFT · not published';
-            return `LIVE${left !== null ? ` · ${left} days left` : ''}`;
+            return `LIVE${left !== null && store.slug !== 'my-rose-fashion' ? ` · ${left} days left` : ''}`;
           })()}
           onDetails={() => setTab('mydetails')}
           onTab={(t) => setTab((t === 'dashboard' ? 'home' : t) as typeof tab)}
@@ -2183,7 +2183,7 @@ const AdminFrame: React.FC<{
             {grouped}
             {extra}
             {void endBars}
-            <ShopMenuEnd light={light} onPlan={() => pick('plan')} onExit={() => { setOpen(false); onExit(); }} />
+            <ShopMenuEnd light={light} onPlan={store.slug === 'my-rose-fashion' ? undefined : () => pick('plan')} onExit={() => { setOpen(false); onExit(); }} />
     </>
   );
   const site = (store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean });

@@ -50,10 +50,10 @@ export const ShopMenuRose: React.FC<{ light: boolean; onClick: () => void }> = (
   </div>
 );
 
-export const ShopMenuEnd: React.FC<{ light: boolean; onPlan: () => void; onExit: () => void }> = ({ light, onPlan, onExit }) => (
+export const ShopMenuEnd: React.FC<{ light: boolean; onPlan?: () => void; onExit: () => void }> = ({ light, onPlan, onExit }) => (
   <div style={{ marginTop: 8, flexShrink: 0 }}>
     <NavCard light={light}>
-      <NavRow dense light={light} testId="menu-upgrade" no="" title="Upgrade to Pro" sub="unlock more features" onClick={onPlan} right={<ChevronRight size={17} />} icon={<PlainIcon light={light}><Crown /></PlainIcon>} />
+      {onPlan && <NavRow dense light={light} testId="menu-upgrade" no="" title="Upgrade to Pro" sub="unlock more features" onClick={onPlan} right={<ChevronRight size={17} />} icon={<PlainIcon light={light}><Crown /></PlainIcon>} />}
       <NavRow dense light={light} testId="admin-exit" no="" title="Exit admin" onClick={onExit} right={<ChevronRight size={17} />} icon={<PlainIcon light={light}><LogOut /></PlainIcon>} />
     </NavCard>
   </div>
