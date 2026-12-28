@@ -8,7 +8,7 @@ export type Src = typeof SOURCES[number];
 const UA = { "User-Agent": "ROSE-MyRoseBD/1.0 (https://myrosebd.com; info@myrosebd.com)" };
 const enc = encodeURIComponent;
 export const clean = (t: unknown, n: number) => String(t ?? "").replace(/<[^>]+>/g, " ").replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, k) => (({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " }) as any)[k]).replace(/\s+/g, " ").trim().slice(0, n);
-const get = async (u: string, ms = 9000) => { const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
+const get = async (u: string, ms = 9000) => { let r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); if (r.status === 502 || r.status === 503) { await new Promise((d) => setTimeout(d, 700)); r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) }); } if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
 /** one question to a public MCP server (the same way Claude's connectors work) */
 export async function mcp(url: string, name: string, args: Record<string, unknown>, ms = 14000): Promise<string> {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...UA }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }), signal: AbortSignal.timeout(ms) });

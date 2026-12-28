@@ -38,7 +38,8 @@ const plain = (t: string) => t.replace(/[*#_`]+/g, '').trim().slice(0, 1800);
 export const sourcesText = (hits: Hit[], max = 11000) => hits.map((h, i) => `[${i + 1}] ${h.source}${h.date ? ` · ${h.date}` : ''} · ${h.title}\n${h.text}`).join('\n\n').slice(0, max);
 /** the links shown under the answer in the chat: at most three, one for each address */
 export function sourceLinks(hits: Hit[]): string {
-  const seen = new Set<string>(); const l = hits.filter((h) => /^https:\/\//.test(h.url) && !seen.has(h.url) && seen.add(h.url)).slice(0, 3);
+  const seen = new Set<string>(); const all = hits.filter((h) => /^https:\/\//.test(h.url) && !seen.has(h.url) && seen.add(h.url)), first = all.filter((h, i) => all.findIndex((x) => x.source === h.source) === i); // every source once, then more of the same
+  const l = [...first, ...all.filter((h) => !first.includes(h))].slice(0, 3);
   return l.length ? `\n\n${l.map((h) => `${h.source}: ${h.url}`).join('\n')}` : '';
 }
 
