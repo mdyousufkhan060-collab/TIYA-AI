@@ -15,7 +15,22 @@ export const PLUS_KINDS = ["insight", "style"] as const;
 export const LEARN_EXTRA = `
 ALSO RETURN:
 "style": [only when the USER corrected or told ROSE HOW to talk to him — length, tone, words to avoid, language — write each as one short Bangla rule for ROSE ("ছোট করে উত্তর দিতে হবে"). Empty when he did not.]
+"words": [only when the microphone wrote a word of his wrongly and it became clear in this talk what he really meant, or he uses a word in his own way: "যা লেখা আসে = যা বোঝায়" ("রিং = লিংক"). Not guesses, not names of strangers.]
+"lesson": [only when ROSE got something WRONG and the USER said so or had to say it again: one short Bangla line with the situation and the right way for next time ("চার্ট কাটতে বললে কথা শেষ না করে চার্টটা বন্ধ করতে হবে"). Never from TV or other people's talk. Most talks: none.]
 "heavy": [copy here, exactly as you wrote them above, the items that carry strong feeling or big life meaning (grief, fear, a big dream, a big win, an important person). Most talks: none.]`;
+
+/** 🔒 Dec 28 2026 13:57 (owner: "বুদ্ধিমত্তা বাড়ানোর জন্য"): what she learns from her own mistakes, kept as single lines that are added, never rewritten
+ *  (ACE, "agentic context engineering"): his way of saying things, and what she did wrong once. Kept with the "style" rows, told apart by their first word. */
+export const WORD = "শব্দ: ", LESSON = "শিক্ষা: ";
+export const learned = (out: any): string[] => [
+  ...(Array.isArray(out?.words) ? out.words : []).slice(0, 3).map((t: any) => String(t || "").trim()).filter((t: string) => /^[^=]{1,40}=[^=]{1,60}$/.test(t)).map((t: string) => WORD + t),
+  ...(Array.isArray(out?.lesson) ? out.lesson : []).slice(0, 2).map((t: any) => String(t || "").trim()).filter((t: string) => t.length > 12 && t.length <= 200).map((t: string) => LESSON + t),
+];
+/** the three heaps for the prompt: how to talk, his words, her lessons */
+export function styleParts(rows: Array<{ text: string }>): { talk: any[]; words: any[]; lessons: any[] } {
+  const is = (r: any, p: string) => String(r.text || "").startsWith(p), cut = (r: any, p: string) => ({ ...r, text: String(r.text).slice(p.length) });
+  return { talk: rows.filter((r) => !is(r, WORD) && !is(r, LESSON)).slice(0, 20), words: rows.filter((r) => is(r, WORD)).slice(0, 30).map((r) => cut(r, WORD)), lessons: rows.filter((r) => is(r, LESSON)).slice(0, 15).map((r) => cut(r, LESSON)) };
+}
 
 /** importance for a new row: 5 when the model marked it heavy, emotional 4, events 3, the rest 2 */
 export function weightFor(kind: string, text: string, heavy: string[], norm: (s: string) => string): number {

@@ -10,7 +10,7 @@
 // everyone else learns with their own key (sent for this one request, never saved) or not at all.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { readGiven } from "../_shared/givenKey.ts";
-import { LEARN_EXTRA, weightFor, pickBest, reflectPrompt } from "../_shared/companionPlus.ts"; // 🔒 Dec 17 2026: think-over, importance, talk style
+import { learned, styleParts, LEARN_EXTRA, weightFor, pickBest, reflectPrompt } from "../_shared/companionPlus.ts"; // 🔒 Dec 17 2026: think-over, importance, talk style
 import { roseMood, humanWays, humanCheckPrompt } from "../_shared/companionHuman.ts"; // 🔒 Dec 17 2026: more human ROSE (mood, feelings, two speeds, listening, honest, NAIRA weekly)
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -84,12 +84,13 @@ Use empty lists when nothing new. Be strict: most talks add 0-2 items.${LEARN_EX
   const sum = String(out.summary || "").trim().slice(0, 500);
   if (sum.length > 10) rows.push({ user_id: uid, kind: "summary", text: sum, day: today() });
   // 🔒 Dec 17 2026 (item 7): how he wants ROSE to talk, kept as rules
-  const { data: haveStyle } = await db.from("rose_companion").select("text").eq("user_id", uid).eq("kind", "style").limit(40);
+  const { data: haveStyle } = await db.from("rose_companion").select("text").eq("user_id", uid).eq("kind", "style").limit(80);
   for (const h of haveStyle || []) seen.add(norm((h as any).text));
   for (const t of (Array.isArray(out.style) ? out.style : []).slice(0, 3)) {
     const s = String(t || "").trim().slice(0, 200);
     if (s.length > 3 && !seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: "style", text: s, weight: 5 }); }
   }
+  for (const s of learned(out)) if (!seen.has(norm(s))) { seen.add(norm(s)); rows.push({ user_id: uid, kind: "style", text: s, weight: 5 }); } // 🔒 Dec 28 2026: his words, her lessons
   if (rows.length) await db.from("rose_companion").insert(rows);
   const mood = String(out.mood || "").trim().slice(0, 200);
   if (mood) {
@@ -102,7 +103,7 @@ Use empty lists when nothing new. Be strict: most talks add 0-2 items.${LEARN_EX
   }
   // keep it small: 60 summaries, 150 of each other kind
   for (const k of KINDS) {
-    const { data: old } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", k).order("updated_at", { ascending: false }).range(k === "summary" ? 60 : k === "insight" ? 13 : k === "style" ? 20 : 150, 400);
+    const { data: old } = await db.from("rose_companion").select("id").eq("user_id", uid).eq("kind", k).order("updated_at", { ascending: false }).range(k === "summary" ? 60 : k === "insight" ? 13 : k === "style" ? 65 : 150, 400);
     if (old?.length) await db.from("rose_companion").delete().in("id", old.map((o: any) => o.id));
   }
   return { ok: true, added: rows.length };
@@ -117,8 +118,11 @@ async function get(uid: string) {
   const soon = events.filter((e: any) => e.day && e.day >= t).sort((a: any, b: any) => a.day.localeCompare(b.day)).slice(0, 5);
   const recentEv = events.filter((e: any) => !soon.includes(e)).slice(0, 5);
   const part = (title: string, rows: any[], withDay = false) => rows.length ? `${title}:\n${rows.map((r) => `- ${withDay && r.day ? r.day + ": " : ""}${r.text}`).join("\n")}` : "";
+  const st = styleParts(by("style", 80) as any[]); // 🔒 Dec 28 2026
   const text = [
-    part("HOW HE WANTS YOU TO TALK (his own corrections — follow these every time)", by("style", 20)),
+    part("HOW HE WANTS YOU TO TALK (his own corrections — follow these every time)", st.talk),
+    part("WHAT YOU LEARNED FROM YOUR OWN MISTAKES WITH HIM (do it the right way now, silently)", st.lessons),
+    part("HIS WORDS (what the microphone writes = what he means)", st.words),
     part("USER PROFILE (likes, dislikes, dreams, work, people)", best("profile", 20)),
     part("RELATIONSHIP WITH ROSE", best("relationship", 8)),
     part("EMOTIONAL MEMORY (what hurt or delighted him)", best("emotional", 8)),

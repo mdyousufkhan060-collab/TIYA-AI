@@ -125,3 +125,6 @@
 # 2026-12-28 13:45 lab: long talks and long explanations, on his own free key
 # 13:55 + comes back with the handle, order of two answers
 # live-lab --no-verify-jwt
+# 2026-12-28 14:15 lab: her second brain · live: his words and her lessons are learned (companionPlus.ts)
+live-lab --no-verify-jwt
+rose-companion
