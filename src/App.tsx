@@ -547,6 +547,7 @@ export default function App() {
       return null;
     }
   });
+  const adminOpening = useRef(false); // Dec 28 2026: the PC's "no page → 01 ABOUT" rule waits this once
   // OPEN ROSE from a website admin is on its way (lib/openRose.ts)
   const [wantRose, setWantRose] = useState(() => wantsRose());
   // while the store admin is on its way, a plain admin-coloured screen covers ROSE's home
@@ -574,6 +575,13 @@ export default function App() {
       /* ignore */
     }
     // Dec 1 2026 (owner OK): the website admin itself opens (the 6-bar page is gone)
+    // 🔒 Dec 28 2026 22:55 (owner: "কম্পিউটারে ওপেন চাপ দিলে রোজের প্যানেল আইসা পড়ে"): on a computer the page stood behind ROSE's own home; now the
+    // PC shows it, and neither the first landing (shop dashboard) nor the last open page may take its place
+    try { window.sessionStorage.setItem('rose_pc_shop_landed', '1'); } catch { /* ignore */ }
+    pcSetRestored.current = true;
+    adminOpening.current = true;
+    setShowAdminScreen(false);
+    setDesktopTab('app');
     navigateTo('settings', 'workspace', 'store');
     window.setTimeout(() => setOpeningAdmin(false), 1200);
   }, [session?.user?.id, profileLoaded, openAfterLogin, navigateTo]);
@@ -582,9 +590,10 @@ export default function App() {
   useEffect(() => {
     const home = () => {
       setWantRose(wantsRose());
+      setDesktopTab('dashboard'); // Dec 28 2026: OPEN ROSE on a computer → ROSE's home
       navigateTo('home');
     };
-    const admin = () => navigateTo('settings', 'workspace', 'store');
+    const admin = () => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'workspace', 'store'); }; // 🔒 Dec 28 2026: on the PC too
     window.addEventListener('rose-open-home', home);
     window.addEventListener('rose-open-store-admin', admin);
     return () => {
@@ -2934,6 +2943,7 @@ export default function App() {
     void supabase.rpc('set_account_mode', { p_mode: 'business', p_dob: null }).then(({ data, error }) => {
       if (error || (data && (data as { ok?: boolean }).ok === false)) return;
       setProfile((prev) => (prev ? { ...prev, account_mode: 'business', onboarding_done: true } : prev));
+      window.dispatchEvent(new Event('rose-pc-show-app')); // Dec 28 2026: on a computer too
       navigateTo('settings', 'workspace', 'store'); // Dec 1 2026: staff land in the admin itself
     });
   }, [isShopStaff, profileLoaded, profile, navigateTo]);
@@ -3189,6 +3199,7 @@ export default function App() {
   }, [desktopMode, desktopTab, activeTab, settingsPage]);
   useEffect(() => {
     if (!desktopMode || desktopTab !== 'app' || showAdminScreen || showMotivationScreen) return;
+    if (adminOpening.current) { adminOpening.current = false; return; }
     if (pcBackHome.current && activeTab === 'settings' && settingsPage === 'hub') { pcBackHome.current = false; deskBack(); return; }
     pcBackHome.current = false;
     if (activeTab !== 'settings' || settingsPage === 'hub') {

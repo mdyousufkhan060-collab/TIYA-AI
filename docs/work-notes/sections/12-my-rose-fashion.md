@@ -95,7 +95,7 @@ Updated Dec 28 2026.
 - [x] PAYMENT NUMBERS also for the main Gmail (useFashionMain.ts); the other owners do not see it
 - [x] The first admin account's staff row is 'manager' now (it is a ROSE admin, so it keeps every right). Undo: set it back to 'full'
 - [ ] MUST before a second owner is added: index store_staff_one_full lets one 'full' per shop. Migration fashion_many_owners (same index with `and store_id <> MY ROSE FASHION`) was cancelled by itself (the question could not be shown); ask again when he writes. Until then ADD OWNER gives an error
-- [ ] A Gmail that is not of the shop sees "choose a design" in the admin app; better: one line "this Gmail is not of this shop, use another"
+- [x] A Gmail that is not of the shop sees one clear card (WrongGmail.tsx)
 
 ## Dec 28 2026 22:42, 22:44
 - [x] Admin home for the owners of this shop: the same top as every shop (greeting, name, address, 6 banners, INSTALL ADMIN APP, OPEN ROSE); address = myrosebd.com/fashion (StorePanel `ownLook`)
@@ -103,3 +103,9 @@ Updated Dec 28 2026.
 - [x] Laptop: the shirt drawing and its words stand on the left under the details, the size table on the right
 - [ ] Coupon box (the server's coupon does not know the wholesale price yet)
 - [x] 22:44: the product page of ALL shops (demos and customers) in this order: public/demos/pdp2.js, note 2026-12-28-shop-product-page.md
+
+## Dec 28 2026 22:55 to 23:05
+- [x] Admin app opens the shop admin on computers too, for every shop (note 2026-12-28-admin-app-opens-rose.md)
+- [x] Laptop: no empty room above "মাপ নেবেন যেভাবে", big size table; phone: drawing and words above the table
+- [x] Payment like the other shops' picture: six tiles with logos, summary on the right on laptops; a way without a number says "শীঘ্রই আসছে" and cannot be chosen
+- [ ] The address in the admin's ☰ (my-rose-fashion.myrosebd.com) opens the ordinary shop front, not /fashion

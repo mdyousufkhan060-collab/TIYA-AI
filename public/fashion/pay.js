@@ -2,12 +2,16 @@
    ON / OFF come from the shop admin (PAYMENT NUMBERS). The customer sends the money himself, writes the TrxID and adds the screenshot; the shop's payment SMS is
    matched by the system. Nothing secret of the customer (PIN, OTP, card) is ever asked here. */
 (function () {
-  var D = window.MRF, U = null, file = null, KIND = { cod: ['হাতে পেয়ে টাকা', 'Cash on Delivery'], bkash: ['bKash'], nagad: ['Nagad'], rocket: ['Rocket'], bank: ['ব্যাংক'] };
+  var D = window.MRF, U = null, file = null, KIND = { cod: ['ক্যাশ অন ডেলিভারি'], bkash: ['bKash'], nagad: ['Nagad'], rocket: ['Rocket'], bank: ['ব্যাংক ট্রান্সফার'], card: ['কার্ড'] };
   var N = function () { return window.MRF_UI.shop().pay_numbers || {}; }, mob = function (k) { return /^(bkash|nagad|rocket)$/.test(k); };
   function ok(k) { var n = N(); if (n['off_' + k] === '1') return false; return k === 'cod' || (mob(k) ? (k === 'rocket' ? /^01\d{9,10}$/ : /^01\d{9}$/).test(n[k] || '') : !!n.bank_acc_no); }
   function list() { var l = ['cod', 'bkash', 'nagad', 'rocket', 'bank'].filter(ok); return l.length ? l : ['cod']; }
+  // the same tiles as our other shops: logo in a box, name under it. A way whose number is not in the admin yet stands there too, but cannot be chosen
+  var LOGO = { cod: ['cod'], bkash: ['bkash'], nagad: ['nagad'], rocket: ['rocket'], bank: [], card: ['visa', 'mastercard'] }, SUB = { cod: 'হাতে পেয়ে টাকা', card: 'VISA · Mastercard' };
   function tiles(on) {
-    U = window.MRF_UI; return '<div class="py">' + list().map(function (k) { return '<button type="button" data-pay="' + k + '"' + (k === on ? ' class="on" aria-pressed="true"' : '') + '>' + (mob(k) ? '<img src="/brand/' + k + '.png" alt="">' : U.ico(k === 'cod' ? 'cash' : 'bank')) + '<span>' + KIND[k][0] + '</span></button>'; }).join('') + '</div>';
+    U = window.MRF_UI; var can = list(), n = N();
+    return '<div class="py">' + ['cod', 'bkash', 'nagad', 'rocket', 'bank', 'card'].filter(function (k) { return can.indexOf(k) >= 0 || n['off_' + k] !== '1'; }).map(function (k) {
+      var y = can.indexOf(k) >= 0; return '<button type="button" ' + (y ? 'data-pay="' + k + '"' : 'disabled') + ' class="' + (k === on ? 'on' : '') + '" aria-pressed="' + (k === on) + '"><i class="rd"></i><span class="lg1">' + (LOGO[k].map(function (l) { return '<img src="/brand/' + l + '.png" alt="">'; }).join('') || U.ico('bank')) + '</span><b>' + KIND[k][0] + '</b>' + (y ? SUB[k] ? '<small>' + SUB[k] + '</small>' : '' : '<small>শীঘ্রই আসছে</small>') + '</button>'; }).join('') + '</div>';
   }
   var copy = function (t) { return '<button type="button" class="cp" data-copy="' + U.esc(t) + '">কপি</button>'; };
   // what to do for the chosen way; <b data-sum> is filled again when the district changes the total

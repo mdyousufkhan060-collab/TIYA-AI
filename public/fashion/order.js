@@ -53,11 +53,11 @@
     if (!D.chosen().length) { location.hash = '#/cart'; return; }
     return U.lines().then(function (m) {
       if (location.hash !== '#/checkout') return; if (!D.chosen().length) { location.hash = '#/cart'; return; } goods = m; who(); window.__coStart = Date.now(); D.seen('checkout'); if (!me.email) me.email = (window.MRF_AUTH.user() || {}).email || ''; pay = P.list()[0];
-      U.$('app').innerHTML = '<div class="w pg"><form id="co" class="two" novalidate><div>' +
-        F.html(me) + '<input class="hp" id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true"></div>' +
-        '<section class="cs1"><h3><i>' + U.bn(3) + '</i>পেমেন্ট</h3>' + P.tiles(pay) + '<div id="trxw"></div></section><section class="cs1"><h3><i>' + U.bn(4) + '</i>অর্ডারের সারাংশ</h3><div id="bill"></div><div id="note"></div><button class="bt gr f" id="go">অর্ডার কনফার্ম করুন</button></section></form></div>'; F.bind(me, bill); bill();
+      U.$('app').innerHTML = '<div class="w pg"><form id="co" class="co2" novalidate><div>' +
+        F.html(me) + '<input class="hp" id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<section class="cs1"><h3><i>' + U.bn(3) + '</i>পেমেন্ট</h3>' + P.tiles(pay) + '<div id="trxw"></div></section></div><section class="cs1 sum"><h3><i>' + U.bn(4) + '</i>অর্ডারের সারাংশ</h3><div id="bill"></div><div id="note"></div><button class="bt gr f" id="go">অর্ডার কনফার্ম করুন</button></section></form></div>'; F.bind(me, bill); bill();
       U.$('co').onsubmit = function (e) { e.preventDefault(); send(); };
-      [].forEach.call(document.querySelectorAll('[data-pay]'), function (b) { b.onclick = function () { pay = b.dataset.pay; [].forEach.call(document.querySelectorAll('[data-pay]'), function (x) { x.className = x === b ? 'on' : ''; }); U.$('trxw').innerHTML = P.box(pay, ''); bill(); }; }); U.$('trxw').innerHTML = P.box(pay, ''); bill();
+      [].forEach.call(document.querySelectorAll('[data-pay]'), function (b) { b.onclick = function () { pay = b.dataset.pay; [].forEach.call(document.querySelectorAll('[data-pay]'), function (x) { x.className = x === b ? 'on' : ''; x.setAttribute('aria-pressed', x === b); }); U.$('trxw').innerHTML = P.box(pay, ''); bill(); }; }); U.$('trxw').innerHTML = P.box(pay, ''); bill();
       var dt = 0; U.$('co').oninput = function () { clearTimeout(dt); dt = setTimeout(function () { var p = ph((U.$('fPhone') || {}).value); if (!/^01[3-9]\d{8}$/.test(p) || !D.chosen().length) return; D.rpc('save_checkout_draft', { p_slug: D.SLUG, p_phone: p, p_name: U.$('fName').value, p_district: F.read().district, p_address: U.$('fAddr').value, p_items: D.chosen().map(function (c) { var g = goods[c.id]; return { name: g.nameB || g.name, opt: c.opt || '', q: c.q, price: D.each(g, c.opt, D.pickQ(c.id)) }; }), p_total: U.sums(goods).sub }).catch(function () {}); }, 1500); };
     });
   }

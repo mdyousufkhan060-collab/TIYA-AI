@@ -24,6 +24,7 @@ function storeIntent(): boolean {
 
 export const LoginScreen: React.FC = () => {
   const [tab, setTab] = useState<AuthTab>('signin');
+  const [forShop] = useState(storeIntent); // 🔒 Dec 28 2026 (owner): opened from a shop's admin app → it says so
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -200,8 +201,8 @@ export const LoginScreen: React.FC = () => {
   const form = (
     <form onSubmit={handleEmailSubmit} className="flex flex-col gap-3.5" noValidate>
       <div className="rl-up mb-1 text-center lg:text-left" style={{ animationDelay: '.35s' }}>
-        <h1 className="m-0 font-[Sora,sans-serif] text-[26px] font-extrabold lg:text-[28px]" style={{ color: c.text }}>{tab === 'signin' ? 'Welcome back' : 'Create account'}</h1>
-        <p className="mt-1 text-[15px]" style={{ color: c.mute }}>{tab === 'signin' ? 'Sign in to talk with ROSE' : 'Start talking with ROSE today'}</p>
+        <h1 className="m-0 font-[Sora,sans-serif] text-[26px] font-extrabold lg:text-[28px]" style={{ color: c.text }}>{tab === 'signin' ? (forShop ? 'Store admin' : 'Welcome back') : 'Create account'}</h1>
+        <p className="mt-1 text-[15px]" style={{ color: c.mute }}>{tab === 'signin' ? (forShop ? 'দোকানের Gmail দিয়ে ঢুকুন' : 'Sign in to talk with ROSE') : 'Start talking with ROSE today'}</p>
       </div>
       <div className={fbOn ? 'grid grid-cols-2 gap-2.5' : 'flex flex-col'}>
       <button type="button" onClick={handleGoogleSignIn} disabled={googleLoading || fbLoading || loading} data-testid="google-signin-button"

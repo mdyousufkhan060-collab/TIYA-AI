@@ -7,6 +7,7 @@ import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the wh
 import { finishAddress } from '../../lib/shopAddress';
 import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
 import { useFashionMain } from './useFashionMain';
+import { WrongGmail } from './WrongGmail';
 import { ShopAccounts } from './ShopAccounts'; // 🔒 Dec 26 2026: ACCOUNTS (was PAYMENTS) = profit, costs, stock + all payments (ShopMoney)
 import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Dec 13 2026: verified badge in the admin header
 import { fixProductPhoto, zayanNote, type FixedPhoto } from '../../lib/productPhoto'; // 🔒 Dec 13 2026: ZAYAN photo fix
@@ -329,6 +330,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [myMoney, setMyMoney] = useState<Record<string, boolean>>({});
   const [, setShowRose] = useState(true);
   const [msg, setMsg] = useState('');
+  const [asked, setAsked] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -364,6 +366,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     setStores(list);
     // Dec 1 2026: the website he tapped OPEN on at /start opens first (utils/pickStore.ts)
     const picked = takePickedStore();
+    if (picked && !adm && !list.some((x) => x.id === picked)) setAsked(picked); // 🔒 Dec 28 2026: WrongGmail.tsx
     setStore((cur) => (cur ? list.find((x) => x.id === cur.id) || list[0] || null : list.find((x) => x.id === picked) || list[0] || null));
     setDemos(d);
     setLoading(false);
@@ -389,6 +392,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       <Loader2 className="h-7 w-7 animate-spin text-emerald-500" />
     </div>
   );
+
+  if (asked && !stores.length) return <WrongGmail shop={asked} onNew={() => setAsked('')} />;
 
   // ---------- no access: demos, free trial, plans ----------
   if (!active) {
