@@ -45,6 +45,7 @@ import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
 import { buildManageAdsTool, runManageAds } from '../lib/manageAds'; // 🔒 Dec 28 2026
 import { buildMyTasksTool, runMyTasks } from '../lib/myTasks'; // 🔒 Dec 28 2026
+import { buildResearchTool, runResearch } from '../lib/roseResearch'; // 🔒 Dec 28 2026 14:53
 import { buildDeepThinkTool, runDeepThink } from '../lib/deepThink'; // 🔒 Dec 28 2026 13:57
 import { buildBoardTool, chartToo, drawIfMissed, runBoard, wantsBoard } from '../lib/roseBoard'; // 🔒 Dec 28 2026
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
@@ -533,7 +534,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: [...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool(), buildDeepThinkTool(), buildManageAdsTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: [...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool()] },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -588,6 +589,15 @@ export function usePremiumVoice(opts: Options) {
         const r = await runManageAds(maCall.args as Record<string, unknown>);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`manage_ads result: ${JSON.stringify(r).slice(0, 5000)}`, true);
+        return;
+      }
+      const rsCall = !note ? (res.calls || []).find((c) => c.name === 'look_in_sources') : undefined;
+      if (rsCall) { // 🔒 Dec 28 2026 14:53 (roseResearch.ts)
+        const heard = getReplyMode() === 'text' ? Promise.resolve() : Promise.resolve(speakRef.current?.('একটু খুঁজে দেখছি।')).catch(() => undefined);
+        const { links: _l, ...r } = await runResearch(rsCall.args as Record<string, unknown>);
+        await heard;
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`look_in_sources result: ${JSON.stringify(r)}`, true);
         return;
       }
       const thCall = !note ? (res.calls || []).find((c) => c.name === 'think_deeply') : undefined;
