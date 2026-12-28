@@ -109,3 +109,7 @@ Updated Dec 28 2026.
 - [x] Laptop: no empty room above "মাপ নেবেন যেভাবে", big size table; phone: drawing and words above the table
 - [x] Payment like the other shops' picture: six tiles with logos, summary on the right on laptops; a way without a number says "শীঘ্রই আসছে" and cannot be chosen
 - [ ] The address in the admin's ☰ (my-rose-fashion.myrosebd.com) opens the ordinary shop front, not /fashion
+
+## Dec 28 2026 23:04
+- [x] Product page: short description under the name, long one with "আরো পড়ুন", and "ডেলিভারি, ফেরত ও শর্ত" (public/fashion/terms.js); the same in every shop (pdp2.js part 6). Only what the shop has set is promised (charges, return days, ways to pay, warranty)
+- [ ] His answer: return days of MY ROSE FASHION (admin has none, so the page says only: wrong or damaged → tell us)

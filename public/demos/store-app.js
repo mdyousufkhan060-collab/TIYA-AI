@@ -1087,7 +1087,7 @@ function start(S, P, liveId) {
       }
       Promise.all(fs.map(small)).then(function (pics) { st.rev = st.rev || {}; (st.rev[pid] = st.rev[pid] || []).unshift({ n: n, s: rs, t: tx, d: 'today', pics: pics.filter(Boolean) }); try { save(); } catch (e) { (st.rev[pid][0]).pics = []; save(); } toast('Review posted (demo)'); route(); setTimeout(function () { var r = document.getElementById('revBox'); if (r) r.scrollIntoView(); }, 50); });
     };
-    if (window.__pdp2) window.__pdp2.run(pp, { lang: LANG }); /* 🔒 Dec 28 2026 22:44 (owner): the page in MY ROSE FASHION's order (pdp2.js) */
+    if (window.__pdp2) window.__pdp2.run(pp, { lang: LANG, din: DIN, dout: DOUT, dkin: DKIN, dkout: DKOUT, ret: retOf(pp), pays: PAYLIST.map(function (m) { return m[0]; }) }); /* 🔒 Dec 28 2026 22:44 (owner): the page in MY ROSE FASHION's order (pdp2.js) */
   }
   function showBar(html, cls) { var b = document.getElementById('buybar'); b.className = 'buybar ' + (cls || ''); b.innerHTML = '<div class="in">' + html + '</div>'; document.body.classList.add('onp'); }
 

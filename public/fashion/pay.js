@@ -43,5 +43,5 @@
       if (!el.isConnected) return; if (r && r.ok && r.payment_status === 'paid') { el.className = 'pst ok'; el.textContent = 'টাকা পেয়েছি, ধন্যবাদ।'; return; } if (n < 12) setTimeout(function () { wait(el, o, n + 1); }, 10000);
     }).catch(function () {});
   }
-  window.MRF_PAY = { list: list, tiles: tiles, box: box, mob: mob, send: send, shot: function () { return !!file; }, wait: wait };
+  window.MRF_PAY = { name: function (k) { return window.MRF_LANG.T(KIND[k][0]); }, list: list, tiles: tiles, box: box, mob: mob, send: send, shot: function () { return !!file; }, wait: wait };
 })();
