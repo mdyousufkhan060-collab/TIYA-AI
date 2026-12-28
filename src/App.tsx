@@ -10,6 +10,7 @@ import { spokenName } from './utils/spokenName';
 import { useBackHandler } from './lib/backStack';
 import { startMorningReport } from './lib/morningReport';
 import { keepFrame, clearFrame } from './lib/cameraLook';
+import { useCameraFirst } from './lib/cameraFirst';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
@@ -956,6 +957,8 @@ export default function App() {
     },
     [sendActionFeedbackToLive],
   );
+  // 🔒 Dec 28 2026 (owner 10:36): camera on + he is quiet → ROSE speaks first, now and then (cameraFirst.ts)
+  useCameraFirst({ on: cameraOn, live: fastVoice || !premiumVoiceMode, state: voiceState, level: orbLevel, messages, sayLive: sendActionFeedbackToLive, sayStep: (t) => premiumFeedbackRef.current(t) });
   const stopVoice = useCallback(() => {
     liveStopVoice();
     premiumVoiceStop();

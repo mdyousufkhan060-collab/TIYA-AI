@@ -47,6 +47,9 @@ async function describe(img: string, ask: string): Promise<string> {
   return '';
 }
 
+/** Dec 28 2026 (cameraFirst.ts): one look at the picture that is on right now, '' when there is none or it could not be read */
+export const seeNow = async (ask: string): Promise<string> => { const img = freshCameraFrame(); return img ? describe(img, ask) : ''; };
+
 /** an app note for this turn, or '' (camera off, no question about seeing) */
 export async function cameraNoteFor(input: string): Promise<string> {
   const img = freshCameraFrame();
