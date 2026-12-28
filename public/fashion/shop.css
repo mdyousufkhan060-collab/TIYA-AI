@@ -310,3 +310,17 @@ h1,h2,h3,.cd h3{font-weight:600}.sh h2,.dh h2,.sec h2{letter-spacing:0}
 .dt button::before{inset:-14px -3px}.x::before{inset:-8px}
 @media(max-width:760px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}
 @media(max-width:350px){.cbar{gap:7px;padding:8px 9px}.cbar .bt{padding:0 11px;font-size:14px}}
+/* laptop (owner Dec 28 19:35): the five buttons at the foot stand there too, and a bigger screen makes everything bigger */
+@media(min-width:761px){
+ .bn,.one .bn{display:flex;justify-content:center;gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:22;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.05);padding:0 16px}
+ .bn a{flex:0 1 190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:68px;font-size:14px;font-weight:600;color:var(--sub);position:relative;border-top:3px solid transparent;margin-top:-1px}
+ .bn a:hover{color:var(--ink)}.bn a.on{color:var(--ok);border-color:var(--ok)}.bn a svg.i{width:26px;height:26px}
+ .bn b{position:absolute;top:6px;left:calc(50% + 7px);min-width:20px;height:20px;font-size:12.5px;line-height:20px;background:var(--price);color:#fff;text-align:center;padding:0 4px}.dark .bn b{color:#000}
+ body{padding-bottom:78px}.up{bottom:92px}.toast{bottom:104px}
+}
+@media(min-width:1500px){.w{max-width:1420px}body{zoom:1.06}}
+@media(min-width:1680px){body{zoom:1.14}}
+@media(min-width:1900px){.w{max-width:1500px}body{zoom:1.22}}
+@media(min-width:2400px){body{zoom:1.56}}
+@media(min-width:3000px){body{zoom:2}}
+@media(min-width:3800px){body{zoom:2.5}}
