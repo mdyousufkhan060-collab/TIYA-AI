@@ -171,6 +171,7 @@ import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
 import { PcBizMenu } from './components/desktop/PcBizMenu';
 import { AgentArrive } from './components/AgentArrive';
+import { ShowOnceReview } from './components/settings/ShowOnceReview'; // 🔒 Dec 28 2026 (owner OK): SHOW ONCE
 import { RoseBoard } from './components/board/RoseBoard';
 import { LookStage } from './components/look/LookStage'; // 🔒 Dec 25 2026 (owner OK): entry scenes; old look = AgentStage
 import { agentPersona, agentTop, talkAgent, AGENT_VOICE } from './lib/agentTalk';
@@ -3343,6 +3344,7 @@ export default function App() {
       />}
       {/* 🔒 Dec 10 2026 (owner): on the phone an agent who gets a job arrives with light (AgentArrive.tsx); the PC shows it in the office */}
       {!desktopMode && !pcLite && session?.user?.id && <AgentArrive userId={session.user.id} />}
+      {!desktopMode && !pcLite && session?.user?.id && <ShowOnceReview />}
       {/* 🔒 Dec 20 2026 13:13 (owner OK): news LIVE VIEW — full screen on the phone, right side on the PC (NewsLiveView.tsx) */}
       {session?.user?.id && (
         <NewsLiveView

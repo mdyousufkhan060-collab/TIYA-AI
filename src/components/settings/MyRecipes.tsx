@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, Play, Plus, Trash2 } from 'lucide-react';
+import { Hand, Loader2, PenLine, Play, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { canShowOnce, refreshTaught, showStart } from '../../lib/showOnce'; // 🔒 Dec 28 2026 (owner OK): SHOW ME
 import { normTask, saveRecipe, type Device, type Recipe } from '../../lib/agentSkills';
 
 /**
@@ -14,6 +15,8 @@ export const MyRecipes: React.FC<{ device: Device }> = ({ device }) => {
   const [list, setList] = useState<Recipe[] | null>(null);
   const [open, setOpen] = useState('');
   const [teach, setTeach] = useState(false);
+  const [pick, setPick] = useState(false);
+  const canShow = device === 'phone' && canShowOnce();
   const [name, setName] = useState('');
   const [steps, setSteps] = useState('');
   const [note, setNote] = useState('');
@@ -23,6 +26,7 @@ export const MyRecipes: React.FC<{ device: Device }> = ({ device }) => {
     setList((data as Recipe[]) || []);
   }, [device]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const on = () => { setPick(false); setNote('শিখে রাখলাম। পরের বার শুধু কাজের নামটা বলবেন।'); void load(); }; window.addEventListener('rose-recipe-saved', on); return () => window.removeEventListener('rose-recipe-saved', on); }, [load]);
 
   const run = (r: Recipe) => {
     // the same way as if he said it: ROSE's chat gets the job (so the agent, its YES questions and STOP all work)
@@ -31,6 +35,7 @@ export const MyRecipes: React.FC<{ device: Device }> = ({ device }) => {
   };
   const del = async (r: Recipe) => {
     await supabase.from('agent_recipes').delete().eq('id', r.id);
+    void refreshTaught();
     void load();
   };
   const saveTaught = async () => {
@@ -38,6 +43,7 @@ export const MyRecipes: React.FC<{ device: Device }> = ({ device }) => {
     if (normTask(name).split(' ').length < 2) { setNote('কাজের নাম একটু পুরো লিখুন, যেমন "Steadfast-এ অর্ডার তোলা"।'); return; }
     if (!lines.length) { setNote('কমপক্ষে একটা ধাপ লিখুন, প্রতি লাইনে একটা।'); return; }
     await saveRecipe(device, name.trim(), lines, true);
+    void refreshTaught();
     setTeach(false); setName(''); setSteps('');
     setNote('শিখে রাখলাম। পরের বার এই কাজ বললে ROSE এই ধাপগুলো মেনে করবে।');
     void load();
@@ -77,9 +83,20 @@ export const MyRecipes: React.FC<{ device: Device }> = ({ device }) => {
             <button type="button" onClick={() => setTeach(false)} className="h-10 rounded-lg bg-white/10 text-[12.5px] font-bold">CANCEL</button>
           </div>
         </div>
+      ) : pick ? (
+        <div className={card + ' !p-0'} data-testid="teach-pick">
+          <p className="border-b border-white/10 px-3 py-2.5 text-[13px] font-bold text-teal-200">TEACH NEW</p>
+          <button type="button" onClick={() => { const r = showStart(); setNote(r.say); }} className="flex w-full items-center gap-3 px-3 py-3 text-left">
+            <Hand className="h-6 w-6 shrink-0 text-teal-200" /><span className="min-w-0 flex-1"><b className="block text-[14px]">SHOW ME</b><small className="text-[12.5px] text-slate-400">আপনি একবার করে দেখান, ROSE শিখবে</small></span>
+          </button>
+          <button type="button" onClick={() => { setPick(false); setTeach(true); }} className="flex w-full items-center gap-3 border-t border-white/10 px-3 py-3 text-left">
+            <PenLine className="h-6 w-6 shrink-0 text-slate-300" /><span className="min-w-0 flex-1"><b className="block text-[14px]">WRITE STEPS</b><small className="text-[12.5px] text-slate-400">ধাপগুলো নিজে লিখে দিন</small></span>
+          </button>
+          <p className="border-t border-white/10 px-3 py-2.5 text-[12.5px] text-slate-300">মুখে বললেও হবে: “রোজ, আমি দেখাচ্ছি, শিখে নাও”</p>
+        </div>
       ) : (
-        <button type="button" onClick={() => setTeach(true)} className={card + ' flex w-full items-center gap-2 text-left text-[13px] font-bold text-teal-200'}>
-          <Plus className="h-4 w-4" />TEACH NEW<small className="font-normal text-slate-400"> · write the job and its steps</small>
+        <button type="button" onClick={() => (canShow ? setPick(true) : setTeach(true))} className={card + ' flex w-full items-center gap-2 text-left text-[13px] font-bold text-teal-200'}>
+          <Plus className="h-4 w-4" />TEACH NEW<small className="font-normal text-slate-400"> · {canShow ? 'show it once, or write the steps' : 'write the job and its steps'}</small>
         </button>
       )}
       {note && <p className="rounded-lg border border-teal-400/30 bg-teal-400/10 px-3 py-2 text-[12px] text-teal-100">{note}</p>}
