@@ -79,7 +79,7 @@ Updated Dec 28 2026.
 - [x] Size chart: shoulder, chest, length, sleeve, red and yellow head. Written by hand: 4 numbers = shoulder chest length sleeve
 - [x] DB `_opt_extra` finds the extra price of the size also in "size · colour" (migration opt_extra_colour)
 - [ ] One stock number for all colours of a product (no stock per colour yet)
-- [ ] Before the first real partner shop: their shop front (store-app.js) must show these colours too
+- [x] Partner shop front shows the colours too (pdp2.js)
 
 ## Dec 28 2026 20:58
 - [x] Payment as in our other shops (public/fashion/pay.js): cash, bKash, Nagad, Rocket, bank; number with copy, Send Money / Payment / Cash Out by its type, TrxID, screenshot (private, pay-proofs), "checking" after the order. A way shows only when its number is in the admin
@@ -102,4 +102,4 @@ Updated Dec 28 2026.
 - [x] Order form as in our other shops (public/fashion/coform.js + upz.json): full name, mobile, full address are a must and never short; division, district, upazila, Gmail free; delivery, payment, summary with pictures
 - [x] Laptop: the shirt drawing and its words stand on the left under the details, the size table on the right
 - [ ] Coupon box (the server's coupon does not know the wholesale price yet)
-- [ ] 22:44: the product page of ALL shops (demos and customers) like this one: see the next lines
+- [x] 22:44: the product page of ALL shops (demos and customers) in this order: public/demos/pdp2.js, note 2026-12-28-shop-product-page.md

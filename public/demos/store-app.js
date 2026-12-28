@@ -270,7 +270,7 @@ function start(S, P, liveId) {
   var kgT = window.ROSE_KG_TEXT;
   // weight of one piece: the option's weight ("5kg", "1 L") or the product's weight
   // Dec 4 2026 (owner OK, LOCKED): extra price of an option (Black +50) → the price of one piece
-  function optX(p, opt) { var v = p && p.optPrice ? +p.optPrice[opt] || 0 : 0; return v > 0 ? v : 0; }
+  function optX(p, opt) { var v = p && p.optPrice ? +p.optPrice[opt] || +p.optPrice[String(opt || '').split(' · ')[0]] || 0 : 0; /* Dec 28 2026: "size · colour" (pdp2.js) */ return v > 0 ? v : 0; }
   function upr(c) { var p = P[c.id]; return p ? p.price + optX(p, c.opt) : 0; }
   // Dec 4 2026 (owner OK, LOCKED): promo codes the owner shows on the shop (store_public_coupons) — product page box,
   // a tag on cards, tap-to-use at checkout and Account › My Coupons. The server still checks every code.
@@ -1021,7 +1021,8 @@ function start(S, P, liveId) {
     var o = document.getElementById('opts');
     var showOptPrice = function () { var x = optX(pp, opt), mp = document.getElementById('mainPrice'), mo = document.getElementById('mainOld'), bb = document.querySelector('.bbp span'); if (mp) mp.textContent = tk(pp.price + x); if (mo) mo.textContent = tk(pp.old + x); if (bb) bb.textContent = tk(pp.price + x); };
     if (o) o.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(o.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); opt = b.dataset.v; showOptPrice(); var pk = document.getElementById('pKg'); if (pk) pk.textContent = '⚖️ ' + t('weight') + ': ' + kgT(itemKg(pid, opt)); };
-    var add = function () { addCart(pid, opt, q); }, buy = function () { addCart(pid, opt, q); location.hash = '#/checkout'; };
+    var full = function () { return window.__pdp2 ? window.__pdp2.opt(opt) : opt; }; /* 🔒 Dec 28 2026: size + colour (pdp2.js) */
+    var add = function () { addCart(pid, full(), q); }, buy = function () { addCart(pid, full(), q); location.hash = '#/checkout'; };
     document.getElementById('addBtn2').onclick = add; document.getElementById('buyBtn2').onclick = buy;
     var cN = st.cart.reduce(function (a, x) { return a + x.q; }, 0);
     showBar('<button class="bbi" id="bbChat" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg></button><a class="bbi" href="#/cart" aria-label="Cart">' + IC.cart + (cN ? '<i>' + cN + '</i>' : '') + '</a>' +
@@ -1086,6 +1087,7 @@ function start(S, P, liveId) {
       }
       Promise.all(fs.map(small)).then(function (pics) { st.rev = st.rev || {}; (st.rev[pid] = st.rev[pid] || []).unshift({ n: n, s: rs, t: tx, d: 'today', pics: pics.filter(Boolean) }); try { save(); } catch (e) { (st.rev[pid][0]).pics = []; save(); } toast('Review posted (demo)'); route(); setTimeout(function () { var r = document.getElementById('revBox'); if (r) r.scrollIntoView(); }, 50); });
     };
+    if (window.__pdp2) window.__pdp2.run(pp, { lang: LANG }); /* 🔒 Dec 28 2026 22:44 (owner): the page in MY ROSE FASHION's order (pdp2.js) */
   }
   function showBar(html, cls) { var b = document.getElementById('buybar'); b.className = 'buybar ' + (cls || ''); b.innerHTML = '<div class="in">' + html + '</div>'; document.body.classList.add('onp'); }
 
@@ -1757,7 +1759,7 @@ function start(S, P, liveId) {
     var h = decodeURIComponent((location.hash || '#/').slice(1));
     var v = document.getElementById('view'), html;
     var ft = document.querySelector('footer'); if (ft) ft.style.display = h === '/' || h === '' ? '' : 'none'; document.body.classList.toggle('nofoot', !(h === '/' || h === '')); /* 🔒 Dec 26 2026: shopfoot.js keeps room above the bottom bar */
-    document.body.classList.toggle('pdpm', h.indexOf('/p/') === 0);
+    document.body.classList.toggle('pdpm', h.indexOf('/p/') === 0); if (window.__pdp2) { document.body.classList.remove('p2'); window.__pdp2.clear(); }
     document.body.classList.toggle('accm', h.indexOf('/account') === 0);
     if (h === '/' || h === '') html = home();
     // Dec 3 2026 (owner OK): categories on the left, the chosen one's sub-categories and products on the right (catsplit.js)
