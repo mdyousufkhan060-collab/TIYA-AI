@@ -17,3 +17,8 @@ Remove the three vercel.json lines and public/fashion; `published = false` on th
 - Phone home: no header, the search bar lies on the banner; ☰, light/dark and the name stay on the other pages. PC keeps its header.
 - Five banners with products on podiums and confetti, category icons and the three rooms: all pictures drawn by our own code (docs/work-notes/fashion-art/cloth.py = clothes, scene.py = banners) → public/fashion/art/*.webp. No outside picture, no AI cost. Canva credits were finished.
 - The discount number in the banner is the biggest real one among the offers.
+
+## 17:17, product page like his video (AliExpress recording)
+- `public/fashion/product.js`: picture over the whole width (swipe, count), search and share lie on it and get a background on scrolling; offer box, retail / wholesale, size, promises, real reviews (store_reviews, approved only), same kind in a row, details, size chart, endless "আরো পছন্দের পণ্য", bar at the bottom: WhatsApp chat, cart, two buttons. Back-to-top arrow; category tabs stay under the search on the home page.
+- Size chart = `specs._sc`, box "Size chart in inches" in WholesaleBox.tsx (one line a size: M 38 27). Shown only when written.
+- Reviews are written from "আমার অর্ডার" after delivery (add_store_review_order), shown after the shop's OK. No made-up stars, sold numbers or delivery days.

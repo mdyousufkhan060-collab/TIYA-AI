@@ -1,0 +1,61 @@
+/* MY ROSE FASHION · one product, shown the way big shops do it (owner's video, Dec 28 2026 17:17): full picture with the search lying on it,
+   price box, sizes, promises, real reviews, more of the same, details, size chart, then endless more products. Own look, own code. */
+(function () {
+  var D = window.MRF, U = null, now = null, rev = [];
+  var FACT = { fabric: 'কাপড়', fit: 'ফিট', care: 'যত্ন', origin: 'তৈরি', material: 'উপকরণ', brand: 'ব্র্যান্ড', colour: 'রং', color: 'রং', size: 'মাপ', weight: 'ওজন', warranty: 'ওয়ারেন্টি', pattern: 'নকশা', sleeve: 'হাতা', neck: 'গলা', gsm: 'GSM', set: 'সেটে আছে', sole: 'সোল', season: 'কখন পরবেন' };
+  var ops = function () { return (now.p.options || []).filter(Boolean); }, room = function () { var s = now.p.stock; return s == null ? 99 : Math.max(0, +s); };
+  var stars = function (n) { var o = ''; for (var i = 1; i <= 5; i++) o += '<svg class="i' + (i <= Math.floor(+n + 0.3) ? ' f' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z"/></svg>'; return '<span class="str" role="img" aria-label="' + U.bn(n) + ' তারা">' + o + '</span>'; };
+  var when = function (t) { return new Date(t).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  // size chart written in the product form: "M 38 27" a line = size, chest, length in inches (a 4th number = sleeve)
+  function chart(p) {
+    var t = String((p.specs || {})._sc || ''), r = t.split(/[\n;,]+/).map(function (l) { return l.trim().split(/\s+/); }).filter(function (c) { return c.length >= 3 && c.slice(1).every(function (x) { return /^\d+(\.\d+)?$/.test(x); }); });
+    if (!r.length) return ''; var four = r.some(function (c) { return c.length > 3; });
+    return '<section class="sec"><h2>মাপের চার্ট</h2><div class="scx"><svg viewBox="0 0 220 200" aria-hidden="true"><path d="M78 26 48 38 18 84l24 14 14-18v98h108V80l14 18 24-14-30-46-30-12c-8 14-56 14-64 0z"/><path class="d" d="M58 92h104M58 88v8M162 88v8M176 30v148M172 30h8M172 178h8"/><text x="110" y="86">বুক</text><text x="196" y="110">লম্বা</text></svg><p>মাপ ইঞ্চিতে। নিজের ভালো ফিট হয় এমন একটা জামা মেপে মিলিয়ে নিন। হাতে মাপা, আধা থেকে এক ইঞ্চি কম বেশি হতে পারে।</p></div><table><thead><tr><th>সাইজ</th><th>বুক</th><th>লম্বা</th>' + (four ? '<th>হাতা</th>' : '') + '</tr></thead><tbody>' + r.map(function (c) { return '<tr' + (c[0] === now.opt ? ' class="on"' : '') + '><th>' + U.esc(c[0]) + '</th><td>' + U.bn(c[1]) + '</td><td>' + U.bn(c[2]) + '</td>' + (four ? '<td>' + (c[3] ? U.bn(c[3]) : '') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></section>';
+  }
+  function open(id) {
+    U = window.MRF_UI; var app = U.$('app'); app.innerHTML = '<div class="wait">আনছি…</div>'; rev = [];
+    return Promise.all([D.one(id), D.reviews(id).catch(function () { return []; })]).then(function (r) {
+      if (location.hash !== '#/p/' + id) return; var p = r[0]; rev = r[1] || [];
+      if (!p) { app.innerHTML = '<div class="w pg"><div class="none">এই পণ্যটা এখন নেই।<br><a class="bt" href="#/">সব পণ্য দেখুন</a></div></div>'; return; }
+      U.seen1(p); var o = (p.options || []).filter(Boolean); now = { p: p, opt: o.indexOf(U.size()) >= 0 ? U.size() : o.length === 1 ? o[0] : '', q: 1 }; D.seen('product', { id: p.id, name: p.name, amount: p.price }); page();
+      if (p.category_id) D.list({ cat: p.category_id, limit: 13 }).then(function (x) { var b = U.$('same'); x = x.filter(function (y) { return y.id !== p.id; }); if (b && x.length) b.innerHTML = '<section class="sec"><h2>একই রকম আরো<a href="#/c/' + p.category_id + '">সব ›</a></h2><div class="rowx">' + x.map(function (y) { return U.small(y); }).join('') + '</div></section>'; }).catch(function () {});
+      U.listInto(U.$('more'), { size: '' });
+    });
+  }
+  function page() {
+    var p = now.p, S = U.shop(), ims = (p.images || []).filter(Boolean), avg = rev.length ? rev.reduce(function (a, r) { return a + r.stars; }, 0) / rev.length : 0, sp = p.specs || {}, facts = Object.keys(sp).filter(function (k) { return k[0] !== '_' && sp[k] && FACT[k]; }), ret = p.return_days != null ? +p.return_days : S.policies && S.policies.return_days != null ? +S.policies.return_days : null, ph = String(S.whatsapp || S.phone || '').replace(/\D/g, '').replace(/^88/, ''), text = p.description || p.short_description || '';
+    var row = function (i, a, b) { return '<div class="pm">' + U.ico(i) + '<div><b>' + a + '</b><span>' + b + '</span></div></div>'; };
+    U.$('app').innerHTML = '<div class="w"><div class="pd"><div class="gl"><div class="gs" id="gs">' + ims.map(function (u, i) { return '<div>' + U.img(u, 1000, i < 1, 1250) + '</div>'; }).join('') + '</div>' + (ims.length > 1 ? '<span class="cn" id="gn">১/' + U.bn(ims.length) + '</span><div class="th pc">' + ims.map(function (u, i) { return '<button data-pic="' + i + '"' + (i ? '' : ' class="on"') + ' aria-label="ছবি ' + U.bn(i + 1) + '">' + U.img(u, 160) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      '<div class="inf"><h1>' + U.esc(p.name) + '</h1>' + (rev.length ? '<a class="rt" data-to="revs">' + stars(avg) + '<b>' + U.bn(avg.toFixed(1)) + '</b><span>' + U.bn(rev.length) + 'টা মতামত</span></a>' : '') + '<div id="buy"></div>' +
+      '<section class="sec pr1"><h2>কেনার আগে জেনে নিন</h2>' + row('truck', 'সারা দেশে ডেলিভারি', 'ঢাকায় ' + U.tk(S.delivery_inside) + ', ঢাকার বাইরে ' + U.tk(S.delivery_outside)) + row('cash', 'পণ্য হাতে পেয়ে টাকা', 'আগে কোনো টাকা দিতে হয় না') + (ret > 0 ? row('ret', U.bn(ret) + ' দিনের মধ্যে ফেরত', 'সমস্যা হলে আমাদের জানান') : '') + row('lock', 'আপনার তথ্য নিরাপদ', 'নাম, নম্বর আর ঠিকানা শুধু পণ্য পাঠানোর কাজে লাগে') + '</section></div></div>' +
+      '<section class="sec" id="revs"><h2>কাস্টমারের মতামত</h2>' + (rev.length ? '<div class="rs"><b>' + U.bn(avg.toFixed(1)) + '</b>' + stars(avg) + '<span>' + U.bn(rev.length) + 'টা মতামত</span></div>' + rev.slice(0, 6).map(function (r) { return '<div class="rv"><i>' + U.esc((r.name || 'ক').charAt(0)) + '</i><div><b>' + U.esc(r.name) + '</b><small>' + when(r.created_at) + '</small>' + stars(r.stars) + '<p>' + U.esc(r.body) + '</p>' + ((r.photos || []).length ? '<div class="rp">' + r.photos.slice(0, 4).map(function (u) { return U.img(u, 200); }).join('') + '</div>' : '') + (r.reply ? '<p class="re"><b>দোকান:</b> ' + U.esc(r.reply) + '</p>' : '') + '</div></div>'; }).join('') : '<p class="mut">এখনো কেউ মতামত দেননি। পণ্য হাতে পাওয়ার পর "আমার অর্ডার" থেকে আপনিই প্রথম দিতে পারেন।</p>') + '</section><div id="same"></div>' +
+      '<div class="dtl"><section class="sec"><h2>পণ্যের বিবরণ</h2>' + (text ? '<p class="ds">' + U.esc(text) + '</p>' : '') + '<dl>' + facts.map(function (k) { return '<dt>' + FACT[k] + '</dt><dd>' + U.esc(sp[k]) + '</dd>'; }).join('') + (p.category_id ? '<dt>ধরন</dt><dd>' + U.esc(U.catName(p.category_id)) + '</dd>' : '') + (p.sku ? '<dt>কোড</dt><dd>' + U.esc(p.sku) + '</dd>' : '') + '</dl></section><div id="chart">' + chart(p) + '</div></div>' +
+      '<section class="sec last"><h2>আরো পছন্দের পণ্য</h2><div id="more"></div></section></div>' +
+      '<div class="bar">' + (ph ? '<a class="ib" href="https://wa.me/88' + ph + '?text=' + encodeURIComponent(p.name + '\n' + location.href) + '" target="_blank" rel="noopener" aria-label="WhatsApp-এ কথা বলুন"><img src="/brand/social/whatsapp.png" alt="">চ্যাট</a>' : '') + '<a class="ib" href="#/cart">' + U.ico('cart') + '<span id="bc"></span>কার্ট</a><span id="ba"></span></div>';
+    var g = U.$('gs'); g.addEventListener('scroll', function () { var i = Math.round(g.scrollLeft / (g.clientWidth || 1)), n = U.$('gn'); if (n) n.textContent = U.bn(i + 1) + '/' + U.bn(ims.length); [].forEach.call(document.querySelectorAll('.th button'), function (b, k) { b.className = k === i ? 'on' : ''; }); }, { passive: true }); buy();
+  }
+  function buy() {
+    var p = now.p, w = D.whole(p), o = U.off(p), x = D.extra(p, now.opt), z = ops(), tot = D.qtyOf(p.id) + now.q, no = room() <= 0, lab = /colou?r|রং/i.test(p.options_label || '') ? 'রং' : 'সাইজ', n = D.cart.reduce(function (a, c) { return a + c.q; }, 0);
+    U.$('buy').innerHTML = (o ? '<div class="pb"><div class="ph1"><b>আজকের অফার</b><span>' + U.tk(p.old_price - p.price) + ' কম</span></div><div class="pr"><b>' + U.tk(+p.price + x) + '</b><s>' + U.tk(+p.old_price + x) + '</s><em>-' + U.bn(o) + '%</em></div></div>' : '<div class="pr big1"><b>' + U.tk(+p.price + x) + '</b></div>') +
+      (w ? '<div class="tb"><div class="' + (tot < w.from ? 'on' : '') + '"><small>খুচরা, ১ থেকে ' + U.bn(w.from - 1) + ' পিস</small><b>' + U.tk(+p.price + x) + '</b></div><div class="' + (tot >= w.from ? 'on' : '') + '"><small>পাইকারি, ' + U.bn(w.from) + ' পিস থেকে</small><b>' + U.tk(w.price + x) + '</b></div></div>' : '') +
+      (z.length ? '<div class="lb">' + lab + (now.opt ? ': <b>' + U.esc(now.opt) + '</b>' : '') + ((p.specs || {})._sc ? '<a data-to="chart">মাপের চার্ট ›</a>' : '') + '</div><div class="op">' + z.map(function (k) { return '<button data-opt="' + U.esc(k) + '"' + (k === now.opt ? ' class="on" aria-pressed="true"' : '') + '>' + U.esc(k) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="lb">কয় পিস</div><div class="qt"><button data-q="-1" aria-label="কমান">−</button><input id="qn" inputmode="numeric" value="' + now.q + '" aria-label="কয় পিস"><button data-q="1" aria-label="বাড়ান">+</button></div>' +
+      (w && !no ? '<p class="hint">' + (tot >= w.from ? 'পাইকারি দাম পাচ্ছেন।' : 'আর ' + U.bn(w.from - tot) + ' পিস নিলে পাইকারি দাম।') + (z.length > 1 ? ' সব ' + lab + ' মিলিয়ে গোনা হয়।' : '') + '</p>' : '') + (!no && room() <= 5 ? '<p class="hint few">আর মাত্র ' + U.bn(room()) + ' পিস আছে।</p>' : '') + '<div class="act pc">' + btns(no) + '</div>';
+    U.$('ba').innerHTML = btns(no); U.$('bc').innerHTML = n ? '<b>' + U.bn(n) + '</b>' : ''; var c = U.$('chart'); if (c) c.innerHTML = chart(p);
+  }
+  var btns = function (no) { return no ? '<button class="bt" disabled>স্টক শেষ</button>' : '<button class="bt o" data-add>কার্টে রাখুন</button><button class="bt gr" data-buy>অর্ডার করুন</button>'; };
+  function put(go) {
+    var p = now.p; if (ops().length && !now.opt) { U.toast('আগে সাইজ বাছুন'); var o = document.querySelector('.op'); if (o) { o.scrollIntoView({ block: 'center', behavior: 'smooth' }); o.classList.add('shk'); setTimeout(function () { o.classList.remove('shk'); }, 700); } return; }
+    var n = D.add(p, now.opt, now.q); if (!n) return U.toast('স্টকে আর নেই, যা আছে কার্টে রাখা হয়েছে');
+    D.seen('cart', { id: p.id, name: p.name, amount: p.price * n }); now.q = 1; U.frame(); if (scrollY > 330) U.$('hd').classList.add('sol'); if (go) location.hash = '#/checkout'; else { U.toast('কার্টে রাখা হয়েছে' + (n > 1 ? ', ' + U.bn(n) + ' পিস' : '')); buy(); }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-pic],[data-opt],[data-q],[data-add],[data-buy],[data-to],[data-share]') : null; if (!t || !now) return; var d = t.dataset;
+    if ('share' in d) { var u = location.href; if (navigator.share) navigator.share({ title: now.p.name, url: u }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { U.toast('লিংক কপি হয়েছে'); }); return; }
+    if ('to' in d) { var x = U.$(d.to); if (x) scrollTo({ top: x.getBoundingClientRect().top + scrollY - 84, behavior: 'smooth' }); return; }
+    if ('pic' in d) { var g = U.$('gs'); return g.scrollTo({ left: +d.pic * g.clientWidth, behavior: 'smooth' }); }
+    if ('opt' in d) { now.opt = d.opt; return buy(); } if ('q' in d) { now.q = Math.min(99, Math.max(1, now.q + +d.q)); return buy(); } if ('add' in d) return put(0); if ('buy' in d) return put(1);
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'qn' && now) { now.q = Math.min(99, Math.max(1, U.num(e.target.value) || 1)); buy(); } });
+  window.MRF_PRODUCT = open;
+})();

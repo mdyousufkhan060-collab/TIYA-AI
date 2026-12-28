@@ -37,3 +37,5 @@ Updated Dec 28 2026.
 - [ ] Final name, logo, own domain
 - [x] First screen like the big sites (Dec 28 17:06): search on the banner, five podium banners, own category icons, no header on the phone home
 - [ ] Category pictures in the database point to /fashion/art/c-*.webp once that page is live
+- [x] Product page like the big shops (Dec 28 17:17): product.js, size chart box, reviews after delivery
+- [ ] Several pictures and colours for one product: today one option list (size or colour) and one row of pictures

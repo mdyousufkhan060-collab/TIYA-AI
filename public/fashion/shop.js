@@ -4,9 +4,9 @@
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var bn = function (n) { return Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); };
   var tk = function (n) { return '৳' + bn(n); };
-  var pic = function (u, w) { return !u ? '' : /^(https?:|\/)/.test(u) ? u : 'https://images.unsplash.com/' + u + '?w=' + w + '&h=' + w + '&q=62&auto=format&fit=crop'; };
-  var img = function (u, w, now) { var s = pic(u, w); return s ? '<img' + (s.indexOf('/fashion/art/') === 0 ? ' class="ct"' : '') + ' src="' + esc(s) + '" alt="" ' + (now ? '' : 'loading="lazy" ') + 'decoding="async">' : ''; };
-  var I = { menu: 'M4 7h16M4 12h16M4 17h16', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.2 16.2 21 21', cart: 'M3 4h3l2.2 11h9.6L20 7H7M9.5 20h.01M17 20h.01', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5', back: 'M15 5l-7 7 7 7', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', tag: 'M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01', me: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c.6-4 3.700-6 8-6s7.400 2 8 6', x: 'M6 6l12 12M18 6L6 18', cash: 'M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM6 9v.01M18 15v.01', truck: 'M2 6h12v10H2zM14 10h4l3 3v3h-7zM6.500 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17.500 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8' };
+  var pic = function (u, w, h) { return !u ? '' : /^(https?:|\/)/.test(u) ? u : 'https://images.unsplash.com/' + u + '?w=' + w + '&h=' + (h || w) + '&q=62&auto=format&fit=crop'; };
+  var img = function (u, w, now, h) { var s = pic(u, w, h); return s ? '<img' + (s.indexOf('/fashion/art/') === 0 ? ' class="ct"' : '') + ' src="' + esc(s) + '" alt="" ' + (now ? '' : 'loading="lazy" ') + 'decoding="async">' : ''; };
+  var I = { menu: 'M4 7h16M4 12h16M4 17h16', find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.2 16.2 21 21', cart: 'M3 4h3l2.2 11h9.6L20 7H7M9.5 20h.01M17 20h.01', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5', back: 'M15 5l-7 7 7 7', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', tag: 'M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01', me: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c.6-4 3.700-6 8-6s7.400 2 8 6', x: 'M6 6l12 12M18 6L6 18', cash: 'M3 6h18v12H3zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM6 9v.01M18 15v.01', truck: 'M2 6h12v10H2zM14 10h4l3 3v3h-7zM6.500 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17.500 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', share: 'M12 3v12M8 7l4-4 4 4M5 12v8h14v-8', up: 'M5 4h14M12 20V8M7 13l5-5 5 5', pin: 'M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', ret: 'M4 9h11a5 5 0 0 1 0 10H8M8 5L4 9l4 4', star: 'M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8' };
   var ico = function (k) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; };
   var off = function (p) { return +p.old_price > +p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0; };
   var catName = function (id) { var c = cats.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; };
@@ -14,24 +14,24 @@
   var toastT = 0;
   function toast(t) { var e = $('toast'); e.textContent = t; e.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = 'toast'; }, 2600); }
   function shop() { return S.name_bn && !/[A-Z]/.test(S.name || '') ? S.name_bn : S.name; }
-  var search = function () { return '<form class="se" data-find role="search"><input name="q" type="search" autocomplete="off" aria-label="পণ্য খুঁজুন" placeholder="কী খুঁজছেন? যেমন: ' + esc(HINT[hintN]) + '"><button aria-label="খুঁজুন">' + ico('find') + '<span class="m">খুঁজুন</span></button></form>'; };
-  var HINT = ['পোলো শার্ট', 'পাঞ্জাবি', 'জামদানি শাড়ি', 'হুডি'], hintN = 0;
+  var search = function () { return '<form class="se" data-find role="search"><input name="q" type="search" autocomplete="off" aria-label="পণ্য খুঁজুন" placeholder="' + hint() + '"><button aria-label="খুঁজুন">' + ico('find') + '<span class="m">খুঁজুন</span></button></form>'; };
+  var HINT = ['পোলো শার্ট', 'পাঞ্জাবি', 'জামদানি শাড়ি', 'হুডি'], hintN = 0, hint = function () { return (/^#\/p\//.test(location.hash) ? '' : 'কী খুঁজছেন? যেমন: ') + HINT[hintN]; };
 
   function frame() {
     var n = D.cart.reduce(function (a, c) { return a + c.q; }, 0), h = location.hash || '#/', inside = !/^#\/?$|^#\/me/.test(h), dark = document.documentElement.className === 'dark';
     $('hd').innerHTML = '<div class="w">' + (inside ? '<button class="ic m" data-back aria-label="পেছনে">' + ico('back') + '</button><button class="ic pc" data-menu aria-label="মেনু">' + ico('menu') + '</button>' : '<button class="ic" data-menu aria-label="মেনু">' + ico('menu') + '</button>') +
       '<a class="lg" href="#/"><i>' + (S.logo_url ? img(S.logo_url, 90, 1) : esc((shop() || 'M').charAt(0))) + '</i><strong>' + esc(shop()) + '</strong></a>' + search() +
-      '<button class="ic" data-theme aria-label="' + (dark ? 'সাদা করুন' : 'কালো করুন') + '">' + ico(dark ? 'sun' : 'moon') + '</button><a class="ic pc" href="#/me" aria-label="আমার অর্ডার">' + ico('me') + '</a><a class="ic" href="#/cart" aria-label="কার্ট">' + ico('cart') + (n ? '<b>' + bn(n) + '</b>' : '') + '</a></div>';
+      '<button class="ic m sharer" data-share aria-label="শেয়ার">' + ico('share') + '</button><button class="ic" data-theme aria-label="' + (dark ? 'সাদা করুন' : 'কালো করুন') + '">' + ico(dark ? 'sun' : 'moon') + '</button><a class="ic pc" href="#/me" aria-label="আমার অর্ডার">' + ico('me') + '</a><a class="ic" href="#/cart" aria-label="কার্ট">' + ico('cart') + (n ? '<b>' + bn(n) + '</b>' : '') + '</a></div>';
     var on = function (r) { return r.test(h) ? ' class="on"' : ''; };
     $('bn').innerHTML = '<a href="#/"' + on(/^#\/?$/) + '>' + ico('home') + 'হোম</a><a href="#/cats"' + on(/^#\/(cats|c\/)/) + '>' + ico('grid') + 'ক্যাটাগরি</a><a href="#/offers"' + on(/^#\/offers/) + '>' + ico('tag') + 'অফার</a><a href="#/cart"' + on(/^#\/cart/) + '>' + ico('cart') + 'কার্ট' + (n ? '<b>' + bn(n) + '</b>' : '') + '</a><a href="#/me"' + on(/^#\/me/) + '>' + ico('me') + 'অর্ডার</a>';
-    document.body.className = /^#\/(p\/|checkout)/.test(h) ? 'one' : /^#\/?$/.test(h) ? 'hm' : /^#\/(c\/|s\/|cats|offers|whole)/.test(h) ? 'lm' : '';
+    document.body.className = /^#\/p\//.test(h) ? 'one pp' : /^#\/checkout/.test(h) ? 'one' : /^#\/?$/.test(h) ? 'hm' : /^#\/(c\/|s\/|cats|offers|whole)/.test(h) ? 'lm' : '';
     var ph = S.whatsapp || S.phone || '';
     $('ft').innerHTML = '<div class="w"><div><b>' + esc(shop()) + '</b><br>' + esc(S.tagline || '') + (S.address ? '<br>' + esc(S.address) : '') + '</div><div><b>যোগাযোগ</b><br>' + (ph ? '<a href="https://wa.me/88' + esc(ph.replace(/\D/g, '').replace(/^88/, '')) + '" target="_blank" rel="noopener">WhatsApp ' + esc(ph) + '</a>' : '') + '</div><div><b>ডেলিভারি</b><br>ঢাকায় ' + tk(S.delivery_inside) + ', ঢাকার বাইরে ' + tk(S.delivery_outside) + '</div></div>';
   }
 
   function card(p) {
     known[p.id] = p; var o = off(p), w = D.whole(p), no = p.stock != null && +p.stock <= 0;
-    return '<a class="cd" href="#/p/' + p.id + '"><div class="im">' + img((p.images || [])[0], 420) + (o ? '<span class="off">-' + bn(o) + '%</span>' : '') + '</div><div class="tx"><h3>' + esc(p.name) + '</h3><div class="pr"><b>' + tk(p.price) + '</b>' + (o ? '<s>' + tk(p.old_price) + '</s>' : '') + '</div>' +
+    return '<a class="cd" href="#/p/' + p.id + '"><div class="im">' + img((p.images || [])[0], 420, 0, 525) + (o ? '<span class="off">-' + bn(o) + '%</span>' : '') + '</div><div class="tx"><h3>' + esc(p.name) + '</h3><div class="pr"><b>' + tk(p.price) + '</b>' + (o ? '<s>' + tk(p.old_price) + '</s>' : '') + '</div>' +
       (no ? '<div class="wh out">স্টক শেষ</div>' : w ? '<div class="wh">পাইকারি <b>' + tk(w.price) + '</b> (' + bn(w.from) + '+ পিস)</div>' : '') + '</div></a>';
   }
   var small = function (p, wh) { known[p.id] = p; var o = off(p), w = D.whole(p); return '<a href="#/p/' + p.id + '"><span class="im">' + img((p.images || [])[0], 360) + '</span>' + (!wh && o ? '<span class="off">-' + bn(o) + '%</span>' : '') + '<span class="tx"><small>' + esc(p.name) + '</small>' + (wh && w ? '<b>' + tk(w.price) + '</b><small>' + bn(w.from) + ' পিস থেকে</small>' : '<b>' + tk(p.price) + '</b>' + (o ? '<s>' + tk(p.old_price) + '</s>' : '')) + '</span></a>'; };
@@ -96,36 +96,6 @@
   }
   function catsPage() { $('app').innerHTML = '<div class="w pg"><div class="sh"><h2>সব ক্যাটাগরি</h2></div><div class="cg">' + cats.map(function (c) { return '<a href="#/c/' + c.id + '"><span>' + img(c.logo_url, 300) + '</span>' + esc(c.name) + '</a>'; }).join('') + '</div></div>'; }
 
-  // ---- one product
-  var now = null;
-  function product(id) {
-    $('app').innerHTML = '<div class="wait">আনছি…</div>';
-    return D.one(id).then(function (p) {
-      if (location.hash !== '#/p/' + id) return;
-      if (!p) { $('app').innerHTML = '<div class="w pg"><div class="none">এই পণ্যটা এখন নেই।<br><a class="bt" href="#/">সব পণ্য দেখুন</a></div></div>'; return; }
-      known[p.id] = p; var ops = (p.options || []).filter(Boolean); now = { p: p, opt: ops.indexOf(size) >= 0 ? size : ops.length === 1 ? ops[0] : '', q: 1, pic: 0 };
-      D.seen('product', { id: p.id, name: p.name, amount: p.price }); draw();
-      if (p.category_id) D.list({ cat: p.category_id, limit: 13 }).then(function (r) { var b = $('rel'); r = r.filter(function (x) { return x.id !== p.id; }).slice(0, 12); if (b && r.length) b.innerHTML = '<div class="sh"><h2>একই রকম আরো</h2><a href="#/c/' + p.category_id + '">সব দেখুন ›</a></div><div class="g">' + r.map(card).join('') + '</div>'; }).catch(function () {});
-    });
-  }
-  function draw() {
-    var p = now.p, w = D.whole(p), o = off(p), ims = (p.images || []).filter(Boolean), ops = (p.options || []).filter(Boolean), no = p.stock != null && +p.stock <= 0, tot = D.qtyOf(p.id) + now.q, keepRel = $('rel') ? $('rel').innerHTML : '';
-    var ret = p.return_days != null ? +p.return_days : S.policies && S.policies.return_days != null ? +S.policies.return_days : null;
-    $('app').innerHTML = '<div class="w"><div class="pd"><div><div class="big">' + img(ims[now.pic], 1000, 1) + '</div>' + (ims.length > 1 ? '<div class="th">' + ims.map(function (u, i) { return '<button data-pic="' + i + '"' + (i === now.pic ? ' class="on"' : '') + ' aria-label="ছবি ' + bn(i + 1) + '">' + img(u, 160) + '</button>'; }).join('') + '</div>' : '') + '</div><div><h1>' + esc(p.name) + '</h1><div class="pr"><b>' + tk(+p.price + D.extra(p, now.opt)) + '</b>' + (o ? '<s>' + tk(+p.old_price + D.extra(p, now.opt)) + '</s>' : '') + '</div>' +
-      (w ? '<div class="tb"><div class="' + (tot < w.from ? 'on' : '') + '"><small>খুচরা, ১ থেকে ' + bn(w.from - 1) + ' পিস</small><b>' + tk(+p.price + D.extra(p, now.opt)) + '</b></div><div class="' + (tot >= w.from ? 'on' : '') + '"><small>পাইকারি, ' + bn(w.from) + ' পিস থেকে</small><b>' + tk(w.price + D.extra(p, now.opt)) + '</b></div></div>' : '') +
-      (ops.length ? '<div class="lb">সাইজ</div><div class="op">' + ops.map(function (z) { return '<button data-opt="' + esc(z) + '"' + (z === now.opt ? ' class="on" aria-pressed="true"' : '') + '>' + esc(z) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="lb">কয় পিস</div><div class="qt"><button data-q="-1" aria-label="কমান">−</button><input id="qn" inputmode="numeric" value="' + now.q + '" aria-label="কয় পিস"><button data-q="1" aria-label="বাড়ান">+</button></div>' +
-      (w && !no ? '<p class="hint">' + (tot >= w.from ? 'পাইকারি দাম পাচ্ছেন।' : 'আর ' + bn(w.from - tot) + ' পিস নিলে পাইকারি দাম।') + (ops.length ? ' সব সাইজ মিলিয়ে গোনা হয়।' : '') + '</p>' : '') +
-      '<div class="act">' + (no ? '<button class="bt" disabled style="grid-column:1/-1">স্টক শেষ</button>' : '<button class="bt o" data-add>কার্টে রাখুন</button><button class="bt gr" data-buy>অর্ডার করুন</button>') + '</div>' +
-      '<div class="rw"><span>ডেলিভারি</span><b>ঢাকায় ' + tk(S.delivery_inside) + ', বাইরে ' + tk(S.delivery_outside) + '</b></div><div class="rw"><span>টাকা দেবেন</span><b>পণ্য হাতে পেয়ে</b></div>' + (ret != null && ret > 0 ? '<div class="rw"><span>ফেরত</span><b>' + bn(ret) + ' দিনের মধ্যে</b></div>' : '') + (p.sku ? '<div class="rw"><span>কোড</span><b>' + esc(p.sku) + '</b></div>' : '') +
-      (p.short_description || p.description ? '<div class="ds">' + esc(p.description || p.short_description) + '</div>' : '') + '</div></div><div id="rel">' + keepRel + '</div></div>';
-  }
-  function put(go) {
-    var p = now.p, ops = (p.options || []).filter(Boolean); if (ops.length && !now.opt) { toast('আগে সাইজ বাছুন'); var o = document.querySelector('.op'); if (o) o.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    var n = D.add(p, now.opt, now.q); if (!n) return toast('স্টকে আর নেই, যা আছে কার্টে রাখা হয়েছে');
-    D.seen('cart', { id: p.id, name: p.name, amount: p.price * n }); now.q = 1; frame(); if (go) location.hash = '#/checkout'; else { toast('কার্টে রাখা হয়েছে' + (n > 1 ? ', ' + bn(n) + ' পিস' : '')); draw(); }
-  }
-
   // ---- cart: the price and stock are asked again every time it opens
   function lines() { return D.some(D.cart.map(function (c) { return c.id; }).filter(function (x, i, a) { return a.indexOf(x) === i; })).then(function (r) { var m = {}; r.forEach(function (p) { m[p.id] = known[p.id] = p; }); for (var i = D.cart.length - 1; i >= 0; i--) if (!m[D.cart[i].id]) { D.setQ(i, 0); toast('একটা পণ্য এখন আর নেই, কার্ট থেকে সরানো হলো'); } return m; }); }
   function sums(m) { var s = 0, kg = 0, save = 0; D.cart.forEach(function (c) { var p = m[c.id], e = D.each(p, c.opt, D.qtyOf(c.id)); s += e * c.q; save += (+p.price + D.extra(p, c.opt) - e) * c.q; kg += (+p.weight_kg || 0) * c.q; }); return { sub: s, kg: Math.round(kg * 1000) / 1000, save: save }; }
@@ -142,18 +112,18 @@
 
   var spots = {}, last = '';
   function route() {
-    var h = location.hash || '#/', m; clearInterval(timer); $('layer').innerHTML = ''; L = null; if (last) spots[last] = scrollY; frame(); var from = last; last = h; var back = route.back; route.back = false;
-    var job = (m = /^#\/p\/([0-9a-f-]{36})$/.exec(h)) ? product(m[1]) : (m = /^#\/c\/([0-9a-f-]{36})$/.exec(h)) ? listPage(catName(m[1]) || 'পণ্য', { cat: m[1] }, cats.filter(function (c) { return c.parent_id === m[1]; }))
+    var h = location.hash || '#/', m; clearInterval(timer); $('layer').innerHTML = ''; L = null; $('hd').classList.remove('sol'); if (last) spots[last] = scrollY; frame(); var from = last; last = h; var back = route.back; route.back = false;
+    var job = (m = /^#\/p\/([0-9a-f-]{36})$/.exec(h)) ? window.MRF_PRODUCT(m[1]) : (m = /^#\/c\/([0-9a-f-]{36})$/.exec(h)) ? listPage(catName(m[1]) || 'পণ্য', { cat: m[1] }, cats.filter(function (c) { return c.parent_id === m[1]; }))
       : (m = /^#\/s\/(.+)$/.exec(h)) ? (function () { var q = ''; try { q = decodeURIComponent(m[1]); } catch (e) {} return listPage('“' + q + '”', { q: q }); })() : h === '#/offers' ? listPage('আজকের অফার', { offer: 1 }) : h === '#/whole' ? listPage('পাইকারি বাজার', { whole: 1 }) : h === '#/cats' ? catsPage() : h === '#/cart' ? cartPage() : /^#\/(checkout|done|me)/.test(h) ? window.MRF_ORDER(h) : home();
     if (!back) scrollTo(0, 0); else Promise.resolve(job).then(function () { scrollTo(0, spots[h] || 0); });
     Promise.resolve(job).catch(function () { $('app').innerHTML = '<div class="w pg"><div class="none">দোকান খুলতে পারিনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><button class="bt" data-again>আবার চেষ্টা</button></div></div>'; });
     if (from !== h) D.seen('view');
   }
-  addEventListener('scroll', function () { $('hd').classList.toggle('sol', scrollY > 150); }, { passive: true });
+  addEventListener('scroll', function () { $('hd').classList.toggle('sol', scrollY > (document.body.className === 'one pp' ? 330 : 150)); $('up').className = scrollY > 1400 ? 'up on' : 'up'; }, { passive: true });
   addEventListener('popstate', function () { route.back = true; setTimeout(function () { route.back = false; }, 60); });
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-menu],[data-theme],[data-back],[data-size],[data-more],[data-sl],[data-tab],[data-go],[data-pic],[data-opt],[data-q],[data-add],[data-buy],[data-cq],[data-cx],[data-again],[data-close]') : null;
+    var t = e.target.closest ? e.target.closest('[data-menu],[data-theme],[data-back],[data-size],[data-more],[data-sl],[data-tab],[data-go],[data-up],[data-cq],[data-cx],[data-again],[data-close]') : null;
     if (e.target.closest && e.target.closest('a')) route.back = false; if (!t) return; var d = t.dataset;
     if ('close' in d) { if (e.target === t || t.tagName === 'BUTTON') $('layer').innerHTML = ''; return; }
     if ('menu' in d) return menu(); if ('back' in d) return history.length > 1 ? history.back() : void (location.hash = '#/');
@@ -162,22 +132,21 @@
     if ('more' in d) return void more(); if ('again' in d) return S ? route() : start(); if ('go' in d) return void (location.hash = d.go);
     if ('sl' in d) return $('sl').go(+d.sl);
     if ('tab' in d) { [].forEach.call($('tabs').children, function (b) { b.className = b === t ? 'on' : ''; }); return void listInto($('ls'), d.tab ? { cat: d.tab } : {}); }
-    if ('pic' in d) { now.pic = +d.pic; return draw(); } if ('opt' in d) { now.opt = d.opt; return draw(); }
-    if ('q' in d) { now.q = Math.min(99, Math.max(1, now.q + +d.q)); return draw(); } if ('add' in d) return put(0); if ('buy' in d) return put(1);
+    if ('up' in d) return scrollTo({ top: 0, behavior: 'smooth' });
     if ('cq' in d) { var c = d.cq.split(','), l = D.cart[+c[0]]; if (l) D.setQ(+c[0], l.q + +c[1], known[l.id]); frame(); return void cartPage(); }
     if ('cx' in d) { D.setQ(+d.cx, 0); frame(); return void cartPage(); }
   });
   var num = function (v) { return parseInt(String(v).replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }), 10); };
   document.addEventListener('change', function (e) {
-    var t = e.target; if (t.id === 'qn') { now.q = Math.min(99, Math.max(1, num(t.value) || 1)); return draw(); }
+    var t = e.target;
     if (t.dataset && 'ci' in t.dataset) { var l = D.cart[+t.dataset.ci]; if (l) D.setQ(+t.dataset.ci, Math.max(1, num(t.value) || 1), known[l.id]); frame(); return void cartPage(); }
     if (t.dataset && 'sort' in t.dataset && L) listInto($('ls'), Object.assign({}, L.o, { sort: t.value }));
   });
   document.addEventListener('submit', function (e) { if (!e.target.matches('[data-find]')) return; e.preventDefault(); var q = e.target.q.value.trim(); if (q) location.hash = '#/s/' + encodeURIComponent(q); else e.target.q.focus(); });
-  setInterval(function () { hintN = (hintN + 1) % HINT.length; [].forEach.call(document.querySelectorAll('.se input'), function (i) { i.placeholder = 'কী খুঁজছেন? যেমন: ' + HINT[hintN]; }); }, 3200);
+  setInterval(function () { hintN = (hintN + 1) % HINT.length; [].forEach.call(document.querySelectorAll('.se input'), function (i) { i.placeholder = hint(); }); }, 3200);
   document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true); // a missing picture leaves a quiet square
 
-  window.MRF_UI = { $: $, esc: esc, bn: bn, tk: tk, num: num, toast: toast, lines: lines, sums: sums, frame: frame, shop: function () { return S; } };
+  window.MRF_UI = { $: $, esc: esc, bn: bn, tk: tk, num: num, toast: toast, lines: lines, sums: sums, frame: frame, card: card, small: small, img: img, pic: pic, ico: ico, off: off, catName: catName, size: function () { return size; }, listInto: listInto, seen1: function (p) { known[p.id] = p; }, name: shop, shop: function () { return S; } };
   function start() { D.open().then(function (r) { S = r.store; cats = r.cats; document.title = shop() + ' · ' + (S.tagline || ''); addEventListener('hashchange', route); route(); }).catch(function () { $('app').innerHTML = '<div class="wait">দোকান খুলতে পারিনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><br><button class="bt" data-again>আবার চেষ্টা</button></div>'; }); }
   start();
 })();

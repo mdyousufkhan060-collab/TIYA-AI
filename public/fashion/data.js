@@ -35,6 +35,8 @@ window.MRF = (function () {
   }
   function some(ids) { return ids.length ? get('store_products?select=' + CARD + '&active=eq.true&store_id=eq.' + store.id + '&id=in.(' + ids.join(',') + ')') : Promise.resolve([]); }
   function one(id) { return get('store_products?select=' + CARD + ',description,short_description,sku,options_label,return_days,created_at&store_id=eq.' + store.id + '&id=eq.' + encodeURIComponent(id)).then(function (r) { return r[0] || null; }); }
+  /* only real reviews: written by buyers, shown after the shop's OK */
+  function reviews(id) { return get('store_reviews?select=name,stars,body,reply,photos,created_at&store_id=eq.' + store.id + '&product_id=eq.' + id + '&approved=eq.true&order=created_at.desc&limit=100'); }
   // ---- prices: the wholesale price counts from _wm pieces of one product (all sizes together); the server works it out again by itself
   function whole(p) { var s = p.specs || {}, w = +s._wp, m = +s._wm; return w > 0 && w < +p.price && m >= 2 ? { price: w, from: m } : null; }
   function extra(p, opt) { var o = p.option_prices || {}; return opt && +o[opt] > 0 ? +o[opt] : 0; }
@@ -59,5 +61,5 @@ window.MRF = (function () {
     var src = /FBAN|FBAV|Messenger/.test(ua) || /facebook|fb\.|messenger/.test(r) || /fbclid/.test(location.search) ? 'facebook' : /whatsapp|wa\.me/.test(r) ? 'whatsapp' : /google/.test(r) ? 'google' : /tiktok/.test(r) ? 'tiktok' : !r || r.indexOf(location.host) >= 0 ? 'direct' : 'other';
     rpc('log_store_visit', { p_slug: SLUG, p_visitor: vid, p_ev: ev, p_path: '/fashion' + (location.hash || '#/').slice(0, 150), p_product: d.id || null, p_name: d.name || null, p_amount: d.amount || null, p_source: src, p_ad: false, p_device: /Mobi|Android|iPhone/i.test(ua) ? 'phone' : 'computer', p_city: null }, true).catch(function () {});
   }
-  return { URL: URL_, KEY: KEY, SLUG: SLUG, PER: PER, open: open, list: list, some: some, one: one, rpc: rpc, whole: whole, extra: extra, each: each, delivery: delivery, cart: cart, qtyOf: qtyOf, add: add, setQ: setQ, empty: empty, seen: seen, vid: vid };
+  return { URL: URL_, KEY: KEY, SLUG: SLUG, PER: PER, open: open, list: list, some: some, one: one, reviews: reviews, rpc: rpc, whole: whole, extra: extra, each: each, delivery: delivery, cart: cart, qtyOf: qtyOf, add: add, setQ: setQ, empty: empty, seen: seen, vid: vid };
 })();
