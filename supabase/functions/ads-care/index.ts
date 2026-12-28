@@ -96,12 +96,12 @@ Deno.serve(async (req) => {
     if (action === "ask") {
       const id = String(body?.ad_id || ""), what = String(body?.do || "");
       if (!/^\d{6,25}$/.test(id) || !["pause", "resume", "budget"].includes(what)) return json({ ok: false, message: "কোন অ্যাড আর কী বদলাতে হবে বুঝিনি।" }, 400);
-      const a = await call(T, id, { fields: "id,name,status,effective_status,account_id,adset{id,status,daily_budget,end_time},campaign{id,status,daily_budget}" });
+      const a = await call(T, id, { fields: "id,name,status,effective_status,account_id,adset{id,status,daily_budget,start_time,end_time},campaign{id,status,daily_budget}" });
       if (!a.ok) return json({ ok: false, message: err(a.d) });
       const A = ((f.ad_accounts || []) as any[]).find((x) => x.id === `act_${a.d.account_id}`);
       if (!A) return json({ ok: false, message: "এই অ্যাডটা আপনার যুক্ত করা অ্যাকাউন্টের না।" }, 403);
       const m = A.currency === "BDT" ? "টাকা" : A.currency === "USD" ? "ডলার" : String(A.currency), old = Number(a.d.adset?.daily_budget || a.d.campaign?.daily_budget || 0) / 100;
-      const end = a.d.adset?.end_time ? Date.parse(a.d.adset.end_time) : 0, days = end > Date.now() ? Math.max(1, Math.ceil((end - Date.now()) / 864e5)) : 0;
+      const end = a.d.adset?.end_time ? Date.parse(a.d.adset.end_time) : 0, from = Math.max(Date.now(), Date.parse(a.d.adset?.start_time || "") || 0), days = end > from ? Math.max(1, Math.ceil((end - from) / 864e5)) : 0; // counted from the day it begins
       let after: any = {}, q = "";
       const isOn = a.d.status === "ACTIVE" && a.d.adset?.status === "ACTIVE" && a.d.campaign?.status === "ACTIVE";
       if (what === "pause" && !isOn) return json({ ok: false, message: `“${a.d.name}” অ্যাডটা আগে থেকেই বন্ধ আছে।` });
@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       const ok = c.what === "budget" ? Math.abs(nowB - Number(c.after.daily_budget)) < 0.02 : back.d?.status === c.after.status;
       await db.from("ad_changes").update({ status: ok ? "done" : "failed", done_at: new Date().toISOString() }).eq("id", c.id);
       await db.from("team_log").insert({ user_id: me.id, from_who: "ARIN", to_who: "ROSE", text: `মালিকের হ্যাঁ পেয়ে “${c.name}”: ${c.what === "budget" ? `বাজেট ${c.before.daily_budget} → ${c.after.daily_budget}` : c.what === "pause" ? "বন্ধ করেছি" : "চালু করেছি"}` }).then(() => null, () => null);
-      return json({ ok, status: back.d?.effective_status, budget: nowB, message: ok ? "Facebook-এ বদলে গেছে, মিলিয়ে দেখেছি।" : "Facebook কাজটা নিয়েছে বলেনি। Ads Manager-এ একবার দেখুন।" });
+      return json({ ok, status: back.d?.effective_status, budget: nowB, message: ok ? `“${c.name}” ${c.what === "budget" ? `অ্যাডের বাজেট এখন দিনে ${bn(nowB)}।` : c.what === "pause" ? "অ্যাডটা বন্ধ হয়েছে, আর খরচ হবে না।" : "অ্যাডটা চালু হয়েছে।"} Facebook-এ মিলিয়ে দেখেছি।` : "Facebook কাজটা নিয়েছে বলেনি। Ads Manager-এ একবার দেখুন।" });
     }
     return json({ ok: false, message: "unknown action" }, 400);
   } catch (e) { return json({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) }, 500); }

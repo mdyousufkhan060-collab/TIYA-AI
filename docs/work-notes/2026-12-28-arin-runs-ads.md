@@ -18,7 +18,15 @@ Asked: connect Facebook, then "run an ad" works with a strategy; she knows Faceb
 ## Checked
 - Meta validate_only (nothing made): ad set and ad with goal messages on a Page post → success; without the button → refused, so the button is set.
 - ads-care timer on his real account: 1 ad seen, advice "wait" (started Dec 27 20:05, 9 messages, 184.9 Tk). Wrong key → 401.
-- NOT yet tried for real: pause, budget and start (they touch his money; first time only with his yes).
+- REAL TEST on his PC (ROSE Windows app, typed chat, Dec 28 15:10-15:20, owner asked "আগে টেস্ট কর"): new ad planned → built PAUSED → started (start time after midnight) → budget 155 → 160 → stopped. Each step read back from Facebook. Spend 0. "Page malik" not touched (365/day, ACTIVE).
+  Test ad 120254468512340216 stays PAUSED; empty PAUSED campaign 120254468447090216 (first try). Delete only with his yes.
+
+## Found by the test and fixed
+- A messages ad set needs about a quarter more a day than the account's own minimum (125.91 → more than 153.61 BDT) → the plan starts at min × 1.25; if Facebook still wants more, the amount is told in Bangla and asked again, then the SAME job goes on (ad_build job_id + budget).
+- An ad in Facebook's review was not seen → status + ad set + campaign ACTIVE counts as on ("চালু করা আছে, Facebook এখন দেখছে").
+- Several ads → "কোন অ্যাডটা? নম্বরটা বলুন", and "১ নম্বর" goes on with the same job. The best fitting name wins (dates too).
+- Days left are counted from the start day. The answer says what is done ("বন্ধ হয়েছে, আর খরচ হবে না").
+- NOT tried: by voice on the real account (same tool; tool choice was right in live-lab).
 
 ## Undo
 select cron.unschedule('ads-care'); take buildManageAdsTool() out of the lists.
