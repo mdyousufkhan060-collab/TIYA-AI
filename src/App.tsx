@@ -2304,7 +2304,7 @@ export default function App() {
 
       const historySnapshot = messages
         .filter((m) => m.role === 'user' || m.role === 'assistant')
-        .slice(-16)
+        .slice(-30)
         .map((m) => ({ role: m.role as 'user' | 'assistant', text: m.text }));
 
       updateMessages((prev) => [...prev, userMsg]);

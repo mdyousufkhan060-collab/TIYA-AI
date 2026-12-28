@@ -262,11 +262,11 @@ export function buildMemorySummary(
 
   if (recent.length > 0) {
     parts.push(
-      'EARLIER TALK, ALREADY ANSWERED AND FINISHED (only so you know what was said). His first words now are a NEW request: answer those words, not the last line below. Never do, repeat, answer or finish a request from this list again, also not one that looks unfinished, unless he himself speaks of it now:\n' +
+      'EARLIER TALK, ALREADY ANSWERED AND FINISHED (only so you know what was said). His first words now are a NEW request: answer those words, not the last line below. Never do, repeat, answer or finish a request from this list again, also not one that looks unfinished, unless he himself speaks of it now. But what he TOLD or explained there (names, numbers, plans, how something works) is still true: when he speaks of it, use it and never ask him to tell it again:\n' +
         recent
           .map((m) => {
             const speaker = m.role === 'user' ? 'User' : 'ROSE';
-            const clean = cleanOwnerTitle(m.text).replace(/\s+/g, ' ').trim().slice(0, 260);
+            const clean = cleanOwnerTitle(m.text).replace(/\s+/g, ' ').trim().slice(0, m.role === 'user' ? 500 : 260);
             return `${speaker}: ${clean}`;
           })
           .join('\n'),
@@ -288,7 +288,7 @@ export function buildTiyaSystemPrompt(
   const userName = settings.yourName.trim();
   const defaultLang = settings.language || 'Bengali';
   const dialectInfo = BENGALI_DIALECTS.find((d) => d.id === settings.bengaliDialect);
-  const memoryBlock = buildMemorySummary(recentMessages, memories, 12, mode === 'voice' ? 'voice' : 'chat');
+  const memoryBlock = buildMemorySummary(recentMessages, memories, mode === 'voice' ? 24 : 12, mode === 'voice' ? 'voice' : 'chat'); // 🔒 Dec 28 2026 13:34: 24 lines for a voice talk
   const { personality, affection, isMinor } = resolveEffectivePersona(settings, userAge);
 
   const customNote =

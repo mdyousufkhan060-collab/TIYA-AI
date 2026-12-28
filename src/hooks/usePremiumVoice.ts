@@ -427,7 +427,7 @@ export function usePremiumVoice(opts: Options) {
       // Dec 3 2026 (owner): free-key users — ROSE's voice line opens while she thinks (ownKeyVoice.ts warmOwnTts)
       if (getReplyMode() !== 'text') warmOwnTts(o.voiceName);
       // Dec 3 2026 (owner: "কাল বলেছিলাম, ROSE বলল এইমাত্র"): talk from an earlier day is marked as such (dayMarks.ts)
-      const history: PremiumChatMessage[] = withDayMarks(o.getHistory().slice(-12));
+      const history: PremiumChatMessage[] = withDayMarks(o.getHistory().slice(-24));
       // news, prices, weather, scores… are answered by the server's Google search and SAID by ROSE here;
       // the phone never opens Google or Chrome for them (that left her scrolling pages and saying nothing)
       // Dec 5 2026 (owner: "কাঁচপুরের ম্যাপটা চালু করো" said yes but nothing opened): a map / road ask opens Google Maps

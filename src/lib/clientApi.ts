@@ -10,7 +10,9 @@ import { buildShowShopsTool, runShowShops } from './shopShow';
 import { buildMyTasksTool, runMyTasks, tasksLine } from './myTasks'; // 🔒 Dec 28 2026: how many tasks are left / finished / moved
 import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 28 2026: she knows what is on his screen
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
-import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
+import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote';
+import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
+import { clearWords, notAgainNote, pauseWait, startsTelling, TalkGate, wentQuietNote, wordsIn } from './talkGate'; // 🔒 Dec 28 2026 13:34: she lets him finish
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { AGENTS as TEAM } from './agents';
 const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE';
@@ -332,7 +334,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       // Dec 7 2026 (owner): "আমার পিক্সেল ঠিক আছে কিনা দেখো" → the shop's real Tracking & Pixels check (trackingCheck.ts)
       if (!body?.image && isTrackingAsk(message)) { const tr = await trackingAnswer(); if (tr) return ok({ ok: true, text: tr, action: null, navigate: null, needsMotivation: false, model: 'tracking' }); }
       const history: Array<{ role: 'user' | 'assistant'; text: string }> = (Array.isArray(body?.history) ? body.history : [])
-        .slice(-16)
+        .slice(-30)
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))
         .filter((h: any) => h.text.trim());
       let system = String(body?.systemInstruction || 'You are ROSE, a helpful Bengali-default AI assistant.');
@@ -905,6 +907,9 @@ const TX_KEY = 'rose_tx_lang_off';
 const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
+let resumeRefused = false; // a server that does not know this field: connect without it (until the app is opened again)
+const resumeOff = () => resumeRefused;
+
 export class LocalLiveSocket {
   readyState = 0; // CONNECTING
   onopen: ((ev: Event) => void) | null = null;
@@ -980,6 +985,66 @@ export class LocalLiveSocket {
   // ask the SAME question again. Such a reply is held until its first words are known; the same question again = dropped.
   private lastReply = { text: '', at: 0 };
   private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
+  // 🔒 Dec 28 2026 13:34 (owner): his breath in the middle of an explanation is not the end, and "আবার বলো" is never said to clear words (talkGate.ts)
+  private talkGate = new TalkGate((p) => this.emit(p), () => this.noRepeat());
+  private tellingUntil = 0; // he is explaining something
+  private halfTurn = false; // he went on: this answer was never heard, his words run on
+  private joinNext = false;
+  private noRepeatNote = '';
+  private repeatFixed = false; // once for each thing he says
+  private quietTimer: number | null = null;
+  private voiceRun = 0;
+  private lastVoiceAt = 0;
+  private resume = ''; // Google's handle of this very talk
+  private resumeWho = '';
+  private turnsTold = 0; // answers since the last written recap
+  /** his words of the last minute and a half, with what he is saying now */
+  private hisWords(): string {
+    const his = this.talkLog.filter((l) => l.who === 'HIM' && Date.now() - (l.at || 0) < 90000).slice(-3).map((l) => l.text);
+    return [...his, this.turnHeard.trim()].filter(Boolean).join(' ').replace(/\s+/g, ' ').slice(-900);
+  }
+  /** he went on talking: what she had begun is thrown away and his two parts become one sentence */
+  private wentOn(): void {
+    const ended = this.talkGate.ended;
+    this.talkGate.drop();
+    this.joinNext = true;
+    vtrace('he_went_on', this.turnHeard.slice(-30) || 'after a pause');
+    if (ended) { // her short answer was over already, unheard: take it out of the talk
+      if (this.talkLog[this.talkLog.length - 1]?.who === this.speakerName) this.talkLog.pop();
+      const mine = this.talkLog[this.talkLog.length - 1]?.who === 'HIM' ? this.talkLog.pop() : undefined;
+      if (mine && !this.turnHeard) this.turnHeard = mine.text;
+      this.lastReply = { text: '', at: 0 };
+    } else { this.halfTurn = true; this.turnMuted = true; }
+    this.waitForMore(4000);
+  }
+  /** a noise and nothing after it: she still answers what he said */
+  private waitForMore(ms: number): void {
+    if (this.quietTimer) window.clearTimeout(this.quietTimer);
+    const was = this.turnHeard;
+    this.quietTimer = window.setTimeout(() => {
+      this.quietTimer = null;
+      if (!this.session || this.closedByClient || !was || this.turnHeard !== was || this.talkGate.holding) return;
+      if (this.modelBusy && !this.turnMuted) return;
+      if (Date.now() - this.lastVoiceAt < 1500) { this.waitForMore(1500); return; }
+      this.halfTurn = false; this.joinNext = false; this.turnMuted = false; this.turnGateDone = false;
+      this.talkLog.push({ who: 'HIM', text: was, at: Date.now() }); this.turnHeard = '';
+      try { this.session.sendRealtimeInput({ text: wentQuietNote(was.replace(/\s+/g, ' ').slice(-900)) }); } catch { /* the call ended */ }
+    }, ms);
+  }
+  /** "ঠিক বুঝিনি, আবার বলো" to clear words is not played; she gets his words again */
+  private noRepeat(): void {
+    const his = this.hisWords();
+    vtrace('no_repeat', this.turnHeard.slice(0, 40));
+    this.repeatFixed = true; this.noRepeatNote = notAgainNote(his);
+    if (this.turnHeard.trim()) this.talkLog.push({ who: 'HIM', text: this.turnHeard.trim(), at: Date.now() });
+    this.turnMuted = true;
+    if (!this.modelBusy) this.sendNoRepeat();
+  }
+  private sendNoRepeat(): void {
+    const note = this.noRepeatNote; if (!note) return;
+    this.noRepeatNote = '';
+    try { this.session?.sendRealtimeInput({ text: note }); } catch { /* the call ended */ }
+  }
   private turnMuted = false;
   private screenTold = false; // onScreen.ts
   private turnTasks = false; // myTasks.ts answered this turn → no second summary
@@ -1092,6 +1157,7 @@ export class LocalLiveSocket {
         if (notHim) { this.gateOpenUntil = 0; diag.printBlock(); } // TV / someone else: the gate does not stay open for it (Dec 22: counted in the check-up)
         if (rms > threshold && !notHim) {
           this.gateOpenUntil = now + 900; // keep word endings and short pauses inside a sentence
+          this.lastVoiceAt = now; if (this.talkGate.holding) { this.voiceRun += n / 16000; if (this.voiceRun >= 0.16) this.talkGate.voice(now); } // 🔒 Dec 28 2026: he may be going on
           // his voice recognised but quiet (far from the phone / PC): lift it a little, never above clipping
           // 🔒 Dec 11 2026 16:55 (owner phone: words came garbled — "Dr.", "াবা কেড়ার…"): the far-voice lift is OFF (it raised noise too)
           if (false && voiceIsMe() && rms < 0.04 && rms > 0.004) {
@@ -1146,6 +1212,7 @@ export class LocalLiveSocket {
   }
 
   private emit(payload: Record<string, unknown>) {
+    if (this.talkGate.take(payload)) return; // 🔒 Dec 28 2026: kept back until he is really done (talkGate.ts)
     try { if (payload.type === 'error') diag.error(`${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') diag.model(String(payload.model || '')); else if (payload.type === 'turn_complete') diag.reply(); } catch { /* ignore */ }
     // 🔒 Dec 12 2026 22:27: which voice it became and why (voiceTrace.ts)
     try { if (payload.type === 'error') vtrace('error', `${payload.label || ''} ${payload.detail || ''}`); else if (payload.type === 'ready') { this.readyAt = Date.now(); void warmOurNews(); vtrace('ready', String(payload.model || ''), Date.now() - this.startAt); } } catch { /* ignore */ }
@@ -1216,6 +1283,8 @@ export class LocalLiveSocket {
     this.closeSession();
     this.vl = null; this.rep = null; this.turnMuted = false; this.turnGateDone = false; this.turnHeard = ''; this.turnSaid = '';
     this.liveUserText = ''; this.modelBusy = false;
+    this.talkGate.drop(); this.halfTurn = false; this.joinNext = false; this.noRepeatNote = ''; this.turnsTold = 0;
+    if (greet || this.resumeWho !== (AGENTS_NAME(talkAgent() || 'rose'))) this.resume = ''; // 🔒 Dec 28 2026: only the same speaker goes on in the same talk
     let key = st.apiKey;
     if (key.startsWith('tok:') || (!key && this.liveToken)) {
       const t = await getLiveToken();
@@ -1312,10 +1381,11 @@ export class LocalLiveSocket {
     const tools = [
       { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
+    const sysText = agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona();
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
     // 12:12: gemini-live-1 trial stopped (wrong tool for calling an agent, slow after tools) — see work note
-    for (const [ver, modelId] of tries) {
+    for (const [ver, modelId] of this.resume ? [tries[0], ...tries] : tries) {
       if (this.closedByClient) return;
       const attempt = ++this.liveAttempt;
       try {
@@ -1329,11 +1399,12 @@ export class LocalLiveSocket {
               ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: sysText }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
-            contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
+            contextWindowCompression: liveWindow(sysText, tools, true), // 🔒 Dec 28 2026 13:34: her rules + room for the talk (liveWindow.ts); a fixed 20k was smaller than the rules, so she forgot after every answer
+            ...(resumeOff() ? {} : { sessionResumption: this.resume ? { handle: this.resume } : {} }), // 🔒 Dec 28 2026: Google closes a line after ~10 minutes; the same talk goes on with everything said in it
             realtimeInputConfig: {
               automaticActivityDetection: {
                 startOfSpeechSensitivity: startSensitivity(), // 🔒 Dec 20 2026 11:18 (owner OK, step 2): HIGH in a quiet room, LOW in a noisy one (roomNoise.ts)
@@ -1369,7 +1440,7 @@ export class LocalLiveSocket {
         this.emit({ type: 'ready', model: `${modelId} (fast)` });
         return;
       } catch (err) {
-        txLangOff(err);
+        txLangOff(err); this.resume = ''; if (/session_?resumption|handle/i.test(errMsg(err))) resumeRefused = true;
         if (/Unknown name|Cannot find field|proactiv|affective/i.test(errMsg(err))) liveExtrasOff(); // next try goes without them
         /* next way */
       }
@@ -1402,8 +1473,9 @@ export class LocalLiveSocket {
     const tools = [
       { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
+    const sysText = agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona();
 
-    for (const modelId of candidates) {
+    for (const modelId of this.resume ? [candidates[0], ...candidates] : candidates) { // a refused handle → once more without it
       if (this.closedByClient) return;
       const attempt = ++this.liveAttempt;
       this.extended = false;
@@ -1420,11 +1492,12 @@ export class LocalLiveSocket {
               ...(liveExtrasOn() ? { enableAffectiveDialog: true } : {}), // 🔒 Dec 10 2026: hears his feeling in his voice
             },
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
-            systemInstruction: { parts: [{ text: agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona() }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
+            systemInstruction: { parts: [{ text: sysText }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
             inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
-            contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } } /* 🔒 Dec 15 2026 (owner: "খরচ কমাও"): 24k/16k → 20k/15k; measured ~22k billed per turn at 24k. Dec 14: 48k/30k → 24k/16k (core prompt + tools stay; older talk trimmed sooner) */, // Dec 6 2026: long talks stay fast; 🔒 Dec 9 2026 (cost): trim old talk at 48k, not near the model's limit — every turn re-bills the whole window
+            contextWindowCompression: liveWindow(sysText, tools, false), // 🔒 Dec 28 2026 13:34: her rules + room for the talk (liveWindow.ts); a fixed 20k was smaller than the rules, so she forgot after every answer
+            ...(resumeOff() ? {} : { sessionResumption: this.resume ? { handle: this.resume } : {} }), // 🔒 Dec 28 2026: Google closes a line after ~10 minutes; the same talk goes on with everything said in it
             // background noise should not count as the user talking
             realtimeInputConfig: {
               automaticActivityDetection: {
@@ -1458,7 +1531,7 @@ export class LocalLiveSocket {
         this.emit({ type: 'ready', model: modelId });
         return;
       } catch (err) {
-        txLangOff(err);
+        txLangOff(err); this.resume = ''; if (/session_?resumption|handle/i.test(errMsg(err))) resumeRefused = true;
         if (/Unknown name|Cannot find field|proactiv|affective/i.test(errMsg(err))) liveExtrasOff();
         const c = classifyGeminiError(errMsg(err));
         if (c.label === 'Invalid API key') {
@@ -1543,7 +1616,7 @@ export class LocalLiveSocket {
       const res = await handle('/api/gemini/chat', this.apiKey, {
         message: heard,
         image: this.freshFrame(),
-        history: this.turnHistory.slice(-12),
+        history: this.turnHistory.slice(-24),
         systemInstruction:
           this.systemInstruction +
           '\n\nThis is a spoken conversation: reply in 1-3 short natural sentences, no lists, no emojis, no markdown.',
@@ -1727,15 +1800,21 @@ export class LocalLiveSocket {
     const um = message?.usageMetadata;
     if (um) {
       this.usageIn += Number(um.promptTokenCount || 0);
+      noteBase(Number(um.promptTokenCount || 0), !!this.resume); // 🔒 Dec 28 2026 (liveWindow.ts)
       for (const d of (Array.isArray(um.promptTokensDetails) ? um.promptTokensDetails : [])) if (String(d?.modality || '').toUpperCase() === 'AUDIO') this.usageInAudio += Number(d?.tokenCount || 0);
       this.usageOut += Number(um.responseTokenCount ?? um.candidatesTokenCount ?? 0);
       if (!this.usageStart) this.usageStart = Date.now();
     }
+    { const su = message?.sessionResumptionUpdate; if (su?.resumable && su.newHandle) { this.resume = String(su.newHandle); this.resumeWho = this.speakerName; } } // 🔒 Dec 28 2026
     // 🔒 Dec 10 2026 18:20: Google says this talk will close soon → move to a fresh one when she is quiet
     if (message?.goAway && !this.swapping) { this.swapWanted = true; this.trySwapQuiet(0); }
     const content = message.serverContent;
+    if (this.talkGate.holding && (content?.interrupted || content?.inputTranscription?.text)) this.wentOn(); // 🔒 Dec 28 2026
     if (content?.inputTranscription?.text) {
       content.inputTranscription.text = fixLetters(content.inputTranscription.text, this.language); // 🔒 Dec 21 2026: Hindi letters → Bangla (txFix.ts)
+      if (this.joinNext) { this.joinNext = false; if (this.turnHeard) content.inputTranscription.text = ' ' + content.inputTranscription.text.trimStart(); }
+      if (this.quietTimer) { window.clearTimeout(this.quietTimer); this.quietTimer = null; }
+      this.repeatFixed = false;
       this.liveUserText += content.inputTranscription.text;
       if (!this.turnHeard) vtrace('heard', content.inputTranscription.text.slice(0, 30), Date.now() - this.readyAt); // Dec 23 2026: first words heard, ms after ready
       this.turnHeard += content.inputTranscription.text;
@@ -1832,6 +1911,13 @@ export class LocalLiveSocket {
       } else if (!this.turnMuted) this.roomMuted = 0;
       if (this.turnMuted) { vtrace('muted', this.turnHeard.slice(0, 30) || 'no words'); if (this.modelBusy) this.emit({ type: 'interrupted' }); }
     }
+    // 🔒 Dec 28 2026 13:34: a new answer begins → is he really done, and is it "say it again" to clear words?
+    if (outNow && !this.modelBusy && !this.turnMuted && this.turnHeard.trim() && !appTurn(this.turnHeard)) {
+      const wait = pauseWait(this.turnHeard, Date.now() < this.tellingUntil);
+      if (startsTelling(this.turnHeard)) this.tellingUntil = Date.now() + 75000;
+      const probe = !this.repeatFixed && (clearWords(this.turnHeard) || (wordsIn(this.turnHeard).length >= 3 && clearWords(this.hisWords())));
+      if (wait || probe) { this.voiceRun = 0; this.talkGate.begin(wait || (startsTelling(this.turnHeard) ? 1500 : 0), probe); }
+    }
     const vlHold0 = (f: () => void) => { const v = this.vl; if (v && v.st === 'wait') v.held.push(f); else if (!v || v.st !== 'no') f(); };
     const words = (t: string) => t.toLowerCase().split(/[^\u0980-\u09FFa-z]+/).filter((w) => w.length > 1);
     if ((content?.outputTranscription?.text || content?.modelTurn) && !this.rep && !this.turnMuted && !appTurn(this.turnHeard)
@@ -1861,7 +1947,12 @@ export class LocalLiveSocket {
     if (content?.interrupted) this.emit({ type: 'interrupted' });
     if (content?.outputTranscription?.text || content?.modelTurn) this.modelBusy = true;
     if (content?.interrupted || content?.turnComplete) this.bargedIn = false;
-    if (content?.turnComplete) {
+    if (this.noRepeatNote && (content?.generationComplete || content?.turnComplete)) this.sendNoRepeat(); // 🔒 Dec 28 2026
+    if (content?.turnComplete && this.halfTurn) {
+      // 🔒 Dec 28 2026 13:34: he had only paused; nothing was said and nothing is done yet, his words run on into the next part
+      this.halfTurn = false; this.modelBusy = false; this.lastTurnEnd = Date.now(); this.rep = null; this.vl = null; this.turnAudio = 0; this.turnSaid = '';
+      this.turnMuted = false; this.turnGateDone = false; this.liveUserText = '';
+    } else if (content?.turnComplete) {
       // 🔒 Dec 22 2026 (owner, twice: "মিরাকে ডাকলে মিরা আসে, কোনো কথা বলে না"): if a reply came as words but NO voice
       // (seen after a speaker swap), she still SAYS it — in her own voice through the speech engine — and it is noted
       const said0 = this.turnSaid.trim();
@@ -1915,9 +2006,11 @@ export class LocalLiveSocket {
         show: (text) => this.emit({ type: 'notice', text }),
       });
       if (heard || this.turnSaid.trim()) {
-        if (heard) { this.talkLog.push({ who: 'HIM', text: heard }); heardNow(heard); }
-        if (this.turnSaid.trim() && !this.turnMuted) this.talkLog.push({ who: this.speakerName, text: this.turnSaid.trim() });
-        this.talkLog = this.talkLog.slice(-12);
+        if (heard) { this.talkLog.push({ who: 'HIM', text: heard, at: Date.now() }); heardNow(heard); }
+        if (this.turnSaid.trim() && !this.turnMuted) this.talkLog.push({ who: this.speakerName, text: this.turnSaid.trim(), at: Date.now() });
+        this.talkLog = this.talkLog.slice(-60);
+        // 🔒 Dec 28 2026 13:34: now and then the talk so far goes to her in writing (small room on the paid key, camera pictures push words out)
+        if (++this.turnsTold >= (this.liveToken || this.freshFrame() ? 6 : 24)) { this.turnsTold = 0; const rc = talkRecap(this.talkLog); if (rc && this.session && !this.closedByClient) { try { this.session.sendClientContent(rc); } catch { /* ignore */ } } }
       }
       this.turnSaid = '';
       const calledPc = this.turnPc;
@@ -2214,7 +2307,7 @@ export class LocalLiveSocket {
           const res = await handle('/api/gemini/chat', this.apiKey, {
             message: String(msg.text),
             image: this.freshFrame(),
-            history: this.turnHistory.slice(-12),
+            history: this.turnHistory.slice(-24),
             systemInstruction: this.systemInstruction,
           });
           const data = res.json as any;

@@ -7,7 +7,7 @@
 import { supabase } from './supabase';
 import { AGENTS } from './agents';
 
-export type TalkLine = { who: string; text: string };
+export type TalkLine = { who: string; text: string; at?: number };
 
 export async function teamLogToday(): Promise<string> {
   try {
@@ -27,10 +27,27 @@ export async function teamLogToday(): Promise<string> {
   } catch { return ''; }
 }
 
+/** his lines nearly whole, hers short; at most ~7,000 letters, the oldest fall off first */
+function talkLines(lines: TalkLine[], max = 7000): string {
+  const out: string[] = []; let n = 0;
+  for (const l of [...lines].reverse()) {
+    const t = `${l.who}: ${l.text.replace(/\s+/g, ' ').slice(0, l.who === 'HIM' ? 600 : 240)}`;
+    if ((n += t.length) > max) break;
+    out.unshift(t);
+  }
+  return out.join('\n');
+}
+/** 🔒 Dec 28 2026 13:34: the talk so far in writing, given to her quietly now and then, so nothing he told is lost in a long talk */
+export function talkRecap(lines: TalkLine[]): string {
+  const old = lines.slice(0, -4);
+  if (old.length < 4) return '';
+  return `[ROSE's own memory of this same talk — not his words now, never answer or read it out; what he told here is still true]\n${talkLines(old, 5000)}`;
+}
+
 export function talkNote(lines: TalkLine[], fromName: string): string {
-  const last = lines.slice(-8);
+  const last = lines.slice(-30); // 🔒 Dec 28 2026 13:34: the whole talk of the last minutes, his own lines nearly whole (was 8 lines of 160 letters)
   if (!last.length) return '';
   return `HAND-OFF NOTE (the talk just before you came, ${fromName} was talking with him):\n` +
-    last.map((l) => `${l.who}: ${l.text.replace(/\s+/g, ' ').slice(0, 160)}`).join('\n') +
+    talkLines(last) +
     '\nContinue from this naturally: if he asked something that is your job, do it now; do not ask him to repeat it.';
 }
