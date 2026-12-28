@@ -53,7 +53,7 @@ window.MRF = (function () {
   function reviewPics(ids) { return ids.length ? get('store_reviews?select=id,photos&store_id=eq.' + store.id + '&id=in.(' + ids.join(',') + ')') : Promise.resolve([]); }
   // ---- prices: the wholesale price counts from _wm pieces of one product (all sizes together); the server works it out again by itself
   function whole(p) { var s = p.specs || {}, w = +s._wp, m = +s._wm; return w > 0 && w < +p.price && m >= 2 ? { price: w, from: m } : null; }
-  function extra(p, opt) { var o = p.option_prices || {}; return opt && +o[opt] > 0 ? +o[opt] : 0; }
+  function extra(p, opt) { var o = p.option_prices || {}; opt = o[opt] ? opt : window.MRF_COL.size(opt); return opt && +o[opt] > 0 ? +o[opt] : 0; }
   function each(p, opt, allq) { var w = whole(p); return (w && allq >= w.from ? w.price : +p.price) + extra(p, opt); }
   function delivery(dhaka, kg) { var b = +(dhaka ? store.delivery_inside : store.delivery_outside) || 0, k = +(dhaka ? store.delivery_kg_inside : store.delivery_kg_outside) || 0; return b + (kg > 1 ? Math.ceil(kg - 1 - 1e-9) * k : 0); }
   // ---- cart (kept on this phone)

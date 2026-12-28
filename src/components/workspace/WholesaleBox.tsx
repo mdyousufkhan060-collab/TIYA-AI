@@ -22,7 +22,7 @@ export const WholesaleBox: React.FC<{ edit: P; setEdit: (fn: (e: P | null) => P)
       {w > 0 && sale > 0 && (w >= sale ? <p className="pf-h">The wholesale price must be less than the sale price.</p>
         : m < 2 ? <p className="pf-h">Write from how many pieces (2 or more).</p>
         : <p className="pf-ok">{m} pieces or more: {taka(w)} each{buy > 0 ? ` · ${w >= buy ? 'Profit' : 'Loss'} ${taka(Math.abs(w - buy))} a piece` : ''}</p>)}
-      <label className="pf-f"><span>Size chart: fills by itself from the sizes</span><textarea data-testid="pf-sc" rows={2} value={s._sc || ''} onChange={(e) => set('_sc', e.target.value.slice(0, 600))} placeholder={'Leave empty. Write only if yours is different: M 38 27'} /></label>
+      <label className="pf-f"><span>Size chart: fills by itself from the sizes</span><textarea data-testid="pf-sc" rows={2} value={s._sc || ''} onChange={(e) => set('_sc', e.target.value.slice(0, 600))} placeholder={'Leave empty. Only if yours is different: M 17.5 38 27 8 (shoulder chest length sleeve)'} /></label>
       <label className="pf-f"><span>Name in English</span><input data-testid="pf-en" value={s._en || ''} onChange={(e) => set('_en', e.target.value.slice(0, 160))} placeholder="Shown when a customer chooses English" /></label>
       <label className="pf-f"><span>Details in English</span><textarea data-testid="pf-den" rows={3} value={s._den || ''} onChange={(e) => set('_den', e.target.value.slice(0, 3000))} placeholder="Optional" /></label>
       <p className="pf-h">All sizes of this product count together. Leave empty when you sell it only retail.</p>

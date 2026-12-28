@@ -73,3 +73,10 @@ Updated Dec 28 2026.
 - [x] Size chart by itself (public/fashion/sizes.js): S M L, 30 32 (waist), 39 40 (foot), 52 54 (borka), 2-3Y (kids); a chart written by hand wins; the page says "usual measures"
 - [x] Categories page: products of the category under the pictures, no empty room; "same kind" takes from the main category when there are few
 - [x] Short link of the admin: myrosebd.com/fashion-admin
+
+## Dec 28 2026 19:56
+- [x] Colours as pictures on the product page (public/fashion/colours.js), pictures in a column beside the big one on laptops; the order says "L · নীল"; the cart shows the picture of that colour. In the admin: product form › Colours: name under its picture (ColourBox.tsx, specs._col)
+- [x] Size chart: shoulder, chest, length, sleeve, red and yellow head. Written by hand: 4 numbers = shoulder chest length sleeve
+- [x] DB `_opt_extra` finds the extra price of the size also in "size · colour" (migration opt_extra_colour)
+- [ ] One stock number for all colours of a product (no stock per colour yet)
+- [ ] Before the first real partner shop: their shop front (store-app.js) must show these colours too

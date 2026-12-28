@@ -2,6 +2,7 @@ import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: priva
 import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { allProducts, ROWS } from '../../lib/allProducts'; // Dec 28 2026
 import { WholesaleBox, sellsWholesale } from './WholesaleBox'; // Dec 28 2026: MY ROSE FASHION
+import { ColourBox } from './ColourBox'; // Dec 28 2026 19:56: MY ROSE FASHION
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
 import { finishAddress } from '../../lib/shopAddress';
 import { ProductForm, productKind, pasteFields } from './ProductForm'; // 🔒 Dec 25 2026: the Add / Edit Product form
@@ -3549,7 +3550,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
         icon={<IconPick value={edit.emoji || ''} onPick={(v) => set('emoji', v)} />}
         category={<CategoryWrite cats={cats} labels={catTree(cats).map(({ c, label }) => ({ id: c.id, icon: c.icon, label }))} value={edit.category_id} fresh={newCat} inputCls={input} onFresh={setNewCat}
               onPick={(id, icon) => setEdit((x) => ({ ...(x || {}), category_id: id, ...(icon ? { emoji: icon } : {}) }))} />}
-        priceCheck={<>{sellsWholesale(store) && <WholesaleBox edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} />}<NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} /></>}
+        priceCheck={<>{sellsWholesale(store) && <WholesaleBox edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} />}{sellsWholesale(store) && <ColourBox edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} />}<NairaPriceCheck storeId={store.id} id={edit.id} name={edit.name} oldPrice={Number(prods.find((x) => x.id === edit.id)?.price) || 0} newPrice={Number(edit.price) || 0} cost={Number(edit.cost_price) || 0} hasOld={Number(edit.old_price) > 0} onOffer={(o) => set('old_price', String(o))} /></>}
         extraPrice={<OptionPrices options={edit.options || []} value={edit.option_prices || {}} price={Number(edit.price) || 0} onChange={(v) => set('option_prices', v)} />}
         sizeKg={<SizeKg options={edit.options || []} label={edit.options_label || ''} value={edit.size_kg || {}} onChange={(v) => set('size_kg', v)} />}
         returns={<ProductReturnPick value={edit.return_days} note={edit.return_note} capCls={cap} inputCls={input}
