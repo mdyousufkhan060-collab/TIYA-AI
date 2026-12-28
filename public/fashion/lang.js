@@ -1,7 +1,7 @@
 /* 🔒 Dec 28 2026 17:45 (owner): the whole shop in Bangla or English, chosen in SETTINGS. The pages are written in Bangla; with English on,
    every text is changed before it is painted. A new Bangla text in any page needs its line here (the test asks: no Bangla letter left in English). */
 (function () {
-  var lang = 'bn'; try { lang = localStorage.getItem('mrf_lang') === 'en' ? 'en' : 'bn'; } catch (e) {}
+  var lang = 'en'; try { lang = localStorage.getItem('mrf_lang') === 'bn' ? 'bn' : 'en'; } catch (e) {} // 23:49 (owner): everybody starts in English; who chooses Bangla sees Bangla, only on his own phone
   var EN = lang === 'en', BN = /[\u0980-\u09F2\u09F4-\u09FF]/; document.documentElement.lang = lang;
   var W = {
     // frame, home, lists
@@ -49,7 +49,7 @@
   if (EN) {
     (window.MRF_BD || []).forEach(function (d) { W[d[1]] = W[d[1]] || d[0]; d[2].forEach(function (x) { W[x[1]] = W[x[1]] || x[0]; }); });
     var AT = ['placeholder', 'aria-label', 'label'], SKIP = /^(SCRIPT|STYLE)$/;
-    var one = function (n) { if (n.nodeType === 3) { if (BN.test(n.nodeValue) && !(n.parentNode && n.parentNode.nodeName === 'TEXTAREA')) { var t = T(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; } if (n.nodeType !== 1 || SKIP.test(n.nodeName)) return; AT.forEach(function (k) { var v = n.getAttribute(k); if (v && BN.test(v)) { var t = T(v); if (t !== v) n.setAttribute(k, t); } }); if (n.nodeName !== 'TEXTAREA') for (var c = n.firstChild; c; c = c.nextSibling) one(c); };
+    var one = function (n) { if (n.nodeType === 3) { if (BN.test(n.nodeValue) && !(n.parentNode && n.parentNode.nodeName === 'TEXTAREA')) { var t = T(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; } if (n.nodeType !== 1 || SKIP.test(n.nodeName) || n.className === 'lx') return; AT.forEach(function (k) { var v = n.getAttribute(k); if (v && BN.test(v)) { var t = T(v); if (t !== v) n.setAttribute(k, t); } }); if (n.nodeName !== 'TEXTAREA') for (var c = n.firstChild; c; c = c.nextSibling) one(c); };
     new MutationObserver(function (l) { l.forEach(function (m) { if (m.type === 'childList') [].forEach.call(m.addedNodes, one); else one(m.target); }); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: AT }); one(document.body);
   }
   window.MRF_LANG = { en: EN, T: T, set: function (l) { try { localStorage.setItem('mrf_lang', l); } catch (e) {} location.reload(); } };

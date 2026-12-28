@@ -84,6 +84,7 @@ import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
 import { FashionTeam } from './FashionTeam';
+import { useAdminLang } from './adminLang';
 import { FashionNetwork } from './FashionNetwork'; // Dec 28 2026: our dashboard of the shops that sell our products
 import { SellOurProducts, useFashionShop } from './SellOurProducts';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -1635,14 +1636,14 @@ const DeliveryTab: React.FC<{ store: Store; onSaved: () => void; part?: 'deliver
             {view === 'invoice' ? (
               <>
                 <p className="text-[10px] font-extrabold tracking-wider text-slate-400">INVOICE PREVIEW · {invoiceDims(ps.inv)[2]}</p>
-                <div dangerouslySetInnerHTML={{ __html: invoicePreviewHTML(sample, ps, store, 280) }} />
+                <div data-raw dangerouslySetInnerHTML={{ __html: invoicePreviewHTML(sample, ps, store, 280) }} />
                 <p className="text-[10px] text-slate-400">{invoiceDims(ps.inv)[1] ? `Prints on ${invoiceDims(ps.inv)[2]} paper. If the print window shows Letter, change Paper size to ${(ps.inv || 'a4').toUpperCase()}.` : 'For a POS roll printer. The paper length fits the items by itself.'}</p>
               </>
             ) : (
               <>
                 <p className="text-[10px] font-extrabold tracking-wider text-slate-400">STICKER PREVIEW · {w}×{h} mm</p>
                 <div className="overflow-hidden bg-slate-200 p-2" style={{ height: Math.round(h * 3.78 * scale + 16) }}>
-                  <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }} dangerouslySetInnerHTML={{ __html: stickerHTML(sample, ps, store) }} />
+                  <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }} data-raw dangerouslySetInnerHTML={{ __html: stickerHTML(sample, ps, store) }} />
                 </div>
               </>
             )}
@@ -2045,6 +2046,7 @@ const AdminFrame: React.FC<{
   store: Store; bars: Array<[boolean, string, string, string, string, string]>; current: string; userName: string; light: boolean;
   onTheme: () => void; onPick: (k: string) => void; onExit: () => void; extra?: React.ReactNode; children: React.ReactNode; planLabel?: string;
 }> = ({ store, bars, current, light, onTheme, onPick, onExit, extra, children, planLabel }) => {
+  const frameRef = useRef<HTMLDivElement>(null), [lang, swapLang] = useAdminLang(frameRef, store.slug === 'my-rose-fashion' ? 'en' : ''); // 🔒 Dec 28 2026 23:42: adminLang.ts
   // opened inside the ROSE app / ROSE site (/app): only ROSE's own users (owner, admin, monitor, manager…) get here
   const inRoseApp = typeof window !== 'undefined' && /^\/app/.test(window.location.pathname);
   const [open, setOpen] = useState(false);
@@ -2201,11 +2203,12 @@ const AdminFrame: React.FC<{
   );
   return (
     // the admin always fills the whole screen (no dark edges on any phone), the same in ROSE, on the website and in the demos
-    <div className={`rose-adm ${light ? 'adm-light' : ''} fixed inset-0 z-[60] flex flex-col bg-[#05070B]`}>
+    <div ref={frameRef} className={`rose-adm ${light ? 'adm-light' : ''} fixed inset-0 z-[60] flex flex-col bg-[#05070B]`}>
       <div className="flex shrink-0 items-center gap-1.5 border-b border-white/10 bg-[#0B0E14] px-1.5 pb-2 pt-[max(8px,env(safe-area-inset-top))]">
         {/* ☰ sits at the far left; leaving the admin is the last item inside ☰ */}
         <button type="button" aria-label="Menu" onClick={menu} className="grid h-9 w-9 place-items-center text-white"><Menu className="h-5 w-5" /></button>
         <button type="button" aria-label={light ? 'Dark mode' : 'Light mode'} onClick={onTheme} data-testid="admin-theme" className="grid h-9 w-9 place-items-center text-white">{light ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}</button>
+        <button type="button" onClick={swapLang} data-raw data-testid="admin-lang" aria-label="Bangla / English" className="h-9 px-2 text-[12.5px] font-bold text-white">{lang === 'bn' ? 'English' : 'বাংলা'}</button>
         {/* LOCKED (owner, Dec 1 2026 11:15 AM): ☰ alone on the left; on the far right ROSE's logo with MYROSEBD.COM (small)
             and ROSE under it — tap it to open ROSE. Light / dark moved into ☰. */}
         <div className="flex-1" />
