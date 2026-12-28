@@ -25,6 +25,8 @@ const out = await build({ stdin: { resolveDir: root, contents: `
   export { withVideo } from './supabase/functions/_shared/giveVideo';
   export { free15Once, numberForCall, problemNow } from './supabase/functions/_shared/remembers';
   export { isHard } from './supabase/functions/_shared/brainPick';
+  export { adminHeartContext } from './src/utils/roseFiles/adminHeart';
+  export { asksDraw, sourceFor } from './src/lib/roseBoard';
   export { nudgeFor } from './supabase/functions/_shared/nudgeText';
   export { COURAGE, tapsFor } from './supabase/functions/_shared/tapTalk';` }, bundle: true, write: false, format: 'esm', platform: 'node', plugins: [stub], logLevel: 'error' });
 globalThis.window ??= globalThis;
@@ -71,6 +73,8 @@ const list = [
   ['Dec 28 · "no customers, what to do" got only our website', !!m.problemNow('এখনো কোনো কাস্টমার পাইনি কি করা যায়') && !m.problemNow('কাপড় বিক্রি করি')],
   ['Dec 28 · the good model was used up by one-word messages', !m.isHard('CUSTOMER X WROTE NOW: কাপড়') && m.isHard('CUSTOMER X WROTE NOW: আগে একজন ঠকিয়েছে, ভয় লাগে')],
   ['Dec 28 · one reminder line for everybody, also at night', (() => { const T = 'কাল আপনি {পণ্য} দোকানের কথা', y = '2026-12-27T09:00:00Z', noon = Date.parse('2026-12-28T06:00:00Z'), night = Date.parse('2026-12-27T20:00:00Z'); return /কসমেটিকসের/.test(m.nudgeFor(T, ['কসমেটিকস'], y, noon) || '') && m.nudgeFor(T, ['কসমেটিকস'], y, night) === null && m.nudgeFor(T, ['না', 'কাপড়'], y, noon) === null && m.nudgeFor(T, ['01719188777', 'কাপড়'], y, noon) === null && m.nudgeFor(T, ['নতুন শুরু করব'], y, noon) === null; })()],
+  ['Dec 28 · a line of last night was answered after "draw the water cycle"', (() => { const old = m.adminHeartContext([{ id: '1', role: 'user', text: 'আপনি কি নতুন আলাপ ও সম্পর্কের প্রতি', timestamp: Date.now() - 11 * 36e5 }]), now = m.adminHeartContext([{ id: '1', role: 'user', text: 'বিলটা দেখাও', timestamp: Date.now() - 60000 }]); return !/নতুন আলাপ/.test(old) && !/বিলটা দেখাও/.test(now); })()],
+  ['Dec 28 · "draw who took our website" got only words', m.asksDraw('আজকে আমাদের ওয়েবসাইট কে কে নিছে একে দেখাও') && m.sourceFor('আজকে আমাদের ওয়েবসাইট কে কে নিছে একে দেখাও')?.source === 'new_websites' && m.sourceFor('আমার দোকানের হিসাবটা এঁকে বুঝাও')?.source === 'today_business'],
   ['Dec 26 · a phone number must be written, no tap', taps('আপনার মোবাইল নম্বরটা দেবেন?') === 0],
 ];
 const bad = list.filter(([, ok]) => !ok).map(([n]) => n);

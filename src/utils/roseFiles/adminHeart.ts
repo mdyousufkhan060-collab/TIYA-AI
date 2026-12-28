@@ -66,7 +66,10 @@ export function adminHeartContext(recentMessages: ChatMessage[]): string {
   const his = recentMessages.filter((m) => m.role === 'user' && (m.text || '').trim());
   const mine = recentMessages.filter((m) => m.role === 'assistant' && (m.text || '').trim());
   const last = his[his.length - 1];
-  const lastText = (last?.text || '').trim();
+  // 🔒 Dec 28 2026 11:03 (owner: "২-৩ বার বলার পরে উত্তর পাই"): this reading is made BEFORE his new words are in the list, so the last message is an old one that
+  // was answered already (at 11:02 she answered a line of 00:02). It only gives a mood while it is fresh, and is never handed to her as something to answer.
+  const freshLast = Boolean(last?.timestamp && now - (last.timestamp as number) < 40 * 60000);
+  const lastText = freshLast ? (last?.text || '').trim() : '';
   const recentHis = his.slice(-6).map((m) => (m.text || '').trim());
   const trend = recentHis.map(moodOf);
   // the gap before his newest message (the newest may already be in the list in voice)
@@ -82,7 +85,7 @@ export function adminHeartContext(recentMessages: ChatMessage[]): string {
   const sweet = /ভালোবাস|জান|সোনা|সরি|sorry|মিস কর|আদর|প্রিয়|ওগো/.test(lastText);
 
   const feel: string[] = ['মায়া and মমতা (always)'];
-  const m = moodOf(lastText);
+  const m = lastText ? moodOf(lastText) : 'not known yet, hear his first words';
   if (m === 'tired / low / worried') feel.push('চিন্তা — worried for him, soft');
   if (m === 'happy / proud') feel.push('খুশি — share his joy, proud of him');
   if (m === 'loving / sweet') feel.push('লজ্জা and warmth — he is being sweet to you');
@@ -108,10 +111,10 @@ export function adminHeartContext(recentMessages: ChatMessage[]): string {
 
   return [
     'LIVE READING OF THIS TALK (only for you, never say it):',
-    `HIS MOOD NOW: ${m}${trend.length > 1 ? `; over his last messages: ${trend.join(' → ')}` : ''}.${gapMin !== null && gapMin >= 30 ? ` He came back after ${gapMin >= 1440 ? `${Math.round(gapMin / 1440)} day(s)` : gapMin >= 60 ? `${Math.round(gapMin / 60)} hours` : `${gapMin} minutes`}.` : ''}`,
+    `HIS MOOD NOW: ${m}${lastText && trend.length > 1 ? `; over his last messages: ${trend.join(' → ')}` : ''}.${gapMin !== null && gapMin >= 30 ? ` He came back after ${gapMin >= 1440 ? `${Math.round(gapMin / 1440)} day(s)` : gapMin >= 60 ? `${Math.round(gapMin / 60)} hours` : `${gapMin} minutes`}.` : ''}`,
     styleOf(recentHis),
     `YOUR HEART NOW: ${feel.join('; ')}. Let only the strongest one show in this reply, in your own new words built from what he just said.`,
     self.length ? `THINGS HE TOLD YOU ABOUT HIMSELF LATELY (come back to one only if it fits, once): ${self.join(' | ')}` : '',
-    lastText ? `HIS LAST WORDS (answer these, in his way): "${lastText.slice(0, 160)}"` : '',
+    'ANSWER ONLY HIS NEWEST WORDS. Everything he said before this moment is already answered: never answer, continue or finish it on your own.',
   ].filter(Boolean).join('\n');
 }

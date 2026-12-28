@@ -43,7 +43,7 @@ import { buildBillTool, runBillTool } from '../lib/billTool';
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
-import { buildBoardTool, chartToo, runBoard, wantsBoard } from '../lib/roseBoard'; // 🔒 Dec 28 2026
+import { buildBoardTool, chartToo, drawIfMissed, runBoard, wantsBoard } from '../lib/roseBoard'; // 🔒 Dec 28 2026
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { runPcJob } from '../lib/phonePc'; // 🔒 Dec 27 2026
 import { inAppSearch } from '../lib/currentApp';
@@ -554,7 +554,7 @@ export function usePremiumVoice(opts: Options) {
       }
       // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
       // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
-      { const cs = !note ? res.calls || [] : [], d = cs.find((c) => c.name === 'draw_board'); if (d && cs.length > 1) void runBoard(d.args as Record<string, unknown>); else cs.forEach((c) => chartToo(input, c.name)); } // 🔒 Dec 28 2026: drawn beside another job (roseBoard.ts)
+      { const cs = !note ? res.calls || [] : [], d = cs.find((c) => c.name === 'draw_board'); if (d && cs.length > 1) void runBoard(d.args as Record<string, unknown>); else { cs.forEach((c) => chartToo(input, c.name)); if (!note && !cs.length) void drawIfMissed(input, Date.now()).catch(() => null); } } // 🔒 Dec 28 2026: drawn beside another job (roseBoard.ts)
       const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'take_screenshot' || c.name === 'shop_control' || c.name === 'customer_inbox' || c.name === 'make_bill' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
       if (shopCall) {
         // 🔒 Dec 24 2026 (owner): she says she heard him while the job runs (ackFirst.ts), then the result

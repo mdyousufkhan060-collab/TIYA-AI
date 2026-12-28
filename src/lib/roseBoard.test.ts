@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boardNow, readItem, runBoard, toNumber, wantsBoard } from './roseBoard';
+import { asksDraw, boardNow, sourceFor, readItem, runBoard, toNumber, wantsBoard } from './roseBoard';
 test('one string becomes one piece', () => {
   assert.deepEqual(readItem('পানি | 💧'), { name: 'পানি', icon: '💧' });
   assert.deepEqual(readItem('ভিডিও আপলোড | সকাল ১০টা | 🎬'), { name: 'ভিডিও আপলোড', small: 'সকাল ১০টা', icon: '🎬' });
@@ -32,4 +32,15 @@ test('list: draw, add, clear', async () => {
 test('his words', () => {
   assert.ok(wantsBoard('সালোকসংশ্লেষণ এঁকে বোঝাও')); assert.ok(wantsBoard('একটা চার্টে দেখাও'));
   assert.ok(!wantsBoard('একটা গান চালাও'));
+});
+test('his real sentences of Dec 28 11:03', () => {
+  const his = 'ভাই রোজ তুমি আমাকে পুরোটাই একে বুঝাও আজকে আমাদের ওয়েবসাইট কে কে নিছে কিভাবে নিছে তাদের নাম সংগ্রহ একে দেখাও।';
+  assert.ok(asksDraw(his)); assert.deepEqual(sourceFor(his), { source: 'new_websites', days: 1 });
+  assert.equal(sourceFor('আমার দোকানের হিসাবটা এঁকে বুঝাও')?.source, 'today_business');
+  assert.equal(sourceFor('এখন আমাদের দোকানের হিসাবগুলো দেখো আমাদের কি অবস্থা')?.source, 'today_business');
+  assert.equal(sourceFor('এই সপ্তাহের বিক্রি চার্টে দেখাও')?.source, 'shop_sales_7_days');
+  assert.equal(sourceFor('গত ৭ দিনে কয়টা অর্ডার আসছে এঁকে দেখাও')?.source, 'shop_orders_7_days');
+  assert.equal(sourceFor('পানি চক্র এঁকে দেখাও'), null);
+  assert.equal(sourceFor('আমার গত মাসের খরচের হিসাব চার্ট করো'), null);
+  assert.ok(!asksDraw('একটা গান চালাও'));
 });

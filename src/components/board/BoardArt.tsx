@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import type { Board, BoardItem } from '../../lib/roseBoard';
-import { lookOn } from '../look/lookData';
+import { lookOn, lookText } from '../look/lookData';
 
 const EMO = '"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
 export const FONT = "'DM Sans','Noto Sans Bengali',system-ui,sans-serif";
@@ -62,11 +62,11 @@ export const BoardArt: React.FC<{ b: Board; W: number; H: number; light: boolean
       {b.items.map((it, i) => { const [x, y] = at(i), [p, q] = at((i + 1) % m), d = Math.hypot(p - x, q - y) || 1, g = Math.min(0.36, (48 * k) / d); return P(i, <>{node(it, x, y - 31 * k, 104 * k)}{arrow(x + (p - x) * g, y + (q - y) * g, p - (p - x) * g, q - (q - y) * g)}</>, i); })}</>;
   } else {
     const sq = 26 * k, fit = Math.min(62 * k, H0 / Math.max(1, b.items.length)); let y0 = 0;
-    const rows = b.items.map((it) => { const max = W - sq - 14 - (it.icon ? 40 * k : 4), nl = lines(it.name, 15 * k, max, 2).length, need = (nl * 19.2 + (it.small ? 17 : 0) + 12) * k, h = Math.max(need, 44 * k, fit), y = y0; y0 += h; return { it, max, nl, need, h, y }; });
+    const rows = b.items.map((it) => { const rw = it.right ? Math.min(W * 0.42, width(it.right, 15 * k, 800)) : 0, max = W - sq - 14 - (rw ? rw + 10 : it.icon ? 40 * k : 4), nl = lines(it.name, 15 * k, max, 2).length, need = (nl * 19.2 + (it.small ? 17 : 0) + 12) * k, h = Math.max(need, 44 * k, fit), y = y0; y0 += h; return { it, max, nl, need, h, y }; });
     H = Math.max(H0, y0 + 2);
     body = rows.map(({ it, max, nl, need, h, y }, i) => { const my = y + h / 2, ty = my - need / 2 + 20 * k;
-      return P(i, <>{i > 0 && <line x1={0} x2={W} y1={y} y2={y} stroke={line} />}<rect x={0} y={my - sq / 2} width={sq} height={sq} fill={it.done ? '#16a34a' : color} /><text x={sq / 2} y={my + 4.8 * k} fontSize={13 * k} fontWeight={800} textAnchor="middle" fill={it.done ? '#fff' : on} fontFamily={FONT}>{it.done ? '✓' : bn(i + 1)}</text>
-        {text(it.name, sq + 12, ty, 15 * k, max, 2, { a: 'start' })}{it.small && text(it.small, sq + 12, ty + (nl * 19.2 - 1.5) * k, 12.5 * k, max, 1, { a: 'start', fill: mute, w: 500 })}{it.icon && emo(it.icon, W - 15 * k, my + 7.5 * k, 21 * k)}</>, i); });
+      return P(i, <>{i > 0 && <line x1={0} x2={W} y1={y} y2={y} stroke={line} />}{it.right && it.icon ? emo(it.icon, sq / 2, my + 8 * k, 22 * k) : <><rect x={0} y={my - sq / 2} width={sq} height={sq} fill={it.done ? '#16a34a' : color} /><text x={sq / 2} y={my + 4.8 * k} fontSize={13 * k} fontWeight={800} textAnchor="middle" fill={it.done ? '#fff' : on} fontFamily={FONT}>{it.done ? '✓' : bn(i + 1)}</text></>}
+        {text(it.name, sq + 12, ty, 15 * k, max, 2, { a: 'start' })}{it.small && text(it.small, sq + 12, ty + (nl * 19.2 - 1.5) * k, 12.5 * k, max, 1, { a: 'start', fill: mute, w: 500 })}{it.right ? <text x={W} y={my + 5.5 * k} fontSize={15 * k} fontWeight={800} textAnchor="end" fill={lookText(color, light)} fontFamily={FONT}>{lines(it.right, 15 * k, W * 0.42, 1, 800)[0]}</text> : it.icon && emo(it.icon, W - 15 * k, my + 7.5 * k, 21 * k)}</>, i); });
   }
   return <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: 'block' }} role="img" aria-label={b.title}>{body}</svg>;
 };

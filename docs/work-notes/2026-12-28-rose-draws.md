@@ -9,3 +9,10 @@
 - Without tools (only a Groq key) she cannot draw.
 - Undo: take <RoseBoard/> out of App.tsx and buildBoardTool() out of the three tool lists.
 - Which tool the AI picks was tested with his own free key (mira-test {"tools":…,"asks":…}, runs nothing): 15 of 16 right after the second wording; a cycle given like a picture is put right by the app.
+
+## 11:03 he tested it on his phone: three faults, all from his own voice log
+1. After the water cycle she said "নতুন আলাপ বা সম্পর্কের প্রতি…": the answer to a line of 00:02 last night. ROOT CAUSE of "one step behind" and "I say it 2-3 times": adminHeartContext() put `HIS LAST WORDS (answer these)` with an OLD message in every new voice talk (and again after every turn). The line is gone; an old message gives no mood after 40 minutes; "ANSWER ONLY HIS NEWEST WORDS" stands there instead. Only the owner had this file.
+2. "ওয়েবসাইট কে কে নিছে … একে দেখাও" got spoken orders of the shops, no drawing. New sources: today_business (admin: visitors, new websites, accounts, orders, sales of all shops; owner: his shop), new_websites (admin only, admin_store_list; names, time, plan, products; never phone or e-mail). The admin without a shop name = all shops together. Speech writes "এঁকে" as "একে".
+3. When she only talks although a drawing was asked: watchBoard (live, 4 s after his turn), chartToo (shop_control), drawIfMissed (typed, step voice) draw the real thing, or ask her once to draw.
+- Mic: "in suspended" at the start lost his first 2.5 s → woken at 0.3 / 0.8 / 1.4 s (micGuard.ts).
+- scripts/old-mistakes.mjs has both sentences (38 checks).

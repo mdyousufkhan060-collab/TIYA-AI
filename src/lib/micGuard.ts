@@ -25,6 +25,8 @@ const trackInfo = (s: MediaStream) => {
 };
 
 export function guardMic(g: MicGuard, first = 2500, second = 4000): void {
+  // 🔒 Dec 28 2026 11:03: the phone gave the mic but its engine was still asleep ("in suspended"), his first words were lost for 2.5 s → woken at 0.3 / 0.8 / 1.4 s
+  for (const t of [300, 800, 1400]) setTimeout(() => { if (g.alive() && !g.blocks() && g.ctx.state === 'suspended') { try { void g.ctx.resume(); } catch { /* the check below opens it again */ } } }, t);
   setTimeout(() => {
     if (!g.alive() || g.blocks() > 0) return;
     void (async () => {

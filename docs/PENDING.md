@@ -362,3 +362,4 @@ C. If the owner cannot put the code (add to video #5): READ MY WEBSITE needs NO 
 88. DONE: COPY MEMORY · BRING BACK (☰ › Chats › MEMORY › MY COPY); help mails + new welcome mail ON.
 89. DONE: ROSE speaks first while his camera is on (cameraFirst.ts).
 90. DONE (OK 10:46): ROSE DRAWS ON THE SCREEN (roseBoard.ts, components/board). No new bar. To test on his phone: "এঁকে দেখাও".
+91. DONE 11:20: she answered old words (adminHeart.ts), accounts and new websites are drawn (roseBoard.ts), sleeping mic at the start (micGuard.ts). Check his voice log in the evening: no old answers, drawings came.

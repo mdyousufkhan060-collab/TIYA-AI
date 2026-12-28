@@ -7,7 +7,7 @@ import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
 import { buildShowShopsTool, runShowShops } from './shopShow';
-import { boardLine, buildBoardTool, chartToo, runBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
+import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { AGENTS as TEAM } from './agents';
@@ -315,6 +315,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
     }
     case '/api/gemini/chat': {
       const message = String(body?.message || '');
+      const askedAt = Date.now();
       heardNow(message); // freshAsk.ts
       if (!message.trim()) return fail(400, 'Invalid request', 'Message cannot be empty.');
       // 🔒 Dec 2 2026 20:50 (owner test): a PC job runs first; ROSE then says the REAL result (pcRoute.ts)
@@ -553,6 +554,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 void runBrainTool('brain_remember', call.args);
               }
             }
+            { const r = await drawIfMissed(message, askedAt).catch(() => null); if (r?.ok) savedLine = `${boardLine(r)}। ${String(r.on_the_board || '').split(': ').slice(1).join(': ')}`; } // 🔒 Dec 28 2026: asked to draw, only words came
             let text = responseText(res);
             if (savedLine) text = savedLine; // Dec 3 2026: the real tool result wins over a "let me check…" line
             if (action && !text) text = getConfirmationPromptText(action);
@@ -1897,6 +1899,8 @@ export class LocalLiveSocket {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text }); } catch { /* ignore */ } }
         })).catch(() => undefined);
       }
+      // 🔒 Dec 28 2026 11:03 (owner: "এঁকে বুঝাতে বলি, লেখা টাইপ করে দেয়"): asked for a drawing and there is none → it is really drawn (roseBoard.ts)
+      if (heard && !this.turnMuted) watchBoard(heard, { alive: () => !!this.session && !this.closedByClient, note: (text) => { try { this.session?.sendRealtimeInput({ text }); } catch { /* the call ended */ } } });
       // 🔒 Dec 25 2026 (owner): "স্ক্রিনশট পাঠিয়ে দিচ্ছি" said but no tool called → it is really done (shotRescue.ts)
       if (heard && !this.turnMuted) watchShot(heard, this.turnSaid, {
         alive: () => !!this.session && !this.closedByClient,
