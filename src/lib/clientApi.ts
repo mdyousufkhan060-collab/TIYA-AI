@@ -12,7 +12,7 @@ import { buildMyTasksTool, runMyTasks, tasksLine } from './myTasks'; // 🔒 Dec
 import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 28 2026: she knows what is on his screen
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote';
-import { buildResearchTool, runResearch } from './roseResearch'; // 🔒 Dec 28 2026 14:53: real sources
+import { buildResearchTool, researchIfAsked, runResearch } from './roseResearch'; // 🔒 Dec 28 2026 14:53: real sources
 import { buildDeepThinkTool, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
 import { shortForLive } from './liveShort'; // 🔒 Dec 28 2026 13:57
 import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
@@ -398,6 +398,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'expenses' }); } }
         { const { adminOrderAnswer } = await import('./adminOrderAsk'); const said = await adminOrderAnswer(message).catch(() => null);
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'orders' }); }
+        { const said = await researchIfAsked(message).catch(() => null); if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'research' }); } // 🔒 Dec 28 2026 14:53
         const shopAsk = detectShopAsk(message);
         const storeOpen = shopAsk ? null : detectStoreOpen(message);
         if (storeOpen) {

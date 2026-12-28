@@ -13,6 +13,7 @@ const HOW = /(কীভাবে|কিভাবে|কি ভাবে|কো�
 export function detectShopAsk(raw: string): Record<string, unknown> | null {
   const t = toAscii(raw.toLowerCase());
   if (HOW.test(t)) return null;
+  if (/রিসার্চ|গবেষণা|research|নিয়ম|নিয়ম|আইন|ভ্যাট|ট্যাক্স|বাংলাদেশে/.test(t)) return null; // 🔒 Dec 28 2026 (test): a question about the world, not about his shop
   if (/(করো|করে দাও|কর\b|বানাও|বদলাও|কনফার্ম|confirm)/.test(t)) return null; // changes go through the AI (asks YES first)
   const shopWord = /(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|অর্ডার|order|বিক্রি|সেল|sale|হিসাব|স্টক)/.test(t);
   if (!shopWord) return null;

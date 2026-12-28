@@ -2378,6 +2378,10 @@ export default function App() {
               }
             }
           }
+          { // 🔒 Dec 28 2026 14:53 (roseResearch.ts): "রিসার্চ করে বলো …" → the real sources
+            const said = await (await import('./lib/roseResearch')).researchIfAsked(text).catch(() => null);
+            if (said) { updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]); return; }
+          }
           // Dec 4 2026 (owner): today's update (digestIntent.ts, read only)
           if (detectDigestAsk(text)) {
             const said = await digestAnswer();

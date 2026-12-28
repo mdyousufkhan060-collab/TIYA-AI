@@ -13,3 +13,8 @@ test('what a source sends is cut and cleaned', () => {
   assert.equal(readWeb(JSON.stringify({ results: [{ url: 'https://a', title: 'T', excerpts: ['a', 'b'], publish_date: '2026-12-01' }] }))[0].text, 'a b');
   assert.ok(sourcesText(Array.from({ length: 40 }, (_, i) => ({ ...h(i), text: 'y'.repeat(900) }))).length <= 11000);
 });
+test('a question about the world is not taken for a question about his shop (test on his PC, Dec 28 15:27)', async () => {
+  const { detectShopAsk } = await import('./shopIntent'); const { RESEARCH_WORD } = await import('./roseResearch');
+  const q = 'রিসার্চ করে বলো, বাংলাদেশে অনলাইনে পণ্য বিক্রির ভ্যাটের নতুন নিয়ম কী?';
+  assert.equal(detectShopAsk(q), null); assert.ok(RESEARCH_WORD.test(q)); assert.ok(detectShopAsk('আজ কত বিক্রি হলো')); assert.ok(!RESEARCH_WORD.test('আজ কত বিক্রি হলো'));
+});
