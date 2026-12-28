@@ -380,3 +380,5 @@ h1,h2,h3,.cd h3{font-weight:600}.sh h2,.dh h2,.sec h2{letter-spacing:0}
 /* 23:42 size table: low and wide, small letters; on phones the drawing is big and stands on top */
 .mc th,.mc td{font-size:14px!important;padding:7px 4px!important;height:auto!important}.mc .cap th{font-size:14.5px!important;padding:7px 4px 5px!important}
 @media(max-width:760px){.scx{flex-direction:column;gap:6px;text-align:center}.scx svg{width:min(290px,84%)}.scx p{font-size:12.5px}.mc th,.mc td{font-size:13px!important;padding:6px 3px!important}.mc .cap th{font-size:13.5px!important}}
+/* 23:46: no empty room over "all products" */
+.allp .sh{padding-top:0!important;margin-top:14px!important;margin-bottom:4px!important}

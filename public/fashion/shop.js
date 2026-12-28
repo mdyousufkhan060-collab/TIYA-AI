@@ -88,7 +88,7 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
         (of2.length ? '<section class="dl"><div class="dh"><h2>আজকের অফার</h2><em>' + bn(best) + '% পর্যন্ত ছাড়</em><a href="#/offers">সব ›</a></div><div class="rowx">' + of2.map(function (p) { return small(p); }).join('') + '</div></section>' : '') +
         '<section class="st">' + pick.map(function (c) { return '<a href="#/c/' + c.id + '">' + img(c.pic, 420) + '<span>' + esc(c.name) + '<i>›</i></span></a>'; }).join('') + '</section>' +
         (wh.length ? '<section class="dl w2"><div class="dh"><h2>পাইকারি বাজার</h2><em>কম দামে বেশি পণ্য</em><a href="#/whole">সব ›</a></div><div class="rowx">' + wh.map(function (p) { return small(p, 1); }).join('') + '</div></section>' : '') +
-        '</div><div style="height:26px"></div><div class="w"><div class="sh"><h2>সব পণ্য</h2><small id="cnt"></small></div><div class="tabs" id="tabs"><button class="on" data-tab="">আপনার জন্য</button>' + full.map(function (c) { return '<button data-tab="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div><div id="ls"></div></div>';
+        '</div><div class="w allp"><div class="sh"><h2>সব পণ্য</h2><small id="cnt"></small></div><div class="tabs" id="tabs"><button class="on" data-tab="">আপনার জন্য</button>' + full.map(function (c) { return '<button data-tab="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div><div id="ls"></div></div>';
       play(); $('cnt').textContent = bn(H.total) + 'টা পণ্য'; return size ? listInto($('ls'), {}) : listInto($('ls'), {}, H.all);
   }
   function play() {
