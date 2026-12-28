@@ -11,6 +11,7 @@ import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
 import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: cases with "info" are a customer's shop, not ours
 import { CHECK, WAYS } from "../_shared/thinkWays.ts";
+import { pickWays } from "../_shared/brainPick.ts"; // 🔒 Dec 28 2026
 import { nairaReads } from "../_shared/nairaReads.ts";
 import { seePhoto } from "../_shared/miraEyes.ts";
 import { designKinds } from "../_shared/shopPicker.ts";
@@ -89,7 +90,7 @@ Deno.serve(async (req) => {
   const gemAsk = async (system: string, user: string, only?: typeof WAYS) => {
     // 🔒 Dec 27 2026 21:30: {"try":{"model":"…","think":"medium","max":6000}} = compare one model / thinking level on the same questions
     const T = body.try && /^gemini-[a-z0-9.-]{3,40}$/.test(String(body.try.model || "")) ? body.try : null;
-    const ways = only || (T ? [1, 2].map(() => ({ model: String(T.model), ms: 40000, gen: { maxOutputTokens: Number(T.max) || 2048, ...(T.think ? { thinkingConfig: { thinkingLevel: String(T.think) } } : {}) } })) : WAYS); // the same ways as the live inbox
+    const ways = only || (T ? [1, 2].map(() => ({ model: String(T.model), ms: 40000, gen: { maxOutputTokens: Number(T.max) || 2048, ...(T.think ? { thinkingConfig: { thinkingLevel: String(T.think) } } : {}) } })) : pickWays(user)); // the same ways as the live inbox
     for (const key of gem) for (const { model, gen, ms } of ways) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gen }), signal: AbortSignal.timeout(ms) }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;

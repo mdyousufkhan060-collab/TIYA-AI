@@ -49,7 +49,8 @@ import { isSellerSpam, LEAD_TALK } from "../_shared/leadTalk.ts"; // 🔒 Dec 24
 import { insightsFor } from "../_shared/chatInsights.ts"; // 🔒 Dec 24 2026
 import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: messages the owner approved word for word
 import { askPhoto } from "../_shared/askPhoto.ts"; // 🔒 Dec 27 2026
-import { CHECK, WAYS } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
+import { CHECK } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
+import { pickWays } from "../_shared/brainPick.ts"; // 🔒 Dec 28 2026 10:20: the good model is kept for the hard questions
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
@@ -98,7 +99,7 @@ async function askGroq(system: string, user: string): Promise<string | null> {
   return null;
 }
 // 🔒 Dec 27 2026 13:50: Google was busy (503) and one model hung for 40 s, so a customer waited a minute → the quick one second, 20 s each
-async function askGemini(system: string, user: string, ways = WAYS): Promise<string | null> {
+async function askGemini(system: string, user: string, ways = pickWays(user)): Promise<string | null> {
   for (const key of myKeys().gemini || []) {
     for (const { model, gen, ms } of ways) { // 🔒 Dec 27 2026 21:55 (_shared/thinkWays.ts)
       const r = await fetch(`${GEMINI}/models/${model}:generateContent`, {

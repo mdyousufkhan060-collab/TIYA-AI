@@ -113,3 +113,4 @@ mira-test --no-verify-jwt
 # 2026-12-28 new welcome mail: test only (NEW_LOOK=false)
 # shop-welcome-run --no-verify-jwt
 # 2026-12-28 09:55 test copy: remembers.ts (his problem first, free days once, number when a call is promised)
+# 2026-12-28 10:25 test copy: brainPick.ts (the good free model is kept for the hard questions)
