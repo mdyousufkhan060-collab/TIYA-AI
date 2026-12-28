@@ -80,3 +80,8 @@ Updated Dec 28 2026.
 - [x] DB `_opt_extra` finds the extra price of the size also in "size · colour" (migration opt_extra_colour)
 - [ ] One stock number for all colours of a product (no stock per colour yet)
 - [ ] Before the first real partner shop: their shop front (store-app.js) must show these colours too
+
+## Dec 28 2026 20:58
+- [x] Payment as in our other shops (public/fashion/pay.js): cash, bKash, Nagad, Rocket, bank; number with copy, Send Money / Payment / Cash Out by its type, TrxID, screenshot (private, pay-proofs), "checking" after the order. A way shows only when its number is in the admin
+- [ ] His numbers for this shop: admin › ACCOUNTS › PAYMENT NUMBERS (empty now, so only cash shows). Never take the family number by itself
+- [ ] Card (SSLCommerz) not in this shop front: needs a merchant account first
