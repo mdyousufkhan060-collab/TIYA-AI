@@ -85,3 +85,7 @@ Updated Dec 28 2026.
 - [x] Payment as in our other shops (public/fashion/pay.js): cash, bKash, Nagad, Rocket, bank; number with copy, Send Money / Payment / Cash Out by its type, TrxID, screenshot (private, pay-proofs), "checking" after the order. A way shows only when its number is in the admin
 - [ ] His numbers for this shop: admin › ACCOUNTS › PAYMENT NUMBERS (empty now, so only cash shows). Never take the family number by itself
 - [ ] Card (SSLCommerz) not in this shop front: needs a merchant account first
+
+## Dec 28 2026 21:05
+- [x] ADMIN APP: the same shop admin app as every shop (public/shop-admin.html + api/admin-manifest.js, both unchanged). Short link: myrosebd.com/fashion-app → INSTALL. Name under the icon = MY ROSE FASHION, opens this shop's admin only after the owner's / staff's own Gmail
+- [ ] He installs it on his phone and says it opens

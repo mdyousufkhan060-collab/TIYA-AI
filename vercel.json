@@ -273,6 +273,7 @@
     }
   ],
   "redirects": [
+    { "source": "/fashion-app", "destination": "/shop-admin.html?s=my-rose-fashion", "permanent": false },
     { "source": "/fashion-admin", "destination": "/app?open=store&store=4bf7d9c5-1c4f-405c-9e47-2c9a6e40f385", "permanent": false },
     {
       "source": "/android",
