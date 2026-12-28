@@ -16,7 +16,7 @@ window.MRF = (function () {
   }
   var store = null, cats = [];
   function open() {
-    return get('stores?select=id,slug,name,name_bn,tagline,logo_url,phone,whatsapp,address,city,delivery_inside,delivery_outside,delivery_kg_inside,delivery_kg_outside,pay_numbers,policies&slug=eq.' + SLUG).then(function (r) {
+    return get('stores?select=id,slug,name,name_bn,tagline,logo_url,phone,phone2,whatsapp,email,email2,address,city,licence,owner_name,social,showrooms,delivery_inside,delivery_outside,delivery_kg_inside,delivery_kg_outside,pay_numbers,policies&slug=eq.' + SLUG).then(function (r) {
       if (!r[0]) throw new Error('shop'); store = r[0];
       return get('store_categories?select=id,name,parent_id,logo_url,sort&store_id=eq.' + store.id + '&order=sort').then(function (c) { cats = c; return { store: store, cats: cats }; });
     });
@@ -49,10 +49,17 @@ window.MRF = (function () {
   function add(p, opt, q) {
     var room = (p.stock == null ? 9999 : +p.stock) - qtyOf(p.id), line = cart.filter(function (c) { return c.id === p.id && c.opt === opt; })[0];
     q = Math.min(q, room, 99 - (line ? line.q : 0)); if (q < 1) return 0;
-    if (line) line.q += q; else cart.push({ id: p.id, opt: opt, q: q });
+    if (line) { line.q += q; delete line.off; } else cart.push({ id: p.id, opt: opt, q: q });
     keep(); return q;
   }
   function setQ(i, q, p) { var c = cart[i]; if (!c) return; var room = (p && p.stock != null ? +p.stock : 9999) - (qtyOf(c.id) - c.q); q = Math.min(Math.max(0, q), 99, room); if (q) c.q = q; else cart.splice(i, 1); keep(); }
+  var chosen = function () { return cart.filter(function (c) { return !c.off; }); };
+  function pickQ(id) { return cart.reduce(function (a, c) { return a + (c.id === id && !c.off ? c.q : 0); }, 0); }
+  function tick(i, on) { cart.forEach(function (c, k) { if (i < 0 || k === i) { if (on) delete c.off; else c.off = 1; } }); keep(); }
+  function only(id, opt) { cart.forEach(function (c) { if (c.id === id && c.opt === opt) delete c.off; else c.off = 1; }); keep(); }
+  function bought() { for (var i = cart.length - 1; i >= 0; i--) if (!cart[i].off) cart.splice(i, 1); cart.forEach(function (c) { delete c.off; }); keep(); }
+  // ---- small lists kept on this phone: liked and looked at (newest first)
+  function bag(key, max) { var a = []; try { a = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {} var save = function () { try { localStorage.setItem(key, JSON.stringify(a)); } catch (e) {} }; return { all: function () { return a.slice(); }, has: function (id) { return a.indexOf(id) >= 0; }, put: function (id) { a = [id].concat(a.filter(function (x) { return x !== id; })).slice(0, max); save(); }, cut: function (id) { a = a.filter(function (x) { return x !== id; }); save(); }, clear: function () { a = []; save(); } }; }
   function empty() { cart.length = 0; keep(); }
   // ---- visits (the dashboard's VISITORS)
   var vid = ''; try { vid = localStorage.getItem('rose_vid') || ''; if (!vid) { vid = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('rose_vid', vid); } } catch (e) { vid = 'v' + Math.random().toString(36).slice(2, 12); }
@@ -61,5 +68,5 @@ window.MRF = (function () {
     var src = /FBAN|FBAV|Messenger/.test(ua) || /facebook|fb\.|messenger/.test(r) || /fbclid/.test(location.search) ? 'facebook' : /whatsapp|wa\.me/.test(r) ? 'whatsapp' : /google/.test(r) ? 'google' : /tiktok/.test(r) ? 'tiktok' : !r || r.indexOf(location.host) >= 0 ? 'direct' : 'other';
     rpc('log_store_visit', { p_slug: SLUG, p_visitor: vid, p_ev: ev, p_path: '/fashion' + (location.hash || '#/').slice(0, 150), p_product: d.id || null, p_name: d.name || null, p_amount: d.amount || null, p_source: src, p_ad: false, p_device: /Mobi|Android|iPhone/i.test(ua) ? 'phone' : 'computer', p_city: null }, true).catch(function () {});
   }
-  return { URL: URL_, KEY: KEY, SLUG: SLUG, PER: PER, open: open, list: list, some: some, one: one, reviews: reviews, rpc: rpc, whole: whole, extra: extra, each: each, delivery: delivery, cart: cart, qtyOf: qtyOf, add: add, setQ: setQ, empty: empty, seen: seen, vid: vid };
+  return { URL: URL_, KEY: KEY, SLUG: SLUG, PER: PER, open: open, list: list, some: some, one: one, reviews: reviews, rpc: rpc, whole: whole, extra: extra, each: each, delivery: delivery, cart: cart, qtyOf: qtyOf, add: add, setQ: setQ, empty: empty, chosen: chosen, pickQ: pickQ, tick: tick, only: only, bought: bought, love: bag('mrf_love', 60), saw: bag('mrf_seen', 40), seen: seen, vid: vid };
 })();

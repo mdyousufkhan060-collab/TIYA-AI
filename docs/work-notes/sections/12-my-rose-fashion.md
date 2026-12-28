@@ -39,4 +39,6 @@ Updated Dec 28 2026.
 - [x] Category pictures in the database point to /fashion/art/c-*.webp once that page is live
 - [x] Product page like the big shops (Dec 28 17:17): product.js, size chart box, reviews after delivery
 - [ ] Several pictures and colours for one product: today one option list (size or colour) and one row of pictures
-- [x] Search box with round corners (Dec 28 17:35), everywhere in the shop; the rest stays square until he says otherwise
+- [x] Search box with round corners (Dec 28 17:35), then the whole shop round (17:36)
+- [x] Account page with our own details from COMPANY INFO, new cart, no footer (Dec 28 17:36)
+- [ ] Page links (Facebook, Instagram …) on the account page: show by themselves when `stores.social` is filled; the admin has no box for them yet

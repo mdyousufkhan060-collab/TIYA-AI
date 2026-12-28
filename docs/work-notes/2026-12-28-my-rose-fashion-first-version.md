@@ -22,3 +22,10 @@ Remove the three vercel.json lines and public/fashion; `published = false` on th
 - `public/fashion/product.js`: picture over the whole width (swipe, count), search and share lie on it and get a background on scrolling; offer box, retail / wholesale, size, promises, real reviews (store_reviews, approved only), same kind in a row, details, size chart, endless "আরো পছন্দের পণ্য", bar at the bottom: WhatsApp chat, cart, two buttons. Back-to-top arrow; category tabs stay under the search on the home page.
 - Size chart = `specs._sc`, box "Size chart in inches" in WholesaleBox.tsx (one line a size: M 38 27). Shown only when written.
 - Reviews are written from "আমার অর্ডার" after delivery (add_store_review_order), shown after the shop's OK. No made-up stars, sold numbers or delivery days.
+
+## 17:35-17:36, round corners, account page, cart (his four pictures)
+- The whole shop has round corners now (end of shop.css). This shop only: ROSE, myrosebd.com and the shop admin stay square.
+- No footer. `account.js` = #/me: logo and name on top, where the orders are, looked at / liked / my address, offers, WhatsApp, call, and "আমাদের ঠিকানা ও যোগাযোগ". All details come from the shop admin: COMPANY INFO (name, logo, address, phones, mails, showrooms, licence) and POLICIES (about, delivery, return, privacy, terms). Empty boxes are not shown.
+- Pages: #/orders (with filters), #/love, #/seen, #/addr, #/info. Liked, looked at and own address stay on the customer's phone.
+- `cart.js` = choose what to order, total and button at the bottom, bin with a question, more products below. BUY NOW orders only that product.
+- On a phone the cards stand like bricks (shop.js bricks()). basket.webp drawn by our own code.
