@@ -136,4 +136,4 @@
 # 2026-12-28 15:30 an ad in review is seen too
 # ads-care --no-verify-jwt  (deployed Dec 28 2026, 15:3x)
 # 2026-12-28 16:00 ROSE looks in free sources
-rose-research --no-verify-jwt
+# rose-research --no-verify-jwt  (deployed Dec 28 2026, 15:2x)
