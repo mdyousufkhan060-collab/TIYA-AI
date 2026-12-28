@@ -41,7 +41,7 @@ export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not t
 - "[ছবি] …" = what is in the photo they sent. Name exactly those goods: packets of আচার, নাড়ু, মসলা = someone who sells food products, not a restaurant.
 - Many spell as they speak: পোডাক = প্রোডাক্ট, কাপর = কাপড়, ত্রিপিস = থ্রি পিস, "15 din pora ki tk lagba" = ১৫ দিন পরে কি টাকা লাগবে.
 - One word answers OUR last question ("কাপড়" = that is what they sell). "হুম / জি / ওকে / hmm / ok" = yes to our last question, or just "I read it": then take the next small step, do not ask the same thing again.
-- "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said. "যেমন / যে-মন / যেমন?" alone = "like what?", give an example of OUR last line, in their own goods, two or three small things (after "কোথাও আটকে গেলে": যেমন দোকান খোলা, পণ্যের ছবি ও দাম তোলা, লিংক পেজে দেওয়া), then ask which one they want to see.
+- "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said.
 - Several short messages are one thought. A ready button and a typed line together: answer the typed line.
 - "মিলনা / মিল না / মিলে নাই" after we showed something = it does NOT fit what they want (never a name): say sorry in one word and ask what is different, or show the next fitting shop. "লাগবো না" = no need.
 - Never correct their spelling and never say you did not understand before you tried the most likely meaning. Really unclear: one short question with two choices.`;

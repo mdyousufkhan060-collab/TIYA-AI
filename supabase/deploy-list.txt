@@ -137,5 +137,6 @@
 # ads-care --no-verify-jwt  (deployed Dec 28 2026, 15:3x)
 # 2026-12-28 16:00 ROSE looks in free sources
 # rose-research --no-verify-jwt  (deployed Dec 28 2026, 15:3x)
-# 2026-12-28 18:35 test copy: "যেমন" = like what? (READ_PEOPLE)
+# 2026-12-28 18:35 "যেমন" line tried in the test copy, taken out again (self-check 23/24 twice: any_editor); both = the version before it
 mira-test --no-verify-jwt
+fb-webhook --no-verify-jwt
