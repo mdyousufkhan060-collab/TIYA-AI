@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const { pickAd, hisYes } = await import('./manageAds');
+const { adJob, pickAd, hisYes } = await import('./manageAds');
 const { detectAdsAsk } = await import('./adsIntent');
 const rows = [{ no: 1, name: 'Page malik - ting 36s' }, { no: 2, name: 'Dokaner Golpo - voice 63s' }];
 test('the ad he means: number, name, or the only one', () => {
@@ -17,4 +17,10 @@ test('only his own yes after the question counts', () => {
   for (const t of ['হ্যাঁ', 'জি করে দাও', 'ঠিক আছে', 'ওকে চালাও']) assert.equal(hisYes(1000, { at: 1500, text: t }), 'yes', t);
   for (const t of ['না থাক', 'এখন না', 'পরে করব']) assert.equal(hisYes(1000, { at: 1500, text: t }), 'no', t);
   assert.equal(hisYes(1000, { at: 1500, text: 'কত টাকা' }), 'silent');
+});
+test('the plain reading of an ad job', () => {
+  assert.equal(adJob('আমার অ্যাড ঠিকমতো চলছে কিনা দেখো').action, 'check'); assert.equal(adJob('অ্যাডটা বন্ধ করা উচিত?').action, 'check');
+  assert.deepEqual(adJob('নতুন ভিডিওটা দিয়ে দিনে ২০০ টাকার একটা অ্যাড চালাও, ৪ দিন'), { action: 'new_ad', budget: 200, days: 4, goal: 'messages' });
+  assert.deepEqual(adJob('ROSE অ্যাডের বাজেট ১৫০ করো'), { action: 'budget', budget: 150, ad: 'ROSE' });
+  assert.deepEqual(adJob('২ নম্বর অ্যাডটা বন্ধ করো'), { action: 'pause', ad: '2' }); assert.equal(adJob('অ্যাডটা চালু করো').action, 'resume');
 });

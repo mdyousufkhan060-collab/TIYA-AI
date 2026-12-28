@@ -7,7 +7,7 @@ import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
 import { buildShowShopsTool, runShowShops } from './shopShow';
-import { buildManageAdsTool, manageAdsLine, runManageAds } from './manageAds'; // 🔒 Dec 28 2026: ARIN runs and looks after his ads
+import { adsIfMissed, adYesNo, buildManageAdsTool, manageAdsLine, runManageAds } from './manageAds'; // 🔒 Dec 28 2026: ARIN runs and looks after his ads
 import { buildMyTasksTool, runMyTasks, tasksLine } from './myTasks'; // 🔒 Dec 28 2026: how many tasks are left / finished / moved
 import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 28 2026: she knows what is on his screen
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
@@ -387,6 +387,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'review' });
         }
         if (detectDigestAsk(message)) return ok({ ok: true, text: await digestAnswer(), action: null, navigate: null, needsMotivation: false, model: 'digest' });
+        { const said = await adYesNo(message).catch(() => null); if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'ads' }); } // 🔒 Dec 28 2026
         const adsAsk = detectAdsAsk(message);
         if (adsAsk && !adsAsk.job) return ok({ ok: true, text: await adsAnswer(adsAsk), action: null, navigate: null, needsMotivation: false, model: 'ads' });
         // 🔒 Dec 12 2026 (owner): MY ROSE BD bill talk, step by step (billTool.ts) — admin only
@@ -434,7 +435,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const smallTalk = /^(এই |হ্যালো |হাই )?(রোজ,? )?(কী|কি) খবর( তোমার)?[?।!\s]*$|কেমন আছ/i.test(message.trim()) && message.length < 40;
       // Dec 5 2026 (owner test): a link or an install/click job is not a web search ("Get/Install/Update চাপো" waited 30 s)
       const notSearch = /https?:\/\/|www\.|install|ইনস্টল|চাপো|চাপ দাও|ক্লিক|লিংক|লিঙ্ক|link/i.test(message);
-      if (key && (needsSearch || PLACE_Q.test(message)) && !image && !smallTalk && !notSearch) {
+      if (key && !detectAdsAsk(message)?.job && (needsSearch || PLACE_Q.test(message)) && !image && !smallTalk && !notSearch) {
         for (const model of await pickChatModels(key, body?.model)) {
           try {
             const res = await generateContent(
@@ -469,7 +470,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         }
       }
 
-      if (groqKey && !needsTools) {
+      if (groqKey && !needsTools && !detectAdsAsk(message)?.job) {
         try {
           const text = await groqChat(groqKey, system, history, message);
           return ok({ ok: true, text, action: null, navigate: null, needsMotivation: false, model: 'groq' });
@@ -573,6 +574,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               }
             }
             { const r = await drawIfMissed(message, askedAt).catch(() => null); if (r?.ok) savedLine = `${boardLine(r)}। ${String(r.on_the_board || '').split(': ').slice(1).join(': ')}`; } // 🔒 Dec 28 2026: asked to draw, only words came
+            { const said = await adsIfMissed(message, Boolean(detectAdsAsk(message)?.job), askedAt).catch(() => ''); if (said) savedLine = said; } // 🔒 Dec 28 2026: an ad job is really done, never only promised
             let text = responseText(res);
             if (savedLine) text = savedLine; // Dec 3 2026: the real tool result wins over a "let me check…" line
             if (action && !text) text = getConfirmationPromptText(action);
@@ -586,6 +588,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         }
       }
 
+      if (!image) { const said = await adsIfMissed(message, Boolean(detectAdsAsk(message)?.job), askedAt).catch(() => ''); if (said) return ok({ ok: true, text: said, action: null, navigate: null, needsMotivation: false, model: 'ads' }); } // 🔒 Dec 28 2026
       // Gemini not working or missing (Groq-only free users) → Groq answers instead. Groq has no tools here, so it
       // writes the phone action as one JSON at the end and the app runs it (else "ফেসবুক খোলো" did nothing).
       if (groqBackup && (needsTools || ownerMode || image)) {

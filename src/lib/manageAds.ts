@@ -63,7 +63,31 @@ export function hisYes(askedAt: number, h: { at: number; text: string }): 'yes' 
   const no = /(^|[\s,।!])(না|নাহ|থাক|লাগবে না|দরকার নেই|পরে|no|not now|stop)([\s,।!]|$)/i.test(t), yes = /হ্যাঁ|হ্যা|হা(?=[\s,।!]|$)|জি|জ্বি|ঠিক আছে|ওকে|আচ্ছা|করো|কর(?=[\s,।!]|$)|করে দাও|চালাও|চালু|বানাও|দাও|ok|yes|sure/i.test(t);
   return no ? 'no' : yes ? 'yes' : 'silent';
 }
+let ranAt = 0;
+/** typed "হ্যাঁ" / "না" to an open question about an ad: done at once, whatever AI is free (test on his PC, Dec 28 14:58) */
+export async function adYesNo(message: string): Promise<string | null> {
+  const a = fresh(), t = String(message || '').trim();
+  if (!a || t.length > 40) return null;
+  const w = hisYes(0, { at: 1, text: t });
+  return w === 'silent' ? null : manageAdsLine(await runManageAds({ action: w }));
+}
+/** the plain reading of an ad job, used only when the AI did not use its tool (busy free line → a small AI said "দেখছি, একটু সময় দাও" and nothing ran) */
+export function adJob(message: string): Rec {
+  const t = digits(String(message || '')), num = (re: RegExp) => Number(t.match(re)?.[1]?.replace(/,/g, '') || 0) || undefined;
+  const no = t.match(/(\d{1,2})\s*(?:নম্বর|নাম্বার|নং)/)?.[1], ad = no || (t.match(/[A-Za-z][A-Za-z-]{2,}/g) || []).filter((w) => !/^(ads?|facebook|video|messenger|budget)$/i.test(w)).join(' ');
+  const money = num(/দিনে\s*([\d,]{2,7})/) || num(/([\d,]{2,7})\s*(?:টাকা|tk|taka)/i), asks = /কি না|কিনা|উচিত|দরকার|\?|কেমন/.test(t);
+  if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages' };
+  if (!asks && /বাজেট/.test(t)) { const b = (t.match(/[\d,]{2,7}/g) || []).map((x) => Number(x.replace(/,/g, ''))).filter((x) => x > 0).pop(); if (b) return { action: 'budget', budget: b, ad }; }
+  if (!asks && /বন্ধ কর|বন্ধ করে|থামাও|থামিয়ে|pause|off কর/i.test(t)) return { action: 'pause', ad };
+  if (!asks && /চালু কর|চালু করে|আবার চালাও|resume|on কর/i.test(t)) return { action: 'resume', ad };
+  return { action: 'check' };
+}
+export async function adsIfMissed(message: string, isJob: boolean, since: number): Promise<string> {
+  return isJob && ranAt < since ? manageAdsLine(await runManageAds(adJob(message))) : '';
+}
+
 export async function runManageAds(args: Rec | undefined, heard?: Heard): Promise<Rec> {
+  ranAt = Date.now();
   const act = String(args?.action || 'check');
   try {
     if (act === 'no') { asked = null; return { ok: true, instruction: 'Say in one short Bengali line that nothing was changed.' }; }
@@ -129,7 +153,9 @@ async function plan(args: Rec): Promise<Rec> {
   if (!r?.ok) return bad(r);
   const p = r.plan;
   asked = { kind: 'plan', id: '', data: p, at: Date.now() };
-  return { ok: true, needs_yes: true, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
+  const cur = p.currency === 'BDT' ? 'টাকা' : p.currency === 'USD' ? 'ডলার' : p.currency, bnn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  const question = `“${vid.text.replace(/\s+/g, ' ').slice(0, 60)}” ভিডিওটা দিয়ে ${p.goal === 'messages' ? 'মেসেজ আনার' : 'ভিডিও দেখানোর'} অ্যাড: দিনে ${bnn(p.budget)} ${cur}, ${bnn(p.days)} দিন, মোট ${bnn(p.total)} ${cur}। বাংলাদেশ, বয়স ${bnn(p.age_min)} থেকে ${bnn(p.age_max)}, শুরু রাত ১২টার পর।${(r.notes || []).length ? ` ${(r.notes as string[]).join(' ')}` : ''} এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।`;
+  return { ok: true, needs_yes: true, question, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
 }
 /** what the typed chat shows when no AI can word it */
 export function manageAdsLine(r: Rec): string { return String(r.question || r.result || ((r.ads as Array<{ say?: string }> | undefined) || []).map((x) => (typeof x === 'string' ? x : x.say)).filter(Boolean).join('\n') || 'এখন করা গেল না।'); }
