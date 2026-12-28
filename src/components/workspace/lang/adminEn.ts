@@ -100,4 +100,9 @@ Customers see a short line near the price ("↩ ৭ দিনে ফেরত"),
 শুধু লগইনের জন্য। এই লেখাটা কাস্টমার দেখে না। = Only for login. Customers do not see this.
 নিচ থেকে দোকানটা বেছে Add চাপুন। = Choose the shop below and press Add.
 আগে দোকানের নাম, Gmail বা RS কোড লিখুন। = First write the shop's name, Gmail or RS code.
+এখনও কেউ ফেরত চাননি। কাস্টমার নিজের অ্যাকাউন্ট থেকে চাইলে এখানে আসবে। = No returns yet. When a customer asks from his account, it comes here.
+আমাদের সব পণ্য এক চাপে আপনার দোকানে। কুরিয়ার আমরা করবো, লাভ আপনার। = All our products in your shop with one press. We send the parcels, the profit is yours.
+ঠিকানায় কাস্টমারের নাম, Note-এ Return লিখুন = customer's address, write Return in the Note
+Add Parcel › ঠিকানায় কাস্টমারের নাম, Note-এ Return লিখুন = Add Parcel › the customer's address, write Return in the Note
+সাপোর্টে রিটার্ন বলুন = Tell their support it is a return
 `;

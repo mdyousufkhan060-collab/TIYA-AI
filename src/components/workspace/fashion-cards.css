@@ -35,3 +35,4 @@
 .fnx .far{display:flex;gap:10px;margin:0 16px 14px}.fnx .far .fas{flex:1;min-width:0;margin:0}.fnx .far .bt{margin:0;height:52px;border-radius:12px!important;padding:0 20px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none;font-size:15px}@media(max-width:560px){.fnx .far{flex-direction:column}.fnx .far .fas{flex:none}.fnx .far .bt{justify-content:center;width:100%}}
 .fnx .hid{display:inline-flex;align-items:center;gap:7px;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer}.fnx .hid svg{color:var(--mut)}
 .fnx .k u{padding-right:44px;overflow-wrap:anywhere}
+.fnx .seg button{white-space:nowrap}

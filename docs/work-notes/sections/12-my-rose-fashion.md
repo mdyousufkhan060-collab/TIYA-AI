@@ -147,3 +147,11 @@ Updated Dec 28 2026.
 - [ ] Bar name Fashion Network: maybe "Reseller Shops", ask
 - [x] Add Shop: the button always stands beside the box (00:08); the shop's Gmail is covered until the eye is tapped
 - [ ] Vercel (free, 100 uploads a day) refused the uploads after 00:07 on Dec 29 ("Deployment rate limited"). Everything is on GitHub main; push again (empty commit) until the state is success, then look at SHOP DETAILS and Add Shop live
+
+## Dec 29 2026 00:14 to 00:30 (note 2026-12-29-returns-reseller-save.md)
+- [x] RETURNS in every shop: customer side public/demos/returns.js, admin Orders › Returns (StoreReturns.tsx), migration 20261229_store_returns.sql
+- [x] RESELLER bar only when our products are in the shop (ResellerStart.tsx); "Add All Products" card on Products of a connected shop, "Give All Products" on its page in Fashion Network
+- [x] Every SAVE button of the whole app: orange, then green ✓ SAVED or red NOT SAVED from the real answer (src/utils/saveFeel.ts)
+- [x] Blue tick for MY ROSE FASHION and IYABD (stores.verified = true, no paper on file, so the text says "Verified by MY ROSE BD")
+- [x] My orders: the row of buttons (New, Packed, Shipped …) was hidden since the offer picture took the same css name; fixed
+- [ ] After delivery the courier must be told in its own panel (Pathao: Deliveries › More › Reverse Delivery); no shop has written its return days yet, 7 are used

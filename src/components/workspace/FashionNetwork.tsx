@@ -14,6 +14,7 @@ import { FashionRetail, Retail } from './FashionRetail';
 import { FashionShopCards, ShopWho, useOpenable } from './FashionShopCards';
 import { FashionWeeks } from './FashionWeeks';
 import { FashionAddShop } from './FashionAddShop';
+import { giveAll } from './ResellerStart';
 
 type Net = { shops: FShop[]; days: Array<{ d: string; sales: number }>; recent: FOrder[]; open: boolean; main: boolean; months: FMonth[]; retail: Retail };
 const TABS = [['shops', 'Shops'], ['retail', 'Retail']] as const;
@@ -80,11 +81,13 @@ const OneShop: React.FC<{ id: string; onBack: () => void }> = ({ id, onBack }) =
     if (!window.confirm(owes ? `Did ${s.name} give us ${tk(Number(amt))} (${how})? It will be cleared.` : `Did you send ${tk(Number(amt))} to ${s.name} (${how})? It will be cleared here and in his page.`)) return;
     setBusy(true); setErr(''); const { error } = await supabase.rpc('fashion_pay', { p_store: id, p_amount: Number(amt), p_method: how, p_trx: trx, p_note: '' }); setBusy(false); if (error) return setErr(error.message); setTrx(''); await load();
   };
+  // 🔒 Dec 29 2026 00:17 (owner): one press puts all our products in his shop; from then on his admin has the RESELLER bar
+  const give = async () => { setBusy(true); setErr(''); const { error } = await giveAll(id); setBusy(false); if (error) return setErr(error.message); await load(); };
   const undo = async (p: FPay) => { if (!window.confirm(`Take back this ${tk(Math.abs(p.amount))}? It will stand as not cleared again.`)) return; const { error } = await supabase.rpc('fashion_pay_undo', { p_id: p.id }); if (error) setErr(error.message); await load(); };
   const pause = async () => { if (!window.confirm(s.active ? `Pause ${s.name}? Our products are hidden in that shop.` : `Start ${s.name} again?`)) return; const { error } = await supabase.rpc('fashion_shop_on', { p_store: id, p_on: !s.active }); if (error) setErr(error.message); await load(); };
   return (
     <div className="mx fnx" data-testid="fashion-one">{back}
-      <div className="hd"><Face s={s} /><div><h2>{s.name}</h2><p>{[s.city, s.code, s.phone].filter(Boolean).join(' · ')}</p></div><div className="rt">{may(id) && <a className="ex" href={`/app?open=store&store=${s.id}`} target="_blank" rel="noreferrer"><Store size={16} />Open admin</a>}<button type="button" className="bt xl" onClick={() => void pause()}>{s.active ? 'Pause' : 'Start'}</button></div></div>
+      <div className="hd"><Face s={s} /><div><h2>{s.name}</h2><p>{[s.city, s.code, s.phone].filter(Boolean).join(' · ')}</p></div><div className="rt">{!s.take_all && s.active && <button type="button" className="bt xl" disabled={busy} onClick={() => void give()} data-testid="fn-give">Give All Products</button>}{may(id) && <a className="ex" href={`/app?open=store&store=${s.id}`} target="_blank" rel="noreferrer"><Store size={16} />Open admin</a>}<button type="button" className="bt xl" onClick={() => void pause()}>{s.active ? 'Pause' : 'Start'}</button></div></div>
       <ShopWho id={s.id} />
       <div className="k4 six">
         <Box ic={ShoppingCart} c="--v" l="Ordered" n={s.all} s={`${s.pcs} pieces`} solid /><Box ic={Send} c="--p" l="We Sent" n={s.sent} s="given to courier" /><Box ic={Clock} c="--o" l="To Send" n={s.waiting} s="still with us" />

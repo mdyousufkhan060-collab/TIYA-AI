@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     if (o.tracking) return out({ error: 'Already booked: ' + o.tracking }, 409);
     // 🔒 Dec 28 2026 23:29 (owner): a partner shop's order of MY ROSE FASHION goes only with MY ROSE FASHION's courier
     const { data: theirs } = await admin.rpc('fashion_parcel', { p_order: order_id });
-    if (theirs === true) return out({ error: 'MY ROSE FASHION sends this parcel. Press SEND in SELL OUR PRODUCTS.' }, 409);
+    if (theirs === true) return out({ error: 'This order was sent to MY ROSE FASHION. They give it to the courier.' }, 409);
     let courier = String(body.courier || '');
     if (!courier) { // no courier named → the shop's DEFAULT one
       const { data: d } = await admin.from('store_courier_keys').select('courier').eq('store_id', o.store_id).order('is_default', { ascending: false }).limit(1).maybeSingle();
@@ -103,12 +103,14 @@ Deno.serve(async (req) => {
     const kg = Math.min(10, Math.max(0.5, Number(o.weight_kg) || 0.5));
     const what = items.map((i) => `${i.name || ''}${Number(i.q) > 1 ? ' x' + i.q : ''}`).join(', ').slice(0, 200);
     const ex = (k.extra || {}) as Record<string, string>;
+    // 🔒 Dec 29 2026 00:14 (owner, every shop): the customer looks at the product while the delivery man waits
+    const word = ('Let the customer check the product before receiving. ' + String(note || o.note || '')).slice(0, 200);
     let tracking = '', consignment = '';
     if (courier === 'steadfast') {
       const r = await fetch(`${SF}/create_order`, {
         method: 'POST',
         headers: { 'Api-Key': k.api_key, 'Secret-Key': k.secret_key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ invoice, recipient_name: o.customer_name, recipient_phone: o.phone, recipient_address: address, cod_amount: cod, note: String(note || o.note || '').slice(0, 200) }),
+        body: JSON.stringify({ invoice, recipient_name: o.customer_name, recipient_phone: o.phone, recipient_address: address, cod_amount: cod, note: word }),
       });
       const j = await r.json().catch(() => ({}));
       const c = (j && (j as any).consignment) || {};
@@ -128,7 +130,7 @@ Deno.serve(async (req) => {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ store_id: Number(ex.store_id), merchant_order_id: invoice, recipient_name: String(o.customer_name || '').slice(0, 100),
           recipient_phone: String(o.phone || '').replace(/\D/g, '').replace(/^88/, ''), recipient_address: address.length >= 10 ? address : address + ', Bangladesh',
-          delivery_type: 48, item_type: 2, item_quantity: qty, item_weight: kg, amount_to_collect: cod, item_description: what, special_instruction: String(note || o.note || '').slice(0, 200) }),
+          delivery_type: 48, item_type: 2, item_quantity: qty, item_weight: kg, amount_to_collect: cod, item_description: what, special_instruction: word }),
       });
       const j = await r.json().catch(() => ({}));
       const d = (j as any).data || {};
@@ -150,7 +152,7 @@ Deno.serve(async (req) => {
       const r = await fetch(`${RX}/parcel`, {
         method: 'POST', headers: h,
         body: JSON.stringify({ customer_name: o.customer_name, customer_phone: String(o.phone || '').replace(/\D/g, '').replace(/^88/, ''), delivery_area: area.name, delivery_area_id: area.id,
-          customer_address: address, merchant_invoice_id: invoice, cash_collection_amount: String(cod), parcel_weight: Math.round(kg * 1000), instruction: String(note || o.note || '').slice(0, 200),
+          customer_address: address, merchant_invoice_id: invoice, cash_collection_amount: String(cod), parcel_weight: Math.round(kg * 1000), instruction: word,
           value: Math.round(total), ...(ex.pickup_store_id ? { pickup_store_id: Number(ex.pickup_store_id) } : {}) }),
       });
       const j = await r.json().catch(() => ({}));

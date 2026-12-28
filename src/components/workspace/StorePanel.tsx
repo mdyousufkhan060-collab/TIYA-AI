@@ -87,7 +87,9 @@ import { FashionTeam } from './FashionTeam';
 import { useAdminLang } from './adminLang';
 import { SavedTick, tellSaved, useSavedStore } from './SavedTick';
 import { FashionNetwork } from './FashionNetwork'; // Dec 28 2026: our dashboard of the shops that sell our products
-import { SellOurProducts, useFashionShop } from './SellOurProducts';
+import { SellOurProducts } from './SellOurProducts';
+import { ResellerStart, useReseller } from './ResellerStart'; // 🔒 Dec 29 2026 00:17
+import { StoreReturns } from './StoreReturns'; // 🔒 Dec 29 2026 00:14
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
 import { saveSmallCopy, backfillSmallCopies } from '../../lib/shopThumbs';
 import { useBackHandler } from '../../lib/backStack';
@@ -258,7 +260,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const [access, setAccess] = useState<Access>(null);
   const [stores, setStores] = useState<Store[]>([]);
   const [store, setStore] = useState<Store | null>(null);
-  const fashionOn = useFashionShop(store?.id || '');
+  const reseller = useReseller(store?.id || ''), fashionOn = reseller.on; // 🔒 Dec 29 2026 00:17 (owner): RESELLER only when our products are in the shop
   useSavedStore(useCallback((id: string, patch: Record<string, unknown>) => { setStore((c) => (c && c.id === id ? { ...c, ...patch } as Store : c)); setStores((l) => l.map((x) => (x.id === id ? { ...x, ...patch } as Store : x))); }, []));
   const [demos, setDemos] = useState<Record<string, Demo>>({});
   const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'incomplete' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
@@ -468,6 +470,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('orders'), 'orders', 'ORDERS', '🧾', '#7c3aed', ''],
             // 🔒 Dec 21 2026 (owner OK, incomplete_orders_mockup): 3.2 right under All orders (IncompleteOrders.tsx)
             [c('orders'), 'incomplete', 'INCOMPLETE ORDERS', '⏳', '#f59e0b', incompleteN ? String(incompleteN) : ''],
+            [c('orders'), 'returns', 'RETURNS', '↩️', '#0f766e', ''], // 🔒 Dec 29 2026 00:14 (owner): StoreReturns.tsx, the same in every shop
             [c('ordersWrite'), 'shield', 'ORDER SHIELD', '🛡️', '#dc2626', 'FAKE ORDERS'],
             [c('ordersWrite'), 'print', 'INVOICE & STICKER', '🏷️', '#e11d48', 'PRINT'],
             [c('design'), 'delivery', 'DELIVERY & COURIER', '🚚', '#b45309', ''],
@@ -478,7 +481,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('products') || c('productsView'), 'products', 'PRODUCTS', '📦', '#0d9488', ''],
             [c('categories'), 'categories', 'CATEGORIES', '🗂️', '#ca8a04', ''],
             [store.slug === 'my-rose-fashion' && c('money'), 'network', 'FASHION NETWORK', '🏬', '#c2185b', 'SHOPS · PROFIT'],
-            [fashionOn && store.slug !== 'my-rose-fashion' && c('money'), 'oursell', 'SELL OUR PRODUCTS', '🛍️', '#c2185b', 'MY PROFIT'],
+            [fashionOn && store.slug !== 'my-rose-fashion' && c('money'), 'oursell', 'RESELLER', '🛍️', '#c2185b', 'MY PROFIT'],
             [c('coupons'), 'offers', 'OFFERS & COUPONS', '🏷️', '#ea580c', ''],
             [c('reviews'), 'reviews', 'REVIEWS', '⭐', '#eab308', ''],
             [c('money'), 'payments', 'ACCOUNTS', '💳', '#4f46e5', ''], // Dec 26 2026: profit, costs, stock, payments on one page
@@ -677,7 +680,9 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {myRole !== 'owner' && !previewRole && <StaffJobs storeId={store.id} owner={false} box={box} input={input} btn={btn} />}
         {tab === 'orders' && <OrdersTab store={store} readOnly={!can('ordersWrite')} canDelete={myRole === 'owner'} />}
         {tab === 'incomplete' && <IncompleteOrders store={store} readOnly={!can('ordersWrite')} onCreated={() => setTab('orders')} />}
+        {(tab as string) === 'returns' && <StoreReturns storeId={store.id} readOnly={!can('ordersWrite')} />}
         {tab === 'shield' && <OrderShieldTab store={store} />}
+        {tab === 'products' && reseller.linked && !reseller.on && can('owner') && store.slug !== 'my-rose-fashion' && <ResellerStart storeId={store.id} onDone={() => setTab('oursell' as typeof tab)} />}
         {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} />}
         {tab === 'categories' && <CategoriesTab store={store} />}
         {(tab as string) === 'network' && store.slug === 'my-rose-fashion' && <FashionNetwork />}
@@ -2143,7 +2148,7 @@ const AdminFrame: React.FC<{
   // Same in the demo admin, customers' own admin and the admin inside ROSE (all use this AdminFrame). LOCKED.
   const SHOP_GROUPS: Array<{ k: string; t: string; s: string; ic: string; c: string; keys: string[] }> = [
     { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['network', 'oursell', 'products', 'categories', 'offers', 'reviews'] },
-    { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'incomplete', 'shield', 'print', 'delivery', 'customers', 'payments'] },
+    { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'incomplete', 'returns', 'shield', 'print', 'delivery', 'customers', 'payments'] },
     { k: 'g_messages', t: 'Messages', s: 'live chat · inbox', ic: '💬', c: '#0d9488', keys: ['chat', 'inbox'] },
     { k: 'g_website', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo', 'landing'] },
     { k: 'g_growth', t: 'Reports & visitors', s: 'reports · visitors · pixels', ic: '📈', c: '#d97706', keys: ['reports', 'visitors', 'pixels'] },
@@ -2165,7 +2170,7 @@ const AdminFrame: React.FC<{
     if (dash) { used.add('dashboard'); out.push({ k: 'dashboard', go: 'dashboard', t: nice(dash[2]), s: dash[5] || undefined, ic: dash[3], c: dash[4], items: [] }); }
     // 🔒 Dec 28 2026 23:17 (owner could not find where to add shops): FASHION NETWORK is its own bar right under the Dashboard (only MY ROSE FASHION has it)
     const net = barOf('network'); if (net) { used.add('network'); out.push({ k: 'network', go: 'network', t: nice(net[2]), s: 'add shops · their dashboards', ic: net[3], c: net[4], items: [] }); }
-    const own = barOf('oursell'); if (own) { used.add('oursell'); out.push({ k: 'oursell', go: 'oursell', t: nice(own[2]), s: 'send orders · products · my profit', ic: own[3], c: own[4], items: [] }); }
+    const own = barOf('oursell'); if (own) { used.add('oursell'); out.push({ k: 'oursell', go: 'oursell', t: nice(own[2]), s: 'all products · send orders · my profit', ic: own[3], c: own[4], items: [] }); }
     // 🔒 Dec 24 2026 23:18 (owner): Reports and Visitors repeat the Dashboard, so they have no bars; their full pages open from
     // Dashboard › Money (EXPENSES, FULL REPORT) and Dashboard › Visitors (FULL REPORT). Menu search still finds them.
     if (dash) { used.add('reports'); used.add('visitors'); }
