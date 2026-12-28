@@ -69,7 +69,7 @@ export function buildBoardTool(): Record<string, unknown> {
         note: { type: 'STRING', description: 'one short line under the drawing (optional)' },
         numbers_from: { type: 'STRING', enum: ['he_said', 'tool', 'general'], description: 'chart: where the numbers come from: he_said = he told them; tool = another tool gave them now; general = well-known facts you are really sure of; not sure → do not draw, say so. Never made-up numbers.' },
         source: { type: 'STRING', enum: ['shop_sales_7_days', 'shop_orders_7_days', 'today_business', 'new_websites', 'my_tasks_today'], description: 'real data of his own account, read by the app' },
-        days: { type: 'NUMBER', description: 'new_websites: how many days back, 1 = today (default), 7 = this week' },
+        days: { type: 'NUMBER', description: 'new_websites: how many days back, 1 = today (default), 2 = today and yesterday, 7 = this week' },
         shop: { type: 'STRING', description: 'with a shop source: which shop, only if he named one' },
       },
       required: ['action'],
@@ -111,9 +111,9 @@ async function newWebsites(days: number): Promise<Partial<Board> | string> {
   const all = (data as Array<{ name: string; created_at: string; plan: string | null; products: number }>) || [];
   const from = dayStart() - (days - 1) * DAY, hit = all.filter((x) => +new Date(x.created_at) >= from), show = hit.length ? hit.slice(0, 10) : all.slice(0, 5);
   if (!show.length) return 'No website has been taken yet.';
-  const when = (t: string) => { const d = new Date(t), today = +d >= dayStart(); return today ? clockBn(d) : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'long' }); };
+  const when = (t: string) => { const d = new Date(t), today = +d >= dayStart(); return today ? `আজ ${clockBn(d)}` : +d >= dayStart() - DAY ? `কাল ${clockBn(d)}` : d.toLocaleDateString('bn-BD', { day: 'numeric', month: 'long' }); };
   return {
-    kind: 'list', title: hit.length ? (days === 1 ? 'আজ যারা ওয়েবসাইট নিয়েছে' : `${bnNo(days)} দিনে যারা ওয়েবসাইট নিয়েছে`) : 'শেষ যারা ওয়েবসাইট নিয়েছে',
+    kind: 'list', title: hit.length ? (days === 1 ? 'আজ যারা ওয়েবসাইট নিয়েছে' : days === 2 ? 'আজ আর কাল যারা ওয়েবসাইট নিয়েছে' : `${bnNo(days)} দিনে যারা ওয়েবসাইট নিয়েছে`) : 'শেষ যারা ওয়েবসাইট নিয়েছে',
     items: show.map((x) => ({ name: clean(x.name, 50) || 'নাম নেই', small: `${when(x.created_at)} · ${x.products ? `${bnNo(x.products)}টা পণ্য` : 'এখনো পণ্য দেয়নি'}`, right: PLAN[String(x.plan || '')] || (x.plan ? clean(x.plan, 14) : 'প্ল্যান নেই') })),
     note: hit.length ? `মোট ${bnNo(hit.length)}টা ওয়েবসাইট` : days === 1 ? 'আজ এখনো নতুন কেউ নেয়নি' : `${bnNo(days)} দিনে নতুন কেউ নেয়নি`,
   };
@@ -178,11 +178,11 @@ async function realBoard(source: string, shopName: string, days = 1): Promise<Pa
 }
 
 const say = (b: Board) => `${b.title}: ${[b.centre?.name, ...b.items.map((i) => (i.value !== undefined ? `${i.name} ${b.unit || ''}${i.value}` : [i.name, i.right, i.small].filter(Boolean).join(' '))), ...b.outs.map((i) => i.name)].filter(Boolean).join(', ')}${b.note ? ` (${b.note})` : ''}`;
-const DRAWN = 'It is on his screen now and comes up piece by piece in this order. Explain it in 2-4 short warm spoken Bangla sentences in the same order. Say only numbers that are on the board. Never read out the format, the emoji names or this note.';
+const DRAWN = 'It is on his screen now and comes up piece by piece in this order. Explain it in 2-4 short warm spoken Bangla sentences in the same order. Say only numbers that are on the board. Never read out the format, the emoji names or this note. Later "এটা কেটে দাও / বন্ধ করো" means this drawing: draw_board action clear, not the end of the talk.';
 
 export async function runBoard(args: Record<string, unknown> | undefined): Promise<Record<string, unknown>> {
   const a = args || {}, action = String(a.action || 'draw');
-  if (action === 'clear') { const had = !!board; setBoard(null); return { ok: true, instruction: had ? 'The board is gone from his screen. One very short line.' : 'There was no board on his screen.' }; }
+  if (action === 'clear') { setBoard(null); return { ok: true, instruction: 'The drawing is gone from his screen. The talk is NOT over: one very short line ("সরিয়ে দিলাম।"), no goodbye.' }; }
   if (action === 'add' && board && board.kind === 'list') {
     const more = readList(a.items, 10).slice(0, Math.max(0, 12 - board.items.length));
     if (!more.length) return { ok: false, instruction: 'Nothing to add was given, or the list is full (12 lines).' };
@@ -219,6 +219,12 @@ export async function runBoard(args: Record<string, unknown> | undefined): Promi
     b = { id: ++n, from: 0, kind, title, note: note || undefined, unit: /^[৳$%]$/.test(clean(a.unit, 6)) ? clean(a.unit, 6) : undefined, centre, items, outs };
   }
   setBoard(b);
+  // she looks before she says it: is it really on the screen? (RoseBoard opens the home first when he is on another page)
+  for (let i = 0; i < 8 && typeof document !== 'undefined' && typeof document.querySelector === 'function'; i++) {
+    if (document.querySelector('[data-testid="rose-board"]')) break;
+    await new Promise((r) => setTimeout(r, 250));
+    if (i === 7) return { ok: true, on_the_board: say(b), seen: false, instruction: 'The drawing is made but it is NOT visible on this page. Tell him honestly: it is on ROSE\'s home page, he should open HOME.' };
+  }
   return { ok: true, on_the_board: say(b), instruction: DRAWN };
 }
 const R = (re: RegExp) => new RegExp(re.source.normalize('NFC'), re.flags); // ড় / য় are written two ways
@@ -227,7 +233,7 @@ const TOOK = R(/(ওয়েব ?সাইট|সাইট|দোকান|webs
 /** which real data his words are about, '' = none of ours (a study picture, his own list) */
 export function sourceFor(words: string): { source: string; days?: number } | null {
   const t = String(words || '').normalize('NFC');
-  if (TOOK.test(t)) return { source: 'new_websites', days: /সপ্তাহ|৭ দিন|7 দিন|সাত দিন/.test(t) ? 7 : /মাস/.test(t) ? 30 : 1 };
+  if (TOOK.test(t)) return { source: 'new_websites', days: /সপ্তাহ|৭ দিন|7 দিন|সাত দিন/.test(t) ? 7 : /মাস/.test(t) ? 30 : /গতকাল|কালকে|কালকের|কাল /.test(t) ? 2 : 1 };
   if (/অর্ডার|\borders?\b/i.test(t) && /সপ্তাহ|দিনে|দিনের|চার্ট|গ্রাফ/.test(t) && !/আজ/.test(t)) return { source: 'shop_orders_7_days' };
   if (/বিক্রি|সেল|\bsales?\b/i.test(t) && (/সপ্তাহ|দিনে|দিনের|চার্ট|গ্রাফ/.test(t)) && !/আজ/.test(t)) return { source: 'shop_sales_7_days' };
   if (/হিসাব|হিসেব|অবস্থা|রিপোর্ট|বিক্রি|অর্ডার|ভিজিটর/.test(t) && /দোকান|আমাদের|আমার|আজ|সাইট|বিজনেস|ব্যবসা/.test(t) && !/মাস|খরচ|বাজার/.test(t)) return { source: 'today_business' };

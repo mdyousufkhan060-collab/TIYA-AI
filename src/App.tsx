@@ -11,6 +11,7 @@ import { useBackHandler } from './lib/backStack';
 import { startMorningReport } from './lib/morningReport';
 import { keepFrame, clearFrame } from './lib/cameraLook';
 import { useCameraFirst } from './lib/cameraFirst';
+import { closeByWords } from './lib/onScreen';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
@@ -1146,6 +1147,8 @@ export default function App() {
       muteMicByVoice();
       return;
     }
+    // 🔒 Dec 28 2026 11:14 (owner: "চার্টটা বন্ধ করতে বললে বন্ধ করতে পারে না", she ended the talk): something of hers is open → THAT is closed, the talk goes on (onScreen.ts)
+    if (closeByWords(t)) { hangupHandledRef.current = lastUser.id; return; }
     // 🔒 Dec 13 2026 17:45 (owner PC: "লাইন কেটে হোমপেজে চলে যাও" → she said "চলে আসছি" but stayed full screen):
     // "হোমপেজে / হোমে যাও" → the big stage closes and the PC goes to ROSE's home page (office) after her short reply
     if (/(হোম ?পেজে|হোমে|home ?page|হোম স্ক্রিনে)\s*(চলে\s*)?(যাও|যান|যা|আসো|চলো|নিয়ে যাও)/i.test(t)) {
@@ -2107,6 +2110,11 @@ export default function App() {
         return;
       }
 
+      // 🔒 Dec 28 2026 11:14 (owner): typed "এটা কেটে দাও" with a chart / bill / news open → that is closed at once (onScreen.ts)
+      if (closeByWords(text)) {
+        updateMessages((prev) => [...prev, { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' }, { id: makeId(), role: 'assistant', text: 'সরিয়ে দিলাম।', timestamp: Date.now() + 1, source: 'chat' }]);
+        return;
+      }
       // 🔒 Dec 20 2026 13:13 (owner OK): "বিশ্বের খবর বলো" → the LIVE VIEW reads the real news one by one (newsLive.ts)
       {
         const nq = newsAsk(text);

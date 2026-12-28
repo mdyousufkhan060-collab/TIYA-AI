@@ -7,6 +7,7 @@ import { HEARING_RULE } from './hearingRule';
 import { LEARN_RULE } from './learnRule';
 import { buildEndTalkTool, runEndTalk } from './quietMode';
 import { buildShowShopsTool, runShowShops } from './shopShow';
+import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 28 2026: she knows what is on his screen
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, teamLogToday, type TalkLine } from './handoffNote';
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
@@ -978,6 +979,7 @@ export class LocalLiveSocket {
   private lastReply = { text: '', at: 0 };
   private rep: { held: Array<() => void>; buf: string; done: boolean; at?: number } | null = null;
   private turnMuted = false;
+  private screenTold = false; // onScreen.ts
   private turnLook = false; // 🔒 Dec 26 2026: this turn was a colour / look change, so no PC or phone job is guessed from it
   private lookAskAt = 0;
   private turnOutAt = 0; // 🔒 Dec 26 2026: when this answer began (turnGate.ts)
@@ -1892,6 +1894,8 @@ export class LocalLiveSocket {
           this.session?.sendClientContent(`[ROSE's own inner note — not his words, never answer or read it out]\n${adminHeartContext(this.heartLog as any)}`);
         } catch { /* ignore */ }
       }
+      // 🔒 Dec 28 2026 11:14: what is open on his screen has changed → she is told quietly, between two turns (onScreen.ts)
+      { const n = screenNews(!this.screenTold); this.screenTold = true; if (n && this.session && !this.closedByClient) { try { this.session.sendClientContent(`[ROSE's own inner note — not his words, never answer or read it out]\n${n}`); } catch { /* ignore */ } } }
       // 🔒 Dec 9 2026 21:45 (owner): said "…দিচ্ছি" on the PC but no job ran → she says so honestly (promiseCheck.ts)
       if (heard && !this.turnMuted) {
         const saidNow = this.turnSaid;
@@ -2114,7 +2118,7 @@ export class LocalLiveSocket {
         const id = call.id;
         void runBoard(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'draw_board', r)); // 🔒 Dec 28 2026 (roseBoard.ts)
       } else if (call.name === 'end_talk') {
-        this.sendTool(call.id, call.name, runEndTalk());
+        this.sendTool(call.id, call.name, closeByWords(this.turnHeard) ? { ok: true, instruction: CLOSED_NOTE } : runEndTalk()); // 🔒 Dec 28 2026: "এটা কেটে দাও" with a chart open = the chart
       } else if (call.name === 'ads_report') {
         this.turnAds = true;
         const id = call.id;
