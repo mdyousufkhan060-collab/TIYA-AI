@@ -36,7 +36,8 @@ export function readItem(raw: unknown, chart = false): BoardItem | null {
     if (!it.icon && ICON.test(p) && [...p].length <= 5) { it.icon = p; continue; }
     if (!it.name) {
       const e = p.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.+)$/u);
-      if (e && !it.icon) { it.icon = e[1]; it.name = e[2].slice(0, 60); } else it.name = p.slice(0, 60);
+      const z = p.match(/^(.+?)\s*(\p{Extended_Pictographic}\uFE0F?)$/u); // "সূর্য ☀️" without the line between
+      if (e && !it.icon) { it.icon = e[1]; it.name = e[2].slice(0, 60); } else if (z && !it.icon) { it.icon = z[2]; it.name = z[1].slice(0, 60); } else it.name = p.slice(0, 60);
       continue;
     }
     if (chart && it.value === undefined) { const v = toNumber(p); if (Number.isFinite(v)) { it.value = v; continue; } }
@@ -141,10 +142,12 @@ export async function runBoard(args: Record<string, unknown> | undefined): Promi
   } else {
     const kind = (['chart', 'picture', 'circle', 'list'].includes(String(a.kind)) ? String(a.kind) : 'list') as Board['kind'];
     const title = clean(a.title, 60) || 'ROSE-এর বোর্ড';
-    const items = readList(a.items, kind === 'picture' ? 3 : kind === 'circle' ? 6 : kind === 'chart' ? 10 : 12, kind === 'chart');
+    let items = readList(a.items, kind === 'picture' ? 3 : kind === 'circle' ? 6 : kind === 'chart' ? 10 : 12, kind === 'chart');
     const outs = kind === 'picture' ? readList(a.outs, 3) : [];
-    const centre = kind === 'picture' || kind === 'circle' ? readItem(a.centre) || undefined : undefined;
+    let centre = kind === 'picture' || kind === 'circle' ? readItem(a.centre) || undefined : undefined;
     let note = clean(a.note, 90);
+    // a cycle given like a picture (in, middle, out) → all of it goes round
+    if (kind === 'circle' && Array.isArray(a.outs) && a.outs.length) { items = [...items, ...(centre ? [centre] : []), ...readList(a.outs, 3)].slice(0, 6); centre = undefined; }
     if (kind === 'chart') {
       if (items.length < 2 || !items.some((x) => (x.value || 0) > 0)) return { ok: false, instruction: 'A chart needs at least 2 names with real numbers. Ask him for the numbers, or give source for his shop.' };
       const from = String(a.numbers_from || '');

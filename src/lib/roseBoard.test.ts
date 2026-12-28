@@ -10,6 +10,11 @@ test('one string becomes one piece', () => {
   assert.equal(readItem('<b>ক</b>|x')?.name, 'b ক /b');
   assert.equal(toNumber('১২.৫%'), 12.5);
 });
+test('a cycle given like a picture goes round', async () => {
+  assert.deepEqual(readItem('সূর্য ☀️'), { name: 'সূর্য', icon: '☀️' });
+  await runBoard({ kind: 'circle', title: 'পানি চক্র', items: ['সূর্য ☀️', 'সমুদ্র 🌊'], centre: 'মেঘ ☁️', outs: ['বৃষ্টি 🌧️'] });
+  assert.deepEqual(boardNow()?.items.map((x) => x.name), ['সূর্য', 'সমুদ্র', 'মেঘ', 'বৃষ্টি']);
+});
 test('no made-up numbers', async () => {
   const items = ['ক | 5', 'খ | 7'];
   assert.equal((await runBoard({ kind: 'chart', title: 'x', items })).ok, false);

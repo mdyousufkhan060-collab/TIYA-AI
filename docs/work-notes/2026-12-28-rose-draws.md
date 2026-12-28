@@ -8,3 +8,4 @@
 - Tested: 390×844, 360×680, 1240×760, light and dark; pieces come up one by one; add, clear, save. Not on his real phone yet.
 - Without tools (only a Groq key) she cannot draw.
 - Undo: take <RoseBoard/> out of App.tsx and buildBoardTool() out of the three tool lists.
+- Which tool the AI picks was tested with his own free key (mira-test {"tools":…,"asks":…}, runs nothing): 15 of 16 right after the second wording; a cycle given like a picture is put right by the app.
