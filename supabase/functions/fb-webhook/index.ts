@@ -17,6 +17,7 @@ import { noteKeyEmpty } from "../_shared/keyEmpty.ts"; // 🔒 Dec 27 2026
 import { AsyncLocalStorage } from "node:async_hooks";
 import { giveBack, readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
+import { withVideo } from "../_shared/giveVideo.ts";
 import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
@@ -416,7 +417,7 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
       db.from("business_products").select("name,price,description,category").eq("business_id", biz.id).eq("is_active", true).limit(40),
     ]);
     const oa0 = await fresh(db, biz.id, psid, ourAnswer(text, (plans || []) as any[], !recent));
-    const oa = oa0 ? greetReady(oa0, person) : null;
+    const oa = oa0 ? (recent ? greetReady(oa0, person) : withVideo(greetReady(oa0, person), text, [], /[\u0980-\u09FF]/.test(oa0) ? "bn" : "en")) : null; // 🔒 Dec 28 2026: the ready answer brings our first video too
     if (oa) {
       const r3 = await sendDm(page, psid, oa);
       await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: oa, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r3.ok ? "sent" : "failed" });

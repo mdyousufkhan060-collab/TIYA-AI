@@ -107,3 +107,4 @@ mira-test --no-verify-jwt
 # 21:47 test copy: NAIRA sees an upset person
 # 21:55 live: NAIRA reads every MIRA reply once before it goes (fb-webhook)
 # 2026-12-28 08:55 test copy: warmth people can feel (_shared/heartTalk.ts)
+# 2026-12-28 09:00 test copy: our first video whenever they are about to open a shop (giveVideo.ts)
