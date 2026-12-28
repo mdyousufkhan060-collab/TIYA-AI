@@ -7,6 +7,7 @@
 import { plainAsk } from './oneRose'; // 🔒 Dec 27 2026: one ROSE
 import { pcLater, laterWaits } from './pcLater';
 import { closeAllWaits, pcCloseAll } from './pcCloseAll'; // 🔒 Dec 28 2026
+import { tasksIfAsked } from './tasksAsk'; // 🔒 Dec 28 2026 16:40
 import { manyWaits, maybeMany, pcMany } from './pcMany'; // 🔒 Dec 28 2026
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { supabase } from './supabase';
@@ -88,6 +89,8 @@ export async function routePcMessage(message: string): Promise<string | null> {
 
 /** one job of a row: the same way as if he had said it alone; what no fast way takes goes to the look-and-act agent */
 async function oneOfMany(job: string): Promise<string> {
+  const mine = await tasksIfAsked(job); // his tasks are not a PC job (Dec 28 16:40)
+  if (mine) return `${mine} ✅`;
   const j = PC_WORD.test(job) || /^(হ্যাঁ|হা|হ্যা|হুম|জি|জ্বি|ঠিক আছে|ওকে|ok|yes|করো|কর|দাও|পাঠাও|না|নাহ|no|থাক)/i.test(job) ? job : `পিসিতে ${job}`;
   const shut = await pcCloseAll(j).catch(() => null);
   if (shut) return shut;

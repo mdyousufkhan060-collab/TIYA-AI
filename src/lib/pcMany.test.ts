@@ -49,3 +49,10 @@ test('a row runs in order, waits for a yes in the middle and goes on', async () 
   const b = await M.pcMany('হ্যাঁ', one, () => ask);
   assert.deepEqual(ran, ['ক্যালকুলেটর খোলো', 'ক্রোম বন্ধ করো', 'হ্যাঁ', 'নোটপ্যাড খোলো']); assert.match(b!, /৩টা কাজের ২টা করেছি/); assert.match(b!, /৩\. নোটপ্যাড খোলো: হয়নি/);
 });
+test('the sentence given to the owner on Dec 28: two apps and his tasks of today', async () => {
+  const { asksTasks } = await import('./tasksAsk');
+  const j = M.cutByWords('ফেসবুক খোলো, তারপর ক্যাপকাট খোলো, আর বলো আজ আমার কয়টা কাজ বাকি');
+  assert.deepEqual(j, ['ফেসবুক খোলো', 'ক্যাপকাট খোলো', 'বলো আজ আমার কয়টা কাজ বাকি']);
+  for (const t of ['আজ আমার কয়টা কাজ বাকি', 'আজকের কাজ কয়টা শেষ হয়েছে', 'বলো আজ কি কি কাজ বাকি আছে', 'আজ কতগুলো কাজ বাকি আর কয়টা শেষ']) assert.ok(asksTasks(t), t);
+  for (const t of ['আজ কয়টা অর্ডার বাকি', 'পিসিতে কাজ কয়টা বাকি', 'একটা নতুন কাজ যোগ করো', 'টিমের কয়টা কাজ বাকি', 'ক্যাপকাট খোলো', 'কাজ শেষ হলে বলো']) assert.ok(!asksTasks(t), t);
+});

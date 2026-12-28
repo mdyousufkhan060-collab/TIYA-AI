@@ -7,6 +7,7 @@
 import { think, pcStep, markPcBusy } from './pcAgent';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { parsePcCommand } from '../components/desktop/pcCommands';
+import { asksTasks } from './tasksAsk'; // 🔒 Dec 28 2026 16:40: a question about his tasks may stand in the row
 import { mayClose, noteOpened, parseCloseAll } from './pcCloseAll';
 
 const R = (re: RegExp) => new RegExp(re.source.normalize('NFC'), re.flags);
@@ -27,22 +28,24 @@ export function maybeMany(text: string, atPc = inRoseDesktop()): boolean {
   return (h.match(VERB) || []).length >= 2 || ((h.match(VERB) || []).length === 1 && new Set((h.match(APPS) || []).map((x) => x.toLowerCase())).size >= 2);
 }
 
+/** "ফেসবুক খোলো", "ক্যাপকাট খোলো": one name and "open" is a plain job too; which program or site it is, her own ways find out */
+const OPEN_ONE = R(/^\S+(\s\S+)?\s+(খোলো|খুলো|খুলে দাও|ওপেন করো)$/i);
 /** "ক্রোম আর নোটপ্যাড খোলো, আওয়াজ কমাও" → its jobs, only when every piece is a plain one-step order; else null (the AI cuts it) */
 export function cutByWords(text: string): string[] | null {
   const t = nfc(text).replace(PC, ' ').replace(/^(রোজ|রোজা|rose)[, ]+/i, '').replace(/[।.!]+$/, '').replace(/\s+/g, ' ').trim();
   if (/[:："“]/.test(t)) return null;
-  const bits = t.split(new RegExp(JOIN.source, 'gi')).filter((x): x is string => !!x && !/^(আর|এবং|ও|তারপরে?|এরপরে?|তার পরে?|সাথে|সেই সাথে|and|then)$/i.test(x.trim())).map((x) => x.trim());
+  const bits = t.split(new RegExp(JOIN.source, 'gi')).filter((x): x is string => !!x && !/^(আর|এবং|ও|তারপরে?|এরপরে?|তার পরে?|সাথে|সেই সাথে|and|then)$/i.test(x.trim())).map((x) => x.trim().replace(/^(আর|এবং|তারপরে?|এরপরে?|তার পরে?|সেই সাথে|and|then)\s+/i, '')); // "খোলো, তারপর …": comma and word together
   if (bits.length < 2 || bits.length > 5) return null;
   const verbOf = (x: string) => x.match(R(/(খোলো|খুলো|খুলে দাও|ওপেন করো|বন্ধ করো|open|close)\s*$/i))?.[1] || '';
   for (let i = bits.length - 2; i >= 0; i--) { // "ক্রোম আর নোটপ্যাড খোলো": the first one has no verb of its own → it takes the next one's
     if (!(bits[i].match(VERB) || []).length) { const v = verbOf(bits[i + 1]); if (!v) return null; bits[i] = `${bits[i]} ${v}`; }
   }
-  return bits.every((b) => b.length <= 40 && parsePcCommand(b) && !/খুলে (?!দাও)/.test(b)) ? bits : null;
+  return bits.every((b) => asksTasks(b) || (b.length <= 40 && (parsePcCommand(b) || OPEN_ONE.test(b))) && !/খুলে (?!দাও)/.test(b)) ? bits : null;
 }
 
 const CUT = `Cut one spoken Bangla sentence into the separate jobs he wants on his Windows PC. Reply ONLY JSON {"jobs":["...", "..."]}.
 Rules: each job is a full order in his own words that can be done alone and in this order; give every job its own app name and verb ("দুইটাতেই নতুন প্রজেক্ট নাও" with CapCut and Photoshop = two jobs, one for each app). Never add a job, a word or a detail he did not say.
-Steps inside ONE app that belong together are ONE job ("ক্রোম খুলে আতিফের গান চালাও", "নোটপ্যাড খুলে লেখো বাজার করতে হবে" = one). A text he dictates is never cut. If it is only one job, or not a PC job, reply {"jobs":[]}. At most 5.`;
+Steps inside ONE app that belong together are ONE job ("ক্রোম খুলে আতিফের গান চালাও", "নোটপ্যাড খুলে লেখো বাজার করতে হবে" = one). A text he dictates is never cut. A question about his own tasks of today ("আজ কয়টা কাজ বাকি") beside a PC job is a job of its own, in his words. If it is only one job, or not a PC job, reply {"jobs":[]}. At most 5.`;
 export async function cutJobs(text: string): Promise<string[]> {
   const w = cutByWords(text);
   if (w) return w;

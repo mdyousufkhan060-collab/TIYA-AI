@@ -2431,7 +2431,7 @@ export default function App() {
             const { detectAdsAsk, adsAnswer } = await import('./lib/adsIntent');
             const ask = detectAdsAsk(text);
             const { lifeAnswer } = await import('./lib/lifeAnswer');
-            const realSaid = (ask && !ask.job ? await adsAnswer(ask) : null) || (pcFirstAsk(text) ? null : await lifeAnswer(text)) || (await routePcMessage(text));
+            const realSaid = (await (await import('./lib/tasksAsk')).tasksIfAsked(text)) || (ask && !ask.job ? await adsAnswer(ask) : null) || (pcFirstAsk(text) ? null : await lifeAnswer(text)) || (await routePcMessage(text));
             if (realSaid) {
               updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: realSaid, timestamp: Date.now(), source: 'chat' }]);
               return;

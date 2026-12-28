@@ -8,3 +8,7 @@
 
 ## Which AI is in the video (owner asked Dec 28 16:04)
 He says "open ChatGPT and call my agent Hathi"; the screen shows the ChatGPT app in a call. So: OpenAI ChatGPT on the Mac. The part that works the Mac by voice = most likely SKYDIVE (Dec 14 2026, Mac only, Pro from $100, about 5 h a week). The agent he calls = most likely his DOT (named by the user, Plus $20 and up). Order of the video: Facebook profile → page → back, a Messenger message, minimise, CapCut + DaVinci Resolve new projects, call the agent (tasks left / done), end the call, call again (Bangla), close all apps.
+
+## Dec 28 16:40: found before the real test (his laptop was not reachable)
+"ফেসবুক খোলো, তারপর ক্যাপকাট খোলো, আর বলো আজ আমার কয়টা কাজ বাকি": the last piece went to the PC agent, which does not know his tasks; ", তারপর" was not cut by words; the PC's typed chat on Premium never answered the task question at all.
+Fixed: src/lib/tasksAsk.ts (asksTasks, tasksIfAsked; reads only), pcMany.ts, pcRoute.ts oneOfMany, App.tsx Premium lane. Test with the exact sentence in pcMany.test.ts. REAL TEST on the laptop still to do: 1) that sentence, 2) "পিসির সব অ্যাপ বন্ধ করো" (ask him first to save his open work).
