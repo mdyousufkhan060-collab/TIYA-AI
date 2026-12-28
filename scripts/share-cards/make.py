@@ -114,6 +114,7 @@ def main():
     rows = ',\n'.join(f"  {k}: {json.dumps([title(k), S[k][1] + '। ' + 'এমন একটা দোকান আপনারও হতে পারে, নিজেই খুলুন। প্রথম ১৫ দিন ফ্রি।' if k != 'tour' else S[k][1] + '। এমন একটা ওয়েবসাইট আপনারও হতে পারে, নিজেই খুলুন। প্রথম ১৫ দিন ফ্রি।'], ensure_ascii=False)}" for k in S)
     open(HERE + '../../api/_demoCards.js', 'w').write("""// Made by scripts/share-cards/make.py. 🔒 Dec 28 2026 (owner OK 09:07): what Facebook, Messenger and WhatsApp show under a
 // demo shop's link: its own picture (public/share/card-<key>.jpg), title and one line. Before, such a link had no picture.
+// No meta refresh here: Facebook's robot follows it and reads the shop page instead. bn_IN: Facebook refuses bn_BD.
 // People never see this page: middleware.js sends only link-preview robots here; anybody else goes on to the shop.
 export const DEMO_CARDS = {
 """ + rows + """
@@ -125,10 +126,10 @@ export function demoCard(key) {
   const [title, desc] = DEMO_CARDS[key];
   const url = `https://www.myrosebd.com/demos/store.html?s=${key}`, img = `https://www.myrosebd.com/share/card-${key}.jpg?v=${V}`;
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${title}</title><meta name="robots" content="noindex"><meta name="description" content="${desc}">` +
-    `<meta property="og:type" content="website"><meta property="og:site_name" content="MY ROSE BD"><meta property="og:locale" content="bn_BD"><meta property="og:url" content="${url}">` +
+    `<meta property="og:type" content="website"><meta property="og:site_name" content="MY ROSE BD"><meta property="og:locale" content="bn_IN"><meta property="og:url" content="${url}">` +
     `<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="${img}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${title}">` +
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}"><meta name="twitter:image" content="${img}">` +
-    `<meta http-equiv="refresh" content="0; url=${url}&amp;go=1"></head><body><a href="${url}&amp;go=1">${title}</a></body></html>`;
+    `<script>location.replace("${url}&go=1")</script></head><body><a href="${url}&amp;go=1">${title}</a></body></html>`;
 }
 """)
 if __name__ == '__main__': main()

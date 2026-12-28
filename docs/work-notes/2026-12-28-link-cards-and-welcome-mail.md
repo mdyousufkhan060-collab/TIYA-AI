@@ -11,3 +11,4 @@
 - Turn on for customers: NEW_LOOK = true + deploy-list. Undo: false.
 **Test:** node test of middleware.js with robot and phone user agents; mail drawn at 360, 412, 700 px, light and dark; deno check.
 **Undo:** git revert this commit.
+**Found with Facebook's own check (Graph `?id=<link>&scrape=true`):** `og:locale bn_BD` is refused ("could not be parsed as enum") and the card of the home page could not be read at all; now bn_IN everywhere. Facebook also follows a meta refresh, so the card pages send people on by script. After new pictures: raise ?v= and ask Facebook to read the links again the same way.
