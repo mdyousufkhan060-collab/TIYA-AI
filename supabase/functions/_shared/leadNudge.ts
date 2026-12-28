@@ -5,6 +5,7 @@
 // the STOP-ALL switch stops it too (sendDm checks it).
 // Dec 24 2026 (owner 22:33): "ভাই/আপু" in his text is the place where the real name + স্যার / ম্যাডাম goes (whoIsIt.ts).
 import { fixAddress, personOf } from "./whoIsIt.ts";
+import { nudgeFor } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: the reminder names what this person sells, by day only
 // deno-lint-ignore no-explicit-any
 type Db = any;
 type Send = (page: { page_id: string; token: string }, psid: string, text: string) => Promise<{ ok: boolean }>;
@@ -35,6 +36,10 @@ export async function runLeadNudge(db: Db, sendDm: Send): Promise<number> {
       const { count } = await db.from("lead_nudges").select("id", { count: "exact", head: true }).eq("business_id", b.id)
         .eq("sender_id", m.sender_id).gte("sent_at", new Date(Date.now() - 24 * 3600e3).toISOString());
       if ((count || 0) > 0) continue;
+      const { data: own } = await db.from("business_messages").select("body,created_at").eq("business_id", b.id).eq("channel", "messenger")
+        .eq("sender_id", m.sender_id).eq("direction", "in").order("created_at", { ascending: false }).limit(30);
+      const mine = nudgeFor(text, ((own || []) as Array<{ body: string }>).map((x) => String(x.body || "")), String(own?.[0]?.created_at || m.created_at));
+      if (!mine) continue;
       const { data: page } = await db.from("fb_pages").select("token").eq("user_id", b.owner_id).eq("page_id", m.page_id).maybeSingle();
       if (!page?.token) continue;
       // 🔒 Dec 25 2026: two runs at the same second both sent it (07:15, two people got it twice) → only the first mark sends
@@ -43,7 +48,7 @@ export async function runLeadNudge(db: Db, sendDm: Send): Promise<number> {
       const { data: firstMark } = await db.from("lead_nudges").select("id").eq("business_id", b.id).eq("sender_id", m.sender_id)
         .gte("sent_at", new Date(Date.now() - 24 * 3600e3).toISOString()).order("sent_at", { ascending: true }).order("id", { ascending: true }).limit(1).maybeSingle();
       if (!mark?.id || firstMark?.id !== mark.id) continue;
-      const said = fixAddress(text, await personOf(db, { page_id: m.page_id, token: page.token }, m.sender_id, m.customer_name));
+      const said = fixAddress(mine, await personOf(db, { page_id: m.page_id, token: page.token }, m.sender_id, m.customer_name));
       const r = await sendDm({ page_id: m.page_id, token: page.token }, m.sender_id, said);
       await db.from("business_messages").insert({ business_id: b.id, channel: "messenger", direction: "out", body: said, ai_generated: false,
         customer_name: m.customer_name, page_id: m.page_id, sender_id: m.sender_id, status: r.ok ? "lead_nudge" : "lead_nudge_failed", handled: true });

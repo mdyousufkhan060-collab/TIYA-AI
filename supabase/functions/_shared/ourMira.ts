@@ -30,6 +30,7 @@ import { guideVideo } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is
 import { ANY_QUESTION, dropStray, strayScript, trueWords } from "./anyQuestion.ts"; // 🔒 Dec 27 2026: any kind of question, honestly
 import { helpSteps } from "./helpSteps.ts"; // 🔒 Dec 27 2026 10:52: videos, support, no computer, no goods, address: one part at a time
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
+import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
 import { cleanSlips, free15Once, numberForCall, problemNow } from "./remembers.ts"; // 🔒 Dec 28 2026 09:50: his problem first, the free days once, the number when a call is promised
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
 import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37: remembers what was already said and asked
@@ -99,6 +100,7 @@ const cutOff = (r: unknown) => typeof r === "string" && r.trim().length > 0 && /
 /** null = no AI answered (the caller uses the ready answers) */
 export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut | null> { // check: 🔒 Dec 27 2026 22:50, NAIRA reads the reply before it goes (nairaReads.ts)
   const past = (i.past || []).slice(-16);
+  i = { ...i, text: meaning(i.text, past) };
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
   const system = ourSystem(i, lang);
   const user = `${i.card || ""}${past.length ? `CHAT SO FAR:\n${past.map((p) => `${p.me ? "MIRA" : "CUSTOMER"}: ${String(p.body).slice(0, 500)}`).join("\n")}\n` : "This is their first message.\n"}CUSTOMER ${i.who || "Customer"} WROTE NOW: ${i.text}`;
