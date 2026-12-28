@@ -17,3 +17,4 @@
 @media(min-width:1180px){.fnx .k4.six{grid-template-columns:repeat(6,1fr)}.fnx .k b{font-size:21px}}
 @media(min-width:760px){.fnx .yt.th{grid-template-columns:repeat(3,1fr)}.fnx .fm.ow{grid-template-columns:1fr 1.4fr auto}}
 .fnx .fm.ow .bt{grid-column:1/-1}@media(min-width:760px){.fnx .fm.ow .bt{grid-column:auto}}
+@media(max-width:759px){.fnx input,.fnx select,.fnx .due .cf input,.fnx .due .cf select{font-size:16px}}

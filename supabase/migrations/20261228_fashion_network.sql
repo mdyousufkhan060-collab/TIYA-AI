@@ -194,7 +194,7 @@ create trigger zz_fashion_order_move after update of status, tracking on public.
 -- ---------- what is owed: delivered and the money came to us → we owe his profit; the customer paid HIM → he owes our price and the delivery
 create function public._fashion_due(o fashion_orders) returns numeric language sql immutable set search_path to 'public' as $f$ select case when o.state <> 'delivered' then 0 when o.cash = 'us' then o.profit else -(o.ours + o.delivery) end $f$;
 create function public._fashion_row(p_store uuid) returns jsonb language sql stable security definer set search_path to 'public' as $f$
-  with d as (select (now() at time zone 'Asia/Dhaka')::date t), o as (select x.*, _fashion_due(x) due, (x.created_at at time zone 'Asia/Dhaka')::date day from fashion_orders x where x.store_id = p_store),
+  with d as (select (now() at time zone 'Asia/Dhaka')::date t), o as (select x.*, _fashion_due(x) due, (x.created_at at time zone 'Asia/Dhaka')::date as day from fashion_orders x where x.store_id = p_store),
   k as (select * from o where state not in ('cancelled', 'returned'))
   select jsonb_build_object('id', s.id, 'name', s.name, 'slug', s.slug, 'city', s.city, 'logo', s.logo_url, 'phone', coalesce(nullif(s.whatsapp, ''), s.phone), 'active', f.active, 'profit', f.profit, 'take_all', f.take_all, 'joined', f.joined_at,
     'code', (select support_code from store_private where store_id = s.id),

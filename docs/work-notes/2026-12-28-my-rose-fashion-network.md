@@ -7,4 +7,8 @@
 
 ## 18:45 part (owner): CLEAR, years, retail, owners
 - UI ready: `FashionNetwork.tsx` (tabs Shops | Retail | Owners; in one shop: Ordered, We Sent, To Send, On the Way, Delivered, Returned; CLEAR in the purple box), `FashionYear.tsx` (12 months + the year's totals), `FashionRetail.tsx`, `FashionOwners.tsx`; the shop's own page got the tab Year. `Bars` in dash/MixHome.tsx has two optional words (`two`, `at`); the shop dashboard itself is unchanged.
-- WAITS: `supabase/migrations/20261228_fashion_network.sql` is NOT in the database yet: the permission question could not be shown (18:23 no answer, 19:0x cancelled by itself). Send it only when he has written and is looking at the screen. Then test (rolled back), `_walls_check()`, `_new_shop_check()`, merge to main, push.
+- 19:3x: the database part is IN (migration fashion_network, he pressed yes). One word was wrong first (`::date day` needs `as`), found with a real Postgres in /home/claude/pgt/t.mjs (PGlite): test a big migration there before asking him.
+- Tested on the real database, rolled back: add by code, +200, product follows, order in the shop = order in ours, stock falls once in both, shop cannot say delivered, status + tracking follow, balance, CLEAR to 0, stranger and shop owner refused. `_walls_check()` empty, `_new_shop_check()` ok, no table grants, anon reaches only fashion_start.
+- Phones: every page looked at from 320 to 1920 px (no page wider than the screen); writing boxes 16 px on phones (an iPhone does not zoom in), small signs in the shop have a bigger touch area.
+- Undo: hide the bars (StorePanel 'network' / 'oursell'); the triggers do nothing while fashion_shops is empty.
+- LEFT: who pays the courier for a returned parcel; main Gmail in Owners; before the first real shop: store-courier refuses a parcel we send, sticker shows the shop's name, product counter without ours; real products instead of samples.
