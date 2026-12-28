@@ -54,7 +54,7 @@ Updated Dec 28 2026.
 - [x] Smaller text on every page
 - [x] 26 main categories and 129 under them ("বাংলা | English"); the shop's menu follows shop admin › Products › Categories
 - [x] Reviews with up to 2 photos, only by a buyer, shown after REVIEWS › approve
-- [ ] FASHION NETWORK (our dashboard) and SELL OUR PRODUCTS (the shop's page): built on local branch `fashion-network`; the database part (supabase/migrations/20261228_fashion_network.sql) waits for his approval in the Supabase question, then test in a rolled-back transaction, then push
+- [ ] (18:35: same look as the shop DASHBOARD, classes of dash/mixHome.css) FASHION NETWORK (our dashboard) and SELL OUR PRODUCTS (the shop's page): built on local branch `fashion-network`; the database part (supabase/migrations/20261228_fashion_network.sql) waits for his approval in the Supabase question, then test in a rolled-back transaction, then push
 - [ ] Before the first real shop joins: store-courier must refuse a parcel that we send (order in fashion_orders, not mixed); the sticker must show the shop's name, not ours; the shop's product counter in the admin must not count our products
 - [ ] His answers: who pays the courier when a parcel comes back; which day the profit is paid
 

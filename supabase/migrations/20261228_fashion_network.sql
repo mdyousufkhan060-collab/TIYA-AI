@@ -208,7 +208,7 @@ declare r jsonb;
 begin
   if not _fashion_boss() then raise exception 'Not allowed'; end if;
   with sh as (select _fashion_row(store_id) j from fashion_shops),
-  dy as (select g::date d from generate_series((now() at time zone 'Asia/Dhaka')::date - 6, (now() at time zone 'Asia/Dhaka')::date, interval '1 day') g)
+  dy as (select g::date d from generate_series((now() at time zone 'Asia/Dhaka')::date - 13, (now() at time zone 'Asia/Dhaka')::date, interval '1 day') g)
   select jsonb_build_object('shops', (select coalesce(jsonb_agg(j order by (j->>'balance')::numeric desc, (j->>'sales')::numeric desc, j->>'name'), '[]') from sh),
     'days', (select jsonb_agg(jsonb_build_object('d', d, 'sales', (select coalesce(sum(sold), 0) from fashion_orders where state not in ('cancelled', 'returned') and (created_at at time zone 'Asia/Dhaka')::date = d)) order by d) from dy),
     'recent', (select coalesce(jsonb_agg(x), '[]') from (select o.our_order_no no, o.shop_order_no sno, s.name shop, o.items, o.pcs, o.sold, o.ours, o.profit, o.state, o.cash, o.mixed, o.created_at from fashion_orders o left join stores s on s.id = o.store_id order by o.created_at desc limit 12) x),

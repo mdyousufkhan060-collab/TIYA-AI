@@ -72,7 +72,7 @@ const Wave: React.FC<{ v: number[]; c: string; solid?: boolean }> = ({ v, c, sol
   return <svg className="sp" viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path d={`${d}V38H0Z`} fill={c} opacity={solid ? 0.25 : 0.14} /><path d={d} fill="none" stroke={c} strokeWidth="2" vectorEffect="non-scaling-stroke" /></svg>;
 };
 
-const Bars: React.FC<{ x: string[]; tip: string[]; a: number[]; b: number[] }> = ({ x, tip, a, b }) => {
+export const Bars: React.FC<{ x: string[]; tip: string[]; a: number[]; b: number[] }> = ({ x, tip, a, b }) => {
   const [box, w] = useWidth(); const [pick, setPick] = useState<number | null>(null);
   const n = a.length; const q = pick === null || pick >= n ? n - 1 : pick;
   const h = w > 520 ? 248 : 212; const L = 40; const bot = 24; const t = 10;

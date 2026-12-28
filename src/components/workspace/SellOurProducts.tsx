@@ -4,7 +4,8 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { FFull, Pays, Sales, pic, tk } from './fashionParts';
+import { HandCoins, PackageCheck, ShoppingCart, TrendingUp, Truck, Wallet } from 'lucide-react';
+import { Box, FFull, Pays, Sales, pic, tk } from './fashionParts';
 
 type Row = { id: string; name: string; price: number; stock: number; img: string; wp?: string; wm?: string; sample: boolean; taken: boolean };
 type Cat = { total: number; rows: Row[]; cats: Array<{ id: string; name: string }> };
@@ -22,26 +23,27 @@ export const SellOurProducts: React.FC<{ storeId: string }> = ({ storeId }) => {
   const list = useCallback(async (from = 0) => { const { data, error } = await supabase.rpc('fashion_catalog', { p_store: storeId, p_q: q, p_cat: cat || null, p_from: from }); if (error) return setErr(error.message); const d = data as Cat; setC((o) => (from && o ? { ...d, rows: [...o.rows, ...d.rows] } : d)); }, [storeId, q, cat]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { const t = setTimeout(() => void list(0), 250); return () => clearTimeout(t); }, [list]);
-  if (!s) return <div className="fn"><p className="no">{err || 'Loading…'}</p></div>;
+  if (!s) return <div className="mx fnx"><section className="c"><p className="em">{err || 'Loading…'}</p></section></div>;
   const run = async (key: string, f: () => PromiseLike<{ error: { message: string } | null }>, ok: string) => { setBusy(key); setErr(''); setMsg(''); const { error } = await f(); setBusy(''); if (error) return setErr(error.message); setMsg(ok); await Promise.all([load(), list(0)]); };
   const plus = Number(amt) || 0, real = (c?.rows || []).filter((r) => !r.sample).length;
   return (
-    <div className="fn" data-testid="sell-our">
-      <div className="ts">
-        <div><small>Pieces sold</small><b>{s.pcs}</b></div><div><small>Delivered</small><b>{s.delivered}</b></div><div><small>Returned</small><b>{s.returned}</b></div><div className="g"><small>Profit earned</small><b>{tk(s.earned)}</b></div><div><small>Received</small><b>{tk(s.paid)}</b></div><div className="a"><small>{s.balance < 0 ? 'You have to pay' : 'You will get'}</small><b>{tk(Math.abs(s.balance))}</b></div>
+    <div className="mx fnx" data-testid="sell-our">
+      <div className="hd"><div><h2>Sell Our Products</h2><p>{s.products} products of MY ROSE FASHION in your shop</p></div></div>
+      <div className="k4 six">
+        <Box ic={ShoppingCart} c="--v" l="Pieces Sold" n={s.pcs} s={`${s.orders} orders`} solid /><Box ic={PackageCheck} c="--g" l="Delivered" n={s.delivered} s={`${s.running} on the way`} /><Box ic={Truck} c="--p" l="Returned" n={s.returned} s="no profit" />
+        <Box ic={TrendingUp} c="--g" l="Profit Earned" n={tk(s.earned)} s="after delivery" /><Box ic={Wallet} c="--o" l="Received" n={tk(s.paid)} s="paid to you" /><Box ic={HandCoins} c="--v" l={s.balance < 0 ? 'You Have to Pay' : 'You Will Get'} n={tk(Math.abs(s.balance))} s={s.coming > 0 ? `+ ${tk(s.coming)} coming` : 'now'} />
       </div>
-      {s.coming > 0 && <p className="bx" style={{ padding: '10px 14px' }}><b className="ok">{tk(s.coming)}</b> more when the parcels on the way are delivered.</p>}
-      {s.can && <div className="mp"><div className="m"><h3>MY PROFIT</h3><small>added to every product</small></div><input inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="My profit on every product" data-testid="so-amt" /><button type="button" className="bt p" disabled={Boolean(busy) || plus === Number(s.profit)} onClick={() => void run('p', () => supabase.rpc('fashion_profit', { p_store: storeId, p_amount: plus }), 'All prices are changed.')} data-testid="so-apply">APPLY TO ALL</button></div>}
-      {(msg || err) && <p className={err ? 'er' : 'ok'} role="status" style={err ? undefined : { padding: '0 2px 10px' }}>{err || msg}</p>}
-      <div className="tb">{(['products', 'sales', 'payments'] as const).map((k) => <button type="button" key={k} className={'bt' + (part === k ? ' on' : '')} onClick={() => setPart(k)}>{k === 'products' ? 'PRODUCTS' : k === 'sales' ? 'MY SALES' : 'PAYMENTS'}</button>)}</div>
-      {part === 'sales' && <Sales list={s.list} title="MY SALES" />}
+      {s.can && <section className="c due"><div className="m"><b style={{ fontSize: 19 }}>My Profit</b><small>যত টাকা লিখবেন, সব পণ্যের দামে তত যোগ হবে</small></div><input inputMode="numeric" value={amt} onChange={(e) => setAmt(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="My profit on every product" data-testid="so-amt" /><button type="button" className="bt xl" disabled={Boolean(busy) || plus === Number(s.profit)} onClick={() => void run('p', () => supabase.rpc('fashion_profit', { p_store: storeId, p_amount: plus }), 'সব দাম বদলে গেছে।')} data-testid="so-apply">Apply to all</button></section>}
+      {(msg || err) && <p className={err ? 'er' : 'okm'} role="status" style={{ padding: '0 4px' }}>{err || msg}</p>}
+      <div className="seg" style={{ marginLeft: 0 }}>{(['products', 'sales', 'payments'] as const).map((k) => <button type="button" key={k} className={part === k ? 'on' : ''} onClick={() => setPart(k)}>{k === 'products' ? 'Products' : k === 'sales' ? 'My sales' : 'Payments'}</button>)}</div>
+      {part === 'sales' && <Sales list={s.list} title="My Sales" />}
       {part === 'payments' && <Pays list={s.pays} />}
-      {part === 'products' && <div className="bx">
-        <div className="hd"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" aria-label="Search products" style={{ flex: '1 1 160px' }} /><select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category"><option value="">All categories</option>{(c?.cats || []).map((x) => <option key={x.id} value={x.id}>{x.name.split('|')[0].trim()}</option>)}</select>{s.can && <button type="button" className="bt" disabled={Boolean(busy) || (!real && !s.take_all)} onClick={() => { if (s.take_all && !window.confirm('Take all our products out of your shop?')) return; void run('all', () => supabase.rpc('fashion_take', { p_store: storeId, p_ids: [], p_on: !s.take_all, p_all: true }), s.take_all ? 'Our products are out of your shop.' : 'All products are in your shop. New ones come by themselves.'); }} data-testid="so-all">{s.take_all ? 'TAKE ALL OUT' : 'ADD ALL TO MY SHOP'}</button>}</div>
-        {!c?.rows.length && <p className="no">{c ? 'Nothing found.' : 'Loading…'}</p>}
-        {(c?.rows || []).map((r) => <div className="ro" key={r.id}><img className="ph" src={pic(r.img)} alt="" loading="lazy" /><div className="m"><b>{r.name}</b><small>our price {tk(r.price)} · stock {r.stock}{r.sample ? ' · SAMPLE, not for sale yet' : ''}</small></div><div className="v">{tk(Number(r.price) + Number(s.profit))}<small className="ok">+{tk(s.profit)}</small></div><button type="button" className={'sw' + (r.taken ? ' on' : '')} role="switch" aria-checked={r.taken} aria-label={`Sell ${r.name}`} disabled={!s.can || r.sample || Boolean(busy)} onClick={() => void run(r.id, () => supabase.rpc('fashion_take', { p_store: storeId, p_ids: [r.id], p_on: !r.taken, p_all: false }), r.taken ? 'Taken out of your shop.' : 'It is in your shop now.')} /></div>)}
-        {c && c.rows.length < c.total && <div style={{ padding: 12, textAlign: 'center' }}><button type="button" className="bt" onClick={() => void list(c.rows.length)}>SHOW MORE</button></div>}
-      </div>}
+      {part === 'products' && <section className="c">
+        <div className="find"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" aria-label="Search products" /><select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category"><option value="">All categories</option>{(c?.cats || []).map((x) => <option key={x.id} value={x.id}>{x.name.split('|')[0].trim()}</option>)}</select>{s.can && <button type="button" className="bt xl" style={{ margin: 0 }} disabled={Boolean(busy) || (!real && !s.take_all)} onClick={() => { if (s.take_all && !window.confirm('Take all our products out of your shop?')) return; void run('all', () => supabase.rpc('fashion_take', { p_store: storeId, p_ids: [], p_on: !s.take_all, p_all: true }), s.take_all ? 'সব পণ্য আপনার দোকান থেকে সরে গেছে।' : 'সব পণ্য আপনার দোকানে গেছে। নতুন পণ্য নিজে নিজে আসবে।'); }} data-testid="so-all">{s.take_all ? 'Take all out' : 'Add all to my shop'}</button>}</div>
+        {!c?.rows.length && <p className="em">{c ? 'কিছু পাওয়া যায়নি।' : 'Loading…'}</p>}
+        {(c?.rows || []).map((r) => <div className="it" key={r.id}>{r.img ? <img className="im" src={pic(r.img)} alt="" loading="lazy" /> : <span className="im" aria-hidden="true" />}<div className="tx">{r.name}<span>our price {tk(r.price)} · stock {r.stock}{r.sample ? ' · sample, not for sale yet' : ''}</span></div><div className="e n">{tk(Number(r.price) + Number(s.profit))}<span className="gt">+{tk(s.profit)}</span></div><button type="button" className={`sw ${r.taken ? 'on' : ''}`} role="switch" aria-checked={r.taken} aria-label={`Sell ${r.name}`} disabled={!s.can || r.sample || Boolean(busy)} onClick={() => void run(r.id, () => supabase.rpc('fashion_take', { p_store: storeId, p_ids: [r.id], p_on: !r.taken, p_all: false }), r.taken ? 'আপনার দোকান থেকে সরানো হয়েছে।' : 'আপনার দোকানে গেছে।')} /></div>)}
+        {c && c.rows.length < c.total && <div style={{ padding: 14, textAlign: 'center' }}><button type="button" className="bt" style={{ margin: 0 }} onClick={() => void list(c.rows.length)}>Show more</button></div>}
+      </section>}
     </div>
   );
 };
