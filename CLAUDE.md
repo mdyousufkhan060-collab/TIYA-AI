@@ -14,6 +14,8 @@ Rules from the owner, MD YOUSUF KHAN. Read this and `LOCKED.md` before any chang
 - If the request is unclear or two readings are possible, ask. Do not guess on anything hard to undo.
 - Prefer the simplest change that does the job. No speculative abstractions or extra options nobody asked for.
 
+- (Owner, Dec 28 2026) Every section has its own notebook in `docs/work-notes/sections/`. Before working on a section, open its file and tell him first what is left there; after the work, tick and add.
+
 ## 3. UI rules
 - Show a mockup first for any UI change; build only after the owner says OK.
 - All UI labels in English, compact, the same bar design everywhere (numbered bars, logo tile, name, tag, ›).

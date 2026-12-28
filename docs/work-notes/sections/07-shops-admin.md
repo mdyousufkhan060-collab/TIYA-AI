@@ -1,0 +1,12 @@
+# Customers' shops and shop admin
+Updated Dec 28 2026.
+
+## Checked
+- [x] 16 demo shops filled and looked at
+- [x] New shop opens (checked before every upload)
+
+## Left
+- [ ] Google Merchant look, Google Maps appeal photos
+- [ ] IYABD speed 83
+- [ ] Shop chat arrow at 390 px
+- [ ] Oshudhghor's 18 herbal photos by eye
