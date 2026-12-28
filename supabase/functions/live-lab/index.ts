@@ -50,21 +50,30 @@ Deno.serve(async (req) => {
     const td = await tr.json().catch(() => null);
     return json({ saved: true, form: own.slice(0, 3), byKey, token: tr.status, byToken: td?.name ? await open(`${W}BidiGenerateContentConstrained?access_token=${encodeURIComponent(td.name)}`, "gemini-3.8-live") : String(td?.error?.message || "").slice(0, 120) });
   }
-  const { data: ks } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
-  const key = String((ks || [])[0]?.value || "").split(/[,\s]+/)[0];
+  // 🔒 Dec 28 2026 13:40: {"own":true} = the test talks on the owner's OWN free key (like his phone), never on the paid one.
+  let key = "";
+  if (b.own) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    key = String((Array.isArray(r) ? r[0] : r)?.gem || "").trim();
+  } else {
+    const { data: ks } = await db.from("ai_server_keys").select("kind,value").in("kind", ["gemini", "gemini_more"]);
+    key = String((ks || [])[0]?.value || "").split(/[,\s]+/)[0];
+  }
   if (!key) return json({ error: "no key" }, 500);
-  const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 6).map((x: unknown) => String(x).slice(0, 300));
+  const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 14).map((x: unknown) => String(x).slice(0, 700));
   const sched = String(b.scheduling || ""), nudge = String(b.nudge || ""), log: Ev[] = [], t0 = Date.now();
   const at = () => Date.now() - t0;
   const ws = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${key}`);
   const send = (m: unknown) => ws.readyState === 1 && ws.send(JSON.stringify(m));
   const order: string[] = [];
   let audio = 0, said = "", done: (() => void) | null = null, ready: (() => void) | null = null, closed = "";
-  ws.onopen = () => send({ setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } } }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) }] }, tools: [{ functionDeclarations: b.tools || TOOLS }], outputAudioTranscription: {}, inputAudioTranscription: b.hint || {}, ...(b.audio ? { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: 650 } } } : {}) } });
+  ws.onopen = () => send({ setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } } }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) + (Number(b.pad) ? "\n\nLIBRARY (old notes, not needed now):\n" + Array.from({ length: Math.min(9000, Number(b.pad)) }, (_, i) => `Note ${i}: shelf ${i * 7 % 91} box ${i % 13} is in order.`).join("\n") : "") }] }, ...(b.window ? { contextWindowCompression: { triggerTokens: b.window[0], slidingWindow: { targetTokens: b.window[1] } } } : {}), ...(b.vad ? { realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: b.vad } } } : {}), tools: [{ functionDeclarations: b.tools || TOOLS }], outputAudioTranscription: {}, inputAudioTranscription: b.hint || {}, ...(b.audio ? { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: Number(b.vad) || 650 } } } : {}) } });
   ws.onclose = (e) => { closed = `${e.code} ${String(e.reason).slice(0, 160)}`; ready?.(); done?.(); };
   ws.onmessage = async (e) => {
     const m = JSON.parse(typeof e.data === "string" ? e.data : await new Response(e.data).text());
     if (m.setupComplete) ready?.();
+    if (m.usageMetadata) log.push({ at: at(), in: m.usageMetadata.promptTokenCount, out: m.usageMetadata.responseTokenCount });
     // the ORDER of what Google sends (audio mode): his words / her words / her voice / a job / end of the turn
     if (b.audio) { const c = m.serverContent || {}; const k = [c.inputTranscription?.text && `HIS:${c.inputTranscription.text}`, c.outputTranscription?.text && `HER:${c.outputTranscription.text}`, (c.modelTurn?.parts || []).some((p: any) => p.inlineData) && "voice", m.toolCall && "JOB", c.interrupted && "INTERRUPTED", c.generationComplete && "gen_end", c.turnComplete && "TURN_END"].filter(Boolean).join("+"); if (k && !(k === "voice" && order[order.length - 1]?.endsWith(" voice"))) order.push(`${at()} ${k}`); }
     for (const p of m.serverContent?.modelTurn?.parts || []) if (p.inlineData?.data) audio += p.inlineData.data.length;
@@ -94,7 +103,7 @@ Deno.serve(async (req) => {
       order.push(`${at()} --- he speaks: ${say[i]}`);
       for (let k = 0; k < c.length && !closed; k += 3200) await chunk(c.slice(k, k + 3200));
       order.push(`${at()} --- he stopped`);
-      for (let k = 0; k < Number(b.gap || 60) && !closed; k++) await chunk(quiet);
+      for (let k = 0; k < Number((b.gaps || [])[i] ?? b.gap ?? 60) && !closed; k++) await chunk(quiet);
     }
     try { ws.close(); } catch { /* closed */ }
     return json({ ms: at(), closed, order, log });

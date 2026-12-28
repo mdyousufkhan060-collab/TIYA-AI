@@ -122,3 +122,5 @@
 # 2026-12-28 10:40 new welcome mail ON
 # 2026-12-28 10:58 test copy: which tool does ROSE pick (draw_board)
 # mira-test --no-verify-jwt
+# 2026-12-28 13:45 lab: long talks and long explanations, on his own free key
+live-lab --no-verify-jwt
