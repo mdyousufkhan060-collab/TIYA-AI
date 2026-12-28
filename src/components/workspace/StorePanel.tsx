@@ -83,6 +83,7 @@ import { EditQty, EditPricing, CustomerContact, DeliveryZone, CourierNote, useSh
 import { OrdersBoard, useProductPics, type BoardOrder } from './OrdersBoard';
 import { OrderShieldTab } from './OrderShieldTab';
 import { CategoryEditor } from './CategoryEditor';
+import { FashionTeam } from './FashionTeam';
 import { FashionNetwork } from './FashionNetwork'; // Dec 28 2026: our dashboard of the shops that sell our products
 import { SellOurProducts, useFashionShop } from './SellOurProducts';
 import { AddCustomerForm, type CustRow } from './AddCustomerForm';
@@ -348,7 +349,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     let staffStores: Store[] = [];
     if (staffRows.length) {
       const { data: ss } = await supabase.from('stores').select('*').in('id', staffRows.map((x) => x.store_id)).then((x) => fillPrivate(x as never));
-      staffStores = ((ss as Store[]) || []).filter((x) => x.owner_id !== userId);
+      staffStores = ((ss as Store[]) || []).filter((x) => x.owner_id !== userId).sort((a, b) => staffRows.findIndex((x) => x.store_id === a.id) - staffRows.findIndex((x) => x.store_id === b.id)); // his own shop first, FASHION NETWORK shops after
     }
     setRoles(r);
     if (staffRows.length) {
@@ -487,7 +488,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('marketing'), 'pixels', 'TRACKING & PIXELS', '📈', '#0284c7', 'ADS'],
             // LOCKED (owner, Nov 30): VISITORS (approved mockup) — full board for PREMIUM BUSINESS, total only for other plans
             [c('marketing'), 'visitors', 'VISITORS', '👁️', '#0ea5e9', isAdmin || access?.plan === 'business' ? 'LIVE' : 'TOTAL'],
-            [c('owner'), 'staff', 'STAFF', '👤', '#9333ea', ''],
+            [c('owner') || (store.slug === 'my-rose-fashion' && r === 'full'), 'staff', store.slug === 'my-rose-fashion' ? 'TEAM' : 'STAFF', '👤', '#9333ea', store.slug === 'my-rose-fashion' ? '4 OWNERS · 3 STAFF' : ''], // 🔒 Dec 28 2026 23:25: FashionTeam.tsx
             [c('autopilot'), 'autopilot', 'AUTO-PILOT', '🤖', '#be185d', isAdmin || access?.plan === 'business' ? 'BUSINESS' : '🔒 BUSINESS'],
       ] as Array<[boolean, string, string, string, string, string]>
     ).filter((x) => x[0]);
@@ -681,7 +682,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'design' && <DesignTab store={store} onSaved={() => void load()} />}
         {tab === 'delivery' && <DeliveryTab store={store} part="delivery" onSaved={() => void load()} />}
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
-        {tab === 'staff' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} barsOf={(r, m) => barsFor(r, m).map((b) => b[2])} />}
+        {tab === 'staff' && store.slug === 'my-rose-fashion' && <FashionTeam />}
+        {tab === 'staff' && store.slug !== 'my-rose-fashion' && <StaffTab store={store} limit={isAdmin ? 50 : access?.staff_limit || 0} barsOf={(r, m) => barsFor(r, m).map((b) => b[2])} />}
         {/* Dec 1 2026 (owner OK): MY DETAILS lives inside the admin — every shop detail is filled in only here (StoreOwnerTop.tsx) */}
         {tab === 'askrose' && <AskRosePanel store={store} inline onClose={() => setTab('home')} />}
         {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} onPlan={can('owner') && !isAdmin && forceStoreId !== 'demo-store' ? () => setTab('plan') : undefined} />}
@@ -2153,11 +2155,14 @@ const AdminFrame: React.FC<{
     const out: NavGroup[] = [];
     const dash = barOf('dashboard');
     if (dash) { used.add('dashboard'); out.push({ k: 'dashboard', go: 'dashboard', t: nice(dash[2]), s: dash[5] || undefined, ic: dash[3], c: dash[4], items: [] }); }
+    // 🔒 Dec 28 2026 23:17 (owner could not find where to add shops): FASHION NETWORK is its own bar right under the Dashboard (only MY ROSE FASHION has it)
+    const net = barOf('network'); if (net) { used.add('network'); out.push({ k: 'network', go: 'network', t: nice(net[2]), s: 'add shops · their dashboards', ic: net[3], c: net[4], items: [] }); }
+    const own = barOf('oursell'); if (own) { used.add('oursell'); out.push({ k: 'oursell', go: 'oursell', t: nice(own[2]), s: 'send orders · products · my profit', ic: own[3], c: own[4], items: [] }); }
     // 🔒 Dec 24 2026 23:18 (owner): Reports and Visitors repeat the Dashboard, so they have no bars; their full pages open from
     // Dashboard › Money (EXPENSES, FULL REPORT) and Dashboard › Visitors (FULL REPORT). Menu search still finds them.
     if (dash) { used.add('reports'); used.add('visitors'); }
     for (const g of SHOP_GROUPS) {
-      const items: NavItem[] = g.keys.filter((k) => !(dash && (k === 'reports' || k === 'visitors'))).flatMap((k) => { const b = barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (k === 'incomplete' && b[5] ? `${b[5]} waiting · call them` : '') || (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
+      const items: NavItem[] = g.keys.filter((k) => !(dash && (k === 'reports' || k === 'visitors'))).flatMap((k) => { const b = used.has(k) ? undefined : barOf(k); if (b) { used.add(k); const rn = SUB_NAME[k]; return [{ v: k, ic: b[3], t: rn ? rn[0] : nice(b[2]), s: (k === 'incomplete' && b[5] ? `${b[5]} waiting · call them` : '') || (rn && rn[1]) || b[5] || undefined }]; } return extraItems[k] ? [extraItems[k]] : []; });
       if (!items.length) continue;
       if (items.length === 1) { const i = items[0]; out.push({ k: g.k, go: i.v, t: i.t, s: i.s, ic: i.ic || g.ic, c: g.c, items: [] }); continue; }
       out.push({ k: g.k, t: g.t, s: g.s, ic: g.ic, c: g.c, items });

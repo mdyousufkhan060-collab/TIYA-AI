@@ -18,3 +18,14 @@
 .fnx .fc .bt{margin-top:auto;justify-content:center;width:100%}
 @media(min-width:760px){.fnx .fcs{grid-template-columns:repeat(2,minmax(0,1fr))}.fnx .fwb .fw{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;font-size:15px}.fnx .fwb .fw div{grid-template-columns:18px 84px minmax(0,1fr)}}
 @media(min-width:1280px){.fnx .fcs{grid-template-columns:repeat(3,minmax(0,1fr))}.fnx .fwb .fw{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Add Shop (FashionAddShop.tsx) */
+.fnx .fas{display:flex;align-items:center;gap:10px;margin:0 16px 14px;padding:0 8px 0 14px;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft)}
+.fnx .fas svg{color:var(--mut);flex:none}.fnx .fas input{flex:1;min-width:0;height:100%;border:0!important;background:transparent!important;outline:0;font-size:16px;padding:0;color:var(--ink)}.fnx .fas:focus-within{border-color:var(--v)}
+.fnx .fa .it .tx span{overflow-wrap:anywhere}.fnx .fa .it .bt{margin:0;flex:none}.fnx .fa .er,.fnx .fa .okm{padding:0 16px 14px;margin:0}
+.fnx .fah{margin:0;padding:0 18px 18px 36px;display:grid;gap:7px;font-size:14.5px;line-height:1.55;color:var(--mut)}.fnx .fah b{color:var(--ink)}
+/* Orders to Send (FashionSend.tsx), Team, weeks */
+.fnx .sn{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:6px;font-size:14px;color:var(--mut)}.fnx .snh{display:flex;justify-content:space-between;gap:10px;color:var(--ink);font-size:15.5px}.fnx .sni{display:flex;align-items:center;gap:10px;color:var(--ink)}.fnx .sni .im{width:42px;height:42px;object-fit:cover;flex:none}
+.fnx .snb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.fnx .snb .bt{margin:0;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:22px!important;font-size:14px}.fnx .snb .bt.p{grid-column:1/-1}
+@media(min-width:760px){.fnx .snb{grid-template-columns:auto auto auto;justify-content:end}.fnx .snb .bt{padding:0 18px}.fnx .snb .bt.p{grid-column:auto}}
+.fnx .tm .bt{margin:0;flex:none}.fnx .tm .tx span{overflow-wrap:anywhere}.fnx table.wk{min-width:470px}.fnx table.wk td,.fnx table.wk th{white-space:nowrap}
+.fnx .fc .fcb{display:grid;gap:8px}.fnx .fc .fcb.two{grid-template-columns:1fr 1fr}.fnx .fc .fcb .bt{width:100%;margin:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}

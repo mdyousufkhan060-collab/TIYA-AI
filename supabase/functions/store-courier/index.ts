@@ -82,6 +82,9 @@ Deno.serve(async (req) => {
     // only the owner or staff allowed to change orders (MANAGER) may book a courier
     if (!internal && !(await allowed(o.store_id))) return out({ error: 'Your role cannot book a courier' }, 403);
     if (o.tracking) return out({ error: 'Already booked: ' + o.tracking }, 409);
+    // 🔒 Dec 28 2026 23:29 (owner): a partner shop's order of MY ROSE FASHION goes only with MY ROSE FASHION's courier
+    const { data: theirs } = await admin.rpc('fashion_parcel', { p_order: order_id });
+    if (theirs === true) return out({ error: 'MY ROSE FASHION sends this parcel. Press SEND in SELL OUR PRODUCTS.' }, 409);
     let courier = String(body.courier || '');
     if (!courier) { // no courier named → the shop's DEFAULT one
       const { data: d } = await admin.from('store_courier_keys').select('courier').eq('store_id', o.store_id).order('is_default', { ascending: false }).limit(1).maybeSingle();

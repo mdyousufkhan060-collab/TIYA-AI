@@ -94,7 +94,7 @@ Updated Dec 28 2026.
 - [x] The admin app showed "MY STORE, choose a design": he was logged in with his MAIN Gmail, which was not yet an owner of this shop. It is now (fashion_owners main + store_staff full), tested as that Gmail: opens this shop, FASHION NETWORK, can save payment numbers
 - [x] PAYMENT NUMBERS also for the main Gmail (useFashionMain.ts); the other owners do not see it
 - [x] The first admin account's staff row is 'manager' now (it is a ROSE admin, so it keeps every right). Undo: set it back to 'full'
-- [ ] MUST before a second owner is added: index store_staff_one_full lets one 'full' per shop. Migration fashion_many_owners (same index with `and store_id <> MY ROSE FASHION`) was cancelled by itself (the question could not be shown); ask again when he writes. Until then ADD OWNER gives an error
+- [x] (applied Dec 28 23:2x) MUST before a second owner is added: index store_staff_one_full lets one 'full' per shop. Migration fashion_many_owners (same index with `and store_id <> MY ROSE FASHION`) was cancelled by itself (the question could not be shown); ask again when he writes. Until then ADD OWNER gives an error
 - [x] A Gmail that is not of the shop sees one clear card (WrongGmail.tsx)
 
 ## Dec 28 2026 22:42, 22:44
@@ -117,3 +117,12 @@ Updated Dec 28 2026.
 ## Dec 28 2026 23:07
 - [x] FASHION NETWORK › Shops: a card for every shop (logo, name, Gmail, phone, address, website, today, to send, sales, to pay) and "Open dashboard"; its own dashboard has the same block with owner's name and last login (FashionShopCards.tsx, fashion-cards.css, database function fashion_people, only our owners). Numbers renew every 30 s
 - [x] fashion_people tested as the main Gmail with a rolled-back shop; anon refused; walls and shop checks ok
+
+## Dec 28 2026 23:17 to 23:29 (note 2026-12-28-fashion-reseller.md)
+- [x] Add a shop by name, Gmail, website or code; own bar under Dashboard
+- [x] Open the whole admin of a partner shop from its card
+- [x] Reseller flow: partner confirms and presses SEND, then the order is ours; only our courier
+- [x] Every week and every day of a shop, never wiped
+- [x] Team bar: four owners, number 1 cannot be removed
+- [ ] Staff places (manager, moderator, support): apply supabase/migrations/20261228_fashion_team.sql
+- [ ] Connect our courier (Orders › Delivery & Courier), then sent orders are booked by themselves

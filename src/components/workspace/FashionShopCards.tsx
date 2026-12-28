@@ -12,6 +12,12 @@ export function usePeople(): Record<string, Who> {
   useEffect(() => { void supabase.rpc('fashion_people').then(({ data }) => { if (data) setW(data as Record<string, Who>); }); }, []);
   return w;
 }
+/** which shops may this owner open whole (FASHION NETWORK access, Dec 28 2026 23:27); a ROSE admin opens every one */
+export function useOpenable(): (id: string) => boolean {
+  const [m, setM] = useState<{ all: boolean; ids: string[] }>({ all: false, ids: [] });
+  useEffect(() => { void Promise.all([supabase.rpc('is_admin'), supabase.rpc('my_staff_stores')]).then(([a, s]) => setM({ all: a.data === true, ids: ((s.data as Array<{ store_id: string }>) || []).map((x) => x.store_id) })); }, []);
+  return (id) => m.all || m.ids.includes(id);
+}
 const Rows: React.FC<{ w?: Who; full?: boolean }> = ({ w, full }) => (!w ? null : (
   <dl className="fw">
     <div><Mail size={16} /><dt>Gmail</dt><dd>{w.gmail || '–'}</dd></div>
@@ -26,14 +32,14 @@ const Rows: React.FC<{ w?: Who; full?: boolean }> = ({ w, full }) => (!w ? null 
 export const ShopWho: React.FC<{ id: string }> = ({ id }) => { const w = usePeople()[id]; return w ? <section className="c fwb" data-testid="fn-who"><Rows w={w} full /></section> : null; };
 
 export const FashionShopCards: React.FC<{ shops: FShop[]; onOpen: (id: string) => void }> = ({ shops, onOpen }) => {
-  const people = usePeople();
+  const people = usePeople(), may = useOpenable();
   return (
     <div className="fcs">{shops.map((s) => (
       <article className={`fc ${s.active ? '' : 'off'}`} key={s.id} data-testid="fn-card">
         <header><Face s={s} /><div><b>{s.name}</b><span>{s.code} · +{tk(s.profit)} a product</span></div><em className={s.active ? 'on' : ''}>{s.active ? 'LIVE' : 'PAUSED'}</em></header>
         <Rows w={people[s.id]} />
         <div className="fn4"><span><b>{s.today_n}</b>today</span><span><b>{s.waiting}</b>to send</span><span><b>{tk(s.sales)}</b>sales</span><span className={s.balance < 0 ? 'rd' : 'vt'}><b>{tk(Math.abs(s.balance))}</b>{s.balance < 0 ? 'he owes' : 'to pay'}</span></div>
-        <button type="button" className="bt p xl" onClick={() => onOpen(s.id)}>Open dashboard</button>
+        <div className={`fcb ${may(s.id) ? 'two' : ''}`}><button type="button" className="bt p xl" onClick={() => onOpen(s.id)}>Dashboard</button>{may(s.id) && <a className="bt xl" href={`/app?open=store&store=${s.id}`} target="_blank" rel="noreferrer">Open admin</a>}</div>
       </article>))}
     </div>
   );

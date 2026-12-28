@@ -431,7 +431,7 @@ export const OrdersBoard: React.FC<{
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <button type="button" onClick={() => setOpen(open === o.id ? '' : o.id)} className="text-[14px] font-extrabold text-indigo-300">#{o.order_no}</button>
-                  <span className={`px-1.5 py-px text-[9.5px] font-bold ${admin ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-600'}`}>{admin ? '✍ Admin' : '🌐 Online'}</span>
+                  <span className={`px-1.5 py-px text-[9.5px] font-bold ${admin ? 'bg-amber-100 text-amber-800' : 'bg-indigo-50 text-indigo-600'}`}>{/FASHION NETWORK · (.+?) #\d+/.exec(o.note || '')?.[1] ? '🏬 ' + /FASHION NETWORK · (.+?) #\d+/.exec(o.note || '')![1] : admin ? '✍ Admin' : '🌐 Online'}</span>
                   <span className={`px-1.5 py-px text-[9.5px] font-bold ${paid[1]}`}>{paid[0]}</span>
                   {/* Dec 4 2026 (owner OK): WHATSAPP AUTO CONFIRM state (waConfirm.ts) */}
                   {o.wa_status && WA_BADGE[o.wa_status] && <span title={o.wa_reply || ''} className={`px-1.5 py-px text-[9.5px] font-bold ${WA_BADGE[o.wa_status][1]}`}>{WA_BADGE[o.wa_status][0]}</span>}

@@ -1,0 +1,3 @@
+-- FASHION NETWORK (owner, Dec 28 2026 23:27), applied: the owners of MY ROSE FASHION can open the whole admin of a shop that the MAIN Gmail (or a ROSE admin) added.
+-- fashion_shops.access; _fashion_open_ids(); store_role, my_staff_stores and _my_staff_store_ids also know these shops ("full" = all bars except staff and plan);
+-- only with Continue with Google, only while the shop is not paused, ends by itself when the owner or the shop is taken out. Full text: Supabase migration "fashion_access".

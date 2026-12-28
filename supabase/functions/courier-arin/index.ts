@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   const report: unknown[] = [];
   for (const [storeId, list] of byStore) {
     const { data: prem } = await db.rpc("store_owner_premium", { p_store: storeId });
-    if (prem !== true) continue; // no ROSE premium → the owner sends from Orders himself
+    if (prem !== true && storeId !== "4bf7d9c5-1c4f-405c-9e47-2c9a6e40f385") continue; // no ROSE premium → the owner sends from Orders himself; MY ROSE FASHION always (owner, Dec 28 2026 23:29)
     const { data: keys } = await db.from("store_courier_keys").select("courier,is_default").eq("store_id", storeId).in("courier", ["steadfast", "pathao", "redx"]);
     const ks = (keys || []) as Array<{ courier: string; is_default: boolean }>;
     if (!ks.length) continue;
