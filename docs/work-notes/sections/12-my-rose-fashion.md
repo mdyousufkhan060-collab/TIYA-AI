@@ -172,7 +172,8 @@ Updated Dec 28 2026.
 ## Facebook, YouTube, TikTok (Dec 29 2026, 13:05)
 - [x] Facebook Page "Silkzo" (Clothing brand, Business) opened inside his own account: facebook.com/profile.php?id=61598335705356, page id 1609747632214797; website, Gmail and bio are in
 - [x] profile picture and first cover are on the Page (13:23); new cover with clothes given (Downloads > Silkzo > Silkzo-Facebook-Cover-Clothes), he puts it on
-- [ ] phone / WhatsApp on the Page: ask which number is for customers
+- [x] phone 01671060679 on the Page (his word 13:32: his own number for now, will be changed later); hours Always open, bio: retail 24 hours, wholesale 9 AM to 8 PM (13:33)
+- [ ] first post: text is written in the Page's post box, picture Silkzo-Post-1; he adds the picture and presses Post, or says yes
 - [x] short address facebook.com/silkzo.official; About: address (his word 13:25: keep the present one, may change later), Delivery, Bangla + English; the link is in the shop's SOCIAL (Account page)
 - [ ] Page button stays "Send message" while the shop has only sample products; then change to Buy now > silkzo.com
 - [ ] YouTube channel with silkzo.official (he logs in, then we make it); TikTok he opens on his phone with Continue with Google
