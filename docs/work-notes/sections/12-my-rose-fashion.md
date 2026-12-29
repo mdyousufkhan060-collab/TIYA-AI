@@ -177,8 +177,9 @@ Updated Dec 28 2026.
 - [x] short address facebook.com/silkzo.official; About: address = the trade licence one, 31/2 Dakshin Janatabag, Rais Nagar, Kadamtali, Dhaka 1236 (his word 13:36; the shop on silkzo.com has the same address since 13:40, his word: one address everywhere), Delivery, Bangla + English; the link is in the shop's SOCIAL (Account page)
 - [ ] Page button stays "Send message" while the shop has only sample products; then change to Buy now > silkzo.com
 - [x] YouTube channel open: youtube.com/@silkzo.official (UCdu7NUEcWFlbta1YxD_f_6Q), logo, description, 2 links, contact mail published 13:49
-- [ ] YouTube banner: Studio > Customisation > Banner image > Upload, picture Silkzo-YouTube-Banner (he picks it, then Publish)
+- [x] YouTube banner and video watermark (Silkzo-Video-Logo, entire video) published 14:47
 - [ ] TikTok he opens on his phone with Continue with Google
 - [x] hang tag print file docs/brand/silkzo (50 x 95 mm, CMYK, no ®, empty size/price box); barcode later
 - [x] Reseller video made (39 s, 9:16, music + text, no voice): Downloads > Silkzo > Silkzo-Reseller-Video.mp4; source docs/brand/silkzo/reseller-video (cut.py cuts the clothes from the banners, scene times = T[] in scenes.js)
-- [ ] his voice on it (then set T[] to the voice and render again), or his yes as it is; post about 8 PM Dec 29 by himself / after his yes
+- [x] his word 14:43/14:46: schedule both. YouTube Short scheduled for Dec 29 20:00 (GMT+6): youtube.com/shorts/n4J6EgsFno4 (AI use = Yes, not made for kids)
+- [ ] Facebook reel: caption is in Business Suite > Create reel, he adds the video, then schedule for 20:00
