@@ -136,6 +136,7 @@ import { speakText } from './lib/feedback';
 import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
 import { useTrialEndAlerts } from './hooks/useTrialEndAlerts';
+import { useKeyOwner } from './hooks/useKeyOwner';
 import { useShopKeySync } from './hooks/useShopKeySync'; // 🔒 Dec 14 2026: own key → shop chat (server)
 import { useAdminJournal } from './hooks/useAdminJournal'; // 🔒 Dec 15 2026: ROSE's diary about the admin
 import { doJump, jumpOf } from './lib/notifyJump';
@@ -922,6 +923,7 @@ export default function App() {
   // Dec 7 2026 (owner OK): INBOX — phone queue sync + ROSE says new WhatsApp / Page / e-mail messages (Business users only)
   useInboxVoice({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' });
   useTrialEndAlerts({ userId: session?.user?.id, voiceName: settings.voiceName, apiKey: settings.apiKey, busy: () => voiceStateRef.current !== 'idle' }); // 🔒 Dec 18 2026: free time ending → ROSE tells the owner
+  useKeyOwner(session?.user?.id, settings, updateSettings); // 🔒 Dec 29 2026: a key belongs to one Gmail; must stay before useShopKeySync
   useShopKeySync(session?.user?.id, settings.apiKey, settings.providerConnections?.groq?.apiKey);
   useAdminJournal(session?.user?.id, isOwner);
   // 🔒 Dec 14 2026 (ROSE 59): phone notifications for orders / messages while ROSE is closed; a tap opens that page (lib/pushBridge.ts)
