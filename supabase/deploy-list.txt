@@ -180,4 +180,6 @@
 # 2026-12-29 22:50 test copy only: ways of listening compared on the own free key (hearLab.ts)
 # mira-test --no-verify-jwt  (deployed Dec 29 2026, 22:43)
 # 2026-12-29 22:58 test bench only: MIRA in the shops answers in every language (anyLang.ts)
-live-lab --no-verify-jwt
+# live-lab --no-verify-jwt  (deployed Dec 29 2026, 22:56)
+# 2026-12-29 23:02 live: MIRA in every shop answers in every language and understands district speech (owner 22:51)
+shop-talk --no-verify-jwt
