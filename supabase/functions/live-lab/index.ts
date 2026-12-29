@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     return json({ log });
   }
   // {"shop":"<slug>"} = with this shop's own MIRA setup (SHOP TALK)
-  let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st)); }
+  let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st)); if (shopSetup && b.model) shopSetup.model = `models/${String(b.model)}`; } // another model on the same shop talk
   const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 14).map((x: unknown) => String(x).slice(0, 700));
   const sched = String(b.scheduling || ""), nudge = String(b.nudge || ""), log: Ev[] = [], t0 = Date.now();
   const at = () => Date.now() - t0;
