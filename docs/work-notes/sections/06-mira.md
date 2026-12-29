@@ -29,7 +29,8 @@ Updated Dec 28 2026.
 
 - [x] Dec 29 22:10 looked at all chats of the day (10 people): 5 weak answers, all BEFORE the 18:54 / 21:01 deploy (complaint not understood, many goods → clothes shop, handmade → furniture shop, price without the monthly line). First chat after it (22:04 "জি") answered right, first UNDERSTOOD line seen.
 - [ ] Small: shop name said twice "Poshakmela (Poshakmela)" (rightShopName.ts turns the old name in brackets into the new one). Needs his word for fb-webhook.
-- [ ] To phone: Munni Khanam (number given Dec 29 11:01), Md Nuruzzaman wants help (cosmetics, no number yet).
+- [x] Munni Khanam: he talked and wrote to her (Dec 29 22:40), marked DONE in the list.
+- [ ] To write: Md Nuruzzaman wants help (cosmetics, no number yet).
 - [ ] Dec 29 22:11 he asked: MIRA writes by herself on WhatsApp to people who gave their number (slowly, so Meta does not notice). Hiding from Meta: no. Official way: Cloud API, only people who said yes to WhatsApp, approved first message (Bangladesh Oct 2026: marketing $0.0732, utility/service $0.0037, 1,000 service messages a month free), 250 new people a day without verification. Waits: Business Verification, his number choice, his YES (wa-shop / wa-webhook locked). Free now: WHATSAPP button with ready text in MIRA CHECK › WAITING (offered, mockup first).
 - [x] Dec 29 22:22 live on his word: voice asked right in Messenger, MIRA hears it, he gets a note with number + words. [ ] see it with a real customer.
 - [x] Dec 29 22:31 live (his OK 22:29): GAVE THEIR NUMBER list with WHATSAPP / CALL / DONE, main admin › 5.1 Team › E, on top. [ ] he presses it once on his phone.
