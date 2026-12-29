@@ -70,15 +70,15 @@ Deno.serve(async (req) => {
   if (!slug || !/^[a-zA-Z0-9_-]{8,64}$/.test(visitor)) return json({ ok: false, reason: "bad" }, 400);
   const { data: s } = await db.from("stores").select("*").eq("slug", slug).eq("published", true).eq("suspended", false).maybeSingle();
   if (!s || !here(o, s)) return json({ ok: false, reason: "site" }, 403);
-  const { data: pub } = await db.rpc("_public_store_ids"); // paused, unpaid or hidden shops: no talk
+  const [{ data: pub }, stop, givenNow] = await Promise.all([db.rpc("_public_store_ids"), emergencyStop(db), givenTo(db, s)]); // paused, unpaid or hidden shops: no talk
   if (!(pub || []).some((x: any) => (x?._public_store_ids ?? x) === s.id)) return json({ ok: false, reason: "closed" });
-  const off = s.chat_ai === false || await emergencyStop(db);
+  const off = s.chat_ai === false || stop;
 
-  if (b.action === "info") return json({ ok: true, ai: !off && (!!(await ownKey(db, s)) || await givenTo(db, s)) });
+  if (b.action === "info") return json({ ok: true, ai: !off && (givenNow || !!(await ownKey(db, s))) });
   if (off) return json({ ok: false, reason: "closed" });
 
   if (b.action === "start") {
-    let given = await givenTo(db, s), key = "", paid: any = null;
+    let given = givenNow, key = "", paid: any = null;
     if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "voice" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c, "voice"); given = false; paid = null; } }
     if (!given) key = await ownKey(db, s);
     if (!key) return json({ ok: false, reason: "nokey" });
@@ -112,27 +112,28 @@ Deno.serve(async (req) => {
   if (turn.length % 2) return json({ ok: false, reason: "bad" }, 400);
   const ago = (m: number) => new Date(Date.now() - m * 60000).toISOString(), n = (q: any) => q.then((r: any) => r.count || 0);
   const rows = () => db.from("rose_chat").select("id", { count: "exact", head: true }).eq("store_id", s.id);
+  // everything that is only read is asked at the same time: a buyer waits for this answer
+  const read = Promise.all([db.from("rose_chat").select("sender,body,created_at").eq("store_id", s.id).eq("visitor", visitor).gt("created_at", ago(720)).order("created_at", { ascending: false }).limit(14), shopFacts(db, s)]);
   if (text) {
-    if (await n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))) >= 30) return json({ ok: false, reason: "you" }, 429);
-    if (await n(rows().eq("sender", "rose").gt("created_at", ago(1440))) >= 600) return json({ ok: false, reason: "full" });
+    const [mine, all] = await Promise.all([n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))), n(rows().eq("sender", "rose").gt("created_at", ago(1440)))]);
+    if (mine >= 30) return json({ ok: false, reason: "you" }, 429); if (all >= 600) return json({ ok: false, reason: "full" });
   }
-  let given = await givenTo(db, s), key = "", paid: any = null;
+  let given = givenNow, key = "", paid: any = null;
   if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }
   if (!given) key = await ownKey(db, s);
   if (!key) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
-  const { data: hist } = await db.from("rose_chat").select("sender,body,created_at").eq("store_id", s.id).eq("visitor", visitor).gt("created_at", ago(720)).order("created_at", { ascending: false }).limit(14);
+  const [{ data: hist }, facts] = await read;
   const said = (hist || []).reverse().map((m: any) => ({ role: m.sender === "customer" ? "user" : "model", parts: [{ text: String(m.body) }] }));
   const ask = text || clean(b.asked, 1000);
   // what stands on the buyer's screen: only the ids come from the page, the facts are read here
   const ids = (Array.isArray(b.seen) ? b.seen : []).slice(0, 8).filter((x: any) => /^p\d{1,2}$/.test(x?.code) && /^[0-9a-f-]{36}$/.test(x?.id));
   const { data: sp } = ids.length ? await db.from("store_products").select("id,name,price,options").eq("store_id", s.id).eq("active", true).in("id", ids.map((x: any) => x.id)) : { data: [] };
   const seen = ids.map((x: any) => { const p = (sp || []).find((y: any) => y.id === x.id); return p ? `${x.code} = ${p.name}, ${p.price} Tk${p.options?.length ? `, sizes ${p.options.join("/")}` : ""}` : ""; }).filter(Boolean).join("; ");
-  const facts = await shopFacts(db, s);
   const sys = `${talkBrain(s.name, facts, false)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
   const go = async (extra = "") => {
-    for (const model of ["gemini-3.8-flash", "gemini-3.5-flash-lite"]) {
+    for (const [model, ms] of [["gemini-3.5-flash-lite", 9000], ["gemini-3.8-flash", 14000]] as [string, number][]) { // Dec 29 2026 17:20: on a free key the big one kept a buyer waiting 25 s and gave nothing
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: AbortSignal.timeout(25000) }).catch(() => null);
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: AbortSignal.timeout(ms) }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
       const calls = parts.filter((p: any) => p.functionCall && TOOL_NAMES.has(p.functionCall.name)).slice(0, 4), t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
       if (calls.length || t) return { calls: calls.map((p: any) => ({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} }, ...(p.thoughtSignature ? { thoughtSignature: p.thoughtSignature } : {}) })), t };
