@@ -9,4 +9,4 @@ Updated Dec 28 2026.
 - [ ] WORKING NOW card, drawing, camera-first, one reminder on the real phone
 - [ ] Phone rings the PC ROSE
 - [ ] ROSE 68 / 69 to everybody: only when he names the number
-- [ ] Play Store: 68 in review; 69 AAB not built; Google developer verification for the website APK (2027)
+- [ ] Play Store (looked Dec 29 22:03): 68 still in review since Dec 27; exactly 12 testers opted in for 10 of 14 days, so "Apply for production" opens about Jan 2; 69 AAB not built; Google developer verification for the website APK (2027)

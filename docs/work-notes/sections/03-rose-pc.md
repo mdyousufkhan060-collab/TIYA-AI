@@ -13,4 +13,4 @@ Updated Dec 28 2026.
 - [ ] Timed shutdown, reading a whole screen, small ball pulled every way
 - [ ] Windows 1.8.9: only when he writes "মাইক্রোসফটেরটা বানাও"
 - [ ] Two Vercel recovery-code files in Downloads
-- [ ] Dec 29 21:28 he asked again: the small ball on the laptop does not move by hand. Code ready since Dec 27; 1.8.9 BUILT Dec 29 21:43 on his word (run 52553760547, branch windows-build). Left: submit in Partner Center (show him first), then pull it hard on his laptop. NOT in 1.8.9 because never written: newest file with date/size, Calculator buttons, closing apps the sure way, SHOW ONCE for the PC
+- [ ] Dec 29 21:28 he asked again: the small ball on the laptop does not move by hand. Code ready since Dec 27; 1.8.9 BUILT Dec 29 21:43 on his word (run 52553760547, branch windows-build). SUBMITTED Dec 29 22:02 on his yes (Submission 12, in certification, Bangla release note). Left: when it is out, pull it hard on his laptop, then LOCK. NOT in 1.8.9 because never written: newest file with date/size, Calculator buttons, closing apps the sure way, SHOW ONCE for the PC
