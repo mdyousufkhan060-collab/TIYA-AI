@@ -176,6 +176,9 @@ Updated Dec 28 2026.
 - [ ] first post: text is written in the Page's post box, picture Silkzo-Post-1; he adds the picture and presses Post, or says yes
 - [x] short address facebook.com/silkzo.official; About: address = the trade licence one, 31/2 Dakshin Janatabag, Rais Nagar, Kadamtali, Dhaka 1236 (his word 13:36; the shop on silkzo.com has the same address since 13:40, his word: one address everywhere), Delivery, Bangla + English; the link is in the shop's SOCIAL (Account page)
 - [ ] Page button stays "Send message" while the shop has only sample products; then change to Buy now > silkzo.com
-- [ ] YouTube channel: name Silkzo, handle @silkzo.official (free; @silkzo is taken) filled in, he puts the logo and presses Create channel; banner = Downloads > Silkzo > Silkzo-YouTube-Banner (docs/brand/silkzo/yt.py); TikTok he opens on his phone with Continue with Google
+- [x] YouTube channel open: youtube.com/@silkzo.official (UCdu7NUEcWFlbta1YxD_f_6Q), logo, description, 2 links, contact mail published 13:49
+- [ ] YouTube banner: Studio > Customisation > Banner image > Upload, picture Silkzo-YouTube-Banner (he picks it, then Publish)
+- [ ] TikTok he opens on his phone with Continue with Google
 - [x] hang tag print file docs/brand/silkzo (50 x 95 mm, CMYK, no ®, empty size/price box); barcode later
-- [ ] Reseller video (his words 13:38: products are coming, take only a website, sell our clothes): script given 13:45, then voice, film, post about 8 PM after his yes
+- [x] Reseller video made (39 s, 9:16, music + text, no voice): Downloads > Silkzo > Silkzo-Reseller-Video.mp4; source docs/brand/silkzo/reseller-video (cut.py cuts the clothes from the banners, scene times = T[] in scenes.js)
+- [ ] his voice on it (then set T[] to the voice and render again), or his yes as it is; post about 8 PM Dec 29 by himself / after his yes
