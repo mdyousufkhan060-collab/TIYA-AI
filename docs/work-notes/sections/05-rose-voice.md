@@ -8,3 +8,8 @@ Updated Dec 28 2026.
 - [ ] His own voice: she lets him finish, no repeats, remembers the talk
 - [ ] Look at the voice log in the evening
 - [ ] Paid key: cost of a minute, before he turns the MAIN switch on
+
+- [x] Dec 29 21:20 Gemini test on the own free key (SILKZO shop setup, street noise): gemini-live-1 opens on the same door; first voice after his words 1.3 / 0.7 s against 1.9 / 1.3 s on gemini-3.8-live, same understanding, half the input tokens. gemini-helium: 2 of 4 answered (503 / timeout), the answers were good
+- [ ] gemini-live-1 in shop-talk (TALK_MODEL in shopTalkBrain.ts + the setup line in chat.js): waits for his word
+- [ ] gemini-helium again when Google is less busy
+- [ ] gemini-2.5-*-preview-tts: every list has the 3.8 names as a stand-in, so nothing breaks on Jan 30; video-voice, promo-voice, guide-voice ask 2.5 Pro FIRST (his known video voice), change only after he hears the new one
