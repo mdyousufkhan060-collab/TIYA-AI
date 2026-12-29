@@ -10,3 +10,5 @@ Updated Dec 28 2026.
 - [ ] ARIN's evening note for "Page malik" on Dec 30
 - [ ] Other shops' ad accounts: Meta Business Verification, then App Review
 - [ ] Delete the test ad 120254468512340216 and the empty campaign 120254468447090216: only with his yes
+- [x] Dec 29 18:05 (owner: many come in, nobody takes a website): "Page malik" 413.1 Tk, reach 2,581, 19 chats (21.7 Tk each), 9 wrote a second time; buttons: 10 new starters, 10 sellers. Dec 16-29 the three ads about 2,032 Tk. Since Dec 22: 146 people wrote, 26 asked the price, 12 gave a number. /start seen by 59 in 6 days. 8 customer shops opened Dec 18-28 (all trial, first ends Jan 2): only 3 put in 1 own product each, 7 never signed in again after the first day. The leak is after opening the shop, not the ad.
+- [ ] Offered: he calls the numbers and the 8 shops, we put in 5-10 products with them; next ad without "নতুন শুরু করব" (from Jan 1, his yes)
