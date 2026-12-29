@@ -164,3 +164,7 @@ Updated Dec 28 2026.
 - [x] team mail switched ON, Dec 29 12:41 (his yes to the text)
 - [x] Gmail silkzo.official, name settled as Silkzo, his own logos and three banners are in
 - [ ] real products in, then take noindex off
+
+## Dec 29 2026, 13:05 checked
+- [x] Add Shop by Gmail (main owner) and by RS code (every owner): all 10 shops found and connected in a rolled-back test; wrong code refused; real products go into the shop at once and later ones by themselves; the 36 sample products never go out
+- [ ] no shop is connected yet; real products first
