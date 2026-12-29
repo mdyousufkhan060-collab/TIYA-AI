@@ -13,3 +13,4 @@ Updated Dec 28 2026.
 - [ ] Timed shutdown, reading a whole screen, small ball pulled every way
 - [ ] Windows 1.8.9: only when he writes "মাইক্রোসফটেরটা বানাও"
 - [ ] Two Vercel recovery-code files in Downloads
+- [ ] Dec 29 21:28 he asked again: the small ball on the laptop does not move by hand. Code ready since Dec 27; needs ROSE for Windows 1.8.9 (build + Microsoft Store), waits for his word
