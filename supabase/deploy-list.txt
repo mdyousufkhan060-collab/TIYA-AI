@@ -152,3 +152,4 @@
 # fewer words of praise, "কম হবে?" is answered
 shop-talk --no-verify-jwt
 # 17:20 the written answer comes in a few seconds (the fast mind first, reads side by side)
+# 17:35 asked twice when Google is slow

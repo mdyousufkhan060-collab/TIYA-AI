@@ -1,7 +1,7 @@
 /* 🔒 SILKZO · the round MIRA button that opens the shop chat (owner, Dec 29 2026 16:34). Only the button is in the shop's own file; the chat itself
    (public/shopchat/: host-fashion.js, chat.js, chat.css) comes with the first press, so the shop stays as fast as before. */
 (function () {
-  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = false, V = '1';
+  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = false, V = '2';
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
   function open() {
     if (window.SHOPCHAT) return window.SHOPCHAT.show(); if (busy) return; busy = true; b.style.opacity = '.6';

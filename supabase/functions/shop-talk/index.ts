@@ -130,17 +130,23 @@ Deno.serve(async (req) => {
   const { data: sp } = ids.length ? await db.from("store_products").select("id,name,price,options").eq("store_id", s.id).eq("active", true).in("id", ids.map((x: any) => x.id)) : { data: [] };
   const seen = ids.map((x: any) => { const p = (sp || []).find((y: any) => y.id === x.id); return p ? `${x.code} = ${p.name}, ${p.price} Tk${p.options?.length ? `, sizes ${p.options.join("/")}` : ""}` : ""; }).filter(Boolean).join("; ");
   const sys = `${talkBrain(s.name, facts, false)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
-  const go = async (extra = "") => {
-    for (const [model, ms] of [["gemini-3.5-flash-lite", 9000], ["gemini-3.8-flash", 14000]] as [string, number][]) { // Dec 29 2026 17:20: on a free key the big one kept a buyer waiting 25 s and gave nothing
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: AbortSignal.timeout(ms) }).catch(() => null);
-      const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
-      const calls = parts.filter((p: any) => p.functionCall && TOOL_NAMES.has(p.functionCall.name)).slice(0, 4), t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
-      if (calls.length || t) return { calls: calls.map((p: any) => ({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} }, ...(p.thoughtSignature ? { thoughtSignature: p.thoughtSignature } : {}) })), t };
-      console.error("shop-talk say", model, r?.status || "timeout", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 160));
-    }
+  type Said = { calls: any[]; t: string };
+  const once = async (model: string, extra: string, stop: AbortSignal): Promise<Said | null> => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: stop }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
+    const calls = parts.filter((p: any) => p.functionCall && TOOL_NAMES.has(p.functionCall.name)).slice(0, 4), t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
+    if (calls.length || t) return { calls: calls.map((p: any) => ({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} }, ...(p.thoughtSignature ? { thoughtSignature: p.thoughtSignature } : {}) })), t };
+    if (!stop.aborted) console.error("shop-talk say", model, r?.status || "no answer", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 160));
     return null;
   };
+  // Dec 29 2026 17:30: a free key sometimes leaves one question hanging for 20 s. No answer after 4 s → it is asked a second time, after 9 s the bigger mind too; the first answer counts, the others are dropped
+  const go = (extra = "") => new Promise<Said | null>((done) => {
+    const stop = new AbortController(), plan: [string, number][] = [["gemini-3.5-flash-lite", 0], ["gemini-3.5-flash-lite", 4000], ["gemini-3.8-flash", 9000]]; let next = 0, open = 0, timer = 0, over = false;
+    const end = (v: Said | null) => { if (over) return; over = true; clearTimeout(timer); clearTimeout(late); stop.abort(); done(v); };
+    const fire = () => { clearTimeout(timer); if (over || next >= plan.length) return; const [m] = plan[next++]; open++; if (next < plan.length) timer = setTimeout(fire, plan[next][1] - plan[next - 1][1]); once(m, extra, stop.signal).then((v) => { open--; if (v) return end(v); if (next < plan.length) fire(); else if (!open) end(null); }); };
+    const late = setTimeout(() => end(null), 20000); fire();
+  });
   let a = await go();
   if (!a) { if (paid) await giveBack(db, s.owner_id, paid); return json({ ok: false, reason: "quota" }); }
   if (text) await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); // written down once the AI took it; else the normal chat writes it

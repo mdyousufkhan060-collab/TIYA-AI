@@ -60,7 +60,7 @@
       var again = location.hash === '#/checkout'; moved = Date.now(); if (again) { $('app').innerHTML = ''; window.dispatchEvent(new Event('hashchange')); } else go('#/checkout');
       return wait(formOpen, 9000).then(function (ok) {
         if (!ok) return { error: 'the order form did not open, try again' };
-        return D.some(D.cart.map(function (x) { return x.id; })).then(function (r) { r.forEach(function (x) { known[x.id] = x; }); return was ? fill({ name: was.name, mobile: was.phone, address: was.address, district: was.district }) : state(); });
+        return D.some(D.cart.map(function (x) { return x.id; }).filter(function (x) { return !known[x]; })).then(function (r) { r.forEach(function (x) { known[x.id] = x; }); return was ? fill({ name: was.name, mobile: was.phone, address: was.address, district: was.district }) : state(); });
       });
     });
   }
