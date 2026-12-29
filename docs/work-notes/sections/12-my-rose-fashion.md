@@ -171,7 +171,7 @@ Updated Dec 28 2026.
 
 ## Facebook, YouTube, TikTok (Dec 29 2026, 13:05)
 - [x] Facebook Page "Silkzo" (Clothing brand, Business) opened inside his own account: facebook.com/profile.php?id=61598335705356, page id 1609747632214797; website, Gmail and bio are in
-- [ ] profile picture and cover: he picks them himself (files in Downloads > Silkzo; the Windows file window cannot be driven from here)
+- [x] profile picture and first cover are on the Page (13:23); new cover with clothes given (Downloads > Silkzo > Silkzo-Facebook-Cover-Clothes), he puts it on
 - [ ] phone number and address on the Page: ask which number is for customers
 - [ ] short Page address (username)
 - [ ] YouTube channel with silkzo.official (he logs in, then we make it); TikTok he opens on his phone with Continue with Google
