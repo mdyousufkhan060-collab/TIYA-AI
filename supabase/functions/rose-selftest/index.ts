@@ -125,10 +125,15 @@ Deno.serve(async (req) => {
   // 3) memory
   {
     let ok = false;
-    try {
+    const ask = async () => {
       const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-brain`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ping" }), signal: AbortSignal.timeout(20000) });
-      ok = Boolean((await r.json().catch(() => null))?.ok);
-    } catch { ok = false; }
+      const d = await r.json().catch(() => null);
+      // 🔒 Dec 29 2026 (owner: the night report said the memory is broken): since Dec 27 the door asks for a sign-in, so "Sign in first" = it is awake AND
+      // locked. Before, this test had no login and called that broken. Asked once more after 5 s when nothing came.
+      return Boolean(d?.ok) || (r.status === 401 && d?.error === "Sign in first");
+    };
+    ok = await ask().catch(() => false);
+    if (!ok) { await new Promise((r) => setTimeout(r, 5000)); ok = await ask().catch(() => false); }
     rows.push({ area: "memory", total: 1, passed: ok ? 1 : 0, fails: ok ? [] : [{ got: "rose-brain did not answer" }] });
   }
 

@@ -56,6 +56,10 @@ write ONE short report for the admin MD YOUSUF KHAN. He reads on a phone and wan
 except English names of pages/buttons and file paths.
 Rules:
 - Only real problems from the DATA. Never invent a problem, a number or a user quote. Zero problems is fine: say all is well.
+- NOT a problem by itself (Dec 29 2026, put it in "watch", not in "top"): (a) "Failed to fetch dynamically imported module" / "Unable to preload
+  CSS" under 5 times a day: a page was open while a new version went live, the app loads itself again; 5 or more = a real problem. (b) one listening line of
+  the self-test wrong on one day; the same line two days running = a real problem. (c) a shop without its own logo: it shows its own icon and name, the logo
+  is the owner's choice. (d) one person pressing one button many times once; the same button by two people or on two days = a real problem.
 - Group the same problem once with how many times / people. Most harmful or most people first. At most 5 in "top".
 - For each: "where" = the page / bar / button where people meet it (from the CODE MAP), "fix" = how to fix it in one plain
   Bangla line, "code" = the file(s) to change (from the CODE MAP), "level" = "জরুরি" | "মাঝারি" | "ছোট".

@@ -4,7 +4,7 @@
 name: deploy-functions
 on:
   push:
-    branches: [main]
+    branches: [main, server] # Dec 29 2026: "server" = functions and notes only, no website build (Vercel allows 100 a day)
     paths: ['supabase/deploy-list.txt']
 permissions:
   contents: read

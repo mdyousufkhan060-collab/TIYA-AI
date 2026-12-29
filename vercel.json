@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "server": false } },
   "regions": [
     "hnd1"
   ],
