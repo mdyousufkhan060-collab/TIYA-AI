@@ -409,3 +409,8 @@ h1,h2,h3,.cd h3{font-weight:600}.sh h2,.dh h2,.sec h2{letter-spacing:0}
  .ts{padding-bottom:13px}.ts .w{height:34px;grid-template-columns:auto auto auto;justify-content:space-between}.ts span,html[lang=en] .ts span{font-size:11.5px;white-space:nowrap;gap:4px}.ts span+span{padding-left:8px}.ts svg{width:16px;height:16px}
 }
 @media(min-width:761px){.sl{height:346px}.s1 .t{top:88px}.s1 em{font-size:15px;margin-bottom:8px}.s1 strong,html[lang=en] .s1 strong{font-size:25px}.s1 b,html[lang=en] .s1 b{font-size:50px}.s1 .go{font-size:16px;padding:10px 26px 8px;margin-top:12px}.ph3{height:226px;width:440px}}
+/* the owner's own banners: a whole picture; the search bar stands on its empty top */
+.k6{background:#000}.k6 picture,.k6 img{display:block;width:100%;height:100%}.k6 img{object-fit:cover;object-position:center top}
+@media(min-width:761px) and (max-width:1000px){.sl{height:52vw}}
+@media(min-width:1001px){.k6 img{object-position:right top}.dt button{box-shadow:0 0 0 1px rgba(255,255,255,.55)}}
+@media(min-width:1441px){.sl{height:min(24vw,450px)}}
