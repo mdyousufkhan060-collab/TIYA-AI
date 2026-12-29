@@ -22,3 +22,4 @@ Updated Dec 28 2026.
 
 - [x] Dec 29 17:45: chat with voice + writing in EVERY shop (demo shops only say "demo"); full address with upazila + district; prices in words. Note: 2026-12-29-shop-chat-in-every-shop.md
 - [ ] Shop owners put in their own Gemini key (only IYABD has one), else voice stays off there
+- [x] Dec 29 18:54 live on his word: price kept, complaints, handmade / many goods, beginners' words, prices in plain words. Next: see it in real chats.
