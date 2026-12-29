@@ -168,3 +168,11 @@ Updated Dec 28 2026.
 ## Dec 29 2026, 13:05 checked
 - [x] Add Shop by Gmail (main owner) and by RS code (every owner): all 10 shops found and connected in a rolled-back test; wrong code refused; real products go into the shop at once and later ones by themselves; the 36 sample products never go out
 - [ ] no shop is connected yet; real products first
+
+## Facebook, YouTube, TikTok (Dec 29 2026, 13:05)
+- [x] Facebook Page "Silkzo" (Clothing brand, Business) opened inside his own account: facebook.com/profile.php?id=61598335705356, page id 1609747632214797; website, Gmail and bio are in
+- [ ] profile picture and cover: he picks them himself (files in Downloads > Silkzo; the Windows file window cannot be driven from here)
+- [ ] phone number and address on the Page: ask which number is for customers
+- [ ] short Page address (username)
+- [ ] YouTube channel with silkzo.official (he logs in, then we make it); TikTok he opens on his phone with Continue with Google
+- [x] hang tag print file docs/brand/silkzo (50 x 95 mm, CMYK, no ®, empty size/price box); barcode later
