@@ -174,7 +174,8 @@ Updated Dec 28 2026.
 - [x] profile picture and first cover are on the Page (13:23); new cover with clothes given (Downloads > Silkzo > Silkzo-Facebook-Cover-Clothes), he puts it on
 - [x] phone 01671060679 on the Page (his word 13:32: his own number for now, will be changed later); hours Always open, bio: retail 24 hours, wholesale 9 AM to 8 PM (13:33)
 - [ ] first post: text is written in the Page's post box, picture Silkzo-Post-1; he adds the picture and presses Post, or says yes
-- [x] short address facebook.com/silkzo.official; About: address = the trade licence one, 31/2 Dakshin Janatabag, Rais Nagar, Kadamtali, Dhaka 1236 (his word 13:36; the shop on silkzo.com still shows Modhubag, asked), Delivery, Bangla + English; the link is in the shop's SOCIAL (Account page)
+- [x] short address facebook.com/silkzo.official; About: address = the trade licence one, 31/2 Dakshin Janatabag, Rais Nagar, Kadamtali, Dhaka 1236 (his word 13:36; the shop on silkzo.com has the same address since 13:40, his word: one address everywhere), Delivery, Bangla + English; the link is in the shop's SOCIAL (Account page)
 - [ ] Page button stays "Send message" while the shop has only sample products; then change to Buy now > silkzo.com
-- [ ] YouTube channel with silkzo.official (he logs in, then we make it); TikTok he opens on his phone with Continue with Google
+- [ ] YouTube channel: name Silkzo, handle @silkzo.official (free; @silkzo is taken) filled in, he puts the logo and presses Create channel; banner = Downloads > Silkzo > Silkzo-YouTube-Banner (docs/brand/silkzo/yt.py); TikTok he opens on his phone with Continue with Google
 - [x] hang tag print file docs/brand/silkzo (50 x 95 mm, CMYK, no ®, empty size/price box); barcode later
+- [ ] Reseller video (his words 13:38: products are coming, take only a website, sell our clothes): script given 13:45, then voice, film, post about 8 PM after his yes
