@@ -54,6 +54,7 @@ import { askPhoto } from "../_shared/askPhoto.ts"; // 🔒 Dec 27 2026
 import { CHECK } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
 import { pickWays } from "../_shared/brainPick.ts"; // 🔒 Dec 28 2026 10:20: the good model is kept for the hard questions
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
+import { runQuietNudge } from "../_shared/quietNudge.ts"; // 🔒 Dec 29 2026 23:04
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
 import { retryFailed, thumbYes } from "../_shared/tryAgain.ts"; // 🔒 Dec 26 2026 18:05
@@ -856,6 +857,7 @@ Deno.serve(async (req) => {
     await sendQueued(db, sendDm as any).catch(() => 0);
     // 🔒 Dec 22 2026: lead reminders ride the same cron, at most every 15 minutes (_shared/leadNudge.ts)
     if (new Date().getUTCMinutes() % 15 === 0) await runLeadNudge(db, sendDm as any).catch(() => 0);
+    if (new Date().getUTCMinutes() % 10 === 5) await runQuietNudge(db, sendDm as any).catch(() => 0); // 🔒 Dec 29 2026 23:04 (owner): 2-3 h after they went quiet
     // 🔒 Dec 22 2026: MIRA OFF ended (5 min after the owner's last message) → MIRA answers what was left
     const replay = async (row: any) => {
       const { data: b } = await db.from("businesses").select("owner_id").eq("id", row.business_id).maybeSingle();
