@@ -173,7 +173,7 @@ Updated Dec 28 2026.
 - [x] Facebook Page "Silkzo" (Clothing brand, Business) opened inside his own account: facebook.com/profile.php?id=61598335705356, page id 1609747632214797; website, Gmail and bio are in
 - [x] profile picture and first cover are on the Page (13:23); new cover with clothes given (Downloads > Silkzo > Silkzo-Facebook-Cover-Clothes), he puts it on
 - [x] phone 01671060679 on the Page (his word 13:32: his own number for now, will be changed later); hours Always open, bio: retail 24 hours, wholesale 9 AM to 8 PM (13:33)
-- [ ] first post: text is written in the Page's post box, picture Silkzo-Post-1; he adds the picture and presses Post, or says yes
+- [x] first post is out on the Page (15:03): his text, picture Silkzo-Post-1, AI label on
 - [x] short address facebook.com/silkzo.official; About: address = the trade licence one, 31/2 Dakshin Janatabag, Rais Nagar, Kadamtali, Dhaka 1236 (his word 13:36; the shop on silkzo.com has the same address since 13:40, his word: one address everywhere), Delivery, Bangla + English; the link is in the shop's SOCIAL (Account page)
 - [ ] Page button stays "Send message" while the shop has only sample products; then change to Buy now > silkzo.com
 - [x] YouTube channel open: youtube.com/@silkzo.official (UCdu7NUEcWFlbta1YxD_f_6Q), logo, description, 2 links, contact mail published 13:49
