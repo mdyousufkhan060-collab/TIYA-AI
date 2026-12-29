@@ -159,3 +159,4 @@
 # 2026-12-29 18:50 owner wrote 18:42 "MIRA-র fb-webhook লাইভ করো": test copy first (price kept, beginners' words, many goods, handmade asked, prices in plain words)
 mira-test --no-verify-jwt
 # 18:55 test copy again: tests only on the owner's own free key
+# 19:00 test copy: "অর্ডার আসে কৈ" = no orders come

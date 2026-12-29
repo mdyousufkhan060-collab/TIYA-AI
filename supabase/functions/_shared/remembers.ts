@@ -35,7 +35,9 @@ export function numberForCall(reply: string, text: string, past: Past, bn: boole
 const TROUBLE = /(কাস্টমার|ক্রেতা|অর্ডার|বিক্রি|সেল|লাইক|রিচ|মেসেজ)(?:(?!ওয়েবসাইট|ওয়েবসাইট|পেজ)[^।,\n]){0,40}(পাই ?না|পাইনি|পাচ্ছি না|আসে না|আসেনা|আসছে না|হয় না|হয়না|হচ্ছে না|নাই|নেই|কম|বন্ধ)|(কাস্টমার|ক্রেতা|অর্ডার|বিক্রি|সেল)\s*(তো\s*)?(আসে|হয়|হয়|পাই)\s*(কই|কৈ)|খালি দাম (শুন|জিজ্ঞ)|কি করা যায়|কী করা যায়|কি করব(ো)?\s*(এখন|বুঝ|$)|(ফেক|ভুয়া|রিটার্ন)[^।\n]{0,30}(অর্ডার|আসে|হয়|দেয়|বেশি)/;
 export function problemNow(text: string): string {
   if (!TROUBLE.test(text)) return "";
-  return `THIS PERSON TELLS YOU A PROBLEM IN HIS BUSINESS. Be the adviser he needs, not a seller:
+  // Dec 29 2026: "অর্ডার আসে কৈ" was answered three times as "where do the orders arrive"
+  const koi = /(আসে|হয়|হয়|পাই)\s*(কই|কৈ)/.test(text) ? `"${text.trim().slice(0, 80)}" MEANS "NO ORDERS COME TO ME", a sad complaint. It does NOT ask where or how orders arrive: never explain the app, the admin panel or the link. Begin with: "অর্ডার না আসলে সত্যিই মন খারাপ হয়।"\n` : "";
+  return `${koi}THIS PERSON TELLS YOU A PROBLEM IN HIS BUSINESS. Be the adviser he needs, not a seller:
 - First line: his problem in your own few words. Then TWO small things he can do today, chosen for HIS goods, each half a line. True, free ones: a clear daylight photo with the price written in the post; one post or short video of the goods every day at the same hour; tell people he already knows and post in local buy-sell groups; ask an old buyer for a photo with the goods; answer messages within minutes; for returns: phone every buyer before sending and take the delivery charge first for far or costly parcels.
 - Paid boost only as "পরে, ছবি আর দাম গোছানো হলে". Never promise customers or sales. Say honestly that a website does not bring buyers by itself; it helps those who come to see everything and order.
 - Then at most one line about our shop, only if it helps this problem. No number asked, no "১৫ দিন" unless he asks.`;
