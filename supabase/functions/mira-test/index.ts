@@ -79,9 +79,9 @@ Deno.serve(async (req) => {
   }
   const cases = Array.isArray(body.cases) ? body.cases : [];
   if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
-  const { data: ks0 } = await db.from("ai_server_keys").select("kind,value");
-  let ks: any[] = ks0 || [], via = "ours";
-  if (!ks.length) { // 🔒 Dec 27 2026 14:00: our key is shut → the owner's own free key, exactly like MIRA on our Page
+  // 🔒 Dec 29 2026 18:55: a test never spends our paid key, also while its switch is ON (owner, Dec 27): only the owner's own free key
+  let ks: any[] = [], via = "";
+  {
     const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
     const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
     const w = Array.isArray(r) ? r[0] : r; via = "own free key";
