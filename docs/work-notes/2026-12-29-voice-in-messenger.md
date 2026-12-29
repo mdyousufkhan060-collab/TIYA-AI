@@ -5,6 +5,7 @@
 - Test: `_mira_test` cases with "voice":true (mira-test). 6 answers looked at. Not yet seen: a real voice after a number.
 - Undo: revert the commit, deploy fb-webhook.
 
-# GAVE THEIR NUMBER list with WHATSAPP button (waits for his OK on Number-WhatsApp-Mockup.png)
-- Code on local branch number-whatsapp: `src/components/admin/MiraNumbers.tsx`, wired in AdminTeamPage (E MIRA CHECK, on top). Database: `supabase/migrations/20261229_mira_numbers.sql` NOT applied yet.
+# GAVE THEIR NUMBER list with WHATSAPP button (owner OK 22:29, live 22:31)
+- `src/components/admin/MiraNumbers.tsx`, wired in AdminTeamPage (E MIRA CHECK, on top). Database: `supabase/migrations/20261229_mira_numbers.sql` applied: mira_numbers(days), mira_number_mark(id, what), table mira_number_marks (no direct access). Tested: owner sees 15, another Gmail refused, table refused.
+- Undo: revert the commit; drop the two functions and the table.
 - Main admins only; nothing is sent by itself.

@@ -32,4 +32,4 @@ Updated Dec 28 2026.
 - [ ] To phone: Munni Khanam (number given Dec 29 11:01), Md Nuruzzaman wants help (cosmetics, no number yet).
 - [ ] Dec 29 22:11 he asked: MIRA writes by herself on WhatsApp to people who gave their number (slowly, so Meta does not notice). Hiding from Meta: no. Official way: Cloud API, only people who said yes to WhatsApp, approved first message (Bangladesh Oct 2026: marketing $0.0732, utility/service $0.0037, 1,000 service messages a month free), 250 new people a day without verification. Waits: Business Verification, his number choice, his YES (wa-shop / wa-webhook locked). Free now: WHATSAPP button with ready text in MIRA CHECK › WAITING (offered, mockup first).
 - [x] Dec 29 22:22 live on his word: voice asked right in Messenger, MIRA hears it, he gets a note with number + words. [ ] see it with a real customer.
-- [ ] GAVE THEIR NUMBER list with WHATSAPP / CALL / DONE: built, picture sent, waits for his OK (branch number-whatsapp).
+- [x] Dec 29 22:31 live (his OK 22:29): GAVE THEIR NUMBER list with WHATSAPP / CALL / DONE, main admin › 5.1 Team › E, on top. [ ] he presses it once on his phone.
