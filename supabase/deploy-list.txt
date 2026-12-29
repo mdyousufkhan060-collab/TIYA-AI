@@ -178,4 +178,4 @@
 # rose-selftest --no-verify-jwt  (deployed Dec 29 2026, 22:38)
 # problem-report --no-verify-jwt  (deployed Dec 29 2026, 22:38)
 # 2026-12-29 22:50 test copy only: ways of listening compared on the own free key (hearLab.ts)
-mira-test --no-verify-jwt
+# mira-test --no-verify-jwt  (deployed Dec 29 2026, 22:43)
