@@ -155,3 +155,4 @@ shop-talk --no-verify-jwt
 # 17:35 asked twice when Google is slow
 # 17:30 only the shop owner's own key, never anybody else's as a stand-in (owner 17:19)
 # 17:50 a shop with two owners: each one's own key, one after the other
+# 17:45 prices in full words, also on an English page

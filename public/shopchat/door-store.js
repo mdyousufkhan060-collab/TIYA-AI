@@ -2,7 +2,7 @@
    (place.js, host-store.js, chat.js come with the first press). store-app.js loads only this small file. It also gives back what waited aside from the cart
    (host-store.js) and keeps the cart reminder of Dec 23 (mira-sell.js): back after 12 hours with things in the cart, a few words beside the button, once in 20 hours. */
 (function () {
-  var K = window.__miraHook, V = '5', b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
+  var K = window.__miraHook, V = '6', b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
   var S = K.S, st = K.st, bn = function () { return K.x.lang() === 'bn'; }, ASIDE = 'rose_aside_' + (S.slug || S.name), busy = false, wait = null;
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/shopchat/' + u + '.js?v=' + V; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
   function open(then) {

@@ -87,7 +87,7 @@
     return Promise.resolve({ ok: false });
   }
   // every price also in words, for the voice (money.js)
-  function loud(r) { var S = window.SHOPCHAT_WORDS; if (!S || H.en) return r; (function go(o) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(function (k) { if (/^(price|was|total|delivery|sum|products_cost|discount)$/.test(k) && Number(o[k]) >= 0 && o[k] !== null && o[k] !== '') o[k + '_say'] = S(o[k]); else go(o[k]); }); })(r); return r; }
+  function loud(r) { var S = window.SHOPCHAT_WORDS; if (!S) return r; (function go(o) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(function (k) { if (/^(price|was|total|delivery|sum|products_cost|discount)$/.test(k) && Number(o[k]) >= 0 && o[k] !== null && o[k] !== '') o[k + '_say'] = S(o[k]); else go(o[k]); }); })(r); return r; }
   function view(r) { return { ok: true, form: { name: r.name, mobile: r.mobile, address: r.address, district: r.district || '', upazila: r.upazila || '' }, products: r.items, delivery: r.delivery, total: r.total, payment: r.pay === 'cod' ? 'Cash on Delivery' : r.pay, products_cost: r.total - r.delivery + (r.discount || 0), missing: r.need.concat(r.ask).length ? r.need.concat(r.ask) : 'nothing: read it all back and ask for the yes' }; }
 
   // ---- writing
@@ -178,7 +178,7 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=5'; root.appendChild(css);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=6'; root.appendChild(css);
     var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = function () { b.hidden = false; down(); };
     var h = mk('div', 'hd'), im = mk(H.logo() ? 'img' : 'i'), d = mk('div'), x = el.x = mk('button', 'x'); if (H.logo()) { im.src = H.logo(); im.alt = ''; } else im.textContent = H.name().charAt(0); el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
