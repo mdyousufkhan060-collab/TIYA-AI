@@ -182,4 +182,5 @@ Updated Dec 28 2026.
 - [x] hang tag print file docs/brand/silkzo (50 x 95 mm, CMYK, no ®, empty size/price box); barcode later
 - [x] Reseller video made (39 s, 9:16, music + text, no voice): Downloads > Silkzo > Silkzo-Reseller-Video.mp4; source docs/brand/silkzo/reseller-video (cut.py cuts the clothes from the banners, scene times = T[] in scenes.js)
 - [x] his word 14:43/14:46: schedule both. YouTube Short scheduled for Dec 29 20:00 (GMT+6): youtube.com/shorts/n4J6EgsFno4 (AI use = Yes, not made for kids)
-- [ ] Facebook reel: caption is in Business Suite > Create reel, he adds the video, then schedule for 20:00
+- [x] Facebook reel scheduled in Business Suite for Dec 29 8:00 PM (15:00), same caption
+- [ ] look at 20:10 that both are out
