@@ -35,3 +35,4 @@ Updated Dec 28 2026.
 - [x] Dec 29 22:22 live on his word: voice asked right in Messenger, MIRA hears it, he gets a note with number + words. [ ] see it with a real customer.
 - [x] Dec 29 22:31 live (his OK 22:29): GAVE THEIR NUMBER list with WHATSAPP / CALL / DONE, main admin › 5.1 Team › E, on top. [ ] he presses it once on his phone.
 - [ ] The GAVE THEIR NUMBER list is NOT live yet: database done, commit on main, Vercel said "rate limited" (100 builds a day). Pushed again Dec 30 08:20.
+- [x] Dec 29 23:05 live: one message 2-3 h after they go quiet (three lines). [ ] first look Dec 30 14:10
