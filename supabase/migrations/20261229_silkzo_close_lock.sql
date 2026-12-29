@@ -1,0 +1,3 @@
+-- owner, Dec 29 2026 17:37: SILKZO may be closed only by himself (applied as silkzo_close_lock).
+-- _silkzo_close_lock(): before update of stores.published and before insert into store_hidden; only for the fashion shop;
+-- allowed only for a signed-in admin or the main owner (is_admin() / _fashion_main()), refused for everything else (Claude, jobs, staff).

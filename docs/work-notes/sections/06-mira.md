@@ -19,3 +19,6 @@ Updated Dec 28 2026.
 - [ ] After his OK: all other shops and demos (host-store.js for store.html; chatvoice.js and mira-sell.js then rest), first IYABD
 - [ ] In the shop admin: one line that tells the owner to put his own Gemini key (only IYABD has one of 11)
 - [ ] CALL MIRA: his test
+
+- [x] Dec 29 17:45: chat with voice + writing in EVERY shop (demo shops only say "demo"); full address with upazila + district; prices in words. Note: 2026-12-29-shop-chat-in-every-shop.md
+- [ ] Shop owners put in their own Gemini key (only IYABD has one), else voice stays off there

@@ -526,6 +526,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           className={btn + (store.published ? ' bg-white/10' : '')}
           onClick={async () => {
             const going = !store.published;
+            // 🔒 Dec 29 2026 (owner 17:35: SILKZO went to "Opening soon" by one press): closing a shop asks first
+            if (!going && !window.confirm(`Close ${store.name}? Customers will not see the shop.`)) return;
             await supabase.from('stores').update({ published: going, updated_at: new Date().toISOString() }).eq('id', store.id);
             if (going && !store.subdomain_ready) {
               const { data } = await supabase.functions.invoke('store-subdomain', { body: { store_id: store.id } });

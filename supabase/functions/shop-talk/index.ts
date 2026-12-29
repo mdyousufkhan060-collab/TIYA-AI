@@ -29,7 +29,8 @@ function here(o: string, s: any): boolean {
 }
 // 🔒 Dec 29 2026 17:19 (owner: "যার যার জিমেইলে কী না দেওয়া পর্যন্ত কাজ করবে না … তুমি কোনো কানেক্ট করবা না"): only a key that THIS shop's owner put in under his own Gmail.
 // Never another person's key as a stand-in, not even the main owner's for his own second shop, and never a manager's or moderator's.
-async function ownKey(db: any, s: any): Promise<string> { return first(one((await db.rpc("_store_owner_ai_keys", { p_store: s.id })).data).gem); }
+// 17:23: a shop with two owners (the original one and FULL ACCESS): each puts in his own; the original owner's is asked first, the other's when that one gives nothing.
+async function ownKeys(db: any, s: any): Promise<string[]> { const { data } = await db.rpc("_store_owner_ai_keys", { p_store: s.id }); return [...new Set((data || []).map((x: any) => first(x.gem)).filter(Boolean))] as string[]; }
 /** was this shop's OWNER given AI (never "because it is one of ours")? */
 async function givenTo(db: any, s: any): Promise<boolean> {
   const { data: a } = await db.rpc("server_ai_ok_store", { p_store: s.id }); if (a !== true) return false;
@@ -69,29 +70,33 @@ Deno.serve(async (req) => {
   if (!(pub || []).some((x: any) => (x?._public_store_ids ?? x) === s.id)) return json({ ok: false, reason: "closed" });
   const off = s.chat_ai === false || stop;
 
-  if (b.action === "info") return json({ ok: true, ai: !off && (givenNow || !!(await ownKey(db, s))) });
+  if (b.action === "info") return json({ ok: true, ai: !off && (givenNow || (await ownKeys(db, s)).length > 0) });
   if (off) return json({ ok: false, reason: "closed" });
 
   if (b.action === "start") {
     let given = givenNow, key = "", paid: any = null;
     if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "voice" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c, "voice"); given = false; paid = null; } }
-    if (!given) key = await ownKey(db, s);
-    if (!key) return json({ ok: false, reason: "nokey" });
+    const all = given ? [] : await ownKeys(db, s), skip = Math.max(0, Math.min(5, Math.round(Number(b.skip)) || 0)); // skip = owners' keys that already gave no line in this try
+    if (!given) key = all[skip] || "";
+    if (!key) return json({ ok: false, reason: all.length ? "full" : "nokey" });
     // talks on our key that never said goodbye are counted now
     if (given) { const { data: old } = await db.from("shop_talks").select("id,charged,started_at").eq("store_id", s.id).eq("given", true).is("ended_at", null).lt("started_at", new Date(Date.now() - 7 * 60000).toISOString()).limit(20); for (const x of old || []) { await settle(db, x.id, s.owner_id, x.charged, 7); await db.from("shop_talks").update({ ended_at: new Date().toISOString() }).eq("id", x.id); } }
     const ip = (req.headers.get("x-forwarded-for") || "x").split(",")[0].trim();
     const { data: open } = await db.rpc("_shop_talk_open", { p_store: s.id, p_who: (await hex(`${new Date().toISOString().slice(0, 10)}|${ip}|${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32), p_visitor: visitor, p_given: given });
     if (!open?.ok) { if (paid) await giveBack(db, s.owner_id, paid, "voice"); return json({ ok: false, reason: open?.reason || "busy" }); }
     const now = Date.now(), life = given ? Math.min(7, Math.max(1, Math.ceil(Number(paid?.tokens_left || 0) / 112)) + 1) : 7;
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-      body: JSON.stringify({ uses: 1, expireTime: new Date(now + life * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: talkSetup(s.name, await shopFacts(db, s)) }), signal: AbortSignal.timeout(12000) }).catch(() => null);
+    const setup = talkSetup(s.name, await shopFacts(db, s));
+    const pass = (k: string) => fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": k, "Content-Type": "application/json" },
+      body: JSON.stringify({ uses: 1, expireTime: new Date(now + life * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }), signal: AbortSignal.timeout(12000) }).catch(() => null);
+    let r = await pass(key), used = skip;
+    while (!r?.ok && !given && all[used + 1]) r = await pass(all[++used]); // the other owner's key
     const d = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !d?.name) {
       console.error("shop-talk token", r?.status || "timeout", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 200));
       await db.from("shop_talks").delete().eq("id", open.id); if (paid) await giveBack(db, s.owner_id, paid, "voice");
       return json({ ok: false, reason: r?.status === 429 ? "full" : "busy" });
     }
-    return json({ ok: true, id: open.id, secret: open.secret, token: d.name, seconds: Math.min(360, (life - 1) * 60 || 50) });
+    return json({ ok: true, used, more: !given && !!all[used + 1], id: open.id, secret: open.secret, token: d.name, seconds: Math.min(360, (life - 1) * 60 || 50) });
   }
 
   if (b.action !== "say") return json({ ok: false, reason: "bad" }, 400);
@@ -113,7 +118,8 @@ Deno.serve(async (req) => {
     const [mine, all] = await Promise.all([n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))), n(rows().eq("sender", "rose").gt("created_at", ago(1440)))]);
     if (mine >= 30) return json({ ok: false, reason: "you" }, 429); if (all >= 600) return json({ ok: false, reason: "full" });
   }
-  if (!givenNow && !(await ownKey(db, s))) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
+  const all = givenNow ? [] : await ownKeys(db, s);
+  if (!givenNow && !all.length) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
   // 🔒 the shop's own AUTO REPLIES come first (as in rose-chat), and a shop with DISCOUNT RULES answers an asked discount there
   if (text) {
     const { data: au } = await db.rpc("store_auto_answer", { p_store: s.id, p_text: text });
@@ -122,7 +128,7 @@ Deno.serve(async (req) => {
   }
   let given = givenNow, key = "", paid: any = null;
   if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }
-  if (!given) key = await ownKey(db, s);
+  const keys = given ? [key] : all.length ? all : await ownKeys(db, s); key = keys[0] || "";
   if (!key) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
   const [{ data: hist }, facts] = await read;
   const said = (hist || []).reverse().map((m: any) => ({ role: m.sender === "customer" ? "user" : "model", parts: [{ text: String(m.body) }] }));
@@ -133,7 +139,7 @@ Deno.serve(async (req) => {
   const seen = ids.map((x: any) => { const p = (sp || []).find((y: any) => y.id === x.id); return p ? `${x.code} = ${p.name}, ${p.price} Tk${p.options?.length ? `, sizes ${p.options.join("/")}` : ""}` : ""; }).filter(Boolean).join("; ");
   const sys = `${talkBrain(s.name, facts, false)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
   type Said = { calls: any[]; t: string };
-  const once = async (model: string, extra: string, stop: AbortSignal): Promise<Said | null> => {
+  const once = async (key: string, model: string, extra: string, stop: AbortSignal): Promise<Said | null> => {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: stop }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
@@ -146,7 +152,7 @@ Deno.serve(async (req) => {
   const go = (extra = "") => new Promise<Said | null>((done) => {
     const stop = new AbortController(), plan: [string, number][] = [["gemini-3.5-flash-lite", 0], ["gemini-3.5-flash-lite", 4000], ["gemini-3.8-flash", 9000]]; let next = 0, open = 0, timer = 0, over = false;
     const end = (v: Said | null) => { if (over) return; over = true; clearTimeout(timer); clearTimeout(late); stop.abort(); done(v); };
-    const fire = () => { clearTimeout(timer); if (over || next >= plan.length) return; const [m] = plan[next++]; open++; if (next < plan.length) timer = setTimeout(fire, plan[next][1] - plan[next - 1][1]); once(m, extra, stop.signal).then((v) => { open--; if (v) return end(v); if (next < plan.length) fire(); else if (!open) end(null); }); };
+    const fire = () => { clearTimeout(timer); if (over || next >= plan.length) return; const [m] = plan[next], k = keys[next % keys.length]; next++; open++; if (next < plan.length) timer = setTimeout(fire, plan[next][1] - plan[next - 1][1]); once(k, m, extra, stop.signal).then((v) => { open--; if (v) return end(v); if (next < plan.length) fire(); else if (!open) end(null); }); };
     const late = setTimeout(() => end(null), 20000); fire();
   });
   let a = await go();

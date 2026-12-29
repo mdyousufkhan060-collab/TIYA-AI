@@ -1909,9 +1909,12 @@ function start(S, P, liveId) {
   };
 
   ['compositionend', 'input'].forEach(function (ev) { document.getElementById('chatI').addEventListener(ev, function () { var i = this; if (chatLastT && Date.now() - chatLastAt < 5000 && i.value.trim() === chatLastT) i.value = ''; }); }); // Dec 16 2026: keyboard put the sent text back
-  // 🔒 Dec 14 2026 (owner): 🎤 voice for customers in the shop chat (chatvoice.js, own file)
-  try { var cv = document.createElement('script'); cv.src = '/demos/chatvoice.js?v=1'; cv.defer = true; document.body.appendChild(cv); } catch (e) {}
-  // Dec 23 2026 (owner OK, job 2): MIRA product cards + cart reminder in the chat (mira-sell.js, own file)
-  try { window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); } }; var ms = document.createElement('script'); ms.src = '/demos/mira-sell.js?v=3'; ms.defer = true; document.body.appendChild(ms); } catch (e) {}
+  // 🔒 Dec 29 2026 (owner 17:16, 17:23): the new chat box (writing, voice, products, order form) in every shop: public/shopchat/. It takes the place of chatvoice.js and mira-sell.js
+  // (files stay, not loaded). Only what the bridge host-store.js needs is handed over here; the old box below the button is no longer opened.
+  try {
+    window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); },
+      x: { lang: function () { return LANG; }, url: SB_URL, key: SB_KEY, vis: vis, keepCode: keepCode, optX: optX, upr: upr, del: delFor, kg: cartKg, valid: valid, BD: BD, cs: coState, save: save, route: route, specs: function () { try { var pk = prodKind(p); return (window.ROSE_ALL_SPECS ? window.ROSE_ALL_SPECS(pk) : pk.specs) || []; } catch (e) { return []; } } } };
+    var sc = document.createElement('script'); sc.src = '/shopchat/door-store.js?v=5'; sc.defer = true; document.body.appendChild(sc);
+  } catch (e) {}
   counts(); route();
 }

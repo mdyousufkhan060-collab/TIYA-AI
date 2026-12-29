@@ -9,10 +9,11 @@
   try { if (!sessionStorage.getItem('rose_vlink')) { sessionStorage.setItem('rose_vlink', '1'); D.rpc('link_shop_visitor', { p_slug: D.SLUG, p_chat: vis, p_vid: D.vid }).catch(function () {}); } } catch (e) {}
 
   // what the product really has; the words MIRA reads and the card shows
+  function xt(p) { var o = {}, n = 0; (p.options || []).forEach(function (v) { var e = D.extra(p, v); if (e) { o[v] = e; n = 1; } }); return n ? o : null; }
   function pack(p) {
     known[p.id] = p; var w = D.whole(p), s = p.specs || {}, d = [];
     Object.keys(s).forEach(function (k) { if (k.charAt(0) !== '_' && typeof s[k] === 'string') d.push(k + ': ' + s[k]); });
-    return { id: p.id, name: p.name, price: +p.price, old: +p.old_price > +p.price ? +p.old_price : 0, stock: p.stock == null ? null : +p.stock, sizes: (p.options || []).slice(0, 14), colours: C.of(p).map(function (c) { return c.n; }), img: U.pic(C.pic(p, ''), 260, 300), whole: w ? w.price + ' Tk each from ' + w.from + ' pieces' : '', more: d.join('; ').slice(0, 400) };
+    return { id: p.id, name: p.name, price: +p.price, old: +p.old_price > +p.price ? +p.old_price : 0, stock: p.stock == null ? null : +p.stock, sizes: (p.options || []).slice(0, 14), colours: C.of(p).map(function (c) { return c.n; }), extra: xt(p), img: U.pic(C.pic(p, ''), 260, 300), whole: w ? w.price + ' Tk each from ' + w.from + ' pieces' : '', more: d.join('; ').slice(0, 400) };
   }
   // every word is asked by itself; the product that has most of the words comes first
   var OUT = /^(আছে|আছেন|কি|কী|দেখান|দেখাও|দাম|কত|একটা|একটু|আমার|আমি|চাই|লাগবে|নিব|নেব|জন্য|ভালো|the|a|for|show|me|price|have|do|you|any)$/i;
@@ -35,15 +36,15 @@
     var o = F.read(), bad = F.bad(o), t = U.sums(known), dl = D.delivery(F.dhaka(), t.kg);
     var items = D.chosen().map(function (c) { var p = known[c.id] || {}; return { name: p.name, opt: C.say(c.opt), q: c.q, sum: D.each(p, c.opt, D.pickQ(c.id)) * c.q }; });
     var on = document.querySelector('[data-pay].on'), pay = on ? on.dataset.pay : 'cod', nt = $('note');
-    var need = []; if (bad.Name) need.push(o.name ? 'full name (first and last part)' : 'full name'); if (bad.Phone) need.push('mobile number (11 digits, 01…)'); if (bad.Addr) need.push(o.address ? 'fuller address (house, road or village, area)' : 'full address'); if (bad.Mail) need.push('a correct Gmail, or empty');
-    return { open: true, name: o.name, mobile: o.phone, address: o.address, district: o.district, items: items, delivery: dl, total: t.sub + dl, inDhaka: F.dhaka(), pay: pay, need: need, ok: { name: !bad.Name, mobile: !bad.Phone, address: !bad.Addr }, note: nt ? nt.textContent.trim() : '' };
+    var need = []; if (bad.Name) need.push(o.name ? 'full name (first and last part)' : 'full name'); if (bad.Phone) need.push('mobile number (11 digits, 01…)'); if (bad.Addr) need.push(o.address ? 'fuller address (house, road or village, area)' : 'house, road or village, area'); if (bad.Mail) need.push('a correct Gmail, or empty');
+    var ask = []; if (!o.district) ask.push('district (জেলা)'); if (!o.upazila) ask.push('upazila or thana (উপজেলা / থানা)');
+    return { open: true, name: o.name, mobile: o.phone, address: o.address, district: o.district, upazila: o.upazila, items: items, delivery: dl, total: t.sub + dl, inDhaka: F.dhaka(), pay: pay, need: need, ask: ask, ok: { name: !bad.Name, mobile: !bad.Phone, address: !bad.Addr, district: !!o.district, upazila: !!o.upazila }, note: nt ? nt.textContent.trim() : '' };
   }
   function fill(a) {
     if (!formOpen()) return Promise.resolve({ open: false });
     if (a.name) put('fName', String(a.name).slice(0, 80)); if (a.mobile) put('fPhone', String(a.mobile)); if (a.address) put('fAddr', String(a.address).slice(0, 300));
-    if (a.district) { var w = String(a.district).toLowerCase().replace(/[^a-z\u0980-\u09ff]/g, ''), hit = null; window.MRF_BD.forEach(function (d) { d[2].forEach(function (x) { if (x[0].toLowerCase().replace(/[^a-z]/g, '') === w || x[1] === a.district) hit = [d[0], x[0]]; }); });
-      if (hit && $('fDist').value !== hit[1]) { $('fDiv').value = hit[0]; $('fDiv').onchange(); $('fDist').value = hit[1]; $('fDist').onchange(); } }
-    return new Promise(function (ok) { setTimeout(function () { ok(state()); }, 60); });
+    if (a.district) { var hit = window.SHOPCHAT_PLACE.district(window.MRF_BD, a.district); if (hit) { var dv = window.MRF_BD[hit[0]], ds = dv[2][hit[1]][0]; if ($('fDist').value !== ds) { $('fDiv').value = dv[0]; $('fDiv').onchange(); $('fDist').value = ds; $('fDist').onchange(); } } }
+    return (a.upazila ? window.SHOPCHAT_PLACE.upazila($('fUpz'), $('fUpzT'), '__', a.upazila) : new Promise(function (ok) { setTimeout(ok, 60); })).then(state);
   }
   function open(id, size, colour, q, also) {
     return one(id).then(function (p) {
@@ -60,7 +61,7 @@
       var again = location.hash === '#/checkout'; moved = Date.now(); if (again) { $('app').innerHTML = ''; window.dispatchEvent(new Event('hashchange')); } else go('#/checkout');
       return wait(formOpen, 9000).then(function (ok) {
         if (!ok) return { error: 'the order form did not open, try again' };
-        return D.some(D.cart.map(function (x) { return x.id; }).filter(function (x) { return !known[x]; })).then(function (r) { r.forEach(function (x) { known[x.id] = x; }); return was ? fill({ name: was.name, mobile: was.phone, address: was.address, district: was.district }) : state(); });
+        return D.some(D.cart.map(function (x) { return x.id; }).filter(function (x) { return !known[x]; })).then(function (r) { r.forEach(function (x) { known[x.id] = x; }); return was ? fill({ name: was.name, mobile: was.phone, address: was.address, district: was.district, upazila: was.upazila }) : state(); });
       });
     });
   }
@@ -75,7 +76,7 @@
     }, 30000).then(function (r) { moved = Date.now(); if (r && r.ok) mine = []; return r || { ok: false, why: 'no answer from the shop yet; look in My orders before trying again' }; });
   }
   H = window.SHOPCHAT_HOST = {
-    slug: D.SLUG, url: D.URL, key: D.KEY, visitor: vis, en: EN, name: function () { return S().name || 'SILKZO'; }, whatsapp: function () { return S().whatsapp || S().phone || ''; }, round: true,
+    slug: D.SLUG, url: D.URL, key: D.KEY, visitor: vis, en: EN, name: function () { return S().name || 'SILKZO'; }, logo: function () { return S().logo_url || ''; }, whatsapp: function () { return S().whatsapp || S().phone || ''; }, round: true, BD: window.MRF_BD, upzId: 'fUpz',
     find: find, open: open, fill: fill, state: state, send: send, tk: U.tk, bn: U.bn, sizeSay: C.say, page: function (id) { go('#/p/' + id); }, orders: function () { go('#/orders'); }, done: function () { var m = /^#\/done\/(\d+)/.exec(location.hash); return m ? m[1] : ''; },
     now: function () { var m = /^#\/p\/([0-9a-f-]{36})/.exec(location.hash); return m ? one(m[1]).then(function (p) { return p ? pack(p) : null; }) : Promise.resolve(null); },
     moved: function () { return Date.now() - moved < 1800; }, dark: function () { return document.documentElement.classList.contains('dark'); }

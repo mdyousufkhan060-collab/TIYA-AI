@@ -10,6 +10,7 @@
   var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
   function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function post(u, b, keep) { return fetch(u, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: H.key }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
+  var DEMO = T('এটা ডেমো দোকান, শুধু দেখার জন্য। এখানে চ্যাট আর মুখে কথা কাজ করে না। আপনার নিজের দোকানে কাস্টমার এখানে লিখে বা 🎤 চেপে কথা বলে পণ্য খুঁজতে আর অর্ডার দিতে পারবে।', 'This is a demo shop, only to look at. Chat and voice do not work here. In your own shop your customers write or press 🎤 here to find products and order.');
   var ask = function (b, keep) { b.slug = H.slug; b.visitor = H.visitor; return post(API, b, keep); };
   var down = function () { el.ms.scrollTop = el.ms.scrollHeight; };
   function add(e) { el.ms.appendChild(e); down(); return e; }
@@ -25,31 +26,34 @@
       var c = mk('div', 'p' + (l.length === 1 ? ' s' : '')), a = mk('button', 'im'), t = mk('div', 't'), pr = mk('div', 'pr', H.tk(p.price)), pick = '', col = ''; a.type = 'button'; a.setAttribute('aria-label', p.name);
       if (p.img) { var im = mk('img'); im.src = p.img; im.alt = ''; im.loading = 'lazy'; im.onload = down; a.appendChild(im); } a.onclick = function () { H.page(p.id); if (innerWidth <= 1000) hide(true); };
       if (p.old) pr.appendChild(mk('s', '', H.tk(p.old))); t.append(mk('b', '', p.name), pr); c.append(a, t);
-      var row = function (vals, set) { if (!vals.length) return; var z = mk('div', 'sz'); vals.slice(0, 8).forEach(function (v) { var b = mk('button', '', H.sizeSay(v)); b.type = 'button'; b.onclick = function () { [].forEach.call(z.children, function (x) { x.className = ''; }); b.className = 'on'; set(v); }; z.appendChild(b); }); t.appendChild(z); };
+      var row = function (vals, set) { if (!vals.length) return; var z = mk('div', 'sz'); vals.slice(0, 8).forEach(function (v) { var b = mk('button', '', H.sizeSay(v) + (p.extra && p.extra[v] ? ' +' + H.tk(p.extra[v]) : '')); b.type = 'button'; b.onclick = function () { [].forEach.call(z.children, function (x) { x.className = ''; }); b.className = 'on'; set(v); }; z.appendChild(b); }); t.appendChild(z); };
       if (p.stock != null && p.stock <= 0) t.appendChild(mk('span', 'out', T('স্টক শেষ', 'Out of stock')));
       else { if (l.length === 1) { row(p.sizes, function (v) { pick = v; }); row(p.colours, function (v) { col = v; }); } var g = mk('button', 'go', T('অর্ডার করুন', 'Order now')); g.type = 'button';
-        g.onclick = function () { g.disabled = true; H.open(p.id, pick, col, 1, false).then(function (r) { g.disabled = false; opened(r); if (!r.open && r.need && l.length > 1) return cards([p]); if (!r.open && r.need) return note(r.need === 'size' ? T('আগে সাইজ বাছুন।', 'Choose a size first.') : T('আগে রং বাছুন।', 'Choose a colour first.')); if (r.error) return note(T('এখন নেওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'Not possible right now. Please try again.')); tell('The buyer pressed the order button of ' + p.name + (pick ? ', size ' + pick : '') + '. The order form is open. Go on: ask what is still missing: ' + r.need.join(', ') + '.'); }); }; t.appendChild(g); }
+        g.onclick = function () { g.disabled = true; H.open(p.id, pick, col, 1, false).then(function (r) { g.disabled = false; opened(r); if (!r.open && r.need && l.length > 1) return cards([p]); if (!r.open && r.need) return note(r.need === 'colour' ? T('আগে রং বাছুন।', 'Choose a colour first.') : /size/i.test(r.need) ? T('আগে সাইজ বাছুন।', 'Choose a size first.') : T('আগে একটা বাছুন: ', 'Choose first: ') + r.need); if (r.error) return note(T('এখন নেওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'Not possible right now. Please try again.')); tell('The buyer pressed the order button of ' + p.name + (pick ? ', size ' + pick : '') + '. The order form is open. Go on: ask what is still missing: ' + r.need.concat(r.ask).join(', ') + '.'); }); }; t.appendChild(g); }
       w.appendChild(c);
     }); add(w);
   }
-  var brief = function (p) { return { code: code(p), name: p.name, price: p.price, was: p.old || undefined, stock: p.stock == null ? 'in stock' : p.stock > 0 ? (p.stock < 10 ? 'only ' + p.stock + ' left' : 'in stock') : 'OUT OF STOCK', sizes: p.sizes, colours: p.colours, wholesale: p.whole || undefined, details: p.more || 'nothing more is written' }; };
+  var brief = function (p) { return { code: code(p), name: p.name, price: p.price, was: p.old || undefined, stock: p.stock == null ? 'in stock' : p.stock > 0 ? (p.stock < 10 ? 'only ' + p.stock + ' left' : 'in stock') : 'OUT OF STOCK', sizes: p.sizes, size_word: p.word || undefined, more_for_size: p.extra || undefined, colours: p.colours, wholesale: p.whole || undefined, details: p.more || 'nothing more is written' }; };
 
   // ---- the order form in the chat: a window on the shop's REAL form behind it, both always say the same
   function formCard() {
     var f = mk('div', 'f'), h = mk('h4', '', T('অর্ডার ফর্ম', 'Order form')), who = mk('em'); h.appendChild(who); f.appendChild(h); f.who = who; f.i = {};
-    [['name', T('পুরো নাম', 'Full name'), 'input'], ['mobile', T('মোবাইল নম্বর', 'Mobile number'), 'input'], ['address', T('পুরো ঠিকানা', 'Full address'), 'textarea']].forEach(function (x) {
-      var l = mk('label'), i = mk(x[2]); l.append(mk('span', '', x[1]), i); if (x[0] === 'mobile') { i.type = 'tel'; i.inputMode = 'numeric'; } if (x[2] === 'textarea') i.rows = 2; i.autocomplete = x[0] === 'name' ? 'name' : x[0] === 'mobile' ? 'tel' : 'street-address';
+    [['name', T('পুরো নাম', 'Full name'), 'input'], ['mobile', T('মোবাইল নম্বর', 'Mobile number'), 'input'], ['address', T('বাসা / রোড / গ্রাম, এলাকা', 'House / road / village, area'), 'textarea'], ['district', T('জেলা', 'District'), 'input'], ['upazila', T('উপজেলা / থানা', 'Upazila / thana'), 'input']].forEach(function (x) {
+      var l = mk('label'), i = mk(x[2]); l.append(mk('span', '', x[1]), i); if (x[0] === 'mobile') { i.type = 'tel'; i.inputMode = 'numeric'; } if (x[2] === 'textarea') i.rows = 2; i.autocomplete = x[0] === 'name' ? 'name' : x[0] === 'mobile' ? 'tel' : x[0] === 'address' ? 'street-address' : 'off';
+      if (x[0] === 'district' || x[0] === 'upazila') { l.classList.add('hf'); var dl = mk('datalist'); dl.id = 'sc_' + x[0]; i.setAttribute('list', dl.id); l.appendChild(dl); i.onfocus = function () { dl.textContent = ''; var L = []; if (x[0] === 'district') H.BD.forEach(function (d) { L = L.concat(d[2]); }); else { var z = document.getElementById(H.upzId); L = z ? window.SHOPCHAT_PLACE.list(z, H.upzId === 'fUpz' ? (z.querySelector('option[value="__other"]') ? '__other' : '__') : '') : []; } L.forEach(function (d) { var o = mk('option'); o.value = H.en ? d[0].trim() : (d[1] || d[0]).trim(); dl.appendChild(o); }); }; i.onchange = function () { if (!i.value.trim()) return; var o = {}; o[x[0]] = i.value; changed = turnNo; heard = ''; H.fill(o).then(function (r) { i.typed = 0; draw(r); }); }; i.oninput = function () { i.typed = 1; }; form2(x[0], i); f.appendChild(l); return; }
       i.oninput = function () { var o = {}; o[x[0]] = i.value || ' '; changed = turnNo; heard = ''; H.fill(o).then(draw); }; f.i[x[0]] = i; f.appendChild(l);
     });
     f.sum = mk('div'); f.sum.style.cssText = 'display:grid;gap:7px'; f.er = mk('div', 'er'); f.go = mk('button', 'go', T('অর্ডার কনফার্ম করুন', 'Confirm order')); f.go.type = 'button'; f.go.onclick = function () { place(true); }; f.append(f.sum, f.er, f.go); return f;
   }
+  function form2(k, i) { formX[k] = i; } var formX = {};
   function opened(r) { if (!r || !r.open) return; if (!form || !form.isConnected) form = formCard(); add(form); changed = turnNo; heard = ''; draw(r); }
   function draw(s) {
     s = s && s.open !== undefined ? s : H.state(); if (!form) return s; form.hidden = !s.open; if (!s.open) return s;
     var next = !s.ok.name ? 'name' : !s.ok.mobile ? 'mobile' : !s.ok.address ? 'address' : '';
     ['name', 'mobile', 'address'].forEach(function (k) { var i = form.i[k]; if (root.activeElement !== i && i.value !== s[k]) i.value = s[k]; i.parentNode.className = s.ok[k] ? 'ok' : k === next ? 'now' : ''; });
-    var key = JSON.stringify([s.items, s.delivery, s.total, s.pay]); if (form.key !== key) { form.key = key; form.sum.textContent = ''; var li = function (a, b, c) { var d = mk('div', 'li' + (c || '')); d.append(mk('span', '', a), mk('b', '', b)); form.sum.appendChild(d); };
-      s.items.forEach(function (x) { li(x.name + (x.opt ? ' · ' + x.opt : '') + ' × ' + H.bn(x.q), H.tk(x.sum)); }); li(T('ডেলিভারি', 'Delivery') + ' · ' + (s.inDhaka ? T('ঢাকার ভিতরে', 'inside Dhaka') : T('ঢাকার বাইরে', 'outside Dhaka')), H.tk(s.delivery)); li(T('মোট', 'Total'), H.tk(s.total), ' tt'); }
+    ['district', 'upazila'].forEach(function (k) { var i = formX[k], v = s[k] || ''; if (!H.en && v) { var L = k === 'district' ? [].concat.apply([], H.BD.map(function (d) { return d[2]; })) : (function () { var z = document.getElementById(H.upzId); return z ? window.SHOPCHAT_PLACE.list(z, '') : []; })(), m = L.filter(function (d) { return d[0] === v; })[0]; if (m && m[1]) v = m[1].trim(); } if (root.activeElement !== i && !i.typed && i.value !== v) i.value = v; i.parentNode.className = 'hf ' + (s.ok[k] ? 'ok' : !next && call ? 'now' : ''); });
+    var key = JSON.stringify([s.items, s.delivery, s.total, s.pay, s.discount]); if (form.key !== key) { form.key = key; form.sum.textContent = ''; var li = function (a, b, c) { var d = mk('div', 'li' + (c || '')); d.append(mk('span', '', a), mk('b', '', b)); form.sum.appendChild(d); };
+      s.items.forEach(function (x) { li(x.name + (x.opt ? ' · ' + x.opt : '') + ' × ' + H.bn(x.q), H.tk(x.sum)); }); li(T('ডেলিভারি', 'Delivery') + ' · ' + (s.inDhaka ? T('ঢাকার ভিতরে', 'inside Dhaka') : T('ঢাকার বাইরে', 'outside Dhaka')), H.tk(s.delivery)); if (s.discount) li(T('ছাড়', 'Discount'), '-' + H.tk(s.discount)); li(T('মোট', 'Total'), H.tk(s.total), ' tt'); }
     form.who.textContent = call ? T('MIRA লিখছে', 'MIRA is writing') : ''; return s;
   }
   var working = null;
@@ -76,17 +80,19 @@
     a = a || {};
     if (name === 'find_products') return H.find(a).then(function (l) { l = l.filter(function (p) { return p.price > 0; }); if (l.length) cards(l); return { found: l.length, products: l.map(brief), note: l.length ? 'They are on the buyer\'s screen now. If none is really what they asked for, say so.' : 'Nothing like this is in the shop.' }; }, function () { return { found: 0, note: 'The shop could not be read just now. Ask them to try again.' }; });
     if (name === 'open_order') { var p = codes[a.code]; if (!p) return Promise.resolve({ ok: false, why: 'unknown code: use find_products first' }); return H.open(p.id, a.size, a.colour, a.quantity, a.also).then(function (r) { opened(r); return r.open ? view(r) : r.choose ? { ok: false, ask: r.need, choose: r.choose } : { ok: false, why: r.error }; }); }
-    if (name === 'fill_order') return H.fill(a).then(function (r) { if (!r.open) return { ok: false, why: 'the order form is closed: open_order first' }; if (a.name || a.mobile || a.address || a.district) { changed = turnNo; heard = ''; } if (!form || !form.isConnected) opened(r); draw(r); return view(r); });
+    if (name === 'fill_order') return H.fill(a).then(function (r) { if (!r.open) return { ok: false, why: 'the order form is closed: open_order first' }; if (a.name || a.mobile || a.address || a.district || a.upazila) { changed = turnNo; heard = ''; } if (!form || !form.isConnected) opened(r); draw(r); return view(r); });
     if (name === 'place_order' && !H.state().open) return Promise.resolve({ ok: false, why: 'the order form is closed: open_order first' });
     if (name === 'place_order') return new Promise(function (ok) { setTimeout(ok, live && !heard.trim() ? 1200 : 0); }).then(function () { if (!(live ? yes(heard) : changed < turnNo && yes(heard))) return { ok: false, why: 'No clear yes was heard after the last change. Read name, mobile, address and total back and ask "অর্ডারটা করে দেব?", or they press the green button.' }; return place(false); });
     if (name === 'end_talk') { var c = call; if (c) setTimeout(function () { if (call === c) hang(); }, Math.max(0, c.next - c.ac.currentTime) * 1000 + 1400); return Promise.resolve({ ok: true }); }
     return Promise.resolve({ ok: false });
   }
-  function view(r) { return { ok: true, form: { name: r.name, mobile: r.mobile, address: r.address, district: r.district || 'not chosen' }, products: r.items, delivery: r.delivery, total: r.total, payment: r.pay === 'cod' ? 'Cash on Delivery' : r.pay, missing: r.need.length ? r.need : 'nothing: read it all back and ask for the yes' }; }
+  // every price also in words, for the voice (money.js)
+  function loud(r) { var S = window.SHOPCHAT_WORDS; if (!S || H.en) return r; (function go(o) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(function (k) { if (/^(price|was|total|delivery|sum|products_cost|discount)$/.test(k) && Number(o[k]) >= 0 && o[k] !== null && o[k] !== '') o[k + '_say'] = S(o[k]); else go(o[k]); }); })(r); return r; }
+  function view(r) { return { ok: true, form: { name: r.name, mobile: r.mobile, address: r.address, district: r.district || '', upazila: r.upazila || '' }, products: r.items, delivery: r.delivery, total: r.total, payment: r.pay === 'cod' ? 'Cash on Delivery' : r.pay, products_cost: r.total - r.delivery + (r.discount || 0), missing: r.need.concat(r.ask).length ? r.need.concat(r.ask) : 'nothing: read it all back and ask for the yes' }; }
 
   // ---- writing
   function send(t) {
-    t = t.trim(); if (!t || busy) return; if (call && call.t0) { heard += ' ' + t; word(call, false, t, true); call.ws.send(JSON.stringify({ realtimeInput: { text: t } })); return; }
+    t = t.trim(); if (!t || busy) return; if (H.demo) { say(true, t); say(false, DEMO); return; } if (call && call.t0) { heard += ' ' + t; word(call, false, t, true); call.ws.send(JSON.stringify({ realtimeInput: { text: t } })); return; }
     busy = true; turnNo++; heard = t; say(true, t); var dots = add(mk('div', 'b ty')); dots.innerHTML = '<i></i><i></i><i></i>';
     var end = function () { busy = false; dots.remove(); }, steps = [];
     var step = function () {
@@ -100,7 +106,7 @@
   }
   // no AI here: the shop's normal written chat, and the products that fit the words
   function plain(t) {
-    return post(OLD, { action: 'send', slug: H.slug, visitor: H.visitor, text: t }).then(function (r) { if (r && r.reply) { seen[r.reply.id] = 1; say(false, r.reply.body); } else say(false, (r && r.error) || T('মেসেজটা দোকানে পৌঁছেছে, শিগগির উত্তর পাবেন।', 'The shop has your message and will answer soon.')); return H.find({ bangla: t, english: '' }).then(function (l) { if (l.length && !/(ঠিকানা|ডেলিভারি|ফেরত|নম্বর|address|delivery|return|number)/i.test(t)) cards(l); }, function () {}); });
+    return post(OLD, { action: 'send', slug: H.slug, visitor: H.visitor, text: t }).then(function (r) { if (r && r.reply) { seen[r.reply.id] = 1; if (H.reply) H.reply(r.reply.body); say(false, r.reply.body); } else say(false, (r && r.error) || T('মেসেজটা দোকানে পৌঁছেছে, শিগগির উত্তর পাবেন।', 'The shop has your message and will answer soon.')); return H.find({ bangla: t, english: '' }).then(function (l) { if (l.length && !/(ঠিকানা|ডেলিভারি|ফেরত|নম্বর|address|delivery|return|number)/i.test(t)) cards(l); }, function () {}); });
   }
 
   // ---- talking (the same way as CALL MIRA: 16 kHz up, 24 kHz down)
@@ -109,7 +115,7 @@
   function play(c, data) {
     var s = atob(data), n = s.length >> 1; if (!n) return; var a = c.ac.createBuffer(1, n, 24000), f = a.getChannelData(0), sum = 0;
     for (var k = 0; k < n; k++) { var v = s.charCodeAt(2 * k) | (s.charCodeAt(2 * k + 1) << 8); if (v > 32767) v -= 65536; f[k] = v / 32768; sum += Math.abs(f[k]); }
-    var q = c.ac.createBufferSource(), now = c.ac.currentTime; q.buffer = a; q.connect(c.ac.destination); if (c.next < now + 0.02) c.next = now + 0.12; q.start(c.next); c.next += a.duration; c.src.push(q);
+    var q = c.ac.createBufferSource(), now = c.ac.currentTime; q.buffer = a; q.connect(c.ac.destination); if (c.next < now + 0.02) c.next = now + 0.22; q.start(c.next); c.next += a.duration; c.src.push(q);
     q.onended = function () { c.src = c.src.filter(function (x) { return x !== q; }); if (!c.src.length) state(); }; state(); var p = sum / n; setTimeout(function () { if (call === c) wave(p); }, Math.max(0, (c.next - a.duration - now) * 1000));
   }
   function hush(c) { c.src.forEach(function (q) { try { q.stop(); } catch (e) { /* over */ } }); c.src = []; c.next = 0; }
@@ -121,8 +127,8 @@
     return post(API, { action: 'save', id: c.id, secret: c.secret, from: c.sent, lines: l.map(function (x) { return { m: x.m, t: x.t }; }), seconds: c.t0 ? (Date.now() - c.t0) / 1000 : 0, end: !!end }, end).then(function (r) { if (r && r.ok) { c.sent = r.saved; if (r.stop && call === c) hang(); } }).catch(function () { /* the line is gone */ });
   }
   function tell(t) { if (call && call.t0 && call.ws.readyState === 1) call.ws.send(JSON.stringify({ realtimeInput: { text: '[App note] ' + t } })); }
-  function state() { if (!el.sub) return; el.sub.textContent = H.name() + ' · ' + (!call ? T('লিখুন বা বলুন', 'write or speak') : !call.t0 ? T('যুক্ত হচ্ছে…', 'connecting…') : call.src.length ? T('কথা বলছে', 'speaking') : T('শুনছে', 'listening')); }
-  function bar() { var on = !!(call && call.t0); el.st.hidden = on; el.wv.hidden = el.mu.hidden = el.ck.hidden = !on; el.mc.innerHTML = call ? STOP : MIC; el.mc.setAttribute('aria-label', call ? T('কথা বন্ধ করুন', 'Stop talking') : T('কথা বলুন', 'Talk')); el.sb.textContent = call ? T('যুক্ত হচ্ছে…', 'Connecting…') : T('কথা বলুন', 'Talk to MIRA'); state(); }
+  function state() { if (!el.sub) return; el.sub.textContent = (ai === false ? '' : 'MIRA · ') + (!call ? ai === false ? T('লিখুন, উত্তর পাবেন', 'Write, you will get an answer') : T('AI সহকারী · লিখুন বা বলুন', 'AI assistant · write or speak') : !call.t0 ? T('যুক্ত হচ্ছে…', 'connecting…') : call.src.length ? T('কথা বলছে', 'speaking') : T('শুনছে', 'listening')); }
+  function bar() { var on = !!(call && call.t0); el.st.hidden = on; el.wv.hidden = el.mu.hidden = el.ck.hidden = !on; el.mc.innerHTML = call ? STOP : MIC; el.mc.setAttribute('aria-label', call ? T('কথা বন্ধ করুন', 'Stop talking') : T('কথা বলুন', 'Talk')); el.sb.textContent = call ? T('যুক্ত হচ্ছে…', 'Connecting…') : T('কথা বলুন', 'Speak'); state(); }
   function hang(why) {
     var c = call; if (!c) return; call = null; clearInterval(c.tick); hush(c); try { c.ws && c.ws.close(); } catch (e) { /* closed */ } if (c.mic) c.mic.getTracks().forEach(function (t) { t.stop(); }); c.ac.close().catch(function () { /* closed */ }); if (c.wake) c.wake.release().catch(function () { /* gone */ });
     talked = talked.concat(c.talk).slice(-8); save(c, true); if (window.SHOPCHAT_DOOR && box.style.display === 'none') window.SHOPCHAT_DOOR(true, false); bar(); draw(); if (why) note(why);
@@ -133,20 +139,20 @@
     if (app || !navigator.mediaDevices) return note(T('এই অ্যাপের ভেতরে মাইক চলে না। লিখে বলুন, অথবা ', 'The mic does not work inside this app. Write, or ') + (and ? '' : T('উপরের ⋯ চেপে Safari-তে খুলুন।', 'press ⋯ and open in Safari.')), and ? [[T('Chrome-এ খুলুন ›', 'open in Chrome ›'), 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end']] : []);
     note(e && e.name === 'NotFoundError' ? T('কোনো মাইক্রোফোন পাওয়া যায়নি। লিখে বলুন।', 'No microphone was found. Please write.') : T('মাইক্রোফোনের অনুমতি দেওয়া নেই। ঠিকানার পাশে 🔒 চেপে Microphone › Allow দিন।', 'The microphone is not allowed. Press 🔒 beside the address, then Microphone › Allow.'));
   }
-  async function talk() {
-    if (call) return hang(); if (busy) return; if (ai === false) return dictate();
+  async function talk(e, skip) {
+    if (H.demo) return void (el.ms.lastElementChild && el.ms.lastElementChild.textContent === DEMO || say(false, DEMO)); if (call) return hang(); if (busy) return; if (ai === false) return dictate();
     var AC = window.AudioContext || window.webkitAudioContext, c = call = { talk: [], sent: 0, src: [], next: 0, mute: false, ac: new AC() }; c.ac.resume(); bar();
     var drop = function (f) { if (call === c) call = null; if (c.mic) c.mic.getTracks().forEach(function (x) { x.stop(); }); c.ac.close().catch(function () { /* closed */ }); bar(); f(); };
     try { c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); } catch (e) { return drop(function () { micBad(e); }); }
-    var r; try { r = await ask({ action: 'start' }); } catch (e) { return drop(function () { note(T('ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'No internet. Please try again.')); }); }
+    var r; try { r = await ask({ action: 'start', skip: skip || 0 }); } catch (e) { return drop(function () { note(T('ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'No internet. Please try again.')); }); }
     if (!r.ok) return drop(function () { if (r.reason === 'nokey' || r.reason === 'closed') { ai = false; dictate(); } else note(WHY[r.reason] || WHY.busy); });
-    c.id = r.id; c.secret = r.secret; if (call !== c) { save(c, true); return drop(function () {}); }
+    c.id = r.id; c.secret = r.secret; var again = function () { hang(); return r.more ? talk(null, r.used + 1) : note(WHY.busy); }; // no line on this owner's key: the other owner's if (call !== c) { save(c, true); return drop(function () {}); }
     try { await c.ac.audioWorklet.addModule('/call/mic.js?v=1'); c.node = new AudioWorkletNode(c.ac, 'mira-mic'); c.ac.createMediaStreamSource(c.mic).connect(c.node); var q0 = c.ac.createGain(); q0.gain.value = 0; c.node.connect(q0).connect(c.ac.destination); } catch (e) { return hang(T('এই ব্রাউজারে মুখে কথা চলছে না। Chrome-এ খুলুন, অথবা লিখে বলুন।', 'Voice does not work in this browser. Open Chrome, or write.')); }
     var here = await H.now().catch(function () { return null; }); if (call !== c) return;
-    var ws = c.ws = new WebSocket(WS + encodeURIComponent(r.token)), late = setTimeout(function () { if (call === c && !c.t0) hang(WHY.busy); }, 15000);
+    var ws = c.ws = new WebSocket(WS + encodeURIComponent(r.token)), late = setTimeout(function () { if (call === c && !c.t0) again(); }, 12000);
     c.node.port.onmessage = function (e) { if (call !== c || !c.t0 || ws.readyState !== 1) return; if (!c.src.length) wave(c.mute ? 0 : e.data.p); ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(c.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b), mimeType: 'audio/pcm;rate=16000' } } })); };
     ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.8-live', generationConfig: { responseModalities: ['AUDIO'] } } })); }; // the pass's own locked setup counts, not this one
-    ws.onclose = function () { clearTimeout(late); if (call === c) hang(c.t0 && c.talk.length ? '' : WHY.busy); };
+    ws.onclose = function () { clearTimeout(late); if (call === c) { if (c.t0 && c.talk.length) hang(); else again(); } };
     ws.onmessage = async function (e) {
       var m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text()); if (call !== c) return;
       if (m.setupComplete) {
@@ -161,7 +167,7 @@
       if (k.outputTranscription && k.outputTranscription.text) word(c, true, k.outputTranscription.text);
       ((k.modelTurn && k.modelTurn.parts) || []).forEach(function (p) { if (p.inlineData && p.inlineData.data) play(c, p.inlineData.data); });
       if (k.turnComplete || k.interrupted) { var l = c.talk[c.talk.length - 1]; if (l && l.m) l.end = true; }
-      ((m.toolCall && m.toolCall.functionCalls) || []).reduce(function (q, f) { return q.then(function () { return tool(f.name, f.args, true).catch(function () { return { ok: false, why: 'it did not work, try again' }; }).then(function (x) { if (call === c && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: x }] } })); }); }); }, Promise.resolve());
+      ((m.toolCall && m.toolCall.functionCalls) || []).reduce(function (q, f) { return q.then(function () { return Promise.resolve().then(function () { return tool(f.name, f.args, true); }).then(loud).catch(function () { return { ok: false, why: 'it did not work, try again' }; }).then(function (x) { if (call === c && ws.readyState === 1) ws.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: f.id, name: f.name, response: x }] } })); }); }); }, Promise.resolve());
     };
   }
   // no AI for this shop: the phone itself turns speech into writing
@@ -172,26 +178,29 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=1'; root.appendChild(css);
-    var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'MIRA'); b.hidden = true; css.onload = function () { b.hidden = false; down(); };
-    var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = ''; el.sub = mk('small'); d.append(mk('b', '', 'MIRA'), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=5'; root.appendChild(css);
+    var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = function () { b.hidden = false; down(); };
+    var h = mk('div', 'hd'), im = mk(H.logo() ? 'img' : 'i'), d = mk('div'), x = el.x = mk('button', 'x'); if (H.logo()) { im.src = H.logo(); im.alt = ''; } else im.textContent = H.name().charAt(0); el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
     var t = mk('div', 'tk'); el.st = mk('div', 'st'); el.sb = mk('b'); el.st.append(el.sb, mk('small', '', T('চাপুন, তারপর বাংলায় বলুন', 'Press, then speak in Bangla or English'))); el.wv = mk('div', 'wv'); for (var i = 0; i < 25; i++) el.wv.appendChild(mk('i')); el.ck = mk('span', 'ck', '00:00');
     el.mu = mk('button', 'mu'); el.mu.type = 'button'; el.mu.innerHTML = MIC; el.mu.setAttribute('aria-label', T('আমার মাইক বন্ধ', 'Mute my mic')); el.mu.onclick = function () { if (!call) return; call.mute = !call.mute; el.mu.className = 'mu' + (call.mute ? ' on' : ''); el.mu.setAttribute('aria-pressed', String(call.mute)); };
     el.mc = mk('button', 'mc'); el.mc.type = 'button'; el.mc.onclick = talk; t.append(el.st, el.wv, el.ck, el.mu, el.mc);
     var f = mk('form', 'in'); el.i = mk('input'); el.i.maxLength = 900; el.i.autocomplete = 'off'; el.i.placeholder = T('এখানে লিখুন…', 'Write here…'); el.i.setAttribute('aria-label', T('মেসেজ লিখুন', 'Write a message')); el.i.enterKeyHint = 'send'; var g = mk('button'); g.setAttribute('aria-label', T('পাঠান', 'Send')); g.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3.400 20.400 21 12 3.400 3.600 3.400 10.200 15 12 3.400 13.800z"/></svg>'; f.append(el.i, g); f.onsubmit = function (e) { e.preventDefault(); var v = el.i.value; if (busy) return; el.i.value = ''; send(v); };
     b.append(h, el.ms, t, f); root.appendChild(b); document.body.appendChild(box); bar();
-    ask({ action: 'info' }).then(function (r) { ai = r && r.ok ? !!r.ai : false; }).catch(function () { ai = null; });
-    post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: '' }).then(function (r) { var l = (r && r.messages) || [], hi = el.ms.firstChild; l.slice(-24).forEach(function (m) { seen[m.id] = 1; lastAt = m.created_at; var e = mk('div', m.sender === 'customer' ? 'u' : 'b'); text(e, m.body); el.ms.insertBefore(e, hi); talked.push({ m: m.sender !== 'customer', t: String(m.body).replace(/^🎤 /, '') }); }); talked = talked.slice(-8); down(); }).catch(function () { /* first time */ });
-    say(false, T('আসসালামু আলাইকুম! আমি MIRA, এই দোকানের AI সহকারী। কী খুঁজছেন, লিখুন অথবা 🎤 চেপে বলুন।', 'Hi! I am MIRA, this shop\'s AI assistant. Tell me what you are looking for: write, or press 🎤 and speak.'));
+    var hi1 = say(false, T('আসসালামু আলাইকুম! আমি MIRA, এই দোকানের AI সহকারী। কী খুঁজছেন, লিখুন অথবা 🎤 চেপে বলুন।', 'Hi! I am MIRA, this shop\'s AI assistant. Tell me what you are looking for: write, or press 🎤 and speak.'));
+    if (H.demo) { ai = false; hi1.textContent = DEMO; el.sub.textContent = T('ডেমো দোকান', 'Demo shop'); return; }
+    ask({ action: 'info' }).then(function (r) { ai = r && r.ok ? !!r.ai : false; if (ai) return; state(); // no key of the shop's owner: no word about an AI, the shop itself answers
+      hi1.textContent = T('আসসালামু আলাইকুম! ' + H.name() + '-এ স্বাগতম। কী খুঁজছেন, লিখুন।', 'Hi! Welcome to ' + H.name() + '. Tell us what you are looking for.');
+      return post(OLD, { action: 'info', slug: H.slug, visitor: H.visitor }).then(function (o) { if (o && o.welcome) hi1.textContent = o.welcome; }); }).catch(function () { ai = null; });
+    post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: '' }).then(function (r) { var l = (r && r.messages) || [], hi = hi1; l.slice(-24).forEach(function (m) { seen[m.id] = 1; lastAt = m.created_at; var e = mk('div', m.sender === 'customer' ? 'u' : 'b'); text(e, m.body); el.ms.insertBefore(e, hi); talked.push({ m: m.sender !== 'customer', t: String(m.body).replace(/^🎤 /, '') }); }); talked = talked.slice(-8); down(); }).catch(function () { /* first time */ });
   }
-  function look() { box.className = (H.round ? 'rd' : '') + (H.dark() ? ' dk' : ''); }
+  function look() { box.className = (H.round ? 'rd' : '') + (H.dark() ? ' dk' : ''); if (H.color) box.style.setProperty('--ac', H.color()); }
   function show() {
     if (!box) build(); look(); box.style.display = ''; if (window.SHOPCHAT_DOOR) window.SHOPCHAT_DOOR(false); if (innerWidth <= 1000) { document.documentElement.style.overflow = 'hidden'; history.pushState({ sc: 1 }, ''); }
-    clearInterval(pollT); pollT = setInterval(function () { if (call || document.hidden) return; post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: lastAt }).then(function (r) { ((r && r.messages) || []).forEach(function (m) { lastAt = m.created_at; if (seen[m.id]) return; seen[m.id] = 1; if (m.sender === 'owner') say(false, m.body); }); }).catch(function () { /* later */ }); }, 8000);
+    clearInterval(pollT); if (!H.demo) pollT = setInterval(function () { if (call || document.hidden) return; post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: lastAt }).then(function (r) { ((r && r.messages) || []).forEach(function (m) { lastAt = m.created_at; if (seen[m.id]) return; seen[m.id] = 1; if (m.sender === 'owner') say(false, m.body); }); }).catch(function () { /* later */ }); }, 8000);
     clearInterval(tickT); tickT = setInterval(function () { look(); if (form) draw(); }, 800); if (el.ms) setTimeout(down, 60);
   }
   function hide(keep) { if (!box || box.style.display === 'none') return; if (keep !== true) hang(); box.style.display = 'none'; document.documentElement.style.overflow = ''; clearInterval(pollT); clearInterval(tickT); if (window.SHOPCHAT_DOOR) window.SHOPCHAT_DOOR(true, !!call); }
   addEventListener('popstate', function () { if (!H.moved() && innerWidth <= 1000) hide(); }); addEventListener('pagehide', function () { if (call) save(call, true); });
-  window.SHOPCHAT = { show: show, hide: hide };
+  window.SHOPCHAT = { show: show, hide: hide, cards: function (l, t) { show(); if (t) say(false, t); if (l && l.length) cards(l); } };
 })();
