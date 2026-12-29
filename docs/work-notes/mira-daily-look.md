@@ -37,3 +37,6 @@ Scheduled task "MIRA Messenger check (4 times a day)": 10:19 · 14:19 · 18:19 �
 
 ## Dec 29 2026 18:35 (owner 18:12: "আরো ইন্টেলিজেন্ট", 18:14: people who never had a website)
 CODE READY, NOT LIVE (fb-webhook waits for his clear message): remembers.ts ("ফ্রী", "চার্জ"; a sentence with a price is never taken out; "অর্ডার আসে কৈ" = his problem; no doubled shop name), shopPicker.ts ("অনেক কিছু / বিভিন্ন পণ্য" = wide shops; only "handmade" = ask first), shopRange.ts, newToWeb.ts (simple words for beginners). Checked on the code, goods 205 right; not yet seen with the model.
+
+## Dec 29 2026 19:05 LIVE (owner 18:42: "MIRA-র fb-webhook লাইভ করো")
+fb-webhook: the 18:35 fixes + website prices in plain words (একটা ওয়েবসাইট / আলাদা ৩টা ওয়েবসাইট, planTalk.ts, yearOffer.ts) + "অর্ডার আসে কৈ" = a complaint (remembers.ts; first try still wrong in the test copy, right after a direct line). 14 test answers read, right. mira-test now uses ONLY the owner's own free key (the paid switch was found ON; a test must not spend it). Undo: git revert the three commits, fb-webhook in deploy-list. Self-check tests that are old: p_all, pay.

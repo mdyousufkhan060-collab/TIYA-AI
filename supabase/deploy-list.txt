@@ -157,6 +157,8 @@
 # 17:50 a shop with two owners: each one's own key, one after the other
 # 17:45 prices in full words, also on an English page
 # 2026-12-29 18:50 owner wrote 18:42 "MIRA-র fb-webhook লাইভ করো": test copy first (price kept, beginners' words, many goods, handmade asked, prices in plain words)
-mira-test --no-verify-jwt
+# mira-test --no-verify-jwt  (deployed Dec 29 2026, 18:50)
 # 18:55 test copy again: tests only on the owner's own free key
 # 19:00 test copy: "অর্ডার আসে কৈ" = no orders come
+# 2026-12-29 19:05 live, on the owner's word of 18:42 ("MIRA-র fb-webhook লাইভ করো"); test copy 14 answers right
+fb-webhook --no-verify-jwt
