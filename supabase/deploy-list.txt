@@ -170,5 +170,7 @@
 # 2026-12-29 21:25 test bench only: another voice model on the same shop talk (Gemini Live 1)
 # live-lab --no-verify-jwt  (deployed Dec 29 2026, 21:15)
 # 2026-12-29 22:25 test copy: the voice is left right here in Messenger (leaveVoice.ts, helpSteps.ts)
-mira-test --no-verify-jwt
+# mira-test --no-verify-jwt  (deployed Dec 29 2026, 22:28)
 # 22:32 test copy: also the voice that comes after a number
+# 2026-12-29 22:40 live, on the owner word of 22:15 ("ভয়েস Messenger-এই দিতে বলো, MIRA-র fb-webhook লাইভ করো"); test copy 6 answers looked at
+fb-webhook --no-verify-jwt

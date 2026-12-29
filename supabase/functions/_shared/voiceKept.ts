@@ -16,3 +16,6 @@ export async function voiceForOwner(db: any, uid: string, msgId: string, who: st
   await db.from("notifications").insert({ user_id: uid, title: `🎤 ${who} ভয়েস দিয়েছেন · ${num}`.slice(0, 120), body: `${words.slice(0, 300)} · মিরা উত্তর দিয়েছে, এখন আপনি ফোন করুন। INBOX-এ আছে।` });
 }
 export const NOT_HEARD = "আপনার ভয়েসটা পেয়েছি, ধন্যবাদ। আমাদের টিম শুনে আপনার সাথে যোগাযোগ করবে। চাইলে কথাটা এখানে লিখেও দিতে পারেন, তাহলে এখনই উত্তর দিতে পারব।";
+/** in the tests she often forgot it, so code says it: our team will be in touch on the number they gave */
+export const withTeamLine = (reply: string, bn: boolean): string =>
+  /টিম[^।]*(যোগাযোগ|ফোন|কল)|team[^.]*(contact|call|phone)/iu.test(reply) ? reply : `${reply.trim()}\n\n${bn ? "আমাদের টিমও আপনার দেওয়া নম্বরে যোগাযোগ করবে।" : "Our team will also contact you on the number you gave."}`;

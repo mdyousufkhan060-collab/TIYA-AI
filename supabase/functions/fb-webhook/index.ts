@@ -32,7 +32,7 @@ import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (own
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
 import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; import { OUR_SHOP_TALK } from "../_shared/ourShopTalk.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
 import { ensureIce } from "../_shared/iceBreakers.ts"; // 🔒 Dec 18 2026: 4 ready questions on every connected Page's Messenger
-import { NOT_HEARD, numberBefore, VOICE_AFTER_NUMBER, voiceForOwner } from "../_shared/voiceKept.ts"; // 🔒 Dec 29 2026 22:15
+import { NOT_HEARD, numberBefore, VOICE_AFTER_NUMBER, voiceForOwner, withTeamLine } from "../_shared/voiceKept.ts"; // 🔒 Dec 29 2026 22:15
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
 const G = "https://graph.facebook.com/v25.0";
@@ -583,7 +583,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (replyProblem(String(j.reply || ""))) j.reply = safeLine(bn);
   const act0 = (await sureGate(db, biz.id, j, text, "messenger", bn)) ? "ask_owner" : j.action, action = text === "👍" && act0 === "ask_owner" ? "reply" : act0; // 👍 never calls the owner (Dec 18)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return true; }
-  const reply = withVoiceAsk(noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), gaveNumber(text) || /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]), text, bn);
+  const reply0 = withVoiceAsk(noRepeat(fixAddress(String(j.reply || "").slice(0, 1900), person), past.filter((p) => p.me).map((p) => p.body), gaveNumber(text) || /whats|নম্বর|নাম্বার|ফোন|কল|phone|number|contact|call|যোগাযোগ/i.test(text) ? [] : [String(data.b?.whatsapp || ""), String(data.b?.phone || "")]), text, bn), reply = reply0 && num0 ? withTeamLine(reply0, bn) : reply0;
   if (!reply) return false;
   const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
   const dc = kind ? designCardsMessenger(kind.bn, !bn) : null;
