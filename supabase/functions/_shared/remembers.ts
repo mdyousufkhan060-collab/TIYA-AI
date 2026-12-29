@@ -5,15 +5,16 @@
 //  · somebody who said "কোনো কাস্টমার পাইনি, কি করা যায়" got only the website offered → HIS problem first (problemNow), said only when it is there.
 type Past = Array<{ me: boolean; body: string }>;
 const D15 = /(১৫|15)\s*(দিন|days?)/i;
-const ABOUT_MONEY = /টাকা|দাম|খরচ|ফ্রি|শর্ত|প্ল্যান|প্যাকেজ|মেয়াদ|(১৫|15)|দিন পর|price|cost|free|plan|\btk\b/i;
+const ABOUT_MONEY = /টাকা|দাম|খরচ|ফ্রি|ফ্রী|চার্জ|charge|শর্ত|প্ল্যান|প্যাকেজ|মেয়াদ|(১৫|15)|দিন পর|price|cost|free|plan|\btk\b/i;
 const NUM = /(?:\+?88|৮৮)?[0০][1১][3-9৩-৯][0-9০-৯]{8}/;
 const flat = (s: string) => String(s || "").replace(/[\s-]/g, "");
 const sentences = (l: string) => l.split(/(?<=[।?!])\s+/);
 
 /** the free days are told once; again only when the person asks about money, the free days or the plans */
+// Dec 29 2026: "ফ্রী … চার্জ কত" lost the monthly price (a sentence with a price in it is never taken out)
 export function free15Once(reply: string, text: string, past: Past): string {
   if (!D15.test(reply) || ABOUT_MONEY.test(text) || !past.some((p) => p.me && D15.test(p.body))) return reply;
-  const out = reply.split("\n").map((l) => sentences(l).filter((s) => !(D15.test(s) && !/https?:\/\/|myrosebd\.com|\?/.test(s))).join(" ")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const out = reply.split("\n").map((l) => sentences(l).filter((s) => !(D15.test(s) && !/https?:\/\/|myrosebd\.com|\?|৳|[0-9০-৯]{3}\s*টাকা/.test(s))).join(" ")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   return out.length > 25 ? out : reply;
 }
 
@@ -31,7 +32,7 @@ export function numberForCall(reply: string, text: string, past: Past, bn: boole
 }
 
 /** only when this message tells of a trouble in their business */
-const TROUBLE = /(কাস্টমার|ক্রেতা|অর্ডার|বিক্রি|সেল|লাইক|রিচ|মেসেজ)(?:(?!ওয়েবসাইট|ওয়েবসাইট|পেজ)[^।,\n]){0,40}(পাই ?না|পাইনি|পাচ্ছি না|আসে না|আসেনা|আসছে না|হয় না|হয়না|হচ্ছে না|নাই|নেই|কম|বন্ধ)|কি করা যায়|কী করা যায়|কি করব(ো)?\s*(এখন|বুঝ|$)|(ফেক|ভুয়া|রিটার্ন)[^।\n]{0,30}(অর্ডার|আসে|হয়|দেয়|বেশি)/;
+const TROUBLE = /(কাস্টমার|ক্রেতা|অর্ডার|বিক্রি|সেল|লাইক|রিচ|মেসেজ)(?:(?!ওয়েবসাইট|ওয়েবসাইট|পেজ)[^।,\n]){0,40}(পাই ?না|পাইনি|পাচ্ছি না|আসে না|আসেনা|আসছে না|হয় না|হয়না|হচ্ছে না|নাই|নেই|কম|বন্ধ)|(কাস্টমার|ক্রেতা|অর্ডার|বিক্রি|সেল)\s*(তো\s*)?(আসে|হয়|হয়|পাই)\s*(কই|কৈ)|খালি দাম (শুন|জিজ্ঞ)|কি করা যায়|কী করা যায়|কি করব(ো)?\s*(এখন|বুঝ|$)|(ফেক|ভুয়া|রিটার্ন)[^।\n]{0,30}(অর্ডার|আসে|হয়|দেয়|বেশি)/;
 export function problemNow(text: string): string {
   if (!TROUBLE.test(text)) return "";
   return `THIS PERSON TELLS YOU A PROBLEM IN HIS BUSINESS. Be the adviser he needs, not a seller:
@@ -41,4 +42,4 @@ export function problemNow(text: string): string {
 }
 
 /** the small model's slips of the pen seen in real answers ("আমারা", "ডিম শীঘ্রই যোগাযোগ করবে" for টিম) */
-export const cleanSlips = (r: string): string => r.replace(/আমারা(?=\s|,|।)/g, "আমরা").replace(/আমদের/g, "আমাদের").replace(/ডিম(?=\s+(খুব\s+)?(শিগগির|শীঘ্র|শিগ্গির|দ্রুত|আপনার সাথে|আপনাকে|থেকে (কল|ফোন|যোগাযোগ)))/g, "টিম");
+export const cleanSlips = (r: string): string => r.replace(/([A-Za-z]{4,})\s*\(\1\)/g, "$1").replace(/আমারা(?=\s|,|।)/g, "আমরা").replace(/আমদের/g, "আমাদের").replace(/ডিম(?=\s+(খুব\s+)?(শিগগির|শীঘ্র|শিগ্গির|দ্রুত|আপনার সাথে|আপনাকে|থেকে (কল|ফোন|যোগাযোগ)))/g, "টিম");

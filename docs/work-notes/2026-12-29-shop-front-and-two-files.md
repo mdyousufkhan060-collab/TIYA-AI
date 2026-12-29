@@ -3,3 +3,5 @@
 - scripts/shop-pack.mjs (in npm run build): 22 small files → demos/shop-a.js + shop-b.js, kept one year (vercel.json), ?v= from the content. Edit the SMALL files, never these two.
 - Tested: 13 demos, a live-like shop, product, categories, account, checkout, 390 / 1366 px, dark, order by voice and by hand: no page error, no side scroll.
 - Undo: take 'demos/topsearch' out of shop-pack.mjs (front page); git revert (both).
+- Security look 18:20: 63 functions open to visitors read one by one: owner checks and limits are there; two visitor logs had no limit in all → added. No table without rules, no open write rule. Left: Supabase's leaked-password check is off (Auth settings, his click).
+- Home page: 75 small pictures at once on a phone → 14 (content-visibility on .scr / .ab).

@@ -29,7 +29,7 @@ const D: Design[] = [
   { key: "powertech", name: "Machinehaat", bn: "কারখানার মেশিন, পার্টস, টুলস", words: /ইনভার্টার|মেশিন|ফ্যাক্টরি|কারখানা|ইন্ডাস্ট্রিয়াল|পিএলসি|মোটর|বিয়ারিং|সেলাই|vfd|inverter|plc|hmi|servo|machine|factory|industrial|motor|automation|bearing|sewing/i },
 ];
 
-const MIX = /সব ?(?:রকম|ধরনের|কিছু)[^।?]{0,20}(?:পণ্য|জিনিস|প্রোডাক্ট|আইটেম|বিক্রি|বেচি|দোকান|মাল)|মিক্সড|নানা রকম|৯৯ ?টাকার|সুপার ?শপ|variety|marketplace|general store|all kinds|everything|mixed|super ?shop/i;
+const MIX = /সব ?(?:রকম|ধরনের|কিছু)[^।?]{0,20}(?:পণ্য|জিনিস|প্রোডাক্ট|আইটেম|বিক্রি|বেচি|দোকান|মাল)|(?:অনেক|বিভিন্ন|নানান?|হরেক) ?(?:রকম|রকমের|ধরনের|কিছু|পণ্য|পন্য|প্রোডাক্ট|আইটেম)|মিক্সড|নানা রকম|৯৯ ?টাকার|সুপার ?শপ|variety|marketplace|general store|all kinds|everything|mixed|super ?shop/i;
 
 /** 🔒 Dec 24 2026: the kinds MIRA may match a customer's photo to (_shared/miraEyes.ts) */
 export const designKinds = () => D.map((d) => ({ key: d.key, name: d.name, bn: d.bn, sells: RANGE[d.key]?.sells || d.bn }));
@@ -38,6 +38,8 @@ export const ALL_DESIGNS_URL = "https://www.myrosebd.com/mall";
 
 /** up to 3 designs matching what they wrote about their business */
 export function pickDesigns(text: string): Design[] {
+  // 🔒 Dec 29 2026: only "handmade products" says nothing about WHAT they are (clothes got the furniture shop) → no shop yet, she asks
+  if (/^[\s\p{P}]*(আমার|আমি|আমরা)?\s*(হ্যান্ড ?মেড|হ্যান্ড ?মেইড|হাতে তৈরি|হাতের তৈরি|hand ?made)\s*(প্রোডাক্ট|পণ্য|পন্য|জিনিস|আইটেম|products?|items?)?\s*(বিক্রি করি|সেল করি|নিয়ে কাজ করি|নিয়ে কাজ করি)?[\s\p{P}]*$/iu.test(String(text || ""))) return [];
   // 🔒 Dec 20 2026 (owner: a customer's "কাপড়" got no design cards): ড় ঢ় য় can be typed as one letter or as ড/ঢ/য + ়;
   // the word lists use the two-part form, so both forms are checked
   const t = String(text || "");

@@ -1,0 +1,3 @@
+-- applied Dec 29 2026 as silkzo_close_lock and visit_flood_limits
+-- _silkzo_close_lock(): SILKZO can be unpublished / hidden only by a signed-in admin or the main owner.
+-- site_visit_log: at most 5,000 rows an hour in all. log_store_visit: at most 20,000 rows an hour for one shop.
