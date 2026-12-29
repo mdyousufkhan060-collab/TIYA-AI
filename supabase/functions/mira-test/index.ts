@@ -6,6 +6,7 @@
 // 🔒 Dec 25 2026: the self-check now runs the REAL code of our inbox (_shared/ourMira.ts, same as fb-webhook), so it tests what customers get.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { AsyncLocalStorage } from "node:async_hooks"; // 🔒 Dec 27 2026: asked with {"rooms":true}: do two jobs at once keep their own things?
+import { hearLab } from "../_shared/hearLab.ts";
 import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
@@ -79,6 +80,13 @@ Deno.serve(async (req) => {
     return json({ photos: att.length, seen: await seePhoto(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), designKinds(), why), why });
   }
   const cases = Array.isArray(body.cases) ? body.cases : [];
+  const hear = body.hear || cases.find((c: any) => c?.hear)?.hear; // Dec 29 2026: ways of listening compared, own free key (_shared/hearLab.ts)
+  if (hear) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", OUR).maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    const key = String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/)[0].trim();
+    return json(key ? await hearLab(key, hear) : { error: "no own key" });
+  }
   if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
   // 🔒 Dec 29 2026 18:55: a test never spends our paid key, also while its switch is ON (owner, Dec 27): only the owner's own free key
   let ks: any[] = [], via = "";
