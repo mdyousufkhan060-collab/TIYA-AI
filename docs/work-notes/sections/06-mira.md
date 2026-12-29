@@ -26,3 +26,7 @@ Updated Dec 28 2026.
 
 - [x] Dec 29 21:10 MIRA CHECK live in main admin › Team. [x] 21:01 fb-webhook live on his word (21:00). [ ] see the first UNDERSTOOD line from a real chat
 - [ ] Gemini news Dec 2026: gemini-live-1 and gemini-helium free tier; gemini-2.5-*-preview-tts may stop from Jan 30 2027 (13 places in our code, change to gemini-3.8-flash-tts)
+
+- [x] Dec 29 22:10 looked at all chats of the day (10 people): 5 weak answers, all BEFORE the 18:54 / 21:01 deploy (complaint not understood, many goods → clothes shop, handmade → furniture shop, price without the monthly line). First chat after it (22:04 "জি") answered right, first UNDERSTOOD line seen.
+- [ ] Small: shop name said twice "Poshakmela (Poshakmela)" (rightShopName.ts turns the old name in brackets into the new one). Needs his word for fb-webhook.
+- [ ] To phone: Munni Khanam (number given Dec 29 11:01), Md Nuruzzaman wants help (cosmetics, no number yet).
