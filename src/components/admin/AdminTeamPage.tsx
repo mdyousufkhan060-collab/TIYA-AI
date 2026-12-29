@@ -5,6 +5,7 @@
  * Same data and the same actions as the old parts (AdminTeamActivityPage, TeamIdeas, AdminStudyBrain, TeamChecklist),
  * which stay untouched for their own old pages. Light/dark through `dark:`. Own file.
  */
+import { MiraCheck } from './MiraCheck'; // 🔒 Dec 29 2026 (owner OK)
 import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, ExternalLink, Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -398,6 +399,7 @@ export const AdminTeamPage: React.FC = () => {
       <Section letter="B" title="IDEAS" note="from your own data · 2–3 times a day" testid="team-b">{uid ? <Ideas uid={uid} onChange={recount} /> : <Spin />}</Section>
       <Section letter="C" title="STUDY BRAIN" note="what ROSE learned for students" testid="team-c"><StudyBrain onChange={recount} /></Section>
       <Section letter="D" title="IMTIAZ LIST" note="laptop jobs for MD IMTIAZ KHAN" testid="team-d"><ImtiazList onChange={recount} /></Section>
+      <Section letter="E" title="MIRA CHECK" note="what went wrong in our Messenger, and what the customer did after" testid="team-e"><MiraCheck /></Section>
     </div>
   );
 };

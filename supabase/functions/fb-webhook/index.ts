@@ -15,6 +15,7 @@ import { salesTalk } from "../_shared/salesTalk.ts"; // Dec 8 2026 (owner): talk
 import { managerLine, placesLine } from "../_shared/shopManager.ts"; // Dec 8 2026 (owner): owner-name question -> manager's name
 import { noteKeyEmpty } from "../_shared/keyEmpty.ts"; // 🔒 Dec 27 2026
 import { AsyncLocalStorage } from "node:async_hooks";
+import { traceIt } from "../_shared/miraTrace.ts";
 import { giveBack, readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 2026
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { withVideo } from "../_shared/giveVideo.ts";
@@ -563,6 +564,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (o && sent.length) o = (await think([...past, ...sent.map((body) => ({ me: true, body }))], JUST_SAID)) || o;
   if (!o) return false;
   if (o.read) console.log("NAIRA made a reply better:", o.read);
+  traceIt(db, msg.id, o); // 🔒 Dec 29 2026: MIRA CHECK
   // 🔒 Dec 26 2026: they wrote one more line in the meantime → the newest message answers both, once (a given number is never left to wait)
   if (o.action === "reply" && !isVoice && !gaveNumber(text) && await laterLine(db, biz.id, psid, msg).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   // 🔒 Dec 26 2026 07:40: "আপনাদের সাহায্য লাগবে" and the number 20 s later got two nearly equal answers → the number message answers both and goes to the owner
