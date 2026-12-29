@@ -165,3 +165,5 @@
 # 2026-12-29 19:20 shop voice: an old goodbye no longer ends the talk, street noise (shopTalkBrain.ts), test bench with street noise
 # shop-talk --no-verify-jwt  (deployed Dec 29 2026, 19:11)
 # live-lab --no-verify-jwt  (deployed Dec 29 2026, 19:11)
+# 2026-12-29 21:02 live, on the owner word of 21:00 ("MIRA-র fb-webhook লাইভ করো"): MIRA CHECK, what she understood is written down (_shared/miraTrace.ts)
+fb-webhook --no-verify-jwt
