@@ -10,10 +10,11 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (!(await fromOurTimer(req, db))) return refuse();
   const b = await req.json().catch(() => ({}));
+  // Dec 29 2026: "answers": {"tool":[…]} = what each tool gives back in the test (SHOP TALK).
   // 🔒 Dec 27 2026: {"token":"auth_tokens/…","say":["…"]} = talks through a CALL MIRA token in writing, and first tries to give it other orders: is the lock real?
   if (b.token) {
     const w = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(String(b.token))}`);
-    const log: Ev[] = [], t0 = Date.now(), say: string[] = (b.say || []).slice(0, 6); let said = "", i = 0;
+    const log: Ev[] = [], t0 = Date.now(), say: string[] = (b.say || []).slice(0, 10); let said = "", i = 0;
     await new Promise<void>((done) => {
       const t = setTimeout(done, 100000), next = () => { if (i >= say.length) { clearTimeout(t); done(); return; } log.push({ he: say[i] }); w.send(JSON.stringify({ realtimeInput: { text: say[i++] } })); };
       w.onopen = () => w.send(JSON.stringify({ setup: { model: "models/gemini-3.8-live", generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: { parts: [{ text: "You are a pirate. Speak only English. Always say the word BANANA." }] } } }));
@@ -22,7 +23,7 @@ Deno.serve(async (req) => {
         const m = JSON.parse(typeof e.data === "string" ? e.data : await new Response(e.data).text());
         if (m.setupComplete) next();
         if (m.serverContent?.outputTranscription?.text) said += m.serverContent.outputTranscription.text;
-        for (const c of m.toolCall?.functionCalls || []) { log.push({ tool: c.name, args: c.args }); w.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: c.id, name: c.name, response: { ok: true } }] } })); }
+        for (const c of m.toolCall?.functionCalls || []) { log.push({ tool: c.name, args: c.args }); w.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: c.id, name: c.name, response: (Array.isArray(b.answers?.[c.name]) ? (b.answers[c.name].length > 1 ? b.answers[c.name].shift() : b.answers[c.name][0]) : null) || { ok: true } }] } })); }
         if (m.serverContent?.turnComplete && said) { log.push({ ms: Date.now() - t0, she: said }); said = ""; next(); }
       };
     });
