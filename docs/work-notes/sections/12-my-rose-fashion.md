@@ -183,7 +183,7 @@ Updated Dec 28 2026.
 - [x] Reseller video made (39 s, 9:16, music + text, no voice): Downloads > Silkzo > Silkzo-Reseller-Video.mp4; source docs/brand/silkzo/reseller-video (cut.py cuts the clothes from the banners, scene times = T[] in scenes.js)
 - [x] his word 14:43/14:46: schedule both. YouTube Short scheduled for Dec 29 20:00 (GMT+6): youtube.com/shorts/n4J6EgsFno4 (AI use = Yes, not made for kids)
 - [x] Facebook reel scheduled in Business Suite for Dec 29 8:00 PM (15:00), same caption
-- [ ] Dec 29 20:10 look: NOT checked (no browser: built-in tools missing, Chrome approval unanswered). Look whether the Short and the reel came out at 20:00
+- [x] Dec 29 20:55: the Short is public since 20:00 (seen in the browser). [ ] The Facebook reel not seen (the built-in browser is signed out of Facebook)
 - [ ] look at 20:10 that both are out
 - [x] Chat box with MIRA, writing and voice (Dec 29 17:20)
 - [ ] SILKZO's own Gemini key (now the main owner's free key is used)

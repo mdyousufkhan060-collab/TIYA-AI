@@ -23,3 +23,6 @@ Updated Dec 28 2026.
 - [x] Dec 29 17:45: chat with voice + writing in EVERY shop (demo shops only say "demo"); full address with upazila + district; prices in words. Note: 2026-12-29-shop-chat-in-every-shop.md
 - [ ] Shop owners put in their own Gemini key (only IYABD has one), else voice stays off there
 - [x] Dec 29 18:54 live on his word: price kept, complaints, handmade / many goods, beginners' words, prices in plain words. Next: see it in real chats.
+
+- [ ] Dec 29 20:55 MIRA CHECK (what she understood, why wrong, what the customer did after), section E in main admin TEAM: mockup sent, waits for OK; needs fb-webhook live again on his word
+- [ ] Gemini news Dec 2026: gemini-live-1 and gemini-helium free tier; gemini-2.5-*-preview-tts may stop from Jan 30 2027 (13 places in our code, change to gemini-3.8-flash-tts)
