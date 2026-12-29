@@ -32,6 +32,7 @@ import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (own
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
 import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; import { OUR_SHOP_TALK } from "../_shared/ourShopTalk.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
 import { ensureIce } from "../_shared/iceBreakers.ts"; // 🔒 Dec 18 2026: 4 ready questions on every connected Page's Messenger
+import { NOT_HEARD, numberBefore, VOICE_AFTER_NUMBER, voiceForOwner } from "../_shared/voiceKept.ts"; // 🔒 Dec 29 2026 22:15
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
 const G = "https://graph.facebook.com/v25.0";
@@ -293,7 +294,7 @@ async function onComment1(page: any, v: any) {
   const action = (await sureGate(db, biz.id, j, text, "comment")) ? "ask_owner" : ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner"; // 🔒 Dec 22 2026: not sure -> ask the owner (_shared/sureGate.ts)
   if (action === "ignore") { await db.from("business_messages").update({ status: "ignored", handled: true }).eq("id", msg.id); return; }
   const ourPage = /my\s*rose\s*bd/i.test(String(biz.name || page.name || "")); // 🔒 Dec 25 2026: a number in a comment on our page → the WhatsApp voice ask
-  const said = fixAddress(String(j.reply || "").trim().slice(0, 1200), personFromName(who)), reply = ourPage ? withVoiceAsk(said, text, chatLang(text) === "bn") : said;
+  const said = fixAddress(String(j.reply || "").trim().slice(0, 1200), personFromName(who)), reply = ourPage ? withVoiceAsk(said, text, chatLang(text) === "bn", true) : said;
   if (reply) {
     const r = await gpost(`${commentId}/comments`, { message: reply, access_token: page.token });
     await db.from("business_messages").insert({ business_id: biz.id, channel: "facebook_comment", direction: "out", body: reply, ai_generated: true, customer_name: who, page_id: String(page.page_id), post_id: String(v.post_id || ""), sender_id: String(page.page_id), status: r.ok ? "sent" : "failed", handled: true });
@@ -391,6 +392,12 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
         text = kind ? `[ছবি] ${String(all).replace(/\[ছবি\]\s*/g, "").slice(0, 300)} · ${kind.bn}` : all; // our own inbox: MIRA knows the product and the shop it fits (Dec 25 2026: _shared/shopRange.ts)
       }
     }
+  }
+  // 🔒 Dec 29 2026 22:15 (owner): a voice nobody could hear is never left silent on our own Page (_shared/voiceKept.ts)
+  if (!text && !again && isOurs(String(biz.name || page.name || "")) && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
+    const r = await sendDm(page, psid, NOT_HEARD);
+    await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: NOT_HEARD, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r?.ok ? "sent" : "failed", handled: true });
+    await db.from("business_messages").update({ body: "🎤 [ভয়েস, Facebook inbox-এ শুনুন]" }).eq("id", msg.id);
   }
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
   // 🔒 Dec 17 2026 (owner): MY ROSE BD's own inbox — they named their business → the matching demo designs go free (no AI)
@@ -558,7 +565,8 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
     data: data.text, plans, text, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
     style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
   }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us)), (sy, us) => askGemini(sy, us, [CHECK])).catch(() => null); // 🔒 Dec 27 2026: NAIRA reads it first
-  let o = await think(past, during ? JUST_SAID : "");
+  const num0 = isVoice ? numberBefore(past) : ""; // 🔒 Dec 29 2026 22:15 (owner): the voice we asked for (_shared/voiceKept.ts)
+  let o = await think(past, num0 ? VOICE_AFTER_NUMBER : during ? JUST_SAID : "");
   // 🔒 Dec 25 2026 15:37: text + photo sent together got two nearly equal answers → what went out while she was writing is read before sending
   const sent = (await justSaid(db, biz.id, psid, msg.created_at).catch(() => [])).filter((b) => !past.some((p) => p.me && p.body === b));
   if (o && sent.length) o = (await think([...past, ...sent.map((body) => ({ me: true, body }))], JUST_SAID)) || o;
@@ -585,6 +593,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
   if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, myKeys().gemini || []).catch(() => false);
+  if (num0) { await voiceForOwner(db, page.user_id, msg.id, who, num0, text); return true; }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
   await askOwner(page, biz, data, msg, text, who, j, "Messenger", "https://business.facebook.com/latest/inbox");
   return true;

@@ -13,15 +13,27 @@ export const gaveNumber = (text: string): boolean => {
 
 // 🔒 Dec 26 2026 19:54 (owner: "স্পষ্টভাবে ভালো করে ক্লিয়ারলি বলবা যেন এই কাজটা মানুষও করে"): MIRA had softened it to "চাইলে … রাখতে পারেন", in the
 // middle of a long line, and people passed over it. Now code writes the request, always the same two clear steps at the end of the reply.
-export const VOICE_LINE = `WHEN THEY GIVE THEIR PHONE NUMBER (always): thank them warmly in one short line and answer anything they asked in the same message. The app itself then writes, right under your reply, the clear request to leave a voice message on our WhatsApp and that our team will contact them. So do NOT write about WhatsApp, a voice message or the team contacting them yourself, and ask no other question in that reply.`;
+export const VOICE_LINE = `WHEN THEY GIVE THEIR PHONE NUMBER (always): thank them warmly in one short line and answer anything they asked in the same message. The app itself then writes, right under your reply, the clear request to leave a voice message right here in this chat and that our team will contact them. So do NOT write about WhatsApp, a voice message or the team contacting them yourself, and ask no other question in that reply.`;
 
+// 🔒 Dec 29 2026 22:15 (owner: "ভয়েস Messenger-এই দিতে বলো"): in the inbox the voice is left right here (MIRA hears it, _shared/voiceKept.ts), WhatsApp is
+// only the small second way. Under a comment nobody can leave a voice, so there it stays WhatsApp.
 const ASK_BN = `📌 এখন একটা ছোট কাজ করে রাখুন:
+নিচের মাইক 🎤 চেপে ধরে এখানেই একটা ভয়েস দিন: আপনার নাম, কী বিক্রি করেন আর কী সাহায্য দরকার।
+
+ভয়েসটা শুনে আমাদের টিম আপনার সাথে অবশ্যই যোগাযোগ করবে।
+(চাইলে WhatsApp-এও দিতে পারেন: ${OUR_WA})`;
+const ASK_EN = `📌 One small thing to do now:
+Hold the mic 🎤 below and leave a voice message right here: your name, what you sell and what help you need.
+
+Our team will listen to it and will certainly contact you.
+(WhatsApp works too: ${OUR_WA})`;
+const COMMENT_BN = `📌 এখন একটা ছোট কাজ করে রাখুন:
 ১. এখানে চাপুন 👉 https://wa.me/88${OUR_WA}
 ২. মাইক 🎤 চেপে ধরে একটা ভয়েস দিন: আপনার নাম, কী বিক্রি করেন আর কী সাহায্য দরকার।
 
 ভয়েসটা দিয়ে রাখলে আমাদের টিম সেটা শুনে আপনার সাথে অবশ্যই যোগাযোগ করবে।
 (আমাদের WhatsApp: ${OUR_WA})`;
-const ASK_EN = `📌 One small thing to do now:
+const COMMENT_EN = `📌 One small thing to do now:
 1. Tap here 👉 https://wa.me/88${OUR_WA}
 2. Hold the mic 🎤 and leave a voice message: your name, what you sell and what help you need.
 
@@ -35,9 +47,9 @@ const ownWords = (reply: string): string => String(reply || "").split("📌")[0]
   .join("\n").replace(/\n{3,}/g, "\n\n").trim();
 
 /** a person who gave a number always gets the two clear steps, once, at the end */
-export function withVoiceAsk(reply: string, customerText: string, bn: boolean): string {
+export function withVoiceAsk(reply: string, customerText: string, bn: boolean, comment = false): string {
   if (!gaveNumber(customerText)) return reply;
-  const ask = bn ? ASK_BN : ASK_EN;
+  const ask = comment ? (bn ? COMMENT_BN : COMMENT_EN) : bn ? ASK_BN : ASK_EN;
   if (String(reply).includes(ask)) return reply;
   return `${ownWords(reply) || (bn ? "নম্বরটা দেওয়ার জন্য অনেক ধন্যবাদ।" : "Thank you for your number.")}\n\n${ask}`;
 }
