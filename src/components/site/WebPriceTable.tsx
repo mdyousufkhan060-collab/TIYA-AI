@@ -16,7 +16,7 @@ export const perMonth = (live: Record<string, number>, plan: string, m: number) 
   const one = livePrice(live, plan, 1), t = livePrice(live, plan, m);
   return { month: Math.round(t / m), save: Math.max(0, one * m - t), total: t };
 };
-export const SHOPS: Array<['starter' | 'business', string]> = [['starter', '১টা দোকান'], ['business', '৩টা দোকান']];
+export const SHOPS: Array<['starter' | 'business', string]> = [['starter', 'একটা ওয়েবসাইট'], ['business', 'আলাদা ৩টা ওয়েবসাইট']];
 
 export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: boolean; inStart?: boolean }> = ({ live, dark, inStart }) => {
   const offer = useYearOffer();
@@ -26,16 +26,16 @@ export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: bool
   const green = dark ? 'text-[#4ade80]' : 'text-[#0f7a43]';
   const rows = (p: 'starter' | 'business') => (
     <div className={`border-[1.5px] ${line} ${bg}`}>
-      {STORE_DURATIONS.filter((x) => !(offer && x.months === 12)).map((x, i) => {
+      {STORE_DURATIONS.filter((x) => !(offer && (x.months === 12 || livePrice(live, p, x.months) >= livePrice(live, p, 12)))).map((x, i) => {
         const r = perMonth(live, p, x.months);
         return (
           <div key={x.months} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${i ? `border-t ${line}` : ''}`}>
             <span className="min-w-0">
-              <b className={`block text-[15.5px] ${ink}`}>{bnNum(x.months)} মাস</b>
-              {r.save > 0 && <span className={`block text-[13px] font-semibold ${green}`}>{bnNum(r.save)} টাকা ছাড়</span>}
+              <b className={`block text-[15.5px] ${ink}`}>{bnNum(x.months)} মাস{x.months > 1 ? ' একসাথে' : ''}</b>
+              {r.save > 0 ? <span className={`block text-[13px] font-semibold ${green}`}>{bnNum(r.save)} টাকা ছাড়, মাসে পড়ে {bnNum(r.month)} টাকা</span> : <span className={`block text-[13px] ${mute}`}>প্রতি মাসে মাসে দেবেন, কোনো ছাড় নেই</span>}
               {x.months === 12 && <span className={`block text-[12.5px] ${mute}`}>নিজের ডোমেইন ১ বছর ফ্রি</span>}
             </span>
-            <span className={`shrink-0 text-right ${mute} text-[13px]`}><b className={`text-[18px] ${ink}`}>{bnNum(r.month)}</b> টাকা / মাস</span>
+            <span className={`shrink-0 text-right ${mute} text-[13px]`}><b className={`text-[18px] ${ink}`}>{bnNum(r.total)}</b> টাকা</span>
           </div>
         );
       })}
@@ -51,10 +51,10 @@ export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: bool
       </div>
       {offer && <><DaysLeft o={offer} dark={dark} /><YearOfferCard o={offer} plan={plan} dark={dark} start={!inStart} /></>}
       {rows(plan)}
-      <p className={`mt-2 text-[13px] leading-relaxed ${mute}`}>যত মাস একসাথে নেবেন, মাসে তত কম। কেনার আগে মোট টাকা দেখাবে।{plan === 'business' ? ' এই প্ল্যানে নিজে ডিজাইন বদলানো যায়।' : ''}</p>
+      <p className={`mt-2 text-[13px] leading-relaxed ${mute}`}>ডান পাশে লেখা টাকাটাই মোট দেবেন। যত মাস একসাথে নেবেন, মাসে তত কম পড়ে।{plan === 'business' ? ' এই প্ল্যানে নিজে ডিজাইন বদলানো যায়।' : ''}</p>
       {live.lifetime > 0 && (
         <div className={`mt-2.5 flex items-center justify-between gap-3 border-[1.5px] px-3 py-2.5 ${line} ${bg}`}>
-          <span><b className={`block text-[15.5px] ${ink}`}>লাইফটাইম</b><span className={`block text-[13px] leading-snug ${mute}`}>একবারই দেবেন। দ্বিতীয় বছর থেকে ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা</span></span>
+          <span><b className={`block text-[15.5px] ${ink}`}>সারা জীবনের জন্য</b><span className={`block text-[13px] leading-snug ${mute}`}>একবারই দেবেন। দ্বিতীয় বছর থেকে ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা</span></span>
           <b className={`shrink-0 text-[18px] ${ink}`}>{bnNum(live.lifetime)} টাকা</b>
         </div>
       )}

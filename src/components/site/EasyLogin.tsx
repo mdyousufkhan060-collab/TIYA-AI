@@ -6,8 +6,7 @@
 import React, { useState } from 'react';
 import type { Demo } from '../workspace/StorePanel';
 import { useLiveStorePrices } from '../../utils/liveStorePrices';
-import { bnNum, perMonth, WebPriceTable } from './WebPriceTable';
-import { YearOfferLine } from './YearOfferCard';
+import { PlanWords } from './PlanWords';
 import { maskEmail, switchGmail } from './GoogleAccount';
 
 type P = {
@@ -16,14 +15,7 @@ type P = {
 };
 export const EasyLogin: React.FC<P> = ({ d, pic, demoKey, email, busy, msg, promo, onPromo, onChange, onGo, plan }) => {
   const live = useLiveStorePrices();
-  const [all, setAll] = useState(false);
   const [code, setCode] = useState(Boolean(promo));
-  const row = (name: string, sub: string, price: string) => (
-    <div className="flex items-center justify-between gap-3 border-t border-[#f0d3df] py-2">
-      <span><b className="block text-[15px] text-[#3b0a24]">{name}</b><span className="block text-[13px] leading-snug text-[#6b5160]">{sub}</span></span>
-      <b className="shrink-0 text-[16.5px] text-[#6d0f3f]">{price}</b>
-    </div>
-  );
   return (
     <div className="border-[1.5px] border-[#f3b8cf] bg-white p-4 text-[#3b0a24]" data-testid="easy-login">
       <div className="flex items-center gap-3">
@@ -43,16 +35,7 @@ export const EasyLogin: React.FC<P> = ({ d, pic, demoKey, email, busy, msg, prom
       <p className="mt-2 text-[14px] text-[#5b5b66]">চাপ দিলেই আপনার দোকান তৈরি। কোনো ফর্ম পূরণ করতে হবে না।</p>
       {plan}
       <div className="mt-3 bg-[#0f7a43] px-3.5 py-2.5 text-white"><b className="block text-[20px] leading-tight">১৫ দিন সম্পূর্ণ ফ্রি</b><span className="text-[14.5px]">এখন কোনো টাকা লাগবে না</span></div>
-      <p className="mb-1 mt-3 text-[15px] font-bold text-[#6d0f3f]">১৫ দিন পর ভালো লাগলে</p>
-      {!all && <YearOfferLine />}{/* 🔒 Dec 27 2026: 1-YEAR OFFER */}
-      {all ? <WebPriceTable live={live} inStart /> : (
-        <>
-          {row('১টা দোকান', `১২ মাস একসাথে নিলে মাসে ${bnNum(perMonth(live, 'starter', 12).month)} টাকা`, `মাসে ${bnNum(live['starter:1'] || live.starter)} টাকা`)}
-          {row('৩টা দোকান', `১২ মাস একসাথে নিলে মাসে ${bnNum(perMonth(live, 'business', 12).month)} টাকা`, `মাসে ${bnNum(live['business:1'] || live.business)} টাকা`)}
-          {row('লাইফটাইম', 'একবারই। দ্বিতীয় বছর থেকে ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা', `${bnNum(live.lifetime)} টাকা`)}
-          <button type="button" onClick={() => setAll(true)} className="w-full border-t border-[#f0d3df] pt-2 text-left text-[14.5px] font-bold text-[#c21f66]" data-testid="easy-all-prices">সব মাসের দাম আর ছাড় দেখুন</button>
-        </>
-      )}
+      <PlanWords live={live} />{/* 🔒 Dec 29 2026 18:31 (owner): prices in plain words */}
       {code
         ? <input value={promo} onChange={(e) => onPromo(e.target.value)} placeholder="প্রোমো কোড" autoCapitalize="characters" aria-label="প্রোমো কোড" className="mt-2.5 block w-full border-[1.5px] border-[#f3b8cf] px-3 py-2 text-[14.5px] focus:border-[#e5337f] focus:outline-none" />
         : <button type="button" onClick={() => setCode(true)} className="mt-2 block text-[14px] font-semibold text-[#6b5160] underline">প্রোমো কোড আছে?</button>}
