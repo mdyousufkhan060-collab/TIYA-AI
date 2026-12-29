@@ -15,8 +15,6 @@ import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_sha
 import { onlyShop } from "../_shared/shopMira.ts";
 import { shopFacts, talkBrain, talkSetup, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
 
-const OURS = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD: its owner's own free key also serves the owner's own shop SILKZO until that shop has a key
-const OWN_SHOPS = new Set(["my-rose-fashion"]);
 const ORIGIN = /^https:\/\/[a-z0-9.-]+$/;
 const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGIN.test(o) ? o : "https://www.myrosebd.com", "Access-Control-Allow-Headers": "apikey, content-type", "Vary": "Origin" });
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -29,12 +27,9 @@ function here(o: string, s: any): boolean {
   if (!ORIGIN.test(o)) return false; const h = o.slice(8), d = String(s.custom_domain || "").toLowerCase().replace(/^www\./, "");
   return h === "myrosebd.com" || h.endsWith(".myrosebd.com") || (!!d && (h === d || h === "www." + d));
 }
-async function ownKey(db: any, s: any): Promise<string> {
-  const k = first(one((await db.rpc("_store_owner_ai_keys", { p_store: s.id })).data).gem);
-  if (k || !OWN_SHOPS.has(s.slug)) return k;
-  const { data: z } = await db.from("businesses").select("owner_id").eq("id", OURS).maybeSingle();
-  return first(one((await db.rpc("_user_agent_keys", { p_user: z?.owner_id })).data).gem);
-}
+// 🔒 Dec 29 2026 17:19 (owner: "যার যার জিমেইলে কী না দেওয়া পর্যন্ত কাজ করবে না … তুমি কোনো কানেক্ট করবা না"): only a key that THIS shop's owner put in under his own Gmail.
+// Never another person's key as a stand-in, not even the main owner's for his own second shop, and never a manager's or moderator's.
+async function ownKey(db: any, s: any): Promise<string> { return first(one((await db.rpc("_store_owner_ai_keys", { p_store: s.id })).data).gem); }
 /** was this shop's OWNER given AI (never "because it is one of ours")? */
 async function givenTo(db: any, s: any): Promise<boolean> {
   const { data: a } = await db.rpc("server_ai_ok_store", { p_store: s.id }); if (a !== true) return false;
@@ -117,6 +112,13 @@ Deno.serve(async (req) => {
   if (text) {
     const [mine, all] = await Promise.all([n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))), n(rows().eq("sender", "rose").gt("created_at", ago(1440)))]);
     if (mine >= 30) return json({ ok: false, reason: "you" }, 429); if (all >= 600) return json({ ok: false, reason: "full" });
+  }
+  if (!givenNow && !(await ownKey(db, s))) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
+  // 🔒 the shop's own AUTO REPLIES come first (as in rose-chat), and a shop with DISCOUNT RULES answers an asked discount there
+  if (text) {
+    const { data: au } = await db.rpc("store_auto_answer", { p_store: s.id, p_text: text });
+    if (au) { await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "owner", auto: true, body: String(au).slice(0, 1000) }).select("id,body,created_at").single(); return json({ ok: true, reply: row }); }
+    if (/ছাড়|ডিসকাউন্ট|কম (হবে|রাখ|দে|কর)|কমান|লাস্ট কত|discount|last price|less price/i.test(text) && (await db.rpc("store_autopilot_plan_ok", { p_store: s.id })).data === true) return json({ ok: false, reason: "rules" });
   }
   let given = givenNow, key = "", paid: any = null;
   if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }

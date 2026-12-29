@@ -52,3 +52,5 @@ revoke all on function public._shop_talk_open(uuid, text, text, boolean) from pu
 revoke all on function public._shop_talk_save(uuid, text, integer, jsonb, integer, boolean) from public, anon, authenticated;
 grant execute on function public._shop_talk_open(uuid, text, text, boolean) to service_role;
 grant execute on function public._shop_talk_save(uuid, text, integer, jsonb, integer, boolean) to service_role;
+-- 17:3x migration shop_talks_demo: store_id may be empty, column demo, _shop_talk_open_demo. NOT used: the owner wants no shared key (17:19).
+-- All service_role only; full text in supabase_migrations.schema_migrations.
