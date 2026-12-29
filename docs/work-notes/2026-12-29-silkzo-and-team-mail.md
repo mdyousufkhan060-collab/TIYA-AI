@@ -10,7 +10,7 @@
 **Team mail**: a person added to a shop's team (owner, manager, moderator, support; every shop) gets one mail with "অ্যাডমিনে ঢুকুন" and "অ্যাডমিন অ্যাপ নামান".
 - store_staff insert → trigger `z_staff_invite` → table `staff_invites` (nobody can read it) → function `staff-invite` (only our own database may call it) → Brevo from info@myrosebd.com. Text: `_shared/staffMail.ts`.
 - Limits: same person 3 a week, a shop 15 a day, one try again every 10 minutes up to 3 times.
-- Switch: site_settings `staff_mail_on` (OFF until the owner has said yes to the text). `{"test":true}` sends an example only to the owner.
+- Switch: site_settings `staff_mail_on` (ON since Dec 29 12:41, his yes). `{"test":true}` sends an example only to the owner.
 - Undo: switch off, or `drop trigger z_staff_invite on store_staff`.
 - The three staff places (20261228_fashion_team.sql) went into the database the same day, 12:16.
 

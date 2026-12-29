@@ -161,6 +161,6 @@ Updated Dec 28 2026.
 ## Dec 29 2026, 12:12
 - [x] silkzo.com points to our site, own front on the root address, Google login comes back to the shop (see 2026-12-29-silkzo-and-team-mail.md)
 - [x] manager / moderator / support places are in the database
-- [ ] team mail: switch it on after the owner's yes to the text
+- [x] team mail switched ON, Dec 29 12:41 (his yes to the text)
 - [ ] a Gmail for SILKZO (silkzo was taken; he is choosing another)
 - [ ] real products in, then take noindex off
