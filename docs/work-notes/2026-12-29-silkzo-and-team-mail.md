@@ -13,3 +13,8 @@
 - Switch: site_settings `staff_mail_on` (OFF until the owner has said yes to the text). `{"test":true}` sends an example only to the owner.
 - Undo: switch off, or `drop trigger z_staff_invite on store_staff`.
 - The three staff places (20261228_fashion_team.sql) went into the database the same day, 12:16.
+
+**Logo (12:29–12:34)**: the S mark of the owner's hang tag, drawn as vector (public/fashion/art/silkzo-s.svg), same white and gold. MAIN and PRINT = silkzo-s-main.png (black square, because the white part cannot be seen on white paper), FOOTER = silkzo-s-footer.png (clear ground). Logo before: store-media …/1798525048478-1t2taj.webp.
+- OPEN: his logo and hang tag say "Slikzo" / slikzo.com, the domain, shop name and Gmail say "silkzo". Waiting for his word. slikzo.com was free on Dec 29.
+- He makes three logos, three banners and a Facebook cover in ChatGPT from the texts given to him. The fashion front draws its own five banners and does not read `stores.banners` yet: when his pictures come, that must be wired in.
+- Test mail of the team invite went to the owner only; a stranger's call is refused (401); trigger tested in a rolled-back transaction.
