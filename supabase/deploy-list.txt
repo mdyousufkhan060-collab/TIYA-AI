@@ -162,3 +162,6 @@
 # 19:00 test copy: "অর্ডার আসে কৈ" = no orders come
 # 2026-12-29 19:05 live, on the owner's word of 18:42 ("MIRA-র fb-webhook লাইভ করো"); test copy 14 answers right
 # fb-webhook --no-verify-jwt  (deployed Dec 29 2026, 18:54)
+# 2026-12-29 19:20 shop voice: an old goodbye no longer ends the talk, street noise (shopTalkBrain.ts), test bench with street noise
+shop-talk --no-verify-jwt
+live-lab --no-verify-jwt

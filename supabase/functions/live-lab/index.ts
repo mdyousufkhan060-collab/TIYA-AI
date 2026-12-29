@@ -1,6 +1,8 @@
 // 🔒 Dec 26 2026 (owner 07:49: "কালার চেঞ্জ করতে বলি … কোন কথা বলে না"). LIVE LAB: talks with Google's live voice from the server the same way the app
 // does, to SEE when she stays silent after a job. Only our own timer key may call it (jobGuard). It reads no user data, sends nothing to
 // anyone, and never returns a key. One short talk per call. Own function.
+import { shopFacts, talkSetup } from "../_shared/shopTalkBrain.ts";
+import { noiseGate } from "../_shared/noiseGate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SYSTEM, TOOLS } from "./real.ts";
 import { fromOurTimer, refuse } from "../_shared/jobGuard.ts";
@@ -97,6 +99,8 @@ Deno.serve(async (req) => {
     if (b.resume) { await one(lines.slice(0, -1), ""); log.push({ came_back_with_handle: !!handle }); await one(lines.slice(-1), handle); } else await one(lines, "");
     return json({ log });
   }
+  // {"shop":"<slug>"} = with this shop's own MIRA setup (SHOP TALK)
+  let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st)); }
   const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 14).map((x: unknown) => String(x).slice(0, 700));
   const sched = String(b.scheduling || ""), nudge = String(b.nudge || ""), log: Ev[] = [], t0 = Date.now();
   const at = () => Date.now() - t0;
@@ -104,7 +108,7 @@ Deno.serve(async (req) => {
   const send = (m: unknown) => ws.readyState === 1 && ws.send(JSON.stringify(m));
   const order: string[] = [];
   let audio = 0, said = "", done: (() => void) | null = null, ready: (() => void) | null = null, closed = "";
-  ws.onopen = () => send({ setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } } }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) + (Number(b.pad) ? "\n\nLIBRARY (old notes, not needed now):\n" + Array.from({ length: Math.min(9000, Number(b.pad)) }, (_, i) => `Note ${i}: shelf ${i * 7 % 91} box ${i % 13} is in order.`).join("\n") : "") }] }, ...(b.window ? { contextWindowCompression: { triggerTokens: b.window[0], slidingWindow: { targetTokens: b.window[1] } } } : {}), ...(b.vad ? { realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: b.vad } } } : {}), tools: [{ functionDeclarations: b.tools || TOOLS }], outputAudioTranscription: {}, inputAudioTranscription: b.hint || {}, ...(b.audio ? { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: Number(b.vad) || 650 } } } : {}) } });
+  ws.onopen = () => send(shopSetup ? { setup: shopSetup } : { setup: { model: `models/${String(b.model || "gemini-3.8-live")}`, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } } }, systemInstruction: { parts: [{ text: String(b.system || SYSTEM).slice(0, 60000) + (Number(b.pad) ? "\n\nLIBRARY (old notes, not needed now):\n" + Array.from({ length: Math.min(9000, Number(b.pad)) }, (_, i) => `Note ${i}: shelf ${i * 7 % 91} box ${i % 13} is in order.`).join("\n") : "") }] }, ...(b.window ? { contextWindowCompression: { triggerTokens: b.window[0], slidingWindow: { targetTokens: b.window[1] } } } : {}), ...(b.vad ? { realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: b.vad } } } : {}), tools: [{ functionDeclarations: b.tools || TOOLS }], outputAudioTranscription: {}, inputAudioTranscription: b.hint || {}, ...(b.audio ? { realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: Number(b.vad) || 650 } } } : {}) } });
   ws.onclose = (e) => { closed = `${e.code} ${String(e.reason).slice(0, 160)}`; ready?.(); done?.(); };
   ws.onmessage = async (e) => {
     const m = JSON.parse(typeof e.data === "string" ? e.data : await new Response(e.data).text());
@@ -134,7 +138,10 @@ Deno.serve(async (req) => {
       clips.push(new Uint8Array(o.buffer));
     }
     const quiet = new Uint8Array(3200); // 0.1 s
-    const chunk = async (u: Uint8Array) => { let t = ""; for (const x of u) t += String.fromCharCode(x); send({ realtimeInput: { audio: { data: btoa(t), mimeType: "audio/pcm;rate=16000" } } }); await new Promise((r) => setTimeout(r, 97)); };
+    // 🔒 Dec 29 2026: {"noise":0.02,"gate":true} = a loud street (engines, people, a horn every 4 s) under his words, with or without our noise gate
+    const gate = b.gate ? noiseGate() : null; let nt = 0, brown = 0;
+    const street = (u: Uint8Array) => { const v = Number(b.noise) || 0; if (!v) return u; const s = new Int16Array(u.slice().buffer); for (let i = 0; i < s.length; i++) { nt++; const t = nt / 16000; brown = brown * 0.985 + (Math.random() - 0.5) * 0.35; const talk = Math.sin(t * 6.28 * 190) * Math.max(0, Math.sin(t * 6.28 * 3.1)) * 0.5, horn = t % 4 < 0.35 ? Math.sin(t * 6.28 * 440) * 2.4 : 0; s[i] = Math.max(-32767, Math.min(32767, s[i] + (brown * 1.6 + talk + horn) * v * 32767)); } return new Uint8Array(s.buffer); };
+    const chunk = async (u0: Uint8Array) => { let u = street(u0); if (gate) { const g = gate(u.slice().buffer, audio > 0); if (!g) return; u = new Uint8Array(g); } let t = ""; for (const x of u) t += String.fromCharCode(x); send({ realtimeInput: { audio: { data: btoa(t), mimeType: "audio/pcm;rate=16000" } } }); await new Promise((r) => setTimeout(r, 97)); };
     for (const [i, c] of clips.entries()) {
       order.push(`${at()} --- he speaks: ${say[i]}`);
       for (let k = 0; k < c.length && !closed; k += 3200) await chunk(c.slice(k, k + 3200));

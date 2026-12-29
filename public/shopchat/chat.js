@@ -6,7 +6,7 @@
   'use strict';
   var H = window.SHOPCHAT_HOST; if (!H || window.SHOPCHAT) return;
   var API = H.url + '/functions/v1/shop-talk', OLD = H.url + '/functions/v1/rose-chat', WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
-  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [];
+  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0;
   var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
   function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function post(u, b, keep) { return fetch(u, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: H.key }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
@@ -83,7 +83,7 @@
     if (name === 'fill_order') return H.fill(a).then(function (r) { if (!r.open) return { ok: false, why: 'the order form is closed: open_order first' }; if (a.name || a.mobile || a.address || a.district || a.upazila) { changed = turnNo; heard = ''; } if (!form || !form.isConnected) opened(r); draw(r); return view(r); });
     if (name === 'place_order' && !H.state().open) return Promise.resolve({ ok: false, why: 'the order form is closed: open_order first' });
     if (name === 'place_order') return new Promise(function (ok) { setTimeout(ok, live && !heard.trim() ? 1200 : 0); }).then(function () { if (!(live ? yes(heard) : changed < turnNo && yes(heard))) return { ok: false, why: 'No clear yes was heard after the last change. Read name, mobile, address and total back and ask "অর্ডারটা করে দেব?", or they press the green button.' }; return place(false); });
-    if (name === 'end_talk') { var c = call; if (c) setTimeout(function () { if (call === c) hang(); }, Math.max(0, c.next - c.ac.currentTime) * 1000 + 1400); return Promise.resolve({ ok: true }); }
+    if (name === 'end_talk') { var c = call; if (c && !mayEnd(c)) return Promise.resolve({ ok: false, why: 'The buyer is still on the line and did not say they are done. Do not say goodbye. Ask in one short sentence what they need, or go on with the order.' }); if (c) setTimeout(function () { if (call === c) hang(); }, Math.max(0, c.next - c.ac.currentTime) * 1000 + 1400); return Promise.resolve({ ok: true }); }
     return Promise.resolve({ ok: false });
   }
   // every price also in words, for the voice (money.js)
@@ -108,6 +108,12 @@
   function plain(t) {
     return post(OLD, { action: 'send', slug: H.slug, visitor: H.visitor, text: t }).then(function (r) { if (r && r.reply) { seen[r.reply.id] = 1; if (H.reply) H.reply(r.reply.body); say(false, r.reply.body); } else say(false, (r && r.error) || T('মেসেজটা দোকানে পৌঁছেছে, শিগগির উত্তর পাবেন।', 'The shop has your message and will answer soon.')); return H.find({ bangla: t, english: '' }).then(function (l) { if (l.length && !/(ঠিকানা|ডেলিভারি|ফেরত|নম্বর|address|delivery|return|number)/i.test(t)) cards(l); }, function () {}); });
   }
+
+  // 🔒 Dec 29 2026 19:07 (owner: "একটু পরে বন্ধ হয়ে যায়"): the last talk's goodbye was read out to her as "you already talked", so she said goodbye again and closed the line after 2 s.
+  // Only what came AFTER the last goodbye goes along; and she may close the line only when the buyer has said in THIS talk that he is done.
+  var BYE = /আল্লাহ হাফেজ|আল্লাহ হাফিজ|খোদা হাফেজ|ভালো থাকবেন|concluded|goodbye|good bye|\bbye\b/i, DONE = /হাফেজ|হাফিজ|ধন্যবাদ|আর (কিছু )?(লাগবে|দরকার|না)|লাগবে না|দরকার নাই|দরকার নেই|রাখি|রাখছি|রাখলাম|শেষ|এটুকুই|পরে (কথা|নিব|নেব|জানাব|আস)|থাক|বাই|\bbye\b|thank|that'?s all|dhonnobad|allah hafez|rakhi|lagbe na/i;
+  function fresh(l) { for (var i = l.length - 1; i >= 0; i--) if (BYE.test(l[i].t)) return l.slice(i + 1); return l; }
+  function mayEnd(c) { var his = c.talk.filter(function (x) { return !x.m; }).map(function (x) { return x.t; }), s = (Date.now() - c.t0) / 1000; return c.warned || (his.length ? DONE.test(his.slice(-2).join(' ')) : s > 60); }
 
   // ---- talking (the same way as CALL MIRA: 16 kHz up, 24 kHz down)
   function b64(buf) { var u = new Uint8Array(buf), s = ''; for (var k = 0; k < u.length; k += 0x8000) s += String.fromCharCode.apply(null, u.subarray(k, k + 0x8000)); return btoa(s); }
@@ -139,28 +145,35 @@
     if (app || !navigator.mediaDevices) return note(T('এই অ্যাপের ভেতরে মাইক চলে না। লিখে বলুন, অথবা ', 'The mic does not work inside this app. Write, or ') + (and ? '' : T('উপরের ⋯ চেপে Safari-তে খুলুন।', 'press ⋯ and open in Safari.')), and ? [[T('Chrome-এ খুলুন ›', 'open in Chrome ›'), 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end']] : []);
     note(e && e.name === 'NotFoundError' ? T('কোনো মাইক্রোফোন পাওয়া যায়নি। লিখে বলুন।', 'No microphone was found. Please write.') : T('মাইক্রোফোনের অনুমতি দেওয়া নেই। ঠিকানার পাশে 🔒 চেপে Microphone › Allow দিন।', 'The microphone is not allowed. Press 🔒 beside the address, then Microphone › Allow.'));
   }
+  // the net dropped for a moment (street, bus, lift): she comes back by herself, three times at most; what was said and the order form stay
+  function lost(c, used, more) {
+    var s = (Date.now() - c.t0) / 1000; hang(); if (s > 45) redos = 0; if (++redos > 3) { redos = 0; return note(T('ইন্টারনেট বারবার কেটে যাচ্ছে। একটু পরে 🎤 চাপুন, অথবা লিখে বলুন।', 'The internet keeps breaking. Press 🎤 again in a moment, or write.')); }
+    note(T('লাইনটা কেটে গিয়েছিল, আবার যুক্ত হচ্ছে…', 'The line dropped, connecting again…')); var n = 0; clearTimeout(redoT);
+    redoT = setTimeout(function go() { if (call) return; if (navigator.onLine === false && ++n < 20) { redoT = setTimeout(go, 1000); return; } talk(null, s < 8 && more ? used + 1 : 0); }, 700);
+  }
   async function talk(e, skip) {
+    clearTimeout(redoT); if (e) redos = 0;
     if (H.demo) return void (el.ms.lastElementChild && el.ms.lastElementChild.textContent === DEMO || say(false, DEMO)); if (call) return hang(); if (busy) return; if (ai === false) return dictate();
     var AC = window.AudioContext || window.webkitAudioContext, c = call = { talk: [], sent: 0, src: [], next: 0, mute: false, ac: new AC() }; c.ac.resume(); bar();
     var drop = function (f) { if (call === c) call = null; if (c.mic) c.mic.getTracks().forEach(function (x) { x.stop(); }); c.ac.close().catch(function () { /* closed */ }); bar(); f(); };
-    try { c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); } catch (e) { return drop(function () { micBad(e); }); }
+    try { c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true, channelCount: 1 } }); } catch (e) { return drop(function () { micBad(e); }); }
     var r; try { r = await ask({ action: 'start', skip: skip || 0 }); } catch (e) { return drop(function () { note(T('ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'No internet. Please try again.')); }); }
     if (!r.ok) return drop(function () { if (r.reason === 'nokey' || r.reason === 'closed') { ai = false; dictate(); } else note(WHY[r.reason] || WHY.busy); });
     c.id = r.id; c.secret = r.secret; var again = function () { hang(); return r.more ? talk(null, r.used + 1) : note(WHY.busy); }; // no line on this owner's key: the other owner's if (call !== c) { save(c, true); return drop(function () {}); }
-    try { await c.ac.audioWorklet.addModule('/call/mic.js?v=1'); c.node = new AudioWorkletNode(c.ac, 'mira-mic'); c.ac.createMediaStreamSource(c.mic).connect(c.node); var q0 = c.ac.createGain(); q0.gain.value = 0; c.node.connect(q0).connect(c.ac.destination); } catch (e) { return hang(T('এই ব্রাউজারে মুখে কথা চলছে না। Chrome-এ খুলুন, অথবা লিখে বলুন।', 'Voice does not work in this browser. Open Chrome, or write.')); }
+    try { await c.ac.audioWorklet.addModule('/call/mic.js?v=1'); c.node = new AudioWorkletNode(c.ac, 'mira-mic'); var hp = c.ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; c.ac.createMediaStreamSource(c.mic).connect(hp).connect(c.node); c.gate = window.SHOPCHAT_NOISE ? window.SHOPCHAT_NOISE() : function (b) { return b; }; var q0 = c.ac.createGain(); q0.gain.value = 0; c.node.connect(q0).connect(c.ac.destination); } catch (e) { return hang(T('এই ব্রাউজারে মুখে কথা চলছে না। Chrome-এ খুলুন, অথবা লিখে বলুন।', 'Voice does not work in this browser. Open Chrome, or write.')); }
     var here = await H.now().catch(function () { return null; }); if (call !== c) return;
     var ws = c.ws = new WebSocket(WS + encodeURIComponent(r.token)), late = setTimeout(function () { if (call === c && !c.t0) again(); }, 12000);
-    c.node.port.onmessage = function (e) { if (call !== c || !c.t0 || ws.readyState !== 1) return; if (!c.src.length) wave(c.mute ? 0 : e.data.p); ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(c.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b), mimeType: 'audio/pcm;rate=16000' } } })); };
+    c.node.port.onmessage = function (e) { if (call !== c || !c.t0 || ws.readyState !== 1) return; if (!c.src.length) wave(c.mute ? 0 : e.data.p); var out = c.gate(c.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b, !!c.src.length); if (out) ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(out), mimeType: 'audio/pcm;rate=16000' } } })); };
     ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.8-live', generationConfig: { responseModalities: ['AUDIO'] } } })); }; // the pass's own locked setup counts, not this one
-    ws.onclose = function () { clearTimeout(late); if (call === c) { if (c.t0 && c.talk.length) hang(); else again(); } };
+    ws.onclose = function () { clearTimeout(late); if (call === c) { if (c.t0 && (c.talk.length || Date.now() - c.t0 > 8000)) lost(c, r.used || 0, r.more); else again(); } };
     ws.onmessage = async function (e) {
       var m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text()); if (call !== c) return;
       if (m.setupComplete) {
-        clearTimeout(late); c.t0 = Date.now(); bar(); draw(); heard = ''; changed = turnNo;
-        var on = Object.keys(codes).slice(-6).map(function (k) { return k + ' = ' + codes[k].name + ', ' + codes[k].price + ' Tk'; }), s = H.state(), before = talked.slice(-6).map(function (x) { return (x.m ? 'MIRA: ' : 'Buyer: ') + x.t.trim().slice(0, 160); });
-        tell('The buyer is on the line.' + (here ? ' They are looking at ' + code(here) + ' = ' + JSON.stringify(brief(here)) + '.' : '') + (on.length ? ' On their screen: ' + on.join('; ') + '.' : '') + (form && s.open ? ' The order form is open: ' + JSON.stringify(view(s)) + '.' : '') + (before.length ? ' You already talked: ' + before.join(' / ') + '. Go on from there.' : ' Say your first sentence now.'));
+        clearTimeout(late); c.t0 = Date.now(); bar(); draw(); if (window.SHOPCHAT_DOOR && box.style.display === 'none') window.SHOPCHAT_DOOR(true, true); heard = ''; changed = turnNo;
+        var on = Object.keys(codes).slice(-6).map(function (k) { return k + ' = ' + codes[k].name + ', ' + codes[k].price + ' Tk'; }), s = H.state(), before = fresh(talked).slice(-6).map(function (x) { return (x.m ? 'MIRA: ' : 'Buyer: ') + x.t.trim().slice(0, 160); });
+        tell('The buyer is on the line.' + (here ? ' They are looking at ' + code(here) + ' = ' + JSON.stringify(brief(here)) + '.' : '') + (on.length ? ' On their screen: ' + on.join('; ') + '.' : '') + (form && s.open ? ' The order form is open: ' + JSON.stringify(view(s)) + '.' : '') + (before.length ? ' You already talked: ' + before.join(' / ') + '. Go on from there, no goodbye.' : ' This is a new talk. Say your first sentence now.'));
         if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { c.wake = w; }).catch(function () { /* not allowed */ });
-        c.tick = setInterval(function () { var s = Math.floor((Date.now() - c.t0) / 1000); el.ck.textContent = ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); if (s >= r.seconds - 40 && !c.warned) { c.warned = true; tell('Time is nearly over. Finish kindly within 30 seconds.'); } if (s && s % 15 === 0 && c.last !== s) { c.last = s; c.beat = s % 30 === 0; save(c); } if (s >= r.seconds) hang(); }, 250);
+        c.tick = setInterval(function () { var s = Math.floor((Date.now() - c.t0) / 1000); el.ck.textContent = ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); if (s >= r.seconds - 40 && !c.warned) { c.warned = true; tell('Time is nearly over. Finish kindly within 30 seconds.'); } if (s && s % 15 === 0 && c.last !== s) { c.last = s; c.beat = s % 30 === 0; save(c); } if (ws.bufferedAmount > 330000) return lost(c, r.used || 0, r.more); if (s >= r.seconds) hang(); }, 250);
       }
       var k = m.serverContent || {}; if (k.interrupted) { hush(c); state(); }
       if (k.inputTranscription && k.inputTranscription.text) { heard += k.inputTranscription.text; word(c, false, k.inputTranscription.text); }
@@ -178,7 +191,7 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=7'; root.appendChild(css);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=8'; root.appendChild(css);
     var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = function () { b.hidden = false; down(); };
     var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = 'MIRA'; el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
@@ -200,7 +213,7 @@
     clearInterval(pollT); if (!H.demo) pollT = setInterval(function () { if (call || document.hidden) return; post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: lastAt }).then(function (r) { ((r && r.messages) || []).forEach(function (m) { lastAt = m.created_at; if (seen[m.id]) return; seen[m.id] = 1; if (m.sender === 'owner') say(false, m.body); }); }).catch(function () { /* later */ }); }, 8000);
     clearInterval(tickT); tickT = setInterval(function () { look(); if (form) draw(); }, 800); if (el.ms) setTimeout(down, 60);
   }
-  function hide(keep) { if (!box || box.style.display === 'none') return; if (keep !== true) hang(); box.style.display = 'none'; document.documentElement.style.overflow = ''; clearInterval(pollT); clearInterval(tickT); if (window.SHOPCHAT_DOOR) window.SHOPCHAT_DOOR(true, !!call); }
+  function hide(keep) { if (!box || box.style.display === 'none') return; if (keep !== true) { clearTimeout(redoT); hang(); } box.style.display = 'none'; document.documentElement.style.overflow = ''; clearInterval(pollT); clearInterval(tickT); if (window.SHOPCHAT_DOOR) window.SHOPCHAT_DOOR(true, !!call); }
   addEventListener('popstate', function () { if (!H.moved() && innerWidth <= 1000) hide(); }); addEventListener('pagehide', function () { if (call) save(call, true); });
   window.SHOPCHAT = { show: show, hide: hide, cards: function (l, t) { show(); if (t) say(false, t); if (l && l.length) cards(l); } };
 })();

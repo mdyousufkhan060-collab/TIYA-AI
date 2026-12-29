@@ -2,13 +2,13 @@
    (place.js, host-store.js, chat.js come with the first press). store-app.js loads only this small file. It also gives back what waited aside from the cart
    (host-store.js) and keeps the cart reminder of Dec 23 (mira-sell.js): back after 12 hours with things in the cart, a few words beside the button, once in 20 hours. */
 (function () {
-  var K = window.__miraHook, V = '7', b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
+  var K = window.__miraHook, V = '8', b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
   var S = K.S, st = K.st, bn = function () { return K.x.lang() === 'bn'; }, ASIDE = 'rose_aside_' + (S.slug || S.name), busy = false, wait = null;
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/shopchat/' + u + '.js?v=' + V; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
   function open(then) {
     if (window.SHOPCHAT) { window.SHOPCHAT.show(); return then && then(); } if (busy) return; busy = true; b.style.opacity = '.6';
     var end = function () { busy = false; b.style.opacity = ''; };
-    js('place').then(function () { return js('money'); }).then(function () { return js('host-store'); }).then(function () { return js('chat'); }).then(function () { end(); window.SHOPCHAT.show(); if (then) then(); }, function () { end(); window.__rose.toast(bn() ? 'আসেনি, আবার চাপুন' : 'No internet, please try again.'); });
+    js('place').then(function () { return js('money'); }).then(function () { return js('noise'); }).then(function () { return js('host-store'); }).then(function () { return js('chat'); }).then(function () { end(); window.SHOPCHAT.show(); if (then) then(); }, function () { end(); window.__rose.toast(bn() ? 'আসেনি, আবার চাপুন' : 'No internet, please try again.'); });
   }
   window.__asideBack = function () {
     try { var l = JSON.parse(localStorage.getItem(ASIDE) || 'null'); localStorage.removeItem(ASIDE); if (!Array.isArray(l)) return; l.forEach(function (c) { if (K.P[c.id] && !st.cart.some(function (x) { return x.id === c.id && x.opt === c.opt; })) st.cart.push({ id: c.id, opt: c.opt || '', q: Math.max(1, Math.min(99, +c.q || 1)) }); }); K.x.save(); } catch (e) { /* storage off */ }
