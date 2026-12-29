@@ -9,3 +9,5 @@ Found in our code:
 Plan (waits for his yes): own file hearWords.ts (fixed names + his shop's products + contacts he said yes to), into clientApi live setups, shopTalkBrain (products of that shop), callBrain; gemini-transcribe-1 first in sttChoice.ts and rose-stt (both LOCKED, need his word). Text of the talk: the hint once made ROSE silent on his phone (Dec 21) → a refusal must switch it off at once, as TX_KEY does.
 # Follow-up messages (owner 22:41)
 Now: one reminder at 20-23 h (leadNudge.ts): 9 sent since Dec 28, 1 came back. Meta lets a Page write only within 24 h of the person's last message. Idea: one more, 2-3 h after silence, by stage; texts shown to him, wait for his yes.
+
+(Changed 22:51: shops keep automatic language, no Bangla-only hint; see 2026-12-29-every-language.md.)
