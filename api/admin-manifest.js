@@ -10,15 +10,19 @@ import { SB_KEY, SB_URL } from './_store.js';
 export default async function handler(req, res) {
   const q = new URL(req.url, 'https://x').searchParams;
   const slug = String(q.get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  // 🔒 Dec 29 2026 17:43 (owner): the installed app itself asks with i=<shop id> (index.html), so a new shop name reaches an app that is already on the
+  // phone. s stays the web name of the install day (the app's identity). No public shop found → 404, so the phone keeps the name it has.
+  const sid = /^[0-9a-f-]{36}$/.test(q.get('i') || '') ? q.get('i') : '';
   let shop = null;
-  if (slug) {
+  if (slug || sid) {
     try {
-      const r = await fetch(`${SB_URL}/rest/v1/stores?select=id,slug,name&slug=eq.${encodeURIComponent(slug)}`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
+      const r = await fetch(`${SB_URL}/rest/v1/stores?select=id,slug,name&${sid ? `id=eq.${sid}` : `slug=eq.${encodeURIComponent(slug)}`}`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } });
       if (r.ok) shop = (await r.json())[0] || null;
     } catch {
       shop = null;
     }
   }
+  if (sid && !shop) { res.statusCode = 404; res.setHeader('Cache-Control', 'no-store'); return res.end('{}'); }
   const shopName = String(shop?.name || 'Shop Admin').trim().slice(0, 45);
   const name = shopName;
   const icons = [
@@ -28,7 +32,7 @@ export default async function handler(req, res) {
     { src: '/icons/shop-admin-maskable-512.png?v=1', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ];
   const manifest = {
-    id: `/shop-admin/${slug || 'none'}`,
+    id: `/shop-admin/${slug || shop?.slug || 'none'}`,
     name,
     short_name: name,
     description: `${shopName} — website admin (MY ROSE BD)`,

@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#090B10" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- 🔒 Dec 29 2026 17:43 (owner): a shop's admin app carries that shop's own name, not ROSE's, so a new shop name reaches the app on the phone -->
+    <script>(function(){try{var q=new URLSearchParams(location.search),i=q.get('store')||'';if(q.get('from')!=='adminapp'||!/^[0-9a-f-]{36}$/.test(i))return;var s=localStorage.getItem('rose_adminapp_'+i)||'';document.querySelector('link[rel=manifest]').href='/api/admin-manifest?'+(/^[a-z0-9-]+$/.test(s)?'s='+s+'&':'')+'i='+i}catch(e){}})()</script>
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/rose-favicon-32.png?v=1" />
     <link rel="icon" type="image/png" sizes="192x192" href="/brand/rose-favicon-192.png?v=1" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png?v=4" />

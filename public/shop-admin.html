@@ -68,13 +68,13 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
     var ask = null;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; btn.disabled = false; });
-    window.addEventListener('appinstalled', function () { ok.style.display = 'block'; help.style.display = 'none'; btn.textContent = 'INSTALLED ✓'; btn.disabled = true; });
+    window.addEventListener('appinstalled', function () { try { var id = (start.match(/store=([0-9a-f-]{36})/) || [])[1]; if (id) localStorage.setItem('rose_adminapp_' + id, s); } catch (e) {} ok.style.display = 'block'; help.style.display = 'none'; btn.textContent = 'INSTALLED ✓'; btn.disabled = true; });
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     var showHelp = function () {
       help.style.display = 'block';
       help.innerHTML = ios
         ? '<b>iPhone:</b> Safari-তে নিচের <b>Share</b> (□↑) চাপুন → <b>Add to Home Screen</b> → <b>Add</b>।'
-        : '<b>Android:</b> Chrome-এর ওপরে ডানে <b>⋮</b> চাপুন → <b>Install app</b> বা <b>Add to Home screen</b> → <b>Install</b>।<br/>আগে থেকে ইনস্টল থাকলে হোম স্ক্রিনেই আইকনটা আছে।';
+        : '<b>Android:</b> Chrome-এর ওপরে ডানে <b>⋮</b> চাপুন → <b>Install app</b> বা <b>Add to Home screen</b> → <b>Install</b>।<br/>আগে থেকে ইনস্টল থাকলে হোম স্ক্রিনেই আইকনটা আছে। নামটা পুরনো থাকলে: আগে আইকনটা চেপে ধরে <b>Uninstall</b>, তারপর এখানে আবার INSTALL।';
     };
     btn.addEventListener('click', function () {
       if (!ask) { showHelp(); return; }

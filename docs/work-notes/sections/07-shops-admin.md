@@ -12,3 +12,4 @@ Updated Dec 28 2026.
 - [ ] Oshudhghor's 18 herbal photos by eye
 
 - [x] Dec 29: the new chat box in every shop; UNPUBLISH asks before it closes a shop
+- [x] Dec 29: the installed admin app takes over the shop's new name by itself (Chrome looks about once a day)
