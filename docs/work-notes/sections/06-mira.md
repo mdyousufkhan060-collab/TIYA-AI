@@ -24,5 +24,5 @@ Updated Dec 28 2026.
 - [ ] Shop owners put in their own Gemini key (only IYABD has one), else voice stays off there
 - [x] Dec 29 18:54 live on his word: price kept, complaints, handmade / many goods, beginners' words, prices in plain words. Next: see it in real chats.
 
-- [x] Dec 29 21:10 MIRA CHECK live in main admin › Team. [ ] its UNDERSTOOD line needs fb-webhook live on his word
+- [x] Dec 29 21:10 MIRA CHECK live in main admin › Team. [x] 21:01 fb-webhook live on his word (21:00). [ ] see the first UNDERSTOOD line from a real chat
 - [ ] Gemini news Dec 2026: gemini-live-1 and gemini-helium free tier; gemini-2.5-*-preview-tts may stop from Jan 30 2027 (13 places in our code, change to gemini-3.8-flash-tts)
