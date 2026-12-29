@@ -13,8 +13,9 @@ Updated Dec 28 2026.
 - [ ] RESULT BOOK not started
 - [ ] 4 customers without the right text (Mistri Bari, Md Rakib, Avenro Shoe, Sharmin Ira)
 
-## MIRA talks by voice in every shop's chat (his words Dec 29 2026 15:53): mockup shown, waits for his OK
-- [ ] OK on MIRA-voice-shop-mockup.png, then build: live voice as in CALL MIRA (mira-call, callBrain, public/call), on the SHOP OWNER's own free key (_user_agent_keys of stores.owner_id), never the paid key
-- [ ] tools for her: find product (live list), show it, open the order form, write name / number / address, read back, place the order only after the customer's spoken yes (place_store_order_v5, Order Shield as now)
-- [ ] first IYABD (only shop of 11 with an own key), his test on a real phone, then all shops; SILKZO has no chat yet: same chat there
-- [ ] a shop without a key: the written chat stays as it is; the owner sees where to put his key
+## MIRA talks by voice in every shop's chat (Dec 29 2026, note 2026-12-29-mira-talks-in-shop-chat.md)
+- [x] SILKZO: chat box with writing and voice, order form filled by voice, order after a clear yes
+- [ ] His test on a real phone (silkzo.com, round MIRA button)
+- [ ] After his OK: all other shops and demos (host-store.js for store.html; chatvoice.js and mira-sell.js then rest), first IYABD
+- [ ] In the shop admin: one line that tells the owner to put his own Gemini key (only IYABD has one of 11)
+- [ ] CALL MIRA: his test

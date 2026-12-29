@@ -415,3 +415,6 @@ h1,h2,h3,.cd h3{font-weight:600}.sh h2,.dh h2,.sec h2{letter-spacing:0}
 @media(min-width:1001px){.k6 img{object-position:right top}.dt button{box-shadow:0 0 0 1px rgba(255,255,255,.55)}}
 @media(min-width:1441px){.sl{height:min(24vw,450px)}}
 @media(min-width:761px) and (max-width:1300px){.hm .dt{display:none}}
+/* 🔒 Dec 29 2026: room for the round MIRA button (chatdoor.js): the "go up" button stands above it */
+.up{bottom:152px}.ct1 .up,.pp .up{bottom:152px}#chatdoor{position:relative;z-index:23}
+@media(min-width:1001px){.up{bottom:176px}}

@@ -184,3 +184,5 @@ Updated Dec 28 2026.
 - [x] his word 14:43/14:46: schedule both. YouTube Short scheduled for Dec 29 20:00 (GMT+6): youtube.com/shorts/n4J6EgsFno4 (AI use = Yes, not made for kids)
 - [x] Facebook reel scheduled in Business Suite for Dec 29 8:00 PM (15:00), same caption
 - [ ] look at 20:10 that both are out
+- [x] Chat box with MIRA, writing and voice (Dec 29 17:20)
+- [ ] SILKZO's own Gemini key (now the main owner's free key is used)

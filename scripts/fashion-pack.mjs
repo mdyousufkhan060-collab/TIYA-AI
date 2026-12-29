@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { transformSync } from 'esbuild';
 const D = new URL('../public/fashion/', import.meta.url);
-const L = ['places', 'names', 'lang', 'colours', 'data', 'auth', 'caticons', 'offertab', 'tick', 'topbar', 'shop', 'cart', 'account', 'sizes', 'product', 'review', 'pay', 'terms', 'coform', 'order', 'boot'];
+const L = ['places', 'names', 'lang', 'colours', 'data', 'auth', 'caticons', 'offertab', 'tick', 'topbar', 'shop', 'cart', 'account', 'sizes', 'product', 'review', 'pay', 'terms', 'coform', 'order', 'chatdoor', 'boot'];
 const read = (f) => readFileSync(new URL(f, D), 'utf8');
 const js = transformSync(L.map((f) => read(f + '.js')).join('\n;\n'), { minify: true, charset: 'utf8', target: 'es2018' }).code;
 const css = transformSync(read('shop.css'), { loader: 'css', minify: true, charset: 'utf8' }).code;
