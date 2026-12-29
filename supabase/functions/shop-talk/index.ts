@@ -1,0 +1,154 @@
+// 🔒 SHOP TALK (owner MD YOUSUF KHAN, Dec 29 2026 15:53 and 16:34, MIRA-voice-shop-mockup.png): the chat box of a shop where MIRA hears, speaks, shows products
+// and fills the order form. Whose AI: the shop owner's OWN free key; a shop whose owner was GIVEN AI (tokens bought, MAIN switch ON) uses ours, counted from
+// his tokens by this server's clock. No key → the browser keeps the normal written chat (rose-chat). A key never leaves the server and is never in a log.
+// Public on purpose (buyers have no login), so it is limited: only from this shop's own address, 8 talks a day for a person, 60 for a shop, 3 at once, 6 minutes;
+// written: 20 in ten minutes, 300 answers a day for a shop. STOP ALL closes it. The voice is not kept, the words go to the shop's INBOX. An order is never
+// placed here: the buyer's own page sends it through the shop's normal form, fake-order check and price check.
+// Actions: info, start, save, say. Own function.
+// deno-lint-ignore-file no-explicit-any
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { emergencyStop } from "../_shared/emergencyStop.ts";
+import { tooMany } from "../_shared/jobGuard.ts";
+import { giveBack, readGiven } from "../_shared/givenKey.ts";
+import { wrongMoney } from "../_shared/priceGuard.ts";
+import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
+import { onlyShop } from "../_shared/shopMira.ts";
+import { shopFacts, talkBrain, talkSetup, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
+
+const OURS = "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88"; // MY ROSE BD: its owner's own free key also serves the owner's own shop SILKZO until that shop has a key
+const OWN_SHOPS = new Set(["my-rose-fashion"]);
+const ORIGIN = /^https:\/\/[a-z0-9.-]+$/;
+const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGIN.test(o) ? o : "https://www.myrosebd.com", "Access-Control-Allow-Headers": "apikey, content-type", "Vary": "Origin" });
+const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const hex = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
+const first = (v: unknown) => String(v || "").split(/[,\s]+/)[0];
+const one = (o: any) => (Array.isArray(o) ? o[0] : o) || {};
+
+/** is this page really the shop's own address? */
+function here(o: string, s: any): boolean {
+  if (!ORIGIN.test(o)) return false; const h = o.slice(8), d = String(s.custom_domain || "").toLowerCase().replace(/^www\./, "");
+  return h === "myrosebd.com" || h.endsWith(".myrosebd.com") || (!!d && (h === d || h === "www." + d));
+}
+async function ownKey(db: any, s: any): Promise<string> {
+  const k = first(one((await db.rpc("_store_owner_ai_keys", { p_store: s.id })).data).gem);
+  if (k || !OWN_SHOPS.has(s.slug)) return k;
+  const { data: z } = await db.from("businesses").select("owner_id").eq("id", OURS).maybeSingle();
+  return first(one((await db.rpc("_user_agent_keys", { p_user: z?.owner_id })).data).gem);
+}
+/** was this shop's OWNER given AI (never "because it is one of ours")? */
+async function givenTo(db: any, s: any): Promise<boolean> {
+  const { data: a } = await db.rpc("server_ai_ok_store", { p_store: s.id }); if (a !== true) return false;
+  return (await db.rpc("server_ai_ok_user", { p_user: s.owner_id })).data === true;
+}
+async function settle(db: any, id: string, owner: string, charged: number, mins: number): Promise<boolean> { // the minutes really talked are taken from his tokens
+  let c = charged, ok = true;
+  while (c < mins) { const { data: p } = await db.rpc("premium_consume", { p_user: owner, p_kind: "voice" }); if (!p?.ok) { ok = false; break; } c++; }
+  if (c !== charged) await db.from("shop_talks").update({ charged: c }).eq("id", id); return ok;
+}
+
+Deno.serve(async (req) => {
+  const o = req.headers.get("origin") || "", json = (b: unknown, st = 200) => new Response(JSON.stringify(b), { status: st, headers: { ...cors(o), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(o) });
+  if (req.method !== "POST") return json({ ok: false }, 405);
+  if (tooMany(req, 60)) return json({ ok: false, reason: "you" }, 429);
+  const raw = await req.text(); if (raw.length > 90000) return json({ ok: false, reason: "big" }, 413);
+  let b: any; try { b = JSON.parse(raw); } catch { return json({ ok: false, reason: "bad" }, 400); }
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+
+  if (b.action === "save") { // the pass of the talk (id + secret) says whose it is
+    if (!/^[0-9a-f-]{36}$/.test(String(b.id)) || !/^[0-9a-f]{48}$/.test(String(b.secret))) return json({ ok: false }, 400);
+    const lines = (Array.isArray(b.lines) ? b.lines : []).slice(0, 40).map((x: any) => ({ m: x?.m === true, t: clean(x?.t, 900) }));
+    const { data: r } = await db.rpc("_shop_talk_save", { p_id: b.id, p_secret: b.secret, p_from: Math.round(Number(b.from)) || 0, p_lines: lines, p_seconds: Math.round(Number(b.seconds)) || 0, p_end: b.end === true });
+    if (!r?.ok) return json({ ok: false }, 403);
+    const { data: s } = r.tell || r.given ? await db.from("stores").select("name,owner_id").eq("id", r.store).maybeSingle() : { data: null };
+    if (r.tell && s?.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: `🎤 ${lines.find((x: any) => !x.m && x.t)?.t || "একজন কাস্টমার MIRA-র সাথে কথা বলছেন"}`.slice(0, 140) });
+    const more = r.given && s ? await settle(db, b.id, s.owner_id, r.charged, r.mins) : true;
+    return json({ ok: true, saved: r.saved, stop: !more });
+  }
+
+  const slug = clean(b.slug, 60).toLowerCase(), visitor = clean(b.visitor, 64);
+  if (!slug || !/^[a-zA-Z0-9_-]{8,64}$/.test(visitor)) return json({ ok: false, reason: "bad" }, 400);
+  const { data: s } = await db.from("stores").select("*").eq("slug", slug).eq("published", true).eq("suspended", false).maybeSingle();
+  if (!s || !here(o, s)) return json({ ok: false, reason: "site" }, 403);
+  const { data: pub } = await db.rpc("_public_store_ids"); // paused, unpaid or hidden shops: no talk
+  if (!(pub || []).some((x: any) => (x?._public_store_ids ?? x) === s.id)) return json({ ok: false, reason: "closed" });
+  const off = s.chat_ai === false || await emergencyStop(db);
+
+  if (b.action === "info") return json({ ok: true, ai: !off && (!!(await ownKey(db, s)) || await givenTo(db, s)) });
+  if (off) return json({ ok: false, reason: "closed" });
+
+  if (b.action === "start") {
+    let given = await givenTo(db, s), key = "", paid: any = null;
+    if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "voice" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c, "voice"); given = false; paid = null; } }
+    if (!given) key = await ownKey(db, s);
+    if (!key) return json({ ok: false, reason: "nokey" });
+    // talks on our key that never said goodbye are counted now
+    if (given) { const { data: old } = await db.from("shop_talks").select("id,charged,started_at").eq("store_id", s.id).eq("given", true).is("ended_at", null).lt("started_at", new Date(Date.now() - 7 * 60000).toISOString()).limit(20); for (const x of old || []) { await settle(db, x.id, s.owner_id, x.charged, 7); await db.from("shop_talks").update({ ended_at: new Date().toISOString() }).eq("id", x.id); } }
+    const ip = (req.headers.get("x-forwarded-for") || "x").split(",")[0].trim();
+    const { data: open } = await db.rpc("_shop_talk_open", { p_store: s.id, p_who: (await hex(`${new Date().toISOString().slice(0, 10)}|${ip}|${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32), p_visitor: visitor, p_given: given });
+    if (!open?.ok) { if (paid) await giveBack(db, s.owner_id, paid, "voice"); return json({ ok: false, reason: open?.reason || "busy" }); }
+    const now = Date.now(), life = given ? Math.min(7, Math.max(1, Math.ceil(Number(paid?.tokens_left || 0) / 112)) + 1) : 7;
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ uses: 1, expireTime: new Date(now + life * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: talkSetup(s.name, await shopFacts(db, s)) }), signal: AbortSignal.timeout(12000) }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    if (!r?.ok || !d?.name) {
+      console.error("shop-talk token", r?.status || "timeout", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 200));
+      await db.from("shop_talks").delete().eq("id", open.id); if (paid) await giveBack(db, s.owner_id, paid, "voice");
+      return json({ ok: false, reason: r?.status === 429 ? "full" : "busy" });
+    }
+    return json({ ok: true, id: open.id, secret: open.secret, token: d.name, seconds: Math.min(360, (life - 1) * 60 || 50) });
+  }
+
+  if (b.action !== "say") return json({ ok: false, reason: "bad" }, 400);
+  // ---- in writing: one question to the AI; it either answers or asks the page to do something (find, open, fill, order) and is asked again with the result
+  const steps = Array.isArray(b.steps) ? b.steps.slice(0, 10) : [], text = clean(b.text, 1000);
+  if (!text && !steps.length) return json({ ok: false, reason: "bad" }, 400);
+  const turn: any[] = [];
+  for (let i = 0; i < steps.length; i++) {
+    const p = (Array.isArray(steps[i]?.parts) ? steps[i].parts : []).slice(0, 4), me = i % 2 === 0;
+    const l = p.map((x: any) => { const f = me ? x?.functionCall : x?.functionResponse; return f && TOOL_NAMES.has(f.name) ? (me ? { functionCall: { name: f.name, args: f.args || {} }, ...(typeof x.thoughtSignature === "string" ? { thoughtSignature: x.thoughtSignature.slice(0, 20000) } : {}) } : { functionResponse: { name: f.name, response: f.response || {} } }) : null; }).filter(Boolean);
+    if (!l.length) return json({ ok: false, reason: "bad" }, 400); turn.push({ role: me ? "model" : "user", parts: l });
+  }
+  if (turn.length % 2) return json({ ok: false, reason: "bad" }, 400);
+  const ago = (m: number) => new Date(Date.now() - m * 60000).toISOString(), n = (q: any) => q.then((r: any) => r.count || 0);
+  const rows = () => db.from("rose_chat").select("id", { count: "exact", head: true }).eq("store_id", s.id);
+  if (text) {
+    if (await n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))) >= 30) return json({ ok: false, reason: "you" }, 429);
+    if (await n(rows().eq("sender", "rose").gt("created_at", ago(1440))) >= 600) return json({ ok: false, reason: "full" });
+  }
+  let given = await givenTo(db, s), key = "", paid: any = null;
+  if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }
+  if (!given) key = await ownKey(db, s);
+  if (!key) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
+  const { data: hist } = await db.from("rose_chat").select("sender,body,created_at").eq("store_id", s.id).eq("visitor", visitor).gt("created_at", ago(720)).order("created_at", { ascending: false }).limit(14);
+  const said = (hist || []).reverse().map((m: any) => ({ role: m.sender === "customer" ? "user" : "model", parts: [{ text: String(m.body) }] }));
+  const ask = text || clean(b.asked, 1000);
+  // what stands on the buyer's screen: only the ids come from the page, the facts are read here
+  const ids = (Array.isArray(b.seen) ? b.seen : []).slice(0, 8).filter((x: any) => /^p\d{1,2}$/.test(x?.code) && /^[0-9a-f-]{36}$/.test(x?.id));
+  const { data: sp } = ids.length ? await db.from("store_products").select("id,name,price,options").eq("store_id", s.id).eq("active", true).in("id", ids.map((x: any) => x.id)) : { data: [] };
+  const seen = ids.map((x: any) => { const p = (sp || []).find((y: any) => y.id === x.id); return p ? `${x.code} = ${p.name}, ${p.price} Tk${p.options?.length ? `, sizes ${p.options.join("/")}` : ""}` : ""; }).filter(Boolean).join("; ");
+  const facts = await shopFacts(db, s);
+  const sys = `${talkBrain(s.name, facts, false)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
+  const go = async (extra = "") => {
+    for (const model of ["gemini-3.8-flash", "gemini-3.5-flash-lite"]) {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: AbortSignal.timeout(25000) }).catch(() => null);
+      const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
+      const calls = parts.filter((p: any) => p.functionCall && TOOL_NAMES.has(p.functionCall.name)).slice(0, 4), t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
+      if (calls.length || t) return { calls: calls.map((p: any) => ({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} }, ...(p.thoughtSignature ? { thoughtSignature: p.thoughtSignature } : {}) })), t };
+      console.error("shop-talk say", model, r?.status || "timeout", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 160));
+    }
+    return null;
+  };
+  let a = await go();
+  if (!a) { if (paid) await giveBack(db, s.owner_id, paid); return json({ ok: false, reason: "quota" }); }
+  if (text) await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); // written down once the AI took it; else the normal chat writes it
+  if (text && !said.length && s.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: text.slice(0, 140) });
+  if (a.calls.length && turn.length < 8) return json({ ok: true, calls: a.calls });
+  const know = facts + "\n" + seen + "\n" + JSON.stringify(turn), bad = wrongMoney(a.t, know);
+  if (bad.length) { const again = await go(`\nPRICE CHECK: your last draft said ${bad.join(", ")} Tk, which is not in the shop information. Use only prices written above.`); a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: "দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।" }; }
+  let reply = onlyShop(a.t || "একটু আবার বলবেন?", ask, facts).slice(0, 1200);
+  if (replyProblem(reply)) reply = safeLine(/[ঀ-৿]/.test(ask + reply));
+  const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "rose", body: reply }).select("id,body,created_at").single();
+  return json({ ok: true, reply: row });
+});

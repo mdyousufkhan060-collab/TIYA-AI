@@ -142,6 +142,8 @@
 # 2026-12-28 23:45 MY ROSE FASHION: partner shops' parcels only with our courier (store-courier), booked by itself (courier-arin)
 # courier-arin --no-verify-jwt  (deployed Dec 28 2026, 23:4x)
 # 2026-12-29 00:30 every shop: the courier note begins with "let the customer check the product before receiving"
-store-courier
+# store-courier  (deployed Dec 29 2026, 00:3x)
 # 2026-12-29 12:30 the mail to a new owner / manager / moderator / support (switch staff_mail_on is OFF until the owner says yes)
-staff-invite --no-verify-jwt
+# staff-invite --no-verify-jwt  (deployed Dec 29 2026, 12:3x)
+# 2026-12-29 17:20 MIRA talks by voice in a shop's own chat (first SILKZO)
+shop-talk --no-verify-jwt
