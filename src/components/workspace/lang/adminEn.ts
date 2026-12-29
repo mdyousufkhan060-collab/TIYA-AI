@@ -17,7 +17,7 @@ Add Shop: দোকানের নাম বা Gmail লিখে Add চা�
 Dashboard: তার অর্ডার, বিক্রি আর পাওনা = Dashboard: its orders, sales and money
 Open admin: তার পুরো দোকান = Open admin: the whole shop
 টাকা পাঠানোর পর CLEAR চাপুন, হিসাব মুছবে না = Press CLEAR after you send the money, the account stays
-MY ROSE FASHION-এর পণ্য বেচুন, লাভ আপনার। = Sell MY ROSE FASHION's products, the profit is yours.
+SILKZO-এর পণ্য বেচুন, লাভ আপনার। = Sell SILKZO's products, the profit is yours.
 Products: যে পণ্য বেচবেন সেটা অন করুন, My Profit লিখুন = Products: switch on what you want to sell and write My Profit
 কাস্টমার নিশ্চিত হলে Send চাপুন, কুরিয়ারে আমরা পাঠাবো = When the customer says yes press Send, we give it to the courier
 উপরের ঘরে দোকানের নাম বা Gmail লিখুন, দোকানটা চলে আসবে। = Write the shop's name or Gmail above and the shop appears.

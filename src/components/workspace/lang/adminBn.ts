@@ -532,10 +532,10 @@ product received = পণ্য হাতে পেয়েছি
 money given = টাকা দিয়েছি
 refuse = নেবো না
 why? the customer reads it = কেন? কাস্টমার এটা পড়বে
-my rose fashion is taking it back. = MY ROSE FASHION এটা ফেরত নিচ্ছে।
+silkzo is taking it back. = SILKZO এটা ফেরত নিচ্ছে।
 reseller = রিসেলার
 all products · send orders · my profit = সব পণ্য · অর্ডার পাঠানো · আমার লাভ
 add all products = সব পণ্য যোগ করুন
 give all products = সব পণ্য দিন
-sell my rose fashion products = MY ROSE FASHION-এর পণ্য বেচুন
+sell silkzo products = SILKZO-এর পণ্য বেচুন
 `;

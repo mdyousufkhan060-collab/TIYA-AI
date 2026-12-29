@@ -1,0 +1,15 @@
+# silkzo.com and the team mail (Dec 29 2026, 12:12 and 12:13)
+
+**silkzo.com** (owner: put our new fashion website there). The shop row is the same (slug `my-rose-fashion`, never change it), the name is SILKZO.
+- DNS at Hostinger: A @ → 216.198.79.1, CNAME www → cname.vercel-dns.com. www goes to silkzo.com by itself. Before: A @ 2.57.91.91 (parking page).
+- `middleware.js`: "/" of silkzo.com and my-rose-fashion.myrosebd.com opens `public/fashion/index.html`. myrosebd.com/fashion still works.
+- Google login: Supabase may only send people back to myrosebd.com, so own-domain shops come back through `public/shop-in.html?h=<domain>`; only silkzo.com, iyabd.com and shadsodai.com are on its list (all in our own Hostinger account). A NEW own domain: add it there and in `authTo()` in store-app.js ONLY when we ourselves hold the domain. Never a customer's own domain: the login pass would go to an address we do not control.
+- Words "MY ROSE FASHION" that people see are now SILKZO. noindex stays until the real products are in.
+- Undo: take the one line out of middleware.js, `authTo` back to `authBack`.
+
+**Team mail**: a person added to a shop's team (owner, manager, moderator, support; every shop) gets one mail with "অ্যাডমিনে ঢুকুন" and "অ্যাডমিন অ্যাপ নামান".
+- store_staff insert → trigger `z_staff_invite` → table `staff_invites` (nobody can read it) → function `staff-invite` (only our own database may call it) → Brevo from info@myrosebd.com. Text: `_shared/staffMail.ts`.
+- Limits: same person 3 a week, a shop 15 a day, one try again every 10 minutes up to 3 times.
+- Switch: site_settings `staff_mail_on` (OFF until the owner has said yes to the text). `{"test":true}` sends an example only to the owner.
+- Undo: switch off, or `drop trigger z_staff_invite on store_staff`.
+- The three staff places (20261228_fashion_team.sql) went into the database the same day, 12:16.

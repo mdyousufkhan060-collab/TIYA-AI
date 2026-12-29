@@ -158,7 +158,7 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
   // the shop is not open for everybody yet: only we come in, with our own Gmail (the database decides who)
   function shut() {
     var u = window.MRF_AUTH.user(); document.body.className = 'shut'; $('hd').innerHTML = ''; $('bn').innerHTML = '';
-    $('app').innerHTML = '<div class="shutb"><i>M</i><h1>MY ROSE FASHION</h1><p>দোকানটি শীঘ্রই খুলছে</p>' + (u ? '<small>' + esc(u.email) + '</small><p class="mut">এই জিমেইল দিয়ে এখন খোলা যায় না।</p><button class="bt o" data-out1>অন্য জিমেইল দিয়ে ঢুকুন</button>' : '<button class="goo" data-in><img src="/brand/google.svg" alt="">Google দিয়ে ঢুকুন</button><p class="mut">এখন শুধু আমাদের টিম দেখতে পারে।</p>') + '</div>';
+    $('app').innerHTML = '<div class="shutb"><i>S</i><h1>SILKZO</h1><p>দোকানটি শীঘ্রই খুলছে</p>' + (u ? '<small>' + esc(u.email) + '</small><p class="mut">এই জিমেইল দিয়ে এখন খোলা যায় না।</p><button class="bt o" data-out1>অন্য জিমেইল দিয়ে ঢুকুন</button>' : '<button class="goo" data-in><img src="/brand/google.svg" alt="">Google দিয়ে ঢুকুন</button><p class="mut">এখন শুধু আমাদের টিম দেখতে পারে।</p>') + '</div>';
   }
   function set(r) { S = r.store; cats = r.cats; document.title = shop() + ' · ' + window.MRF_LANG.T(S.tagline || ''); }
   function start() {

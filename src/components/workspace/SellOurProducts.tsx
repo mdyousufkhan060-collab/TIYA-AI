@@ -27,7 +27,7 @@ export const SellOurProducts: React.FC<{ storeId: string }> = ({ storeId }) => {
   const plus = Number(amt) || 0;
   return (
     <div className="mx fnx" data-testid="sell-our">
-      <div className="hd"><div><h2>Reseller</h2><p>{s.products} products of MY ROSE FASHION in your shop · MY ROSE FASHION can open this shop's admin</p></div></div>
+      <div className="hd"><div><h2>Reseller</h2><p>{s.products} products of SILKZO in your shop · SILKZO can open this shop's admin</p></div></div>
       <div className="seg" style={{ marginLeft: 0 }}>{(['products', 'send', 'sales', 'payments', 'year'] as const).map((k) => <button type="button" key={k} className={part === k ? 'on' : ''} onClick={() => setPart(k)}>{k === 'send' ? `Send${wait ? ` · ${wait}` : ''}` : k === 'products' ? 'Products' : k === 'sales' ? 'Sales' : k === 'payments' ? 'Payments' : 'Year'}</button>)}</div>
       {part === 'send' && <FashionSend storeId={storeId} onSent={() => void load()} />}
       {part !== 'products' && part !== 'send' && <div className="k4 six">

@@ -157,3 +157,10 @@ Updated Dec 28 2026.
 - [ ] After delivery the courier must be told in its own panel (Pathao: Deliveries › More › Reverse Delivery); no shop has written its return days yet, 7 are used
 - [x] Everything of Dec 29 is live since 00:41 (Vercel takes uploads again): SAVE, Add Shop, returns, RESELLER, tick (checked on myrosebd.com/fashion, /demos and iyabd.com)
 - [x] Whole lock check 00:40: a visitor and a stranger with a login can read only public pages' tables; `_walls_check` {} and `_new_shop_check` ok; key tables closed twice (20261229_key_tables_second_lock.sql)
+
+## Dec 29 2026, 12:12
+- [x] silkzo.com points to our site, own front on the root address, Google login comes back to the shop (see 2026-12-29-silkzo-and-team-mail.md)
+- [x] manager / moderator / support places are in the database
+- [ ] team mail: switch it on after the owner's yes to the text
+- [ ] a Gmail for SILKZO (silkzo was taken; he is choosing another)
+- [ ] real products in, then take noindex off

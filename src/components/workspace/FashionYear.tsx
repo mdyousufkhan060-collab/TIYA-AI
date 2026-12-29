@@ -12,7 +12,7 @@ export const FashionYear: React.FC<{ months: FMonth[]; pays?: FPay[]; title: str
   const mm = MON.map((_, i) => (months || []).find((x) => x.m === `${y}-${String(i + 1).padStart(2, '0')}`)), t = (k: keyof FMonth) => mm.reduce((a, x) => a + (Number(x?.[k]) || 0), 0);
   const paid = (pays || []).filter((p) => !p.undone && dhaka(p.created_at).slice(0, 4) === y).reduce((a, p) => a + Number(p.amount), 0);
   const cells: Array<[string, React.ReactNode]> = [['Orders', t('orders')], ['Pieces', t('pcs')], ['Sales', tk(t('sales'))]];
-  if (!retail) cells.push([mine ? 'MY ROSE FASHION' : 'Our money', tk(t('ours'))], [mine ? 'My profit' : pays ? 'His profit' : 'Shops\' profit', tk(t('profit'))], pays ? [mine ? 'Received' : 'Paid to him', tk(paid)] : ['Returned', t('returned')]);
+  if (!retail) cells.push([mine ? 'SILKZO' : 'Our money', tk(t('ours'))], [mine ? 'My profit' : pays ? 'His profit' : 'Shops\' profit', tk(t('profit'))], pays ? [mine ? 'Received' : 'Paid to him', tk(paid)] : ['Returned', t('returned')]);
   return (
     <section className="c" data-testid="fn-year"><div className="h"><h3>{title}</h3><div className="rt">{!retail && <div className="lg"><span style={{ ['--c' as string]: 'var(--v)' } as React.CSSProperties}><i />Sales</span><span style={{ ['--c' as string]: 'var(--mut)' } as React.CSSProperties}><i className="ln" />Profit</span></div>}<select value={y} onChange={(e) => setY(e.target.value)} aria-label="Year">{years.map((v) => <option key={v}>{v}</option>)}</select></div></div>
       <Bars x={MON} tip={MON.map((m) => `${m} ${y}`)} a={mm.map((x) => Number(x?.sales) || 0)} b={mm.map((x) => Number(x?.profit) || 0)} two={retail ? '' : 'Profit'} at={y === now ? Number(dhaka(Date.now()).slice(5, 7)) - 1 : 11} />

@@ -27,7 +27,7 @@ export const ResellerStart: React.FC<{ storeId: string; onDone: () => void }> = 
   const [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const go = async () => { setBusy(true); setErr(''); const { error } = await giveAll(storeId); setBusy(false); if (error) return setErr(error.message); resellerChanged(); onDone(); };
   return (
-    <div className="mx fnx" style={{ minHeight: 0, marginBottom: 12 }} data-testid="reseller-start"><section className="c due"><div className="m"><b style={{ fontSize: 18 }}>Sell MY ROSE FASHION products</b><small>আমাদের সব পণ্য এক চাপে আপনার দোকানে। কুরিয়ার আমরা করবো, লাভ আপনার।</small>{err && <small className="er" role="alert">{err}</small>}</div>
+    <div className="mx fnx" style={{ minHeight: 0, marginBottom: 12 }} data-testid="reseller-start"><section className="c due"><div className="m"><b style={{ fontSize: 18 }}>Sell SILKZO products</b><small>আমাদের সব পণ্য এক চাপে আপনার দোকানে। কুরিয়ার আমরা করবো, লাভ আপনার।</small>{err && <small className="er" role="alert">{err}</small>}</div>
       <button type="button" className="bt xl" disabled={busy} onClick={() => void go()} data-testid="reseller-go">{busy ? 'Adding…' : 'Add All Products'}</button></section></div>
   );
 };

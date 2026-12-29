@@ -36,7 +36,7 @@ export const StoreReturns: React.FC<{ storeId: string; readOnly?: boolean }> = (
           {r.reply && <p className="nt" data-raw>{r.reply}</p>}
           <div className="row"><a href={`tel:${r.phone}`}><Phone size={15} />{r.phone}</a><button type="button" onClick={() => void copy(r)}>{ok === r.id ? <Check size={15} /> : <Copy size={15} />}{ok === r.id ? 'Copied' : 'Copy details'}</button>{r.mine && r.status === 'asked' && p && <a href={p[0]} target="_blank" rel="noreferrer"><ExternalLink size={15} />Courier</a>}</div>
           {r.mine && r.status === 'asked' && p && <p className="rtip">{p[1]}</p>}
-          {!r.mine && <p className="rtip">MY ROSE FASHION is taking it back.</p>}
+          {!r.mine && <p className="rtip">SILKZO is taking it back.</p>}
           {r.mine && !readOnly && no !== r.id && r.status !== 'done' && r.status !== 'refused' && <div className="go">
             {r.status === 'asked' && <button type="button" className="ln" disabled={Boolean(busy)} onClick={() => { setNo(r.id); setWhy(''); }}><X size={15} />Refuse</button>}
             {r.status === 'asked' && <button type="button" disabled={Boolean(busy)} onClick={() => void move(r, 'sent')} data-testid="ret-sent">Courier told</button>}

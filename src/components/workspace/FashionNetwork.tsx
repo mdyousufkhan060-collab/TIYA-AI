@@ -31,7 +31,7 @@ export const FashionNetwork: React.FC = () => {
   const sum = (k: keyof FShop) => n.shops.reduce((a, s) => a + (Number(s[k]) || 0), 0), pay = n.shops.reduce((a, s) => a + Math.max(0, Number(s.balance)), 0);
   const cur = n.days.slice(-7), old = n.days.slice(-14, -7), week = cur.reduce((a, d) => a + Number(d.sales), 0);
   const door = async () => {
-    if (!window.confirm(n.open ? 'Hide MY ROSE FASHION? Only our team will see it.' : 'Open MY ROSE FASHION for everybody?')) return;
+    if (!window.confirm(n.open ? 'Hide SILKZO? Only our team will see it.' : 'Open SILKZO for everybody?')) return;
     const { error } = await supabase.rpc('fashion_open', { p_on: !n.open }); if (error) setErr(error.message); await load();
   };
   const row = (s: FShop) => ({ role: 'button', tabIndex: 0, onClick: () => setOne(s.id), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') setOne(s.id); } });

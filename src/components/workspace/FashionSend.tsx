@@ -13,7 +13,7 @@ export const FashionSend: React.FC<{ storeId: string; onSent: () => void }> = ({
   useEffect(() => { void load(); const t = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 30000); return () => window.clearInterval(t); }, [load]);
   const send = async (o: Wait) => {
     setBusy(o.id); setErr(''); setOk(''); const { data, error } = await supabase.rpc('fashion_send', { p_order: o.id }); setBusy('');
-    if (error) return setErr(`#${o.no}: ${error.message}`); setOk(`#${o.no} পাঠানো হয়েছে। MY ROSE FASHION অর্ডার #${(data as { our_no: number }).our_no}`); await load(); onSent();
+    if (error) return setErr(`#${o.no}: ${error.message}`); setOk(`#${o.no} পাঠানো হয়েছে। SILKZO অর্ডার #${(data as { our_no: number }).our_no}`); await load(); onSent();
   };
   const drop = async (o: Wait) => {
     if (!window.confirm(`Cancel order #${o.no}?`)) return;

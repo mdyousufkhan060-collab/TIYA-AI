@@ -746,6 +746,8 @@ function start(S, P, liveId) {
     return true;
   }
   function authBack() { return location.origin + location.pathname + location.search; }
+  // 🔒 Dec 29 2026: a shop on its own domain comes back from Google through myrosebd.com (public/shop-in.html); before, the customer landed on myrosebd.com
+  function authTo() { return /^(silkzo|iyabd|shadsodai)\.com$/.test(location.hostname) ? 'https://www.myrosebd.com/shop-in.html?h=' + location.hostname : authBack(); }
   if (S.live && /(^#|&)access_token=/.test(location.hash)) {
     var hp = new URLSearchParams(location.hash.slice(1));
     if (useTok(hp.get('access_token'), hp.get('refresh_token'), Date.now() + (+hp.get('expires_in') || 3600) * 1000)) {
@@ -828,7 +830,7 @@ function start(S, P, liveId) {
     var e = (document.getElementById('aMail') || {}).value || ''; e = e.trim();
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e)) return toast('Write a correct email');
     var b = document.getElementById('aSend'); if (b) { b.disabled = true; b.textContent = 'Sending…'; }
-    fetch(SB_URL + '/auth/v1/otp?redirect_to=' + encodeURIComponent(authBack()), { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, create_user: true }) })
+    fetch(SB_URL + '/auth/v1/otp?redirect_to=' + encodeURIComponent(authTo()), { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: e, create_user: true }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.message || 'Could not send. Try again in a minute.'); }); })
       .then(function () { closeAuth(); toast('Login link sent to ' + e + '. Open it on this phone.'); })
       .catch(function (x) { if (b) { b.disabled = false; b.textContent = 'Send login link'; } toast(x.message); });
@@ -1690,17 +1692,17 @@ function start(S, P, liveId) {
       ['delivery', 'return', 'privacy', 'terms', 'about'].map(function (k) { return '<a class="srow" href="#/page/' + k + '"><span>' + esc(PAGES[k][0]) + '</span><small>›</small></a>'; }).join('') + '</div></div>';
   }
   window.openAuth = function (mode) {
-    if (mode === 'facebook') { location.href = SB_URL + '/auth/v1/authorize?provider=facebook&scopes=email&redirect_to=' + encodeURIComponent(authBack()); return; }
+    if (mode === 'facebook') { location.href = SB_URL + '/auth/v1/authorize?provider=facebook&scopes=email&redirect_to=' + encodeURIComponent(authTo()); return; }
     if (mode !== 'google') { closeAuth(); location.hash = mode === 'login' ? '#/account/signin?login' : '#/account/signin'; return; }
     var m = document.getElementById('authM');
     if (S.live) {
-      if (mode === 'google') { location.href = SB_URL + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(authBack()); return; }
+      if (mode === 'google') { location.href = SB_URL + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(authTo()); return; }
       m.innerHTML = '<div class="mbox"><button class="mx" onclick="closeAuth()">✕</button><h3 style="margin-top:0">' + t('emailLogin') + '</h3><p class="small">We send a login link to your email. Open it on this phone. No password needed.</p>' +
         '<div class="field"><span>Email</span><input id="aMail" type="email" autocomplete="email" placeholder="name@gmail.com"></div><button class="btn" id="aSend" onclick="sendLink()">Send login link</button></div>';
       m.hidden = false; return;
     }
     // Google opens the phone's own Gmail chooser, the same as on real stores
-    if (mode === 'google') { location.href = SB_URL + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(authBack()); return; }
+    if (mode === 'google') { location.href = SB_URL + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(authTo()); return; }
     var titles = { google: 'Continue with Google', login: 'Log in', signup: 'Create account', forgot: 'Forgot password' };
     m.innerHTML = '<div class="mbox"><button class="mx" onclick="closeAuth()">✕</button><h3 style="margin-top:0">' + titles[mode] + '</h3>' +
       (mode === 'google' ? '<p class="small">Choose your Gmail account (demo).</p><div class="field"><span>Gmail</span><input id="aMail" type="email" placeholder="yourname@gmail.com"></div><button class="btn" onclick="doAuth(\'google\')">Continue</button>'

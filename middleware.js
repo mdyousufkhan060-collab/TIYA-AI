@@ -26,6 +26,8 @@ export default function middleware(request) {
   if (ROSE_HOSTS.includes(host) || host.endsWith('.vercel.app')) return undefined;
   const sub = (host.match(/^([a-z0-9-]+)\.myrosebd\.com$/) || [])[1];
   if (sub && NOT_SHOPS.includes(sub)) return undefined;
+  // 🔒 Dec 29 2026 12:12 (owner): silkzo.com = our own shop SILKZO (slug my-rose-fashion), which has its own front (public/fashion/)
+  if (url.pathname === '/' && (host === 'silkzo.com' || sub === 'my-rose-fashion')) return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/fashion/index.html', request.url).toString() } });
   // 🔒 Dec 14 2026 (owner OK, idea 5): a shop's address gets ITS OWN /llms.txt, built from its real data (api/_shop_llms.js)
   if (url.pathname === '/llms.txt') return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/api/sitemap?feed=llms', request.url).toString() } });
   // Dec 6 2026: a shop's address gets its own robots.txt (its own sitemap), LOCKED

@@ -9,7 +9,7 @@
   // coming back from Google or from the link in the mail: the pass is in the # part; it is taken and wiped at once
   if (/(^#|&)(access_token|error)=/.test(location.hash)) { var q = new URLSearchParams(location.hash.slice(1)); if (q.get('access_token')) { fresh = use(q.get('access_token'), q.get('refresh_token'), q.get('expires_in')); if (!fresh) lastErr = 'লগইন হয়নি, আবার চেষ্টা করুন।'; } else lastErr = /expired/.test(q.get('error_code') || '') ? 'লিংকের সময় শেষ। আবার নিন।' : 'লগইন হয়নি, আবার চেষ্টা করুন।'; history.replaceState(null, '', location.pathname + (fresh ? '#/me' : '#/login')); }
   var ask = function (path, body) { return fetch(D.URL + '/auth/v1/' + path, { method: 'POST', headers: { apikey: D.KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.msg || j.error_description || j.message || ''); return j; }); }); };
-  var home = function () { return location.origin + '/fashion'; }, back = function () { return 'redirect_to=' + encodeURIComponent(home()); };
+  var home = function () { var h = location.hostname; return h === 'silkzo.com' ? 'https://www.myrosebd.com/shop-in.html?h=silkzo.com' : location.origin + (/^my-rose-fashion\./.test(h) ? '/' : '/fashion'); }, back = function () { return 'redirect_to=' + encodeURIComponent(home()); };
   var why = function (m) { return /invalid login/i.test(m) ? 'জিমেইল বা পাসওয়ার্ড ভুল।' : /already/i.test(m) ? 'এই জিমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন।' : /seconds|rate/i.test(m) ? 'একটু পরে আবার চেষ্টা করুন।' : 'লগইন হয়নি, আবার চেষ্টা করুন।'; };
   var going = null;
   function pass() { // a pass that is still good, renewed when its hour is over

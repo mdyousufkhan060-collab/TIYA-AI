@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     if (o.tracking) return out({ error: 'Already booked: ' + o.tracking }, 409);
     // 🔒 Dec 28 2026 23:29 (owner): a partner shop's order of MY ROSE FASHION goes only with MY ROSE FASHION's courier
     const { data: theirs } = await admin.rpc('fashion_parcel', { p_order: order_id });
-    if (theirs === true) return out({ error: 'This order was sent to MY ROSE FASHION. They give it to the courier.' }, 409);
+    if (theirs === true) return out({ error: 'This order was sent to SILKZO. They give it to the courier.' }, 409);
     let courier = String(body.courier || '');
     if (!courier) { // no courier named → the shop's DEFAULT one
       const { data: d } = await admin.from('store_courier_keys').select('courier').eq('store_id', o.store_id).order('is_default', { ascending: false }).limit(1).maybeSingle();
