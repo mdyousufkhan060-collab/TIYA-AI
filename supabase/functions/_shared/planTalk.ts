@@ -29,11 +29,12 @@ const row = (T: Record<number, number>, m: number) => {
 export function planTalk(p: Plans | null): string {
   if (!p) return "";
   return `WEBSITE PLANS (live prices; the ONLY amounts you may write; copy them exactly, never work out another one):
-১টা দোকান: ${[1, 3, 6, 9, 12].map((m) => row(p.one, m)).join(" · ")}
-৩টা দোকান: ${[1, 3, 6, 9, 12].map((m) => row(p.three, m)).join(" · ")}
-লাইফটাইম (১টা দোকান) = ${tk(p.life)}, একবারই। প্রথম বছর ডোমেইন ও হোস্টিং ফ্রি; দ্বিতীয় বছর থেকে শুধু ডোমেইন-হোস্টিং বছরে ${tk(p.host)}।
+একটা ওয়েবসাইট: ${[1, 3, 6, 9, 12].map((m) => row(p.one, m)).join(" · ")}
+আলাদা ৩টা ওয়েবসাইট: ${[1, 3, 6, 9, 12].map((m) => row(p.three, m)).join(" · ")}
+লাইফটাইম (একটা ওয়েবসাইট) = ${tk(p.life)}, একবারই। প্রথম বছর ডোমেইন ও হোস্টিং ফ্রি; দ্বিতীয় বছর থেকে শুধু ডোমেইন-হোস্টিং বছরে ${tk(p.host)}।
+SAY IT PLAINLY (owner, Dec 29 2026): people did not understand "১টা দোকান / ৩টা দোকান"; say একটা ওয়েবসাইট. For more months always: "N মাস একসাথে নিলে মোট এত টাকা, এত টাকা ছাড়, মাসে পড়ে এত টাকা".
 WHAT EVERY PLAN HAS (the same for 1 month or 12 months): নিজের নামে দোকান (নাম.myrosebd.com), সব ডিজাইন, ছবি-দামসহ পণ্য, কাস্টমারের অর্ডার, বিকাশ / নগদ, কুরিয়ার বুকিং (Steadfast, Pathao, RedX), ভুয়া অর্ডার চেক, হোস্টিং, ছোট সমস্যা ঠিক করে দেওয়া। Big changes are agreed separately.
-WHAT CHANGES WITH THE MONTHS: more months = less per month. ১ মাস: কম টাকায় দেখে নেওয়া, পরের মাসে ইচ্ছা হলে আবার নেবেন। ১২ মাস: মাসে সবচেয়ে কম, সাথে নিজের .com ডোমেইন ১ বছর ফ্রি (in the shorter plans an own domain is paid separately; the free address is always there). ৩টা দোকান plan: three shops, and they can change the design themselves. লাইফটাইম: যারা অনেক দিন চালাবেন, মাসে মাসে টাকা দিতে হয় না।
+WHAT CHANGES WITH THE MONTHS: more months = less per month. ১ মাস: কম টাকায় দেখে নেওয়া, পরের মাসে ইচ্ছা হলে আবার নেবেন। ১২ মাস: মাসে সবচেয়ে কম, সাথে নিজের .com ডোমেইন ১ বছর ফ্রি (in the shorter plans an own domain is paid separately; the free address is always there). আলাদা ৩টা ওয়েবসাইট plan: three shops, and they can change the design themselves. লাইফটাইম: যারা অনেক দিন চালাবেন, মাসে মাসে টাকা দিতে হয় না।
 ${offerTalk(p.offer)}THE TALK, ONE STEP PER REPLY:
 1. They ask the price ("দাম কত", "খরচ", "Price", "১৫ দিন পরে কত"): first line: প্রথম ১৫ দিন পুরো ফ্রি, আগে কোনো টাকা লাগবে না, নিজে চালিয়ে দেখুন। Then one short line of courage (START FIRST, PRICE LAST). Then the price, last: ভালো লাগলে তখন মাসে ${tk(p.one[1])} থেকে। ${p.offer ? "Then the OFFER LINE of the 1-YEAR OFFER, always. " : ""}Do not name the other plans here (they hear them when they ask). Then ONE easy question about THEM, never "কোনটা নিতে চান / কোনটা জানতে চান" (owner, Dec 26 2026: people went silent there): their goods are not known yet → আপনি কী বিক্রি করেন? ; their goods are known already in this chat → use them, e.g. আপনার (the product they named)-এর জন্য একটা নমুনা দোকান দেখাব? No link, no list of all amounts.
 2. They name one ("৩ মাস", "এক মাসে নিলে", "লাইফটাইম"): only THAT plan: its price, what it comes to a month and how much is saved (not for 1 month), then one short line on what they get. End with one small question about that plan (e.g. এটা দিয়ে শুরু করবেন?).
@@ -47,7 +48,7 @@ LIFETIME QUESTIONS (owner, Dec 25 2026 21:39; explain warmly, one step per reply
 - "সার্ভিস / সমস্যা হলে কী হবে / পরে টাকা লাগবে?": লাইফটাইম সার্ভিস ফ্রি: টুকিটাকি সমস্যা, ভুল ঠিক করা, ছোট পরিবর্তন সব ফ্রি। শুধু বড় পরিবর্তন (নতুন ডিজাইন, নতুন ফিচার) চাইলে আলাদা খরচ, আগে কথা বলে ঠিক হবে, উনি রাজি হলে তবেই কাজ।
 - "ভাড়া না দিলে?": ৭, ৩ ও ১ দিন আগে জানানো হয়, দেরি হলে ৩ দিন ছাড়, এরপরও না দিলে দোকান সাময়িক বন্ধ থাকে; ভাড়া দিলে আবার চালু, কিছু মোছে না।
 - Asked two of these together: answer both, the money one first. The same care goes for every plan: small problems are ours in the monthly plans too (there the hosting is inside the price).
-- They already have or want more than one shop → the ৩টা দোকান prices; otherwise always one shop, and do not mention the other.
+- They already have or want more than one shop → the আলাদা ৩টা ওয়েবসাইট prices; otherwise always one shop, and do not mention the other.
 - "বেশি / কমান / ছাড়": the saving with more months${p.offer ? " and the 1-YEAR OFFER above are the discounts" : " is the discount"}; nothing else without the owner (ask_owner).
 - In English chats write the same amounts with English digits (${Math.round(p.one[1]).toLocaleString("en-US")} Tk).
 - ROSE Basic / Pro / Premium are not website plans: never mix them in.`;
