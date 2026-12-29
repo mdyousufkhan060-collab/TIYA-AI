@@ -198,7 +198,7 @@ export default async function handler(req, res) {
       }
       html = html.replace('<div class="wrap" id="view"></div>', () => `<div class="wrap" id="view">${quick}</div>`);
       // Dec 6 2026: the cached copy is served at once and refreshed in the background (a change shows within ~30 s)
-      if (s && s.id) res.setHeader('Vercel-Cache-Tag', `shop-${s.id}`); // 🔒 Dec 29 2026: CLEAR CACHE (api/clear-cache.js) throws away only this shop's pages
+      if (s && s.id) res.setHeader('Vercel-Cache-Tag', `shop-${s.id}`); // 🔒 Dec 29 2026: CLEAR CACHE (api/_clear_cache.js) throws away only this shop's pages
       res.setHeader('Cache-Control', full ? 'public, s-maxage=30, stale-while-revalidate=86400' : 'public, s-maxage=300, stale-while-revalidate=86400');
     } else {
       res.setHeader('Cache-Control', 'public, s-maxage=60');

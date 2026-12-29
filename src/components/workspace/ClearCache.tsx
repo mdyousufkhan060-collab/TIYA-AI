@@ -1,6 +1,6 @@
 /**
  * 🔒 Dec 29 2026 (owner OK 21:06, Clear-Cache-Mockup.png): CLEAR CACHE beside OPEN STORE on the first page of every shop's admin. Asks once, then the shop's saved
- * pages are thrown away on the server (api/clear-cache.js, only this person's own shop) and the old files saved on this phone or computer. Never touches products,
+ * pages are thrown away on the server (api/_clear_cache.js, only this person's own shop) and the old files saved on this phone or computer. Never touches products,
  * orders, photos, the login or anything the person wrote. Own dialog: the phone app does not show the browser's confirm box. Own file.
  */
 import React, { useState } from 'react';

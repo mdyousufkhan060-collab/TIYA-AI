@@ -6,8 +6,10 @@
 // icon = "MY ROSE BD" for every shop (was the shop's name); the app still opens straight into that owner's own shop admin.
 // 🔒 Dec 26 2026 11:59 (owner): the name under the icon = the shop's own name again; the icon stays MY ROSE BD's black rose.
 import { SB_KEY, SB_URL } from './_store.js';
+import clearCache from './_clear_cache.js'; // 🔒 Dec 29 2026: /api/clear-cache comes in here, because our plan allows only 12 server files
 
 export default async function handler(req, res) {
+  if (req.method === 'POST') return clearCache(req, res);
   const q = new URL(req.url, 'https://x').searchParams;
   const slug = String(q.get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
   // 🔒 Dec 29 2026 17:43 (owner): the installed app itself asks with i=<shop id> (index.html), so a new shop name reaches an app that is already on the
