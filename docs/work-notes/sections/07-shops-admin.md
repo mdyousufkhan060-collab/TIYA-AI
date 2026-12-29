@@ -16,3 +16,4 @@ Updated Dec 28 2026.
 - [x] Dec 29 18:25: shops' front page like SILKZO, live after his word (18:12)
 - [ ] Speed seen Dec 29 (built-in browser): silkzo.com 0.6 s, iyabd.com 3.0 s (photos 1.3-2.4 s), myrosebd.com all pictures 7.3 s; the other shops not measured
 - [x] Dec 29 19:30 shop voice no longer stops by itself, comes back when the net drops, works in a noisy street. [ ] The owner's own test in the street
+- [x] Dec 29 21:20 CLEAR CACHE in every shop admin (first page, top). [ ] first press on the real site by an owner

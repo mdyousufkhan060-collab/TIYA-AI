@@ -1,3 +1,4 @@
+import { ClearCache } from './ClearCache'; // 🔒 Dec 29 2026 (owner OK)
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
 import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { allProducts, ROWS } from '../../lib/allProducts'; // Dec 28 2026
@@ -543,6 +544,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         <a href={store.published ? url : `${window.location.origin}/shop/${store.slug}`} target="_blank" rel="noreferrer" className={btn + ' bg-white/10'}>
           <ExternalLink className="h-3.5 w-3.5" /> OPEN STORE
         </a>
+        {(myRole === 'owner' || myRole === 'full') && <ClearCache storeId={store.id} url={url} light={light} className={btn} />}
       </div>
       {!store.published && <p className="text-[11px] text-slate-400">Customers can see the store only after PUBLISH.</p>}
       {/* 🔒 Dec 25 2026 (owner: nobody should have to press anything): the address finishes by itself (cron shop-address-run) */}

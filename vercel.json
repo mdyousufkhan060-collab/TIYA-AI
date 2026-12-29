@@ -43,6 +43,10 @@
       "destination": "/api/geox"
     },
     {
+      "source": "/api/clear-cache",
+      "destination": "/api/clear-cache"
+    },
+    {
       "source": "/api/admin-manifest",
       "destination": "/api/admin-manifest"
     },
