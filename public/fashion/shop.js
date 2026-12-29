@@ -93,11 +93,11 @@ var H = D.home(), of = H.offer, wh = H.whole, kid = cats.filter(function (c) { r
   }
   function play() {
     clearInterval(timer); var b = $('sl'); if (!b) return; var r = b.querySelector('.sr'), n = r.children.length, at = 0, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    var mark = function () { at = Math.round(r.scrollLeft / (r.clientWidth || 1)); b.querySelector('.cn').textContent = bn(at + 1) + '/' + bn(n); [].forEach.call(b.querySelectorAll('.dt button'), function (x, i) { x.className = i === at ? 'on' : ''; }); };
+    var mark = function () { at = Math.round(r.scrollLeft / (r.clientWidth || 1)); b.querySelector('.cn').textContent = bn(at + 1) + '/' + bn(n); window.MRF_TOP(+(/ k(\d)/.exec(r.children[at].className) || [0, 1])[1]); [].forEach.call(b.querySelectorAll('.dt button'), function (x, i) { x.className = i === at ? 'on' : ''; }); };
     var go = function (i) { r.scrollTo({ left: i * r.clientWidth, behavior: still ? 'auto' : 'smooth' }); };
     var run = function () { clearInterval(timer); if (!still && n > 1) timer = setInterval(function () { if (!b.isConnected) return clearInterval(timer); if (!document.hidden) go((at + 1) % n); }, 4500); };
     r.addEventListener('scroll', mark, { passive: true }); ['touchstart', 'mouseenter'].forEach(function (e) { b.addEventListener(e, function () { clearInterval(timer); }, { passive: true }); }); ['touchend', 'mouseleave'].forEach(function (e) { b.addEventListener(e, run, { passive: true }); });
-    b.go = go; run();
+    b.go = go; mark(); run();
   }
 
   function listPage(title, o, kids) {

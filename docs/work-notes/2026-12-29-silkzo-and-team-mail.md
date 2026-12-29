@@ -18,3 +18,6 @@
 - OPEN: his logo and hang tag say "Slikzo" / slikzo.com, the domain, shop name and Gmail say "silkzo". Waiting for his word. slikzo.com was free on Dec 29.
 - He makes three logos, three banners and a Facebook cover in ChatGPT from the texts given to him. The fashion front draws its own five banners and does not read `stores.banners` yet: when his pictures come, that must be wired in.
 - Test mail of the team invite went to the owner only; a stranger's call is refused (401); trigger tested in a rolled-back transaction.
+
+**Low banner (12:35, marked picture of a big shopping app)**: phone 212 px (196 seen, was 318), computer 346 (was 420+); css block at the end of shop.css. `topbar.js` gives the strip behind the clock the banner's colour (theme-color); `app.webmanifest` lets silkzo.com be put on the phone as an app without the browser's bar. The black bar in his picture belongs to the browser that opened the link, a website cannot take it away.
+- He also wants the same banner size in ALL shops (12:35). Asked first: ordinary shops show 16:9 pictures the customers made themselves, a lower box cuts their words.
