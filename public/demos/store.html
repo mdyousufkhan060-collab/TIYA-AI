@@ -252,8 +252,12 @@
   /* Dec 2 2026 12:18 (owner): LOOK 2 — every round shape on the whole shop becomes square */
   .look2 *, .look2 *::before, .look2 *::after { border-radius: 0 !important; }
   /* Dec 3 2026 2:24 PM (owner): the live-chat button stays a small round button in every look */
-  .look2 .chatbtn, .chatbtn { border-radius: 50% !important; width: 50px !important; height: 50px !important; }
-  .look2 .chatbtn svg { width: 24px; height: 24px; }
+  .look2 .chatbtn, .chatbtn { border-radius: 50% !important; width: 58px !important; height: 58px !important; }
+  /* Dec 29 2026 17:53 (owner): MIRA's picture with a microphone, so people see that they can order by voice */
+  .chatbtn { background: #f5dbe0 !important; padding: 0; }
+  .chatbtn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; display: block; }
+  .chatbtn u { position: absolute; right: -3px; bottom: -3px; width: 24px; height: 24px; border-radius: 50% !important; background: var(--c); display: grid; place-items: center; border: 2px solid #fff; text-decoration: none; }
+  .chatbtn u svg { width: 13px; height: 13px; fill: #fff; }
   footer { background: #0f172a; color: #cbd5e1; padding: 26px 0 110px; font-size: 13px; }
   footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1.3fr; gap: 18px; }
   footer h4 { color: #fff; margin: 0 0 8px; font-size: 14px; }
@@ -664,7 +668,7 @@
     .accw:not(.signin) .me2 b { max-width: 200px; }
   }
 </style>
-<link rel="preload" as="script" href="/demos/store-app.js?v=l0" />
+<link rel="preload" as="script" href="/demos/store-app.js?v=l1" />
 </head>
 <body class="look2"><!-- 🔒 Dec 17 2026 (owner: no layout shift): LOOK 2 from the first paint, not after the code -->
 <div class="demo" id="demoBar"><div class="wrap"><span><b>এটা ডেমো দোকান</b> · দোকানের মালিক যা দেখে, সেটা দেখুন</span><span style="display:flex;gap:6px"><a id="adminLink" href="/demos/admin.html">ADMIN PANEL ›</a></span></div></div>
@@ -689,7 +693,7 @@
 <footer><div class="wrap cols" id="foot"></div><div class="wrap f2" id="foot2" style="display:none"></div></footer>
 
 <nav class="bottom" id="nav"></nav>
-<button class="chatbtn" id="chatBtn" aria-label="Live chat"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg></button>
+<button class="chatbtn" id="chatBtn" aria-label="Live chat"><img src="/agents/sm/mira.webp" alt="" width="58" height="58" /><u><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg></u></button>
 <div class="chat" id="chat">
   <div class="h"><span class="hl" id="chatLogo"></span><span class="ht"><b id="chatTitle">Live chat</b><small id="chatSub"></small></span><button id="chatX" aria-label="Close">✕</button></div>
   <div class="m" id="chatM"></div>
@@ -723,7 +727,7 @@
 <script src="/fashion/sizes.js?v=1"></script>
 <script src="/demos/pdp2.js?v=4"></script>
 <script src="/demos/returns.js?v=1"></script>
-<script src="/demos/store-app.js?v=l0"></script>
+<script src="/demos/store-app.js?v=l1"></script>
 <script>
 (function () {
   try {

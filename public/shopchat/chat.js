@@ -178,9 +178,9 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=6'; root.appendChild(css);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=7'; root.appendChild(css);
     var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = function () { b.hidden = false; down(); };
-    var h = mk('div', 'hd'), im = mk(H.logo() ? 'img' : 'i'), d = mk('div'), x = el.x = mk('button', 'x'); if (H.logo()) { im.src = H.logo(); im.alt = ''; } else im.textContent = H.name().charAt(0); el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
+    var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = 'MIRA'; el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
     var t = mk('div', 'tk'); el.st = mk('div', 'st'); el.sb = mk('b'); el.st.append(el.sb, mk('small', '', T('চাপুন, তারপর বাংলায় বলুন', 'Press, then speak in Bangla or English'))); el.wv = mk('div', 'wv'); for (var i = 0; i < 25; i++) el.wv.appendChild(mk('i')); el.ck = mk('span', 'ck', '00:00');
     el.mu = mk('button', 'mu'); el.mu.type = 'button'; el.mu.innerHTML = MIC; el.mu.setAttribute('aria-label', T('আমার মাইক বন্ধ', 'Mute my mic')); el.mu.onclick = function () { if (!call) return; call.mute = !call.mute; el.mu.className = 'mu' + (call.mute ? ' on' : ''); el.mu.setAttribute('aria-pressed', String(call.mute)); };

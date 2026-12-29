@@ -1,7 +1,7 @@
-/* 🔒 SILKZO · the round chat button that opens the shop chat (owner, Dec 29 2026 16:34; 17:23: a chat sign as in every shop, no picture). Only the button is in the shop's own file; the chat itself
+/* 🔒 SILKZO · the round chat button that opens the shop chat (owner, Dec 29 2026 16:34; 17:53: MIRA's picture with a microphone, the same in every shop, so people see that they can order by voice). Only the button is in the shop's own file; the chat itself
    (public/shopchat/: host-fashion.js, chat.js, chat.css) comes with the first press, so the shop stays as fast as before. */
 (function () {
-  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = false, V = '6';
+  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = false, V = '7';
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
   function open() {
     if (window.SHOPCHAT) return window.SHOPCHAT.show(); if (busy) return; busy = true; b.style.opacity = '.6';
@@ -11,8 +11,8 @@
   function look() { if (d) d.className = 'rd' + (document.documentElement.classList.contains('dark') ? ' dk' : ''); }
   window.MRF_CHATDOOR = function () {
     if (d) return; d = document.createElement('div'); d.id = 'chatdoor'; root = d.attachShadow({ mode: 'open' }); var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = '/shopchat/chat.css?v=' + V; root.appendChild(c);
-    b = document.createElement('button'); b.type = 'button'; b.className = 'door'; b.style.visibility = 'hidden'; b.setAttribute('aria-label', EN ? 'Chat' : 'চ্যাট'); tx = document.createElement('b'); tx.textContent = EN ? 'Chat with us' : 'আমাদের সাথে কথা বলুন';
-    var i = document.createElement('i'); i.innerHTML = '<svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.400-4.600A8 8 0 1 1 21 12z"/><path d="M8.500 12h.010M12 12h.010M15.500 12h.010" stroke-width="2.600"/></svg>'; b.append(tx, i); b.onclick = open; root.appendChild(b); look(); document.body.appendChild(d);
+    b = document.createElement('button'); b.type = 'button'; b.className = 'door'; b.style.visibility = 'hidden'; b.setAttribute('aria-label', EN ? 'Chat' : 'চ্যাট'); tx = document.createElement('b'); tx.textContent = EN ? 'Speak or write to order' : 'কথা বলে বা লিখে অর্ডার দিন';
+    var i = document.createElement('i'); i.innerHTML = '<img src="/agents/sm/mira.webp" alt=""><u><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg></u>'; b.append(tx, i); b.onclick = open; root.appendChild(b); look(); document.body.appendChild(d);
     c.onload = function () { b.style.visibility = ''; var k = 'sc_hi'; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; } setTimeout(function () { b.classList.add('hi'); setTimeout(function () { b.classList.remove('hi'); }, 6000); }, 1500); }; // the words beside it: only the first visit
     new MutationObserver(look).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   };

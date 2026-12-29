@@ -1027,7 +1027,7 @@ function start(S, P, liveId) {
     var add = function () { addCart(pid, full(), q); }, buy = function () { addCart(pid, full(), q); location.hash = '#/checkout'; };
     document.getElementById('addBtn2').onclick = add; document.getElementById('buyBtn2').onclick = buy;
     var cN = st.cart.reduce(function (a, x) { return a + x.q; }, 0);
-    showBar('<button class="bbi" id="bbChat" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg></button><a class="bbi" href="#/cart" aria-label="Cart">' + IC.cart + (cN ? '<i>' + cN + '</i>' : '') + '</a>' +
+    showBar('<button class="bbi" id="bbChat" aria-label="Chat"><img src="/agents/sm/mira.webp" alt="" width="28" height="28" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top;background:#f5dbe0;display:block" /></button><a class="bbi" href="#/cart" aria-label="Cart">' + IC.cart + (cN ? '<i>' + cN + '</i>' : '') + '</a>' +
       '<div class="bbp">' + (pp.img ? '<img src="' + esc(pp.img) + '" alt="">' : '<span>' + pp.e + '</span>') + '<div><b>' + esc(pp.name) + '</b><span>' + tk(pp.price) + '</span></div></div><button class="btn alt" id="bbAdd">' + t('addCart') + '</button><button class="btn" id="bbBuy">' + (LANG === 'bn' ? 'এখনই কিনুন' : 'Buy now') + '</button>', 'pbar');
     var bch = document.getElementById('bbChat'); if (bch) bch.onclick = function () { document.getElementById('chatBtn').click(); };
     document.getElementById('bbAdd').onclick = add; document.getElementById('bbBuy').onclick = buy;
@@ -1914,7 +1914,7 @@ function start(S, P, liveId) {
   try {
     window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); },
       x: { lang: function () { return LANG; }, url: SB_URL, key: SB_KEY, vis: vis, keepCode: keepCode, optX: optX, upr: upr, del: delFor, kg: cartKg, valid: valid, BD: BD, cs: coState, save: save, route: route, specs: function () { try { var pk = prodKind(p); return (window.ROSE_ALL_SPECS ? window.ROSE_ALL_SPECS(pk) : pk.specs) || []; } catch (e) { return []; } } } };
-    var sc = document.createElement('script'); sc.src = '/shopchat/door-store.js?v=6'; sc.defer = true; document.body.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/shopchat/door-store.js?v=7'; sc.defer = true; document.body.appendChild(sc);
   } catch (e) {}
   counts(); route();
 }
