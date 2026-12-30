@@ -9,17 +9,20 @@ THE PROBLEM (say it simply): the moment anyone orders on the shop website, the P
 "Purchase". Facebook cannot know which orders were fake, so it treats fake ones as real sales and finds MORE people like
 them. Two things in WEBSITE ADMIN fix this:
 
-1) REAL SALES → META — WEBSITE ADMIN › TRACKING & PIXELS, inside the Meta card (no button, works by itself):
-- What it does: when the shop sets an order to CONFIRMED (or packed / shipped) ROSE's server sends Facebook
-  "ConfirmedPurchase"; when it is DELIVERED it sends "DeliveredPurchase". Cancelled / returned / fake orders are never
-  sent. Every 10 minutes, once per order. The phone goes only as a hidden code (hash).
+1) REAL SALES → META · TIKTOK · GOOGLE — WEBSITE ADMIN › TRACKING & PIXELS, inside the Meta card (no button, works by itself in
+every shop as soon as that platform's ID and token are saved; since Dec 30 2026 also TikTok and Google Analytics):
+- CONFIRMED (or packed / shipped) order → "ConfirmedPurchase"; DELIVERED → "DeliveredPurchase"; CANCELLED → "CancelledOrder";
+  RETURNED → "ReturnedOrder". In Google Analytics a cancelled / returned order is a real "refund": the sale is taken out of the
+  report. Facebook and TikTok cannot take a sale back; there it is counted apart and those buyers can be left out of the ads.
+  Within about 10 minutes, once per order. The phone goes only as a hidden code (hash).
+- Visits, products looked at, carts and checkout go by themselves too: "looked but did not buy" people can be shown the ad again.
 - Needs: Meta Pixel ID + CAPI Access Token saved in the same Meta card (where to copy them is written under each box).
   Chip "AUTO ✓" = working; "NEEDS PIXEL + TOKEN" = add them.
 - The ONE thing the owner does himself in Ads Manager: when making the ad set (Sales / Conversions), at
   Conversion event choose "ConfirmedPurchase" instead of Purchase. It appears there after the first one is sent.
   Without this Facebook still learns from all orders.
 - Limit: Facebook only takes events up to 7 days old, so confirm / deliver orders within about 6 days.
-- The box shows the last 30 days: Confirmed, Delivered, Not sent (fake / returned). "could not be sent" = token problem.
+- The box shows the last 30 days: Confirmed, Delivered, Cancelled / returned. "could not be sent" = token problem.
 
 2) FACEBOOK EXCLUDE LIST — WEBSITE ADMIN › ORDER SHIELD › 08 FACEBOOK EXCLUDE LIST (owner and manager):
 - What it is: one list of this shop's bad buyers' phones — 07 BLOCK LIST phones + buyers whose parcel was RETURNED +
