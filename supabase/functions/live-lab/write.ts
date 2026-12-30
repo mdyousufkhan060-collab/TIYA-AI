@@ -14,7 +14,8 @@ export async function writeLab(db: any, s: any, key: string, b: any) {
     return { ok: true };
   };
   const out: any[] = [];
-  for (const talk of (b.write || []).slice(0, 12)) {
+  for (const [ti, talk] of (b.write || []).slice(0, 12).entries()) {
+    if (ti && b.pace) await new Promise((r) => setTimeout(r, Math.min(20000, b.pace)));
     const said: any[] = [], lines: any[] = [];
     for (const q of (Array.isArray(talk) ? talk : [talk]).slice(0, 5)) {
       const t0 = Date.now(), turn: any[] = [], used: string[] = []; let t = "";
