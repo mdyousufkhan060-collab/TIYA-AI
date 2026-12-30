@@ -19,7 +19,7 @@ import { lookAt } from "../_shared/productEyes.ts"; // 🔒 Dec 30 2026 12:49
 import { remembered, REVIEW_TOOLS, whoAmI } from "../_shared/shopMemory.ts"; // 🔒 Dec 30 2026 11:57
 import { noThanks } from "../_shared/shortTalk.ts"; // 🔒 Dec 30 2026 10:59
 import { type OwnKey, rest, shopKeys } from "../_shared/ownerKeys.ts"; // 🔒 Dec 30 2026 17:14: three owners, each his own keys
-import { asChat, groqSay, shortBook } from "../_shared/groqTalk.ts"; // 🔒 Dec 30 2026 17:15: writing on Groq, voice on Gemini
+import { asChat, groqSay, ordering, shortBook } from "../_shared/groqTalk.ts"; // 🔒 Dec 30 2026 17:15: writing on Groq, voice on Gemini
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
 import { shopFacts, talkBrain, talkSetup, talkWords, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
 
@@ -197,7 +197,8 @@ Deno.serve(async (req) => {
   // 🔒 Dec 30 2026 17:15 (owner): the owners' Groq key writes first; nothing in time → Gemini, all owners' keys in turn
   const memo = mem.text, groq = async (extra = "") => (quick.length && !given ? await groqSay(db, quick, shortBook({ shop: s.name, facts, memo, screen: `${seen || "nothing chosen yet"}. Order form ${b.form === true ? "open" : "closed"}`, ask, greeted: said.length > 0 || b.greeted === true, extra }), asChat(said, ask, turn)) : null);
   const again = async (extra: string) => (key ? await go(extra) : await groq(extra));
-  let a = await groq(), general = false; const by = a ? "groq" : "gemini"; if (!a && key) a = await go();
+  const buys = !!key && ordering(ask, b.form === true, turn); // 🔒 an order goes to Gemini first
+  let a = buys ? await go() : await groq(), general = false, by = buys ? "gemini" : "groq"; if (!a) { a = buys ? await groq() : key ? await go() : null; by = buys ? "groq" : "gemini"; }
   if (!a) { if (paid) await giveBack(db, s.owner_id, paid); return json({ ok: false, reason: "quota" }); }
   if (text) await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); // written down once the AI took it; else the normal chat writes it
   if (text && !said.length && s.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: text.slice(0, 140) });

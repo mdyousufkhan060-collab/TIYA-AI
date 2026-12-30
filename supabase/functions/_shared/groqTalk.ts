@@ -4,7 +4,7 @@
 // deno-lint-ignore-file no-explicit-any
 import type { OwnKey } from "./ownerKeys.ts";
 import { rest } from "./ownerKeys.ts";
-export const GROQ_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
+export const GROQ_MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"];
 const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 /** a careful guess: Bangla letters cost far more than English ones */
 export const weight = (t: string) => { const b = (t.match(/[^\x00-\x7f]/g) || []).length; return Math.ceil(b / 1.5 + (t.length - b) / 3.6); };
@@ -47,6 +47,8 @@ ${cut(x.memo, 900)}
 `;
   return head + lessFacts(x.facts, x.ask, Math.max(600, 4300 - weight(head)));
 }
+/** an order is being made: that goes to the bigger mind (Gemini) first, Groq stands behind it */
+export const ordering = (ask: string, formOpen: boolean, turn: any[]): boolean => formOpen || /"name":"(open_order|fill_order|place_order)"/.test(JSON.stringify(turn)) || /(নেব|নিব|নেবো|নিতে চাই|কিনব|কিনতে চাই|লাগবে|অর্ডার (কর|দি|দে|দাও)|কনফার্ম|order (kor|dib|koro)|nibo|nebo|i want to (buy|order)|place.*order)/i.test(ask);
 type Part = { functionCall?: { name: string; args: any }; functionResponse?: { name: string; response: any }; text?: string };
 /** pure: our own steps → the way Groq wants them */
 export function asChat(said: { role: string; parts: Part[] }[], ask: string, turn: { role: string; parts: Part[] }[]): any[] {
@@ -66,7 +68,7 @@ export async function groqSay(db: any, keys: OwnKey[], system: string, messages:
   for (const model of GROQ_MODELS) for (const k of keys) {
     const left = end - Date.now(); if (left < 1200) return null;
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${k.key}` },
-      body: JSON.stringify({ model, temperature: 0.4, max_completion_tokens: 900, reasoning_effort: "low", tools: GROQ_TOOLS, tool_choice: "auto", messages: [{ role: "system", content: system }, ...messages] }), signal: AbortSignal.timeout(Math.min(left, 7000)) }).catch(() => null);
+      body: JSON.stringify({ model, temperature: 0.4, max_completion_tokens: 900, reasoning_effort: /qwen/.test(model) ? "none" : "low", tools: GROQ_TOOLS, tool_choice: "auto", messages: [{ role: "system", content: system }, ...messages] }), signal: AbortSignal.timeout(Math.min(left, 7000)) }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null, a = d?.choices?.[0]?.message;
     if (r?.ok && a) {
       const calls = (a.tool_calls || []).filter((c: any) => NAMES.has(c?.function?.name)).slice(0, 4).map((c: any) => { let args = {}; try { args = JSON.parse(c.function.arguments || "{}"); } catch { /* none */ } return { functionCall: { name: c.function.name, args } }; }).filter((c: any) => c.functionCall.name !== "find_products" || c.functionCall.args.bangla || c.functionCall.args.english || c.functionCall.args.offers || c.functionCall.args.max_price); // an empty search finds nothing

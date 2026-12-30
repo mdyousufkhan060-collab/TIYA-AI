@@ -238,3 +238,4 @@
 # done Dec 30 17:21: rose-chat, store-image-search --no-verify-jwt
 shop-talk --no-verify-jwt
 # 17:35 shorter answers
+# 17:45 orders on Gemini first

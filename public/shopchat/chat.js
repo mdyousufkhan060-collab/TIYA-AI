@@ -143,7 +143,7 @@
   }
   // no AI here: the shop's normal written chat, and the products that fit the words
   function plain(t) {
-    return post(OLD, { action: 'send', slug: H.slug, visitor: H.visitor, text: t }).then(function (r) { if (r && r.reply) { seen[r.reply.id] = 1; if (H.reply) H.reply(r.reply.body); say(false, r.reply.body); } else say(false, (r && r.error) || T('মেসেজটা দোকানে পৌঁছেছে, শিগগির উত্তর পাবেন।', 'The shop has your message and will answer soon.')); return H.find({ bangla: t, english: '' }).then(function (l) { if (l.length && !/(ঠিকানা|ডেলিভারি|ফেরত|নম্বর|address|delivery|return|number)/i.test(t)) cards(l); }, function () {}); });
+    return post(OLD, { action: 'send', slug: H.slug, visitor: H.visitor, text: t }).then(function (r) { if (r && r.reply) { seen[r.reply.id] = 1; if (H.reply) H.reply(r.reply.body); say(false, r.reply.body); } else say(false, (r && r.error) || T('মেসেজটা দোকানে পৌঁছেছে, শিগগির উত্তর পাবেন।', 'The shop has your message and will answer soon.')); return H.find({ bangla: t, english: '' }).then(function (l) { if (l.length && !/(কম হবে|কম রাখ|কমান|ছাড়|ছাড়|লাস্ট কত|discount|ঠিকানা|ডেলিভারি|ফেরত|নম্বর|address|delivery|return|number)/i.test(t)) cards(l); }, function () {}); });
   }
 
   // 🔒 Dec 29 2026 19:07 (owner: "একটু পরে বন্ধ হয়ে যায়"): the last talk's goodbye was read out to her as "you already talked", so she said goodbye again and closed the line after 2 s.
