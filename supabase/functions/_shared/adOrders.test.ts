@@ -1,0 +1,3 @@
+import { expect, test } from "vitest"; import { ordersButton, ordersSet, pickEvent } from "./adOrders";
+test("what Meta should look for", () => { expect(pickEvent({ Purchase: 21 }).event).toBe("PURCHASE"); expect(pickEvent({ Purchase: 2, InitiateCheckout: 12 }).event).toBe("INITIATED_CHECKOUT"); expect(pickEvent({}).event).toBe("ADD_TO_CART");
+  const P = { orders: { pixel: "123456", event: "PURCHASE", link: "https://iyabd.com" } }; expect(JSON.parse(ordersSet(P).promoted_object)).toEqual({ pixel_id: "123456", custom_event_type: "PURCHASE" }); expect(ordersButton(P)).toContain("iyabd.com?utm_source=facebook"); });

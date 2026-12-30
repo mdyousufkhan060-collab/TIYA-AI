@@ -44,7 +44,7 @@ export function buildManageAdsTool(): Rec {
       + '"target": change who sees an ad (want: ages, men / women / all, leave_out_cancelled, only_looked, everywhere = also Reels and Instagram). "end": run it until another day (end_day). "undo": put the last change back. '
       + '"signals": does Meta really get the shop\'s visits and orders? Use it when he says the Pixel / token / Conversions API is set but nothing arrives, asks "Meta তথ্য পাচ্ছে?", "Pixel কাজ করছে?", or wants to know what is still to be set up → what Meta got, what is missing, who must do it; what you can do yourself comes as a question. '
       + '"lists": make or show his two lists of people in Meta, free, no ad is touched: who looked and did not buy, who cancelled or returned ("অ্যাডের তালিকা বানাও", "যারা কেনেনি তাদের লিস্ট"). new_ad with who "looked" = an ad only for those who looked and did not buy. '
-      + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy or ads. Never say an ad was changed or started unless this tool says so.',
+      + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy, meta_setup or ads. Never say an ad was changed or started unless this tool says so.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -54,7 +54,7 @@ export function buildManageAdsTool(): Rec {
         ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
         budget: { type: 'NUMBER', description: 'budget / new_ad: money a day in the ad account\'s own currency, only if he said a number (or yes to the advised one)' },
         days: { type: 'NUMBER', description: 'new_ad: how many days (default 5)' },
-        goal: { type: 'STRING', enum: ['messages', 'views'], description: 'new_ad: messages = people write in Messenger (best for selling, default); views = more people watch the video' },
+        goal: { type: 'STRING', enum: ['messages', 'views', 'orders'], description: 'new_ad: messages = people write in Messenger (best for selling, default); views = more people watch the video; orders = people come to the shop website and order there (needs the Pixel)' }, shop: { type: 'STRING', description: 'new_ad with goal orders: the shop\'s name, only if he said it' },
         video: { type: 'STRING', description: 'new_ad: words from the video post he means; empty = the newest video on his Page' },
         who: { type: 'STRING', enum: ['all', 'looked'], description: 'new_ad: all (default), or looked = only people who looked at the shop and did not buy' },
         age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' },
@@ -94,7 +94,7 @@ export function adJob(message: string): Rec {
   if (/(^|\s)কেন(?![\u0980-\u09FF])|দেখছে না|দেখতেছে না|দেখে না|অর্ডার (হচ্ছে|হয়|আসছে|আসে|পাচ্ছি|পাই) ?না|মেসেজ (আসছে|আসে|পাচ্ছি|পাই) ?না|বিশ্লেষণ|রিসার্চ|রিচার্জ করে|গবেষণা|সমস্যা কোথায়|কী বদলা|কি বদলা|ভেবে|why|analy[sz]e|research/i.test(t)) return { action: 'why', question: String(message || '').slice(0, 500) }; // 🔒 Dec 30 2026
   if (SIGNAL.test(t)) return { action: 'signals' }; // 🔒 Dec 30 2026 19:51
   if (/তালিকা|লিস্ট|audience|অডিয়েন্স|অডিয়েন্স/i.test(t)) return { action: 'lists' }; // 🔒 Dec 30 2026
-  if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages', ...(/কেনেনি|কেনে নাই|কিনে নাই|কিনেনি/.test(t) ? { who: 'looked', goal: 'messages' } : {}) };
+  if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : /ওয়েবসাইট|ওয়েবসাইট|website|সাইটে|অর্ডার আন/i.test(t) ? 'orders' : 'messages', ...(/কেনেনি|কেনে নাই|কিনে নাই|কিনেনি/.test(t) ? { who: 'looked', goal: 'messages' } : {}) };
   if (!asks && /বাজেট/.test(t)) { const b = (t.match(/[\d,]{2,7}/g) || []).map((x) => Number(x.replace(/,/g, ''))).filter((x) => x > 0).pop(); if (b) return { action: 'budget', budget: b, ad }; }
   if (!asks && /বন্ধ কর|বন্ধ করে|থামাও|থামিয়ে|pause|off কর/i.test(t)) return { action: 'pause', ad };
   if (!asks && /চালু কর|চালু করে|আবার চালাও|resume|on কর/i.test(t)) return { action: 'resume', ad };
@@ -214,13 +214,13 @@ async function plan(args: Rec): Promise<Rec> {
   if (!vids.length) return bad({ message: 'আপনার পেজে কোনো ভিডিও পোস্ট পাইনি। আগে পেজে ভিডিওটা দিন, তারপর আমি অ্যাড বানাব।' });
   const w = String(args.video || '').toLowerCase().split(/\s+/).filter((x) => x.length > 2);
   const vid = (w.length && vids.map((x) => ({ x, n: w.filter((k) => x.text.toLowerCase().includes(k)).length })).filter((x) => x.n).sort((p, q) => q.n - p.n)[0]?.x) || vids[0];
-  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : 'messages', who: args.who === 'looked' ? 'looked' : undefined, age_min: args.age_min, age_max: args.age_max });
+  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : args.goal === 'orders' ? 'orders' : 'messages', shop: args.shop, who: args.who === 'looked' ? 'looked' : undefined, age_min: args.age_min, age_max: args.age_max });
   if (!r?.ok) return bad(r);
   const p = r.plan;
   asked = { kind: 'plan', id: '', data: p, at: Date.now() };
   const cur = p.currency === 'BDT' ? 'টাকা' : p.currency === 'USD' ? 'ডলার' : p.currency, bnn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
-  const question = `“${vid.text.replace(/\s+/g, ' ').slice(0, 60)}” ভিডিওটা দিয়ে ${p.goal === 'messages' ? 'মেসেজ আনার' : 'ভিডিও দেখানোর'} অ্যাড: দিনে ${bnn(p.budget)} ${cur}, ${bnn(p.days)} দিন, মোট ${bnn(p.total)} ${cur}। বাংলাদেশ, বয়স ${bnn(p.age_min)} থেকে ${bnn(p.age_max)}, শুরু রাত ১২টার পর।${(r.notes || []).length ? ` ${(r.notes as string[]).join(' ')}` : ''} এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।`;
-  return { ok: true, needs_yes: true, question, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
+  const question = `“${vid.text.replace(/\s+/g, ' ').slice(0, 60)}” ভিডিওটা দিয়ে ${p.goal === 'messages' ? 'মেসেজ আনার' : p.orders ? `${p.orders.shop} ওয়েবসাইটে অর্ডার আনার` : 'ভিডিও দেখানোর'} অ্যাড: দিনে ${bnn(p.budget)} ${cur}, ${bnn(p.days)} দিন, মোট ${bnn(p.total)} ${cur}। বাংলাদেশ, বয়স ${bnn(p.age_min)} থেকে ${bnn(p.age_max)}, শুরু রাত ১২টার পর।${(r.notes || []).length ? ` ${(r.notes as string[]).join(' ')}` : ''} এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।`;
+  return { ok: true, needs_yes: true, question, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : p.orders ? 'orders on the shop website' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
 }
 /** what the typed chat shows when no AI can word it */
 export function manageAdsLine(r: Rec): string { if (r.full && r.result) return String(r.result); return String(r.question || r.result || ((r.ads as Array<{ say?: string }> | undefined) || []).map((x) => (typeof x === 'string' ? x : x.say)).filter(Boolean).join('\n') || 'এখন করা গেল না।'); }

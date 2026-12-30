@@ -7,6 +7,7 @@
 // a fix link + the exact box to fill. Never changes, stops or deletes his other ads. Token: fb_ads.user_token (fb-page).
 // Dec 7 2026 16:46 (owner): ads only on a video ALREADY POSTED on his Page (page_videos → plan.post_id → the ad uses that
 // post itself, its likes and comments stay). Default budget 1 USD (130 Tk) a day; always built PAUSED; start only after YES.
+import { type Orders, ordersButton, ordersGoal, ordersSet } from "../_shared/adOrders.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { agentKeys, noKeyLine } from "../_shared/agentKeys.ts"; // 🔒 Dec 15 2026: Business only · Premium tokens or own key
 import { nairaProblem } from "../_shared/nairaCheck.ts"; // 🔒 Dec 15 2026: NAIRA checks ZAYAN's text
@@ -136,6 +137,8 @@ Deno.serve(async (req) => {
       if (body?.who === "looked" && !lk.some((x: any) => Number(x.people) >= 100)) return json({ ok: false, message: lk.length ? "যারা দেখে কেনেনি, সেই তালিকায় এখনো যথেষ্ট মানুষ হয়নি। আরও কিছুদিন লাগবে, এখন সবার জন্য অ্যাড চালানো যাবে।" : "এই অ্যাড অ্যাকাউন্টে এখনো “দেখেছে, কেনেনি” তালিকা নেই। আগে তালিকা বানাতে বলুন।" });
       if (body?.who === "looked") notes.push("শুধু তাদের দেখাবে, যারা ৩০ দিনে দোকান দেখেছে কিন্তু কেনেনি।");
       if (cx.length) notes.push("যারা অর্ডার বাতিল বা ফেরত দিয়েছে, তারা বাদ থাকবে।");
+      let orders: Orders | null = null; // 🔒 Dec 30 2026 20:05 (_shared/adOrders.ts)
+      if (postAd && body?.goal === "orders") { const o = await ordersGoal(db, uid, String(u.user.email || "").toLowerCase(), T, ACT, String(body?.shop || "")); if ("problem" in o) return json({ ok: false, message: o.problem }); orders = o; notes.push(...o.notes); }
       const funded = Boolean(a.d.funding_source_details?.id || a.d.funding_source_details?.display_string);
       if (!funded) notes.push("এই অ্যাকাউন্টে এখনো পেমেন্ট মেথড দেখা যাচ্ছে না। অ্যাড বানানো যাবে, কিন্তু চালু করার আগে কার্ড আপনাকে নিজে যোগ করতে হবে।");
       if (Number(a.d.account_status) !== 1) notes.push("এই Ad Account এখন চালু (Active) নেই।");
@@ -146,6 +149,7 @@ Deno.serve(async (req) => {
           page: { id: page.page_id, name: page.name }, pages: pages || [],
           budget, days, total: Math.round(budget * days * 100) / 100, currency: cur, start: when,
           start_at: dhaka(st), end_at: dhaka(en), country: "BD", age_min: Math.min(64, Math.max(18, Math.round(Number(body?.age_min) || 18))), age_max: Math.max(Math.min(64, Math.max(18, Number(body?.age_min) || 18)) + 1, Math.min(65, Math.round(Number(body?.age_max) || 65))),
+          orders: orders ? { shop: orders.shop, pixel: orders.pixel, event: orders.event, link: orders.link } : undefined, // 🔒 Dec 30 2026 20:05: orders on the shop website
           goal: postAd && body?.goal === "messages" ? "messages" : undefined, // 🔒 Dec 28 2026 (owner 14:37): an ad that brings Messenger messages
           only: body?.who === "looked" ? lk.filter((x: any) => Number(x.people) >= 100).map((x: any) => x.list_id) : undefined, leave_out: cx.length ? cx.map((x: any) => x.list_id) : undefined, // Dec 30 2026
           text, headline, link, button: "LEARN_MORE",
@@ -195,7 +199,7 @@ Deno.serve(async (req) => {
       }
       // b. campaign (Traffic, own ad set budget)
       if (!job.campaign_id) {
-        const c = await gpost(`${ACT}/campaigns`, { name, objective: POST ? "OUTCOME_ENGAGEMENT" : "OUTCOME_TRAFFIC", status: "PAUSED", special_ad_categories: "[]", is_adset_budget_sharing_enabled: "false", access_token: T });
+        const c = await gpost(`${ACT}/campaigns`, { name, objective: P.orders ? "OUTCOME_SALES" : POST ? "OUTCOME_ENGAGEMENT" : "OUTCOME_TRAFFIC", status: "PAUSED", special_ad_categories: "[]", is_adset_budget_sharing_enabled: "false", access_token: T });
         if (!c.ok || !c.d?.id) return await fail(c.d);
         job.campaign_id = String(c.d.id);
         await upd({ campaign_id: job.campaign_id });
@@ -206,6 +210,7 @@ Deno.serve(async (req) => {
           name: `${name} · BD ${P.age_min}+`, campaign_id: job.campaign_id, status: "PAUSED",
           daily_budget: String(Math.round(Number(P.budget) * 100)), billing_event: "IMPRESSIONS", optimization_goal: POST ? (P.goal === "messages" ? "CONVERSATIONS" : "THRUPLAY") : "LINK_CLICKS", ...(POST && P.goal === "messages" ? { promoted_object: JSON.stringify({ page_id: P.page.id }) } : {}),
           bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: POST ? (P.goal === "messages" ? "MESSENGER" : "ON_VIDEO") : "WEBSITE", // a Page video post: more people watch it
+          ...(P.orders ? ordersSet(P) : {}),
           targeting: JSON.stringify({ geo_locations: { countries: [P.country || "BD"] }, age_min: P.age_min || 18, age_max: P.age_max || 65, targeting_automation: { advantage_audience: 0 },
             ...(P.only?.length ? { custom_audiences: P.only.map((x: string) => ({ id: String(x) })) } : {}), ...(P.leave_out?.length ? { excluded_custom_audiences: P.leave_out.map((x: string) => ({ id: String(x) })) } : {}) }),
           start_time: P.start === "now" ? dhaka(new Date(Date.now() + 10 * 60e3)) : P.start_at, end_time: P.end_at, access_token: T,
@@ -217,7 +222,7 @@ Deno.serve(async (req) => {
       // d. wait for Facebook to finish the video (the app calls again)
       if (!job.creative_id && POST) {
         // the ad is the Page post itself (same video, its likes and comments stay)
-        const c = await gpost(`${ACT}/adcreatives`, { name: `${name} · post`, object_story_id: POST, ...(P.goal === "messages" ? { call_to_action: JSON.stringify({ type: "MESSAGE_PAGE", value: { app_destination: "MESSENGER" } }) } : {}), access_token: T });
+        const c = await gpost(`${ACT}/adcreatives`, { name: `${name} · post`, object_story_id: POST, ...(P.goal === "messages" ? { call_to_action: JSON.stringify({ type: "MESSAGE_PAGE", value: { app_destination: "MESSENGER" } }) } : P.orders ? { call_to_action: ordersButton(P) } : {}), access_token: T });
         if (!c.ok || !c.d?.id) return await fail(c.d);
         job.creative_id = String(c.d.id);
         await upd({ creative_id: job.creative_id });
@@ -259,6 +264,7 @@ Deno.serve(async (req) => {
         { k: "Days", ok: Boolean(ss.d?.end_time), v: `${P.days} · total ${P.total} ${P.currency}` },
         { k: "Area · Age", ok: JSON.stringify(ss.d?.targeting?.geo_locations?.countries || []).includes(P.country || "BD"), v: `Bangladesh · ${P.age_min}+` },
         ...(P.goal === "messages" ? [{ k: "Brings", ok: true, v: "Messenger messages" }] : []),
+        ...(P.orders ? [{ k: "Brings", ok: cc.d?.objective === "OUTCOME_SALES", v: `orders · ${P.orders.link}` }] : []),
         { k: "Video · Text · Button", ok: Boolean(job.creative_id), v: POST ? "Page post (its own text)" : "Learn more" },
         { k: "Paused until your YES", ok: aa.d?.status === "PAUSED" && cc.d?.status === "PAUSED", v: "PAUSED" },
       ];
