@@ -1,0 +1,5 @@
+# The same question is answered from what was kept; CALL MIRA does not hear herself (owner Dec 30 08:40)
+**Kept answers** · table shop_answers (server only), _shared/keptAnswers.ts, used in shop-talk "say" (written chat of every shop). Kept only when the second look finds the answer right and the question general (secondLook.ts "general"), no product was looked up, no long number. Used when the words are the same (greetings and marks dropped), the shop's facts have the same fingerprint (a price, charge, rule or product changed → AI again) and it is at most 14 days old. Uses no key and no tokens. Not for voice, not for Messenger.
+**Test** · SILKZO: "ঢাকার বাইরে ডেলিভারি চার্জ কত?" asked by the AI once, "ভাই, …কত" came from what was kept; "ওইটা কি লাল রঙে আছে?" was not kept. Three test lines are in SILKZO's INBOX (visitor claude-check-1230).
+**CALL MIRA** · public/call/call.js plays through /shopchat/echo.js (same loop and guard as the shops), call/index.html loads it.
+**Undo** · revert the commit, deploy shop-talk. The table can stay.

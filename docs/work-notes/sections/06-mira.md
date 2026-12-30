@@ -39,4 +39,6 @@ Updated Dec 28 2026.
 - [x] Dec 30: shops and CALL MIRA: word list, hear first, second look before a written answer (live)
 - [x] Dec 30 08:33: Messenger: customers' shops checked before sending; our own inbox had it since Dec 27; voice notes heard with the word list
 - [x] Dec 30 08:32: shop voice: she no longer hears herself (echo.js) · [ ] his test on his phone / PC speaker
-- [ ] CALL MIRA (public/call/call.js) plays the same old way: put echo.js there too, waits for his word
+- [x] Dec 30 08:40: CALL MIRA uses echo.js too · [ ] his test
+- [x] Dec 30 08:40: shops: the same general question is answered from what was kept (shop_answers)
+- [ ] Boy / girl voice with picture change + GET FREE KEY button (11 of 13 shops have no key): mockup first, waits for who the boy is
