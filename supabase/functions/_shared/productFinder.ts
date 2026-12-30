@@ -4,6 +4,7 @@
 // robots.txt closes everything is left alone. Own file, stock: a number only when the website tells it,
 // 0 = sold out there, null = in stock but it does not say how many. No secrets, no database: `get` is given from outside, so it can be tested.
 import { isMohasagor, mohasagorProduct } from "./finderMohasagor.ts"; // Dec 28 2026: shops made by Mohasagor IT (own file)
+import { isSixValley, sixMoney, sixValleyLinks, sixValleyProduct } from "./finder6valley.ts"; // Dec 30 2026: shops made with 6Valley (own file)
 export type Found = { name: string; price: number; old: number | null; stock: number | null; sku: string; short: string; desc: string; cat: string; images: string[]; label: string; options: string[]; optPrices: Record<string, number>; specs: Record<string, string>; url: string };
 export type Page = { ok: boolean; status: number; text: string; type: string; url: string };
 export type Get = (u: string, ms?: number) => Promise<Page>;
@@ -90,6 +91,7 @@ export async function findProducts(link: string, get: Get, from = 0, until = Dat
     if (r.p) return { kind: "page", currency: r.currency, products: good([r.p]), more: false };
     const mp = isMohasagor(pg.text) ? await mohasagorProduct(u.toString(), get, plain) : null;
     if (mp) return { kind: "Mohasagor", currency: "BDT", products: good([mp]), more: false };
+    if (isSixValley(pg.text)) { const sv = sixValleyProduct(pg.text, u.toString(), plain); if (sv) return { kind: "6Valley", currency: sixMoney(pg.text), products: good([sv]), more: false }; }
     if (/\/products?\/[^/]+/i.test(u.pathname)) throw new Error("empty"); // that one product could not be read: never the whole shop instead
   }
   const home = await get(u.toString(), 12000);
@@ -118,6 +120,13 @@ export async function findProducts(link: string, get: Get, from = 0, until = Dat
     if (d.length < 100) break;
   }
   if (list.length) { const g = good(list); return { kind: "WooCommerce", currency: money, products: g.slice(0, MAX), more: g.length > MAX || list.length >= MAX }; }
+  // ---- 6Valley ----
+  if (isSixValley(home.text)) {
+    const all = await sixValleyLinks(home.url || u.toString(), get, left), part = all.slice(from, from + MAX_PAGES), got: (Found | null)[] = []; let i = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => { while (i < part.length && left() > 6000) { const at = i++, r = await get(part[at], 12000); got[at] = r.ok ? sixValleyProduct(r.text, part[at], plain) : null; } }));
+    const g = good(got), next = all.length > from + part.length ? from + part.length : undefined;
+    if (g.length || next) return { kind: "6Valley", currency: sixMoney(home.text), products: g, more: Boolean(next), next };
+  }
   // ---- any other shop: product pages from the sitemap and the first page ----
   const host = (x: string) => new URL(x).hostname.replace(/^www\./i, ""); // Dec 28: www.shop.com and shop.com are the same shop
   const same = (x: string) => { try { return host(x) === host(origin); } catch { return false; } }, looks = /\/(products?|item|p|shop|details?)\/[^/?#]+/i, links: string[] = [];

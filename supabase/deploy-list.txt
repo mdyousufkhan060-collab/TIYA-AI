@@ -246,3 +246,5 @@
 # done Dec 30 18:58: ads-care --no-verify-jwt
 # done Dec 30 17:52: fb-ad-create --no-verify-jwt
 # 17:55 the terms link Meta gave
+# 2026-12-30 19:36 IMPORT reads 6Valley shops
+product-import --no-verify-jwt
