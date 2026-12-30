@@ -17,6 +17,7 @@ import { TAP_IN_CATS, TAP_OUT_CATS, TAP_LOOP_CATS, TAP_PART_CATS } from './texta
 import { tapDemo } from './tapdemo.js';
 import { editCaptions } from './capedit.js';
 import { musicList } from './musicpanel.js';
+import { openCrop } from './croppage.js';
 import { autoCaptionPanel, toggleHighlight, splitCaption } from './autocaption.js'; // Dec 24 2026: free auto captions
 import { kfShift } from './keyframes.js';
 import { textEditor } from './textpanel.js'; // Dec 24 2026: one CapCut-style text editor (Text · Bubble · Effects · Animation · Voice)
@@ -157,6 +158,7 @@ export async function addMediaFiles(files, where = 'end') {
   for (const f of files) { try { const m = await probeMedia(f, f.name); if (m.kind !== 'audio') ms.push(m); } catch (e) {} }
   if (!ms.length) { toast('Could not open this file'); return; }
   change(P => {
+    if (!P.clips.length && P.ratio === 'original' && !P.photo && ms[0].w) P.origWH = [ms[0].w, ms[0].h]; // 🔒 Dec 30 2026 13:12 (owner): a new video has the size of its first video
     let at = P.clips.length;
     if (where === 'after' && S.sel && S.sel.kind === 'clip') at = P.clips.findIndex(c => c.id === S.sel.id) + 1;
     for (const m of ms) P.clips.splice(at++, 0, newClip(m));
@@ -501,18 +503,7 @@ const ACTIONS = {
       note(b, 'You can also drag it on the preview.');
     });
   },
-  crop(it) {
-    openPanel('crop', 'Crop', b => {
-      const c = it.crop, m = media.get(it.media) || { w: 1, h: 1 };
-      const presets = { free: 'Reset', '1:1': '1:1', '9:16': '9:16', '16:9': '16:9', '4:5': '4:5' };
-      chips(b, 'Shape', presets, () => '', k => {
-        Object.assign(c, { l: 0, t: 0, r: 0, b: 0 }); if (k === 'free') return;
-        const [rw, rh] = k.split(':').map(Number), want = rw / rh, have = (m.w || 1) / (m.h || 1);
-        if (have > want) { const cut = (1 - want / have) / 2; c.l = c.r = cut; } else { const cut = (1 - have / want) / 2; c.t = c.b = cut; }
-      }, { after: () => ACTIONS.crop(it) });
-      for (const [k, n] of [['l', 'Left'], ['r', 'Right'], ['t', 'Top'], ['b', 'Bottom']]) slider(b, n, () => c[k], v => { c[k] = v; }, { min: 0, max: 0.45, step: 0.005, fmt: v => Math.round(v * 100) + '%' });
-    });
-  },
+  crop(it) { openCrop(it); }, // 🔒 Dec 30 2026 13:19 (owner): its own page (croppage.js)
   opacity(it) { openPanel('opacity', 'Opacity', b => slider(b, 'Opacity', () => it.opacity ?? 1, v => { it.opacity = v; }, { min: 0, max: 1, step: 0.01, fmt: v => Math.round(v * 100) + '%' })); },
   mask(it) { openPanel('mask', 'Mask', b => chips(b, 'Shape', MASKS, () => it.mask, k => { it.mask = k; }, { after: () => player.refresh() })); },
   transition(it) { transitionPanel(it.id); },

@@ -16,13 +16,18 @@ export function islands(y) {
   const mute = new Uint8Array(n).fill(1); for (const [p, q] of L) { let m = -99; for (let i = p; i < q; i++) m = Math.max(m, e[i]); if (!(m < top - 11 && q - p < 130)) for (let i = Math.max(0, p - 12); i < Math.min(n, q + 25); i++) mute[i] = 0; }
   let g = 1; const k = 1 / (SR * 0.04); for (let i = 0; i < n * H; i++) { const t = mute[(i / H) | 0] ? 0 : 1; g += Math.max(-k, Math.min(k, t - g)); y[i] *= g; } return y;
 }
+/** 🔒 Dec 30 2026: the voice itself is not cut any more (voiceguard.js). If it cannot run here, the sound stays as the model left it */
+function guarded(x, y, onP) {
+  return new Promise(ok => { let w; try { w = new Worker(new URL('./voiceguard-worker.js?v=1', import.meta.url), { type: 'module' }); } catch { return ok(y); } const end = v => { clearTimeout(t); w.terminate(); ok(v); }; let t = setTimeout(() => end(y), 60000); w.onerror = () => end(y);
+    w.onmessage = e => { const d = e.data; clearTimeout(t); if (d.out) return end(d.out); if (d.err) return end(y); onP(d.p); t = setTimeout(() => end(y), 60000); }; const a = x.slice(), b = y.slice(); w.postMessage({ x: a, y: b }, [a.buffer, b.buffer]); });
+}
 /** AudioBuffer → [left, right] at 48 kHz with only the voice; onStep(0…1) */
 export async function pureVoice(buf, onStep = () => {}) {
   const b = await at48(buf), L = b.getChannelData(0), R = b.numberOfChannels > 1 ? b.getChannelData(1) : null; let d = 0, s = 1e-9, el = 0, er = 0;
   if (R) for (let i = 0; i < L.length; i += 7) { d += (L[i] - R[i]) ** 2; s += L[i] * L[i] + R[i] * R[i]; el += L[i] * L[i]; er += R[i] * R[i]; }
   const oneEar = R && (el < er * 0.003 || er < el * 0.003), src = []; if (!R || d / s < 0.0001) src.push(L); else if (oneEar) src.push(el > er ? L : R); else { const m = new Float32Array(L.length); for (let i = 0; i < m.length; i++) m[i] = (L[i] + R[i]) / 2; src.push(m); } // a voice is in the middle
   const x = src[0], cores = navigator.hardwareConcurrency || 2, mem = navigator.deviceMemory || 4, n = x.length < SR * 25 ? 1 : Math.max(1, Math.min(mem < 6 ? 2 : 4, Math.floor(cores / 2), Math.ceil(x.length / (SR * 15)))), p = new Array(n).fill(0), size = Math.ceil(x.length / n);
-  const out = await Promise.all(p.map((_, i) => piece(x, i * size, Math.min(x.length, (i + 1) * size), v => { p[i] = v; onStep(p.reduce((a, q) => a + q, 0) / n); }))), y = new Float32Array(x.length); let o = 0; for (const q of out) { y.set(q, o); o += q.length; } // each piece hears 2 s before it, so the joins are not heard
-  islands(y); let pk = 0; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i])); if (pk > 0.99) for (let i = 0; i < y.length; i++) y[i] *= 0.99 / pk; onStep(1);
+  const out = await Promise.all(p.map((_, i) => piece(x, i * size, Math.min(x.length, (i + 1) * size), v => { p[i] = v; onStep(p.reduce((a, q) => a + q, 0) / n * 0.85); }))), y0 = new Float32Array(x.length); let o = 0; for (const q of out) { y0.set(q, o); o += q.length; } // each piece hears 2 s before it, so the joins are not heard
+  islands(y0); const y = await guarded(x, y0, v => onStep(0.85 + v * 0.15)); let pk = 0; for (let i = 0; i < y.length; i++) pk = Math.max(pk, Math.abs(y[i])); if (pk > 0.99) for (let i = 0; i < y.length; i++) y[i] *= 0.99 / pk; onStep(1);
   if (oneEar) { const z = new Float32Array(y.length); return el > er ? [y, z] : [z, y]; } return R ? [y, y] : [y];
 }

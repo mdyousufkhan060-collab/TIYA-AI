@@ -165,7 +165,7 @@ function bind() {
       e.stopPropagation(); e.preventDefault();
       const id = b.dataset.id, kind = b.dataset.kind;
       const it = findItem(id); if (!it) return;
-      const x0 = e.clientX; const orig = JSON.parse(JSON.stringify(it)); let snapped = false;
+      const x0 = e.clientX; const orig = JSON.parse(JSON.stringify(it)); let snapped = false, cut = 0;
       b.setPointerCapture(e.pointerId);
       // the pieces beside it go along while it gets longer or shorter
       const w0 = b.offsetWidth, l0 = b.offsetLeft, side = kind === 'clip' ? [...b.parentElement.children].filter(q => q !== b && !q.classList.contains('side') && (mode === 'r' ? q.offsetLeft + q.offsetWidth / 2 > l0 + w0 - 12 : q.offsetLeft + q.offsetWidth / 2 < l0 + 12)) : [], pic = kind === 'fx' || (it.media && (media.get(it.media) || {}).kind === 'image');
@@ -188,11 +188,11 @@ function bind() {
           it.out = Math.max(orig.in + 0.1, Math.min(mdur, orig.out + d * sp));
         } else if (kind !== 'clip') it.start = Math.max(0, orig.start + d);
         const p = pad();
-        if (kind === 'clip') { const nw = Math.max(6, clipDur(it) * pps), dw = nw - w0; b.style.width = nw + 'px'; if (mode === 'l') b.style.left = l0 - dw + 'px'; for (const q of side) q.style.transform = `translateX(${mode === 'l' ? -dw : dw}px)`; paintStrips(); }
+        if (kind === 'clip') { const nw = Math.max(6, clipDur(it) * pps), dw = nw - w0; cut = dw; const lb = b.querySelector('.lb'); if (lb) lb.textContent = clipDur(it).toFixed(1) + 's'; b.style.width = nw + 'px'; if (mode === 'l') b.style.left = l0 - dw + 'px'; for (const q of side) q.style.transform = `translateX(${mode === 'l' ? -dw : dw}px)`; paintStrips(); }
         else { b.style.left = (p + it.start * pps) + 'px'; b.style.width = Math.max(6, (kind === 'text' ? it.dur : clipDur(it)) * pps) + 'px'; }
         renderLive();
       };
-      const upf = () => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', upf); b.removeEventListener('pointercancel', upf); if (snapped) { scheduleSave(); emit('edit'); renderTimeline(); } };
+      const upf = () => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', upf); b.removeEventListener('pointercancel', upf); if (snapped) { scheduleSave(); emit('edit'); if (kind === 'clip' && mode === 'l') { const l = layout(S.P).find(q => q.clip.id === id), t1 = S.t + cut / pps; player.seek(Math.max(0, l && S.t >= l.start && t1 < l.start ? l.start : t1)); } /* 🔒 Dec 30 2026 13:12 (owner): cut from the left → everything stays where the finger left it, the piece before does not seem to grow */ renderTimeline(); } };
       b.addEventListener('pointermove', move); b.addEventListener('pointerup', upf); b.addEventListener('pointercancel', upf);
     };
     b.querySelector('.hl').addEventListener('pointerdown', e => startDrag(e, 'l'));

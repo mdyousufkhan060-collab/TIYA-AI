@@ -87,7 +87,7 @@ async function runHomeTool(k, state) {
   if (k === 'all') return openAllTools();
   if (isQuick(k)) { history.pushState({ s: 'home', tab, qk: k }, '', '/edit/#quick'); return openQuick(k, { toast, openInEditor: f => { history.back(); setTimeout(() => { closeAllTools(true); startNew({ ratio: 'original' }, [f]); }, 150); } }).catch(() => { toast('Could not open this tool. Check the internet'); history.back(); }); }
   closeAllTools(true);
-  if (k === 'prompter') { history.pushState({ s: 'home', tab, prompter: true }, '', '/edit/#teleprompter'); return openPrompter(f => { history.back(); setTimeout(() => startNew({ name: 'Teleprompter' }, [f]), 120); }, toast); } // Dec 24 2026
+  if (k === 'prompter') { history.pushState({ s: 'home', tab, prompter: true }, '', '/edit/#teleprompter'); return openPrompter(f => { history.back(); setTimeout(() => startNew({ name: 'Teleprompter', ratio: 'original' }, [f]), 120); }, toast); } // Dec 24 2026
   if (k === 'desktop') return toast(matchMedia('(min-width:900px)').matches ? 'You are already in the full editor. Tap New video.' : 'Open myrosebd.com/edit on a computer for the full editor', 3500);
   if (k === 'templates' || k === 'library') return showTab(k);
   if (k === 'cover') return startPhoto({ ratio: '16:9', name: 'Cover' });
@@ -98,7 +98,7 @@ async function runHomeTool(k, state) {
   if (k === 'shoot') { const f = $('camPick'); files = await new Promise(r => { f.value = ''; f.onchange = () => r([...f.files]); f.click(); }); }
   else files = await pickFiles('filePick', true);
   if (!files.length) return;
-  await startNew({}, files);
+  await startNew({ ratio: 'original' }, files);
   const first = S.P.clips[0];
   if (!first) return;
   if (k === 'new' || k === 'shoot') return;
@@ -246,7 +246,7 @@ async function startPhoto(opts = {}) {
   await startNew({ photo: true, ratio: opts.ratio || 'original', name: opts.name || 'Photo' }, [f]);
 }
 // 🔒 Dec 26 2026 08:40 (owner's pictures): New video → the page with Videos | Photos (newpick.js)
-$('newVideo').onclick = () => { history.pushState({ s: 'home', tab, np: 1 }, '', '/edit/#new'); openNewPick({ onAdd: f => { history.replaceState({ s: 'home', tab: 'edit' }, '', '/edit/'); startNew({}, f); }, onClose: () => history.back() }); };
+$('newVideo').onclick = () => { history.pushState({ s: 'home', tab, np: 1 }, '', '/edit/#new'); openNewPick({ onAdd: f => { history.replaceState({ s: 'home', tab: 'edit' }, '', '/edit/'); startNew({ ratio: 'original' }, f); }, onClose: () => history.back() }); };
 $('editPhoto').onclick = () => startPhoto();
 
 // ---------- install as an app ----------

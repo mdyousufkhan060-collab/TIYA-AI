@@ -147,6 +147,7 @@ export function totalDur(P) {
 }
 export function canvasSize(P, shortSide = 1080) {
   let r = P.ratio === 'custom' && P.ratioWH ? P.ratioWH : RATIOS[P.ratio];
+  if (!r && P.origWH) r = P.origWH; // Dec 30 2026: the size of the first video stays, also when it is moved or deleted
   if (!r) {
     const c = P.clips[0]; const m = c && media.get(c.media);
     r = m && m.w ? [m.w, m.h] : [9, 16];

@@ -10,6 +10,7 @@ import { makeAllStrips } from './strip.js';
 import { TOOL_ICONS } from './icons.js';
 import { fullDur } from './ending.js';
 import { bindStage } from './stagedrag.js'; // Dec 24 2026: move + resize on the preview, centre lines, text frame
+import { initClipFrame } from './clipframe.js'; // 🔒 Dec 30 2026: frame around the chosen video
 import { initStageHandles } from './stagehandles.js'; // Dec 25 2026: ✕ ✎ ⧉ ⤡ on the chosen item
 import { showSharePage } from './sharepage.js'; // Dec 25 2026: saves by itself, then CapCut-style share page
 import { initPlaybar } from './playbar.js'; // Dec 24 2026: CapCut-style play bar, keyframes, linkage
@@ -40,7 +41,7 @@ export function initEditor(onBack) {
     if (e.key === 'Delete' && S.sel) runTool('delete', 'ok');
     if (e.key.toLowerCase() === 's' && !e.ctrlKey && S.sel) runTool('split', 'ok');
   });
-  bindStage($('cv')); initStageHandles($('cv'));
+  bindStage($('cv')); initStageHandles($('cv')); initClipFrame($('cv'));
   on(what => {
     if (!S.P) return;
     if (what === 'time') { $('tcur').textContent = fmt(S.t); syncScroll(); return; }

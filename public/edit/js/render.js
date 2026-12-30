@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — draws one picture of the video at time t (used by the preview AND the export).
+import { turned } from './cropgeo.js';
 import { layout, clipDur } from './store.js';
 import { drawPlate, drawSub } from './textplates.js';
 import { drawTpl } from './tpldraw.js'; // 🔒 Dec 25 2026: text templates of 1-3 lines
@@ -231,6 +232,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   it = kfItem(it, lt); // keyframes
   const [sw, sh] = srcSize(el);
   if (sw < 2) return;
+  if (it.crop && it.crop.a) el = turned(it, el, sw, sh); // 🔒 Dec 30 2026: turned inside the crop (cropgeo.js)
   const c = it.crop || { l: 0, t: 0, r: 0, b: 0 };
   const sx = sw * c.l, sy = sh * c.t, cw = Math.max(2, sw * (1 - c.l - c.r)), ch = Math.max(2, sh * (1 - c.t - c.b));
   let bw, bh;

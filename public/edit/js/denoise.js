@@ -21,8 +21,8 @@ const NAMES = { noise: 'clean', isolate: 'voice only', enhance: 'clear voice' };
 export async function cleanMediaFor(mid, onStep, mode = 'noise') {
   const m = media.get(mid); if (!m) return null;
   m.cleanIds = m.cleanIds || {};
-  if (mode === 'noise' && m.cleanId && !m.cleanIds.noise) m.cleanIds.noise = m.cleanId;
-  if (m.cleanIds[mode] && media.get(m.cleanIds[mode])) return m.cleanIds[mode];
+  const slot = mode === 'noise' ? 'noise2' : mode; // 🔒 Dec 30 2026: sounds cleaned before the voice guard are made again
+  if (m.cleanIds[slot] && media.get(m.cleanIds[slot])) return m.cleanIds[slot];
   const key = mid + '|' + mode;
   if (working.has(key)) return working.get(key);
   const job = (async () => {
@@ -35,7 +35,7 @@ export async function cleanMediaFor(mid, onStep, mode = 'noise') {
     const id = uid();
     const cm = { id, blob, url: URL.createObjectURL(blob), kind: 'audio', name: (m.name || 'sound') + ' (' + NAMES[mode] + ')', dur: buf.duration, w: 0, h: 0, thumb: '' };
     await loadInfo(cm); cm.dur = buf.duration; media.set(id, cm);
-    m.cleanIds[mode] = id; if (mode === 'noise') m.cleanId = id; emit('clean');
+    m.cleanIds[slot] = id; if (mode === 'noise') m.cleanId = id; emit('clean');
     return id;
   })();
   working.set(key, job);
