@@ -239,3 +239,4 @@
 shop-talk --no-verify-jwt
 # 17:35 shorter answers
 # 17:45 orders on Gemini first
+# 17:55 size rule
