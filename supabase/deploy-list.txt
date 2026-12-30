@@ -250,3 +250,5 @@
 # done Dec 30 19:42: product-import --no-verify-jwt
 # 2026-12-30 20:05 does Meta get the shop news (signals), token judged right
 # done Dec 30 20:00: ads-care --no-verify-jwt
+# 2026-12-30 20:10 IMPORT reads our own shops
+product-import --no-verify-jwt

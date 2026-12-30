@@ -6,6 +6,7 @@
 // Only public web addresses: no raw IP, no inner names, no address that leads to an inner network, checked again after every redirect.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fromOurTimer, whoIs } from "../_shared/jobGuard.ts";
+import { ourShop } from "../_shared/finderOurs.ts"; // Dec 30 2026 20:02: a shop on MY ROSE BD itself
 import { closedPlace, findProducts, type Page } from "../_shared/productFinder.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -78,6 +79,11 @@ Deno.serve(async (req) => {
   if (b.action === "find") {
     if (!test && b.mine !== true) return json({ ok: false, code: "mine" });
     const c = closedPlace(url.hostname); if (c) return json({ ok: false, code: c });
+    const own = Number(b.from) > 0 ? null : await ourShop(db, url.toString(), String(b.store_id || ""), async (s) => {
+      if (test) return false; const as = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
+      const { data: boss } = await as.rpc("is_store_owner", { p_store: s }); if (boss === true) return true; const { data: role } = await as.rpc("store_role", { p_store: s }); return role === "full";
+    }).catch(() => null);
+    if (own) return json("code" in own ? { ok: false, code: own.code } : own.products.length ? { ok: true, ...own } : { ok: false, code: "empty" });
     try { const r = await findProducts(url.toString(), get, Math.max(0, Math.min(400, Math.round(Number(b.from) || 0)))); return json(r.products.length || r.next ? { ok: true, ...r } : { ok: false, code: "empty" }); }
     catch (e) { const m = String((e as Error).message); return json({ ok: false, code: ["closed", "busy", "open", "none"].includes(m) ? m : "empty" }); }
   }
