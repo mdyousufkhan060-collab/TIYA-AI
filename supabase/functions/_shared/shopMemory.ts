@@ -10,6 +10,8 @@ const dayEn = (at: string, now = Date.now()) => { const t = Date.parse(at), d = 
 const SAY: Record<string, string> = { new: "received, not confirmed yet", confirmed: "confirmed", packed: "packed", shipped: "on the way", delivered: "delivered", cancelled: "cancelled", returned: "returned" };
 export type Review = { code: string; no: number; id: string; name: string; img: string; at: string };
 export type Memo = { text: string; reviews: Review[]; hello: string; helloEn: string; items: string[]; signed: boolean; known: boolean };
+// 🔒 Dec 30 2026 12:44 (owner: "কেউ যদি জিমেইল লগইন করা থাকে … যেন জিমেইলের কথা না বলে"): she knows he is signed in and never asks for it
+export const SIGNED = "SIGNED IN: this buyer is already signed in with their own Gmail. Never ask them to sign in, never mention Gmail or login; for a review go straight to the stars and their words.";
 const NONE: Memo = { text: "", reviews: [], hello: "", helloEn: "", items: [], signed: false, known: false };
 
 export function memo(m: any, now = Date.now()): Memo {
@@ -17,11 +19,11 @@ export function memo(m: any, now = Date.now()): Memo {
   if (m.hidden) return { ...NONE, text: "" };
   const orders = (m.orders || []).filter((o: any) => o.items?.length), items = (m.items || []).slice(0, 4), reviews: Review[] = [];
   for (const o of orders) if (o.status === "delivered") for (const i of o.items) if (!i.reviewed && reviews.length < 3) reviews.push({ code: `r${reviews.length + 1}`, no: Number(o.no), id: i.id, name: clean(i.name, 80), img: String(i.img || "").slice(0, 400), at: o.at });
-  if (!orders.length && !items.length && !m.last_talk) return { ...NONE, signed: m.signed === true };
+  if (!orders.length && !items.length && !m.last_talk) return { ...NONE, signed: m.signed === true, text: m.signed === true ? `${SIGNED} No order of theirs was found in this shop.\n` : "" };
   const name = m.signed ? clean(m.name, 40) : "", list = items.map((i: any) => clean(i.name, 70)), asked = !!m.asked_at && now - Date.parse(m.asked_at) > 30 * 60000 && now - Date.parse(m.asked_at) < 3 * 86400000, old = !asked && items.length > 0 && now - Date.parse(m.items_at) > 20 * 60000, last = orders[0];
   const way = m.signed ? "they are signed in with their own Gmail" : "it is the same browser as before";
   const text = `--- THE BUYER IN FRONT OF YOU HAS BEEN HERE BEFORE (${way}) ---
-True, from the shop's own records, about this one person only:
+${m.signed === true ? SIGNED + "\n" : ""}True, from the shop's own records, about this one person only:
 ${[name ? `- Name: ${name}.` : "", m.last_talk ? `- Last talked with the shop: ${dayEn(m.last_talk, now)}.` : "",
     items.length ? `- UNFINISHED: on ${dayEn(m.items_at, now)} they had this in the order form and left without ordering: ${items.map((i: any) => `${clean(i.name, 70)} (now ${i.price} Tk${i.out ? ", OUT OF STOCK" : ""})`).join("; ")}.${asked ? " They were asked about it lately: do not bring it up yourself again." : ""}` : "",
     ...orders.map((o: any) => `- ORDER ${o.no}, ${dayEn(o.at, now)}: ${o.items.map((i: any) => clean(i.name, 70)).join("; ")}. Status: ${SAY[o.status] || clean(o.status, 20)}.`),
