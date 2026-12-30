@@ -12,3 +12,6 @@ re-investigating. One file per job: `YYYY-MM-DD-short-name.md`. Each note says:
 7. What is still left
 
 Read the matching note before touching that part again.
+
+## The day's list (owner, Dec 30 2026 17:44)
+`daily/YYYY-MM-DD.md`: write each job in when it starts, tick it when it ends. He asks "what did you do today, what is left?": answer from this file.
