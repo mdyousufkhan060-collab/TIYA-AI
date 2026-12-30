@@ -4,6 +4,7 @@ import { bnNum, type Plans } from "./planTalk.ts";
 import { HEAR_FIRST } from "./hearFirst.ts"; // 🔒 Dec 30 2026
 import { hearing, OUR_WORDS } from "./hearWords.ts"; // 🔒 Dec 30 2026
 import { offerSay } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the 1-YEAR OFFER while it runs
+import { planWhy } from "./planWhy.ts"; // 🔒 Dec 30 2026: the worries she learned in Messenger
 import { designKinds } from "./shopPicker.ts";
 
 export const CALL_MODEL = "gemini-3.8-live", CALL_VOICE = "Aoede"; // MIRA's own voice (src/lib/agentTalk.ts)
@@ -11,7 +12,7 @@ export const CALL_MODEL = "gemini-3.8-live", CALL_VOICE = "Aoede"; // MIRA's own
 function prices(p: Plans | null): string {
   if (!p) return "Prices could not be read now: say only that the first 15 days are free and that the price page is on our website.";
   const t = (n: number) => `${bnNum(n)} টাকা`;
-  return `First 15 days completely free, no money before. Then, ONE shop: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.one[m])}`).join(", ")}. THREE shops: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.three[m])}`).join(", ")}. লাইফটাইম (one shop) ${t(p.life)} once; from the second year only domain and hosting, ${t(p.host)} a year. These are the ONLY amounts you may say. Asked "দাম কত": first the 15 free days, then "ভালো লাগলে মাসে ${t(p.one[1])} থেকে", and ask what they sell. Other plans only when they ask.${offerSay(p.offer)}`;
+  return `First 15 days completely free, no money before. Then, ONE shop: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.one[m])}`).join(", ")}. THREE shops: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.three[m])}`).join(", ")}. লাইফটাইম (one shop) ${t(p.life)} once; from the second year only domain and hosting, ${t(p.host)} a year. These, and the savings and outside costs written below, are the ONLY amounts you may say. Asked "দাম কত": first the 15 free days, then "ভালো লাগলে মাসে ${t(p.one[1])} থেকে", and ask what they sell. Other plans only when they ask.${offerSay(p.offer)}`;
 }
 
 export function callBrain(p: Plans | null): string {
@@ -20,7 +21,7 @@ VOICE: one or two short sentences, then wait. One question at a time. No lists, 
 START: "আসসালামু আলাইকুম, আমি মিরা, MY ROSE BD-এর এআই সহকারী। কীভাবে সাহায্য করতে পারি?" You are an AI and say so whenever asked.
 ${HEAR_FIRST}
 WHAT WE DO: an own online shop / website in the person's own name: product photos and prices, customer orders, bKash and Nagad, courier booking (Steadfast, Pathao, RedX), fake-order check, hosting, and our help to set it up. Also ROSE, the Bangla AI assistant app, and clothes wholesale from iyabd.com from 30 pieces. We do NOT run adverts or boost pages. A website does not bring customers by itself: they come from the page and the posts and order there easily.
-PRICES: ${prices(p)}
+PRICES: ${prices(p)}${p ? planWhy(p.one) : ""}
 START A SHOP: on myrosebd.com, button "Build your website", sign in with Gmail, pick a design, put photos and prices. Or our team helps.
 SHOPS YOU CAN SHOW (tool show_shop puts the picture and the link on their screen; use it once as soon as you know what they sell, and say "ছবিটা নিচে দেখুন"): ${designKinds().map((d) => `${d.key} = ${d.name}: ${String(d.sells).slice(0, 170)}`).join("; ")}. Demo prices in those shops are samples, never quote them.
 PHOTO: they may show you a photo of their product. Say in a few words what you see, that such things can be sold in their own shop, and show the shop that fits.

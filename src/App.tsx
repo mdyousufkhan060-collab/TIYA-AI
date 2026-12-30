@@ -167,7 +167,9 @@ import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { ScanLearnPage } from './components/settings/ScanLearnPage';
 import { DailyRouter, DAILY_PAGES } from './components/daily/DailyRouter';
+import { AGAIN_MS, AGAIN_NOTE, heSends, heSendsResult } from './lib/playSend';
 import { setUserMode } from './lib/userMode';
+import { ourPage, setOnlyRose } from './lib/onlyRose'; // 🔒 Dec 30 2026: Personal / Student have ROSE alone
 import { startAlarmSync } from './lib/phoneAlarms';
 import { startCareSync } from './lib/smartCare';
 import { PcLiteHome, PcLiteSide, usePcLight, type PcLiteNav } from './components/desktop/PcLite';
@@ -1608,10 +1610,10 @@ export default function App() {
       // home): the same message / call to the same person runs only once in 3 minutes, however many times it is asked.
       if (/^(whatsapp_message|messenger_message|call|whatsapp_call|whatsapp_video_call|messenger_call)$/.test(action.action)) {
         const key = JSON.stringify(action);
-        const at = SENT_ONCE.get(key);
-        if (at && Date.now() - at < 180000) {
+        const at = SENT_ONCE.get(key), mine = heSends(action);
+        if (at && Date.now() - at < (mine ? AGAIN_MS : 180000)) {
           updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: 'executed', actionNote: 'আগেই হয়ে গেছে' } : m)));
-          sendActionFeedback('Action result: ALREADY DONE a moment ago — nothing was sent again. Do not send or call again. If he asked to come home / back, do close_opened now.');
+          sendActionFeedback(mine ? AGAIN_NOTE : 'Action result: ALREADY DONE a moment ago — nothing was sent again. Do not send or call again. If he asked to come home / back, do close_opened now.');
           return;
         }
         SENT_ONCE.set(key, Date.now());
@@ -1763,6 +1765,14 @@ export default function App() {
         commentJobEnd();
       }
       seenWork(result.success, result.messageBn);
+      // 🔒 Dec 30 2026 (owner): Google Play app, a message: opened with the text, said once, he presses Send (playSend.ts)
+      if (heSends(action)) {
+        const r = heSendsResult(action, result.success, String(result.messageBn || ''));
+        if (!result.success) SENT_ONCE.delete(JSON.stringify(action));
+        updateMessages((prev) => prev.map((m) => (m.id === msgId ? { ...m, actionStatus: result.success ? 'executed' : 'failed', actionNote: r.note } : m)));
+        sendActionFeedback(r.say);
+        return;
+      }
       if (action.action === 'courier_dispatch') void refreshParcelsContext(true);
       if (result.success && lastSaidRef.current) void noteHabit(lastSaidRef.current, `PHONE: ${JSON.stringify(action).slice(0, 300)}`, 'phone'); // Dec 9 2026: WORK HABITS
       // the phone's step-by-step trace (what Facebook showed at each step) goes to the debug log, not the chat
@@ -2965,6 +2975,10 @@ export default function App() {
   const [hasShop, setHasShop] = useState(false);
   // a website owner or their staff: has the 6-bar website page and the BACK TO MY WEBSITE ADMIN button
   const shopUser = hasShop || isShopStaff === true;
+  // 🔒 Dec 30 2026 15:10 (owner): Personal / Student without a shop = the neon home and ROSE alone (onlyRose.ts)
+  const mineOnly = !session?.user ? false : isAdmin || shopUser ? false : !profileLoaded || !profile || isShopStaff === null || isSiteOwner === null ? null : !isSiteOwner && profile.account_mode !== 'business';
+  setOnlyRose(mineOnly);
+  useEffect(() => { if (activeTab === 'settings' && settingsPage === 'workspace' && ourPage(settingsSubpage)) setSettingsSubpage(null); }, [activeTab, settingsPage, settingsSubpage, mineOnly]);
   const openSettingsFromHub = (pg: SettingsPageId) => {
     if (pg === 'workspace' && shopUser) navigateTo('settings', 'workspace', 'rose_hub');
     else handleOpenSettingsPage(pg);
@@ -3529,7 +3543,7 @@ export default function App() {
                   unread={unreadNotifications}
                   business={isAdmin || profile?.account_mode === 'business'}
                   onToggleVoice={toggleVoice}
-                  onTeam={() => setDesktopTab('team')}
+                  onTeam={() => { if (mineOnly) { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'voice_language', null); } else setDesktopTab('team'); }}
                   onMemory={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'chats_memory', null); }}
                   onInbox={() => { setShowAdminScreen(false); setDesktopTab('app'); if (isAdmin || profile?.account_mode === 'business') navigateTo('settings', 'workspace', 'page_inbox'); else void handleOpenNotifications(); }}
                   onSettings={() => { setShowAdminScreen(false); setDesktopTab('app'); navigateTo('settings', 'hub', null); }}

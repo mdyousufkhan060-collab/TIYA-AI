@@ -1,6 +1,7 @@
 import { BargeIn, herLoud } from './bargeIn'; // 🔒 Dec 30 2026
 import { voiceJob } from './jobDone'; // 🔒 Dec 27 2026
 import { sameJobAgain } from './sameJob'; // 🔒 Dec 27 2026
+import { heSendsRule } from './playSend'; // 🔒 Dec 30 2026
 import { playVoiceRule } from './playVoiceRule'; // 🔒 Dec 21 2026: Play app never claims to comment/post
 import { getLiveToken, reportLiveUsage } from './liveToken';
 import { spokenName } from '../utils/spokenName';
@@ -22,7 +23,7 @@ import { clearWords, notAgainNote, pauseWait, startsTelling, TalkGate, wentQuiet
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { AGENTS as TEAM } from './agents';
 const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE';
-import { agentPersona, agentTop, AGENT_CALL_RULE, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
+import { agentPersona, agentTop, agentCallRule, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { roomTalk } from './roomTalk';
 import { runPcJob, isTimedPc } from './phonePc'; // 🔒 Dec 27 2026: one ROSE runs the PC from the phone too
@@ -73,6 +74,7 @@ import { buildShopTool, runShopTool } from './shopTool';
 import { ackThenRun, isJob } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
 import { heardNow, staleJob } from './freshAsk'; // 🔒 Dec 26 2026 21:36: only what he said NOW is done
 import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
+import { myTools } from './onlyRose'; // 🔒 Dec 30 2026
 import { buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
@@ -344,7 +346,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
         .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', text: String(h.text || '') }))
         .filter((h: any) => h.text.trim());
       let system = String(body?.systemInstruction || 'You are ROSE, a helpful Bengali-default AI assistant.');
-      system = agentTop() + system + AGENT_CALL_RULE + LEARN_RULE + agentPersona(); // 🔒 Dec 10 2026 (owner): the called agent answers as herself
+      system = agentTop() + system + agentCallRule() + LEARN_RULE + heSendsRule() + agentPersona(); // 🔒 Dec 10 2026 (owner): the called agent answers as herself
       { const lf = languageAskFile(message); if (lf) system += `\n\n${lf}`; } // Dec 7 2026: which languages ROSE speaks
       // ROSE Brain: a question about an earlier talk → look it up first, then answer from the real notes
       if (RECALL_HINT.test(message)) {
@@ -504,7 +506,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               systemInstruction: { parts: [{ text: system }] },
               tools: [
                 {
-                  functionDeclarations: [
+                  functionDeclarations: myTools([
                     buildPhoneActionTool(false),
                     buildNavigateAppTool(false),
                     buildGetLatestMotivationTool(false),
@@ -516,7 +518,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildPhoneAgentTool(),
                     buildSwitchSpeakerTool(), buildLookTool(),
                     buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(),
-                  ],
+                  ]),
                 },
               ],
             }, 14000);
@@ -1410,9 +1412,9 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
-    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
+    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
     // 12:12: gemini-live-1 trial stopped (wrong tool for calling an agent, slow after tools) — see work note
@@ -1502,9 +1504,9 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: [buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()] }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
-    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + AGENT_CALL_RULE + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
+    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
 
     for (const modelId of this.resume ? [candidates[0], ...candidates] : candidates) { // a refused handle → once more without it
       if (this.closedByClient) return;

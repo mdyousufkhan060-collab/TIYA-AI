@@ -229,3 +229,6 @@
 # mira-test --no-verify-jwt (deployed Dec 30 2026, 15:1x)
 # mira-practice --no-verify-jwt (deployed Dec 30 2026, 15:1x)
 # fb-webhook --no-verify-jwt (deployed Dec 30 2026, 15:1x)
+# 2026-12-30 15:30 CALL MIRA and INBOX drafts know the website worries (_shared/planWhy.ts)
+mira-call --no-verify-jwt
+mira-draft

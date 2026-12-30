@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { talkAgent } from './agentTalkNow';
+import { onlyRose } from './onlyRose'; // 🔒 Dec 30 2026: Personal / Student: always the neon home
 import { irisAllowed } from './agentBrains/iris';
 
 export type LookId = 'rose' | 'mira' | 'arin' | 'zayan' | 'naira' | 'iris';
@@ -30,7 +31,7 @@ const EV = 'rose-look';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* blocked storage */ } };
 
-export const lookNow = (): 'new' | 'old' => (get(K_LOOK) === 'old' ? 'old' : 'new');
+export const lookNow = (): 'new' | 'old' => (onlyRose() || get(K_LOOK) === 'old' ? 'old' : 'new');
 function picks(): Record<string, number> { try { const v = JSON.parse(get(K_COL) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }
 export function lookPick(id: LookId): number { const n = Number(picks()[id]); return n === 1 || n === 2 ? n : 0; }
 export const lookColor = (id: string): string => (isId(id) ? LOOK_COLORS[id][lookPick(id)].hex : LOOK_COLORS.rose[0].hex);
@@ -84,6 +85,7 @@ const OTHER = /(দোকান|ওয়েব|ওয়েব|সাইট|ব
 
 export type LookAsk = { look?: 'new' | 'old'; id?: LookId; pick?: number };
 export function lookFromWords(said: string, now: string = talkAgent() || 'rose'): LookAsk | null {
+  if (onlyRose()) return null;
   const t = String(said || '').normalize('NFC').replace(/ঠিক আছে/g, '').trim();
   if (!t || t.length > 90 || OTHER.test(t)) return null;
   if (/(পুরাতন|পুরনো|পুরানো|পুরোনো|আগের)\s*(রূপ|রুপ|লুক|স্ক্রিন|চেহারা|পর্দা|সাজ|ডিজাইন)/.test(t) && /(আসো|এসো|যাও|দাও|আনো|দেখাও|ফির|করো|চাই)/.test(t)) return { look: 'old' };
@@ -114,6 +116,7 @@ export function whenSheSpeaks(go: () => void): void {
   look();
 }
 export function applyLook(a: LookAsk): boolean {
+  if (onlyRose()) return false;
   if (a.id && a.pick !== undefined && a.pick >= 0) { const { id, pick } = a; whenSheSpeaks(() => setLookColor(id, pick)); return true; }
   if (a.look) { const l = a.look; whenSheSpeaks(() => setLook(l)); return true; }
   return false;
@@ -126,6 +129,7 @@ export function applyLook(a: LookAsk): boolean {
  */
 const CAME = /(আসলাম|এলাম|এসেছি|এসে গেছি|এসে গেলাম|হয়ে গেছি|হয়ে গেছি|হয়ে গেলাম|হয়ে গেলাম|হলাম|সাজলাম|সেজেছি|বদলে নিলাম|বদলে ফেললাম|পাল্টে নিলাম|ধরলাম)/g;
 export function lookFromSaid(said: string, by: string = talkAgent() || 'rose'): LookAsk | null {
+  if (onlyRose()) return null;
   const id: LookId = isId(by) ? by : 'rose';
   if (id === 'iris' && !irisAllowed()) return null;
   for (const line of String(said || '').normalize('NFC').replace(/ঠিক আছে/g, '').split(/[।!?\n]+/)) {

@@ -8,6 +8,7 @@ import { fixAddress, personFromName, personLine } from '../_shared/whoIsIt.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
 import { giveBack } from '../_shared/givenKey.ts'; // 🔒 Dec 27 2026
+import { planWhy } from '../_shared/planWhy.ts'; // 🔒 Dec 30 2026
 import { loadPlans, planTalk } from '../_shared/planTalk.ts'; // 🔒 Dec 25 2026 21:34: our own website plans, step by step
 import { wrongMoney } from '../_shared/priceGuard.ts';
 import { customerMemory } from '../_shared/customerMemory.ts'; // 🔒 Dec 18 2026: MIRA remembers the customer's own orders
@@ -123,7 +124,7 @@ async function shopInfo(db: any, ownerId: string | null, storeId: string | null,
     const { data: b } = await db.from('businesses').select('*').eq('id', bizId).maybeSingle();
     if (b) {
       name = name || b.name;
-      if (/^\s*my\s*rose\s*bd/i.test(String(b.name || ''))) out.unshift(planTalk(await loadPlans(db).catch(() => null)));
+      if (/^\s*my\s*rose\s*bd/i.test(String(b.name || ''))) { const lp = await loadPlans(db).catch(() => null); out.unshift(planTalk(lp) + (lp ? planWhy(lp.one) : '')); }
       out.push(
         `Business profile: ${b.name}. ${b.description || ''}`,
         `Delivery: ${b.delivery_info || ''}. Payment: ${b.payment_methods || ''}. Returns: ${b.return_policy || ''}. Hours: ${b.opening_hours_text || ''}.`,

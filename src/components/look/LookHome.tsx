@@ -68,7 +68,7 @@ const NewHome: React.FC<P> = (p) => {
   const cut = <i aria-hidden="true" style={{ position: 'absolute', width: 26, height: 2.5, background: '#e11d48', transform: 'rotate(-45deg)' }} />;
   const card: React.CSSProperties = { border: `1.5px solid ${c}66`, background: light ? '#fff' : '#0e0e10', transition: 'border-color .5s' };
   const quick: Array<[string, string, () => void, number?]> = [
-    ['TEAM', '👥', () => (business ? p.onGo('workspace', 'team') : p.onGo('team_list' as SettingsPageId))],
+    ['TEAM', '👥', () => (business ? p.onGo('workspace', 'team') : p.onGo('voice_language' as SettingsPageId))],
     ['MEMORY', '💡', () => p.onGo('chats_memory' as SettingsPageId)],
     ['INBOX', '✉️', () => (business ? p.onGo('workspace', 'page_inbox') : p.onOpenChat()), business ? p.unreadNotifications : 0],
     ['SETTINGS', '⚙️', () => { try { sessionStorage.setItem('rose_nav_path', JSON.stringify(business ? ['grp:rose'] : [])); } catch { /* */ } p.onOpenMore(); }],

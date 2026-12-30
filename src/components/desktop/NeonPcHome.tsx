@@ -59,6 +59,7 @@ function useTodayTeam(userId: string) {
   return rows;
 }
 
+const MINE: [string, string] = ['ROSE · আপনার সঙ্গী', 'কথা বলুন, প্রশ্ন করুন, পড়াশোনা আর দিনের কাজে সাহায্য নিন']; // Dec 30 2026: Personal / Student
 export const NeonPcHome: React.FC<{
   userId: string;
   voiceState: VoiceState;
@@ -160,7 +161,7 @@ export const NeonPcHome: React.FC<{
       <PcThinking light={light} />{/* Dec 23 2026 (owner OK): live steps while ROSE works on the PC */}
       <div className="flex min-h-0 flex-1 gap-3">
         {/* TEAM ON SCREEN */}
-        {!p.hideTeam && <div className="flex w-[250px] shrink-0 flex-col p-3" style={card}>
+        {!p.hideTeam && p.business && <div className="flex w-[250px] shrink-0 flex-col p-3" style={card}>
           <b className="text-[12px] tracking-[0.12em]" style={{ color: P }}>● TEAM ON SCREEN</b>
           <div className="mt-2 flex min-h-0 flex-1 flex-col justify-around gap-2">
             {team.map(({ a, mine, now }) => (
@@ -183,8 +184,8 @@ export const NeonPcHome: React.FC<{
         <div ref={box} className="relative min-h-0 min-w-0 flex-1 overflow-hidden" style={rep ? { display: 'none' } : undefined}>
           <div className="absolute left-1/2 top-1/2" style={{ width: SW, height: SH, transform: `translate(-50%,-50%) scale(${k})` }}>
             <div className="absolute text-center" style={{ left: 30, top: 8, width: SW - 60 }}>
-              <b className="text-[17px]" style={{ color: C }}>{(ABOUT[stage.id] || ABOUT.rose)[0]}</b>
-              <p className="mx-auto mt-1 max-w-[640px] text-[14px] leading-relaxed" style={{ color: ink }}>{(ABOUT[stage.id] || ABOUT.rose)[1]}</p>
+              <b className="text-[17px]" style={{ color: C }}>{(p.business ? ABOUT[stage.id] || ABOUT.rose : MINE)[0]}</b>
+              <p className="mx-auto mt-1 max-w-[640px] text-[14px] leading-relaxed" style={{ color: ink }}>{(p.business ? ABOUT[stage.id] || ABOUT.rose : MINE)[1]}</p>
             </div>
             <svg width={SW} height={SH} className="absolute inset-0 overflow-visible" aria-hidden="true">
               {boxes.map((b, i) => {
@@ -240,7 +241,7 @@ export const NeonPcHome: React.FC<{
               <button type="button" onClick={p.onToggleVoice} data-testid="pc-stop" style={{ ...pill(P), width: 130, ...(light ? { background: 'linear-gradient(180deg,#ffd6ea,#ffb0d6)' } : {}) }}>
                 {voiceOn ? <i style={{ width: 12, height: 12, borderRadius: 2, background: P }} /> : <span style={{ fontSize: 12 }}>▶</span>}{voiceOn ? 'STOP' : 'TALK'}
               </button>
-              <button type="button" onClick={p.onTakeScreen} data-testid="pc-take-screen" style={{ ...pill('#7B4DFF'), width: 210 }}>{emo('🖥️', 16)} TAKE THE SCREEN</button>
+              {p.business && <button type="button" onClick={p.onTakeScreen} data-testid="pc-take-screen" style={{ ...pill('#7B4DFF'), width: 210 }}>{emo('🖥️', 16)} TAKE THE SCREEN</button>}
               <button type="button" onClick={() => setVoiceMuted(!micMuted)} aria-label={micMuted ? 'Mic off, tap to turn on' : 'Turn my mic off'} className="relative grid place-items-center"
                 style={{ width: 44, height: 44, borderRadius: 22, border: '2px solid #7b4dff', background: light ? '#fff' : '#120826', boxShadow: micMuted ? '0 0 0 2px #e11d48, 0 0 10px #e11d48' : '0 0 10px #7b4dff' }}>
                 {emo('🎙️', 19)}
@@ -251,8 +252,8 @@ export const NeonPcHome: React.FC<{
         </div>
       </div>
 
-      {/* TODAY'S WORK */}
-      <div className="shrink-0">
+      {/* TODAY'S WORK · business only (Dec 30 2026) */}
+      {p.business && <div className="shrink-0">
         <div className="flex justify-between px-1">
           <b className="text-[12px] tracking-[0.12em]" style={{ color: P }}>● TODAY&apos;S WORK — কে আজ কী করলো</b>
           <button type="button" onClick={p.onTeam} className="text-[12px]" style={{ color: mute }}>চাপ দিলে পুরোটা পড়া যাবে ›</button>
@@ -267,7 +268,7 @@ export const NeonPcHome: React.FC<{
             </button>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

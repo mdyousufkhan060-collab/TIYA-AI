@@ -3,6 +3,7 @@
 // phone: she arrives with light, AgentArrive.tsx) and the text chat answers AS her (her job, her way) until he says
 // "রোজকে ডাকো" / "ফিরে আসো". Own file. Read-only: calling never starts a task by itself.
 import { lastWords, rafiAsked } from './freshAsk';
+import { ONLY_ROSE_RULE, onlyRose } from './onlyRose'; // 🔒 Dec 30 2026: Personal / Student have ROSE alone
 import { AGENTS } from './agents';
 import { MIRA_BRAIN } from './agentBrains/mira';
 import { ARIN_BRAIN } from './agentBrains/arin';
@@ -40,6 +41,7 @@ const BACK = /((রোজ|রোজা|\brose\b)(কে)?\s*(ডাকো|ডা
 function talkAgentRaw(): string | null { try { return (JSON.parse(localStorage.getItem(KEY) || 'null') as { id: string } | null)?.id || null; } catch { return null; } }
 
 export function talkAgent(): string | null {
+  if (onlyRose()) return null;
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null') as { id: string; at: number } | null;
     return v && Date.now() - v.at < 30 * 60 * 1000 ? v.id : null;
@@ -47,6 +49,7 @@ export function talkAgent(): string | null {
 }
 
 export function setTalkAgent(id: string | null) {
+  if (id && id !== 'rose' && onlyRose()) return;
   if (id === talkAgentRaw()) { try { localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); } catch { /* */ } return; } // same agent again: stay, no new intro / restart
   try { if (id) localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); else localStorage.removeItem(KEY); } catch { /* blocked storage */ }
   window.dispatchEvent(new CustomEvent('rose-agent-stage', { detail: { id } }));
@@ -54,6 +57,7 @@ export function setTalkAgent(id: string | null) {
 
 /** "মিরাকে ডাকো" → MIRA comes; "রোজকে ডাকো" → back to ROSE. Returns the line to say, or null (not a call). */
 export function agentCall(message: string): string | null {
+  if (onlyRose()) return null;
   const m = String(message || '').trim();
   if (!m || m.length > 60) return null;
   const now = talkAgent();
@@ -72,6 +76,7 @@ export function agentCall(message: string): string | null {
 /** the chat speaks AS the called agent (added to the system prompt while she is here) */
 export const agentPersona = (): string => personaNow() + HEART_TALK; // 🔒 Dec 28 2026: talks like a person who cares (heartTalk.ts)
 function personaNow(): string {
+  if (onlyRose()) return `\n\n${WORK_METHOD}\n${TRUTH_NOW}${planStepsLine()}${SCREENSHOT_RULE}${ACK_RULE}${ONLY_ROSE_RULE}`;
   const id = talkAgent();
   if (id === 'iris') return irisAllowed() ? `${irisPersona()}\n${TRUTH_NOW}${lookRule('iris')}` : `\n\n${ROSE_BRAIN}\n${WORK_METHOD}\n${TRUTH_NOW}`; // Dec 15 2026: owner only
   const a = id ? AGENTS.find((x) => x.id === id) : null;
@@ -103,11 +108,13 @@ export const AGENT_VOICE: Record<string, string> = { mira: 'Aoede', arin: 'Charo
 export const voiceNow = (fallback: string) => { const id = talkAgent(); return (id && AGENT_VOICE[id]) || fallback; };
 
 /** 🔒 Dec 10 2026 16:13 (owner: "মিরাকে ডাকো" → ROSE asked "কী করাতে হবে?" — no question): what ROSE says */
+export const agentCallRule = (): string => (onlyRose() ? '' : AGENT_CALL_RULE);
 export const AGENT_CALL_RULE = `\n\nTEAM (ROSE, MIRA, ARIN, ZAYAN, NAIRA): when he wants to talk with another member or have one called / brought — any wording — call the switch_speaker tool (that is the ONLY way the person on screen changes), then say only the one short hand-over line. Ask nothing more. Saying "ডেকে দিচ্ছি" without calling the tool does nothing.`;
 
 /** ROSE's own live words "…মিরাকে ডেকে দিচ্ছি" → bring her (once per call) */
 let lastSaidCall = '';
 export function agentFromSaid(said: string) {
+  if (onlyRose()) return;
   const t = String(said || '');
   if (!/ডেকে দিচ্ছি|ডেকে দিলাম|ডাকছি|নিয়ে আসছি|আসছে|পাঠাচ্ছি|পাঠিয়ে দিচ্ছি|পাঠিয়ে দিলাম/.test(t)) return;
   const cur = talkAgent();
@@ -137,6 +144,7 @@ export function buildSwitchSpeakerTool(): Record<string, unknown> {
 }
 
 export function runSwitchSpeaker(args: any): Record<string, unknown> {
+  if (onlyRose()) return { ok: false, instruction: 'There is only you, ROSE, for this user. Nobody else can come. Say kindly that you are here and help him yourself.' };
   const who = String(args?.who || '').toLowerCase();
   if (who === 'iris' && irisAllowed()) { // Dec 15 2026: IRIS comes with his entrance (IrisButton)
     if (!rafiAsked()) return { ok: false, instruction: `RAFI was NOT called: he did not ask for him. His words now: "${lastWords().slice(0, 200)}". Do what he said, and do not speak of RAFI.` }; // 🔒 Dec 26 2026 (freshAsk.ts)

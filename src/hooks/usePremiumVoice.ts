@@ -36,6 +36,7 @@ import { buildSaveItemTool, runSaveItem } from '../lib/saveItemTool';
 import { savedLine } from '../lib/remindOnce'; // 🔒 Dec 28 2026
 import { buildShopTool, runShopTool } from '../lib/shopTool';
 import { ackLine } from '../lib/ackFirst'; // 🔒 Dec 24 2026
+import { myTools } from '../lib/onlyRose'; // 🔒 Dec 30 2026
 import { buildLookTool, runLookTool } from '../lib/roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool } from '../lib/shotTool'; // 🔒 Dec 24 2026
 import { buildCustomerInboxTool, runCustomerInbox } from '../lib/customerInboxTool'; // 🔒 Dec 24 2026
@@ -534,7 +535,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: [...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool()] },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: myTools([...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool()]) },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {

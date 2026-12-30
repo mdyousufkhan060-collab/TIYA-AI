@@ -212,7 +212,7 @@ export const NeonHome: React.FC<Props> = (p) => {
   const tasks = useTodayTasks(p.userId);
 
   const boxes: Array<{ n: string; c: string; e: string; badge?: number; go: () => void }> = [
-    { n: 'TEAM', c: '#2F8BFF', e: '👥', go: () => (business ? p.onGo('workspace', 'team') : p.onGo('team_list' as SettingsPageId)) },
+    { n: 'TEAM', c: '#2F8BFF', e: '👥', go: () => (business ? p.onGo('workspace', 'team') : p.onGo('voice_language' as SettingsPageId)) },
     { n: 'MEMORY', c: '#1FD07A', e: '💡', go: () => p.onGo('chats_memory' as SettingsPageId) },
     // 🔒 Dec 22 2026 15:28 (owner OK, no double buttons): Personal/Student INBOX = the talk (CHATS), the bell keeps notifications;
     // SETTINGS opens the menu with ROSE's settings already open (ME = the menu + account)

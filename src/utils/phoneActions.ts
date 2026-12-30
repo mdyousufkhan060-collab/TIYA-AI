@@ -1,3 +1,4 @@
+import { heSends, heSendsLine } from '../lib/playSend';
 import { mendFbSheet } from '../lib/fbSheet';
 import { DispatchStep, PhoneAction, TiyaNativeResult } from '../types/tiya';
 import { isVoiceText, stripVoiceTag } from '../lib/voiceTag';
@@ -224,6 +225,7 @@ export function phoneStepTitle(action: PhoneAction): string | null {
 }
 
 export function requiresConfirmation(action: PhoneAction): boolean {
+  if (heSends(action)) return false; // 🔒 Dec 30 2026: Google Play app, he presses Send himself (playSend.ts)
   return (
     action.action === 'call' ||
     action.action === 'whatsapp_call' ||
@@ -278,6 +280,7 @@ export function describeDispatch(plan: DispatchStep[]): string {
 }
 
 export function getConfirmationPromptText(action: PhoneAction): string {
+  if (heSends(action)) return heSendsLine(action);
   switch (action.action) {
     case 'call':
       return `${action.contact}-কে সাধারণ কল দেবো?`;
