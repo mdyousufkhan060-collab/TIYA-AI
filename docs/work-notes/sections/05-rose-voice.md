@@ -16,3 +16,4 @@ Updated Dec 28 2026.
 - [x] Dec 29 23:00 shop MIRA: every language and district speech (typed tests). [ ] with real voices
 - [ ] ROSE herself: same rule (her language follows the setting, LOCKED Dec 21): ask him
 - [x] Dec 30: hearing: word list + gemini-transcribe-1 (his test on his own phone is still left)
+- [x] Dec 30 12:28 live: no doubled start of a sentence, quiet at once when he speaks in the middle, says the replies are finished and waits · [ ] his own test

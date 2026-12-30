@@ -44,5 +44,6 @@ Updated Dec 28 2026.
 - [ ] Boy / girl voice with picture change + GET FREE KEY button (11 of 13 shops have no key): mockup first, waits for who the boy is
 - [x] Dec 30 11:02: no spare words, "ধন্যবাদ" once (shortTalk.ts), every shop · [ ] his test on silkzo.com
 - [x] Dec 30 12:3x: a buyer who comes back is known (browser or Gmail); reviews by voice with Gmail, only real buyers · [ ] his test with Gmail
-- [x] Dec 30 12:3x: she is quiet when the buyer speaks in the middle, goes on from there · [ ] his test on his phone · [ ] the same for CALL MIRA, on his word
+- [x] Dec 30 12:3x: she is quiet when the buyer speaks in the middle, goes on from there · [ ] his test on his phone · [x] the same for CALL MIRA and ROSE (12:28)
 - [x] Dec 30: MIRA button opens with one press (slip, glide, slow net) · [ ] his test on his phone
+- [ ] Dec 30 12:22: people who talk by voice again and again without ordering: advice given, nothing built; waits for his "ঠিক আছে", then a mockup of the unblock list

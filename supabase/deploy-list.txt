@@ -209,4 +209,4 @@
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:13)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026, 12:13)
 # 2026-12-30 12:35 live, on the owner word of 12:20 ("হ্যাঁ সব জায়গায় বসাও এটা"): CALL MIRA quiet when the caller speaks
-mira-call --no-verify-jwt
+# done Dec 30 12:28: mira-call --no-verify-jwt

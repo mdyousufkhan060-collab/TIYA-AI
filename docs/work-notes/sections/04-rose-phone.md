@@ -10,3 +10,4 @@ Updated Dec 28 2026.
 - [ ] Phone rings the PC ROSE
 - [ ] ROSE 68 / 69 to everybody: only when he names the number
 - [ ] Play Store (looked Dec 29 22:03): 68 still in review since Dec 27; exactly 12 testers opted in for 10 of 14 days, so "Apply for production" opens about Jan 2; 69 AAB not built; Google developer verification for the website APK (2027)
+- [x] Dec 30: ROSE 70 built and signed: keeps the screen after comment replies, no doubled words to one person · [ ] his phone test (he runs an app older than 68) · [ ] to everybody only when he names 70
