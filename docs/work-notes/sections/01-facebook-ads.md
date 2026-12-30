@@ -14,3 +14,6 @@ Updated Dec 28 2026.
 - [ ] Offered: he calls the numbers and the 8 shops, we put in 5-10 products with them; next ad without "নতুন শুরু করব" (from Jan 1, his yes)
 - [x] Dec 29 22:10 "Page malik" live till Jan 1 20:00: 461.94 Tk, reach 2,748, 20 chats (23 Tk each); today 162.66 Tk, 9 chats.
 - [ ] Meta Business Verification (looked Dec 29 22:12): "Eligible", but Start verification still grey: "You must complete your ongoing verification attempt before starting this flow" (old Meta Verified try). App MY ROSE BD: Live, 0 required actions. Look again Dec 31; still grey → support case again.
+- [x] Dec 30 09:15 (owner 09:07): what reaches Meta, looked at in Events Manager (IYABD, Dec 2-29): PageView 1.4K, ViewContent 178, AddToCart 68, InitiateCheckout 38, Purchase 21 (last 21 days ago); match quality 6.1. No custom audience exists. ConfirmedPurchase / DeliveredPurchase: 0 so far (no confirmed order). Cancelled orders do not go.
+- [ ] Offered, waits for his word: own event "CancelledOrder" (real-sales) + audiences "looked, did not buy" and "cancelled" (exclude); SILKZO has no Pixel and public/fashion has no Pixel code yet
+- [ ] Diagnostics: Meta asks to confirm the domain iyabd.com (allowlist): his click or his yes
