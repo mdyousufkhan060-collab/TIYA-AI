@@ -101,6 +101,10 @@ Deno.serve(async (req) => {
   }
   // {"shop":"<slug>"} = with this shop's own MIRA setup (SHOP TALK)
   let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st), b.words === false ? [] : await talkWords(db, st)); if (shopSetup && b.model) shopSetup.model = `models/${String(b.model)}`; } // another model on the same shop talk
+  // Dec 30 2026: {"shop":"…","mint":true} = does Google take this setup into a locked pass (the way buyers talk)?
+  if (shopSetup && b.mint) { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ uses: 1, expireTime: new Date(Date.now() + 120000).toISOString(), newSessionExpireTime: new Date(Date.now() + 60000).toISOString(), bidiGenerateContentSetup: shopSetup }) }); const d = await r.json().catch(() => null);
+    let open = ""; if (d?.name) open = await new Promise<string>((done) => { const w = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(d.name)}`); setTimeout(() => done("silent"), 12000); w.onopen = () => w.send(JSON.stringify({ setup: { model: shopSetup.model, generationConfig: { responseModalities: ["AUDIO"] } } })); w.onclose = (e) => done(`closed ${e.code} ${String(e.reason).slice(0, 160)}`); w.onmessage = async (e) => { const t = typeof e.data === "string" ? e.data : await new Response(e.data).text(); if (t.includes("setupComplete")) { done("ready"); w.close(); } }; });
+    return json({ pass: r.status, said: String(d?.error?.message || "").slice(0, 200), open, words: shopSetup.inputAudioTranscription }); }
   const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 14).map((x: unknown) => String(x).slice(0, 700));
   const sched = String(b.scheduling || ""), nudge = String(b.nudge || ""), log: Ev[] = [], t0 = Date.now();
   const at = () => Date.now() - t0;

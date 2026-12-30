@@ -50,8 +50,9 @@ Deno.serve(async (req) => {
   const { data: open } = await db.rpc("_mira_call_open", { p_who: (await hex(`${new Date().toISOString().slice(0, 10)}|${ip}|${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32) });
   if (!open?.ok) return json({ ok: false, reason: open?.reason || "busy" });
   const now = Date.now(), plans = await loadPlans(db).catch(() => null);
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify({ uses: 1, expireTime: new Date(now + 8 * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: callSetup(plans) }), signal: AbortSignal.timeout(12000) }).catch(() => null);
+  const setup: any = callSetup(plans), ask = () => fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({ uses: 1, expireTime: new Date(now + 8 * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }), signal: AbortSignal.timeout(12000) }).catch(() => null);
+  let r = await ask(); if (r?.status === 400) { setup.inputAudioTranscription = {}; r = await ask(); } // 🔒 Dec 30 2026: the word list refused → as before
   const d = r ? await r.json().catch(() => null) : null;
   if (!r?.ok || !d?.name) {
     console.error("mira-call token", r?.status || "timeout", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 200));

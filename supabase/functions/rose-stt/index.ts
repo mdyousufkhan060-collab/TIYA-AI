@@ -7,11 +7,13 @@
 // Same Premium check as tiya-premium's old "stt" (premium_consume kind tts, no credit used).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadAiSwitch, envIfOn } from "../_shared/aiSwitch.ts";
+import { OUR_WORDS } from "../_shared/hearWords.ts"; // 🔒 Dec 30 2026
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const GEMINI = "https://generativelanguage.googleapis.com/v1beta";
-const STT_MODELS = ["gemini-3.5-transcribe", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
+// 🔒 Dec 30 2026 (owner 08:14): gemini-transcribe-1 first, both transcribe models get the word list
+const STT_MODELS = ["gemini-transcribe-1", "gemini-3.5-transcribe", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"];
 
 let dbKeys: Record<string, string> = {};
 let dbAt = 0;
@@ -55,7 +57,7 @@ async function geminiStt(audio: string, language: string): Promise<string | null
     for (const m of STT_MODELS) {
       const r = await post(`${GEMINI}/models/${m}:generateContent`, { "Content-Type": "application/json", "x-goog-api-key": key }, {
         contents: [{ role: "user", parts: [{ inlineData: { mimeType: "audio/wav", data: audio } }, { text: prompt }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 300 },
+        generationConfig: { temperature: 0, maxOutputTokens: 300, ...(/transcribe/.test(m) ? { audioTranscriptionConfig: { ...(bn ? { languageCodes: ["bn-BD", "en-US"] } : {}), customVocabulary: OUR_WORDS } } : {}) },
       }, 8000);
       if (r.ok) {
         const raw = (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("");

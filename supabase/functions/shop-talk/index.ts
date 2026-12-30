@@ -13,7 +13,8 @@ import { giveBack, readGiven } from "../_shared/givenKey.ts";
 import { wrongMoney } from "../_shared/priceGuard.ts";
 import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
 import { onlyShop } from "../_shared/shopMira.ts";
-import { shopFacts, talkBrain, talkSetup, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
+import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
+import { shopFacts, talkBrain, talkSetup, talkWords, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
 
 const ORIGIN = /^https:\/\/[a-z0-9.-]+$/;
 const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGIN.test(o) ? o : "https://www.myrosebd.com", "Access-Control-Allow-Headers": "apikey, content-type", "Vary": "Origin" });
@@ -85,10 +86,11 @@ Deno.serve(async (req) => {
     const { data: open } = await db.rpc("_shop_talk_open", { p_store: s.id, p_who: (await hex(`${new Date().toISOString().slice(0, 10)}|${ip}|${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32), p_visitor: visitor, p_given: given });
     if (!open?.ok) { if (paid) await giveBack(db, s.owner_id, paid, "voice"); return json({ ok: false, reason: open?.reason || "busy" }); }
     const now = Date.now(), life = given ? Math.min(7, Math.max(1, Math.ceil(Number(paid?.tokens_left || 0) / 112)) + 1) : 7;
-    const setup = talkSetup(s.name, await shopFacts(db, s));
+    const [fact, words] = await Promise.all([shopFacts(db, s), talkWords(db, s)]), setup: any = talkSetup(s.name, fact, words);
     const pass = (k: string) => fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": k, "Content-Type": "application/json" },
       body: JSON.stringify({ uses: 1, expireTime: new Date(now + life * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }), signal: AbortSignal.timeout(12000) }).catch(() => null);
     let r = await pass(key), used = skip;
+    if (r?.status === 400) { setup.inputAudioTranscription = {}; r = await pass(key); } // 🔒 Dec 30 2026: the word list refused → the talk starts as before
     while (!r?.ok && !given && all[used + 1]) r = await pass(all[++used]); // the other owner's key
     const d = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !d?.name) {
@@ -162,6 +164,15 @@ Deno.serve(async (req) => {
   if (a.calls.length && turn.length < 8) return json({ ok: true, calls: a.calls });
   const know = facts + "\n" + seen + "\n" + JSON.stringify(turn), bad = wrongMoney(a.t, know);
   if (bad.length) { const again = await go(`\nPRICE CHECK: your last draft said ${bad.join(", ")} Tk, which is not in the shop information. Use only prices written above.`); a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: "দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।" }; }
+  // 🔒 Dec 30 2026 (owner: "ভুল করলে আটকে দেয়"): the second look (secondLook.ts). Wrong → once more with the reason; no better answer → an honest line
+  else if (a.t && worthLook(ask, a.t)) {
+    const see = { facts: know, before: (hist || []).map((m: any) => `${m.sender === "customer" ? "BUYER" : "SHOP"}: ${m.body}`).join("\n"), ask }, look = await secondLook(keys[keys.length - 1], { ...see, reply: a.t });
+    if (look && !look.ok) {
+      const again = await go(`\nSECOND LOOK: your last draft was «${a.t.slice(0, 500)}». A checker found: ${look.why || "it does not answer the question"} Answer the buyer's question again, right this time, in their language, only with what stands above. Do not mention the check.`);
+      a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: /[ঀ-৿]/.test(ask) ? "এটা নিশ্চিত না হয়ে বলছি না। দোকান থেকে সঠিকটা জেনে আপনাকে জানানো হবে।" : "I do not want to tell you this without being sure. Please ask the shop on WhatsApp for the exact answer." };
+      console.log("second look: rewritten");
+    }
+  }
   let reply = onlyShop(a.t || "একটু আবার বলবেন?", ask, facts).slice(0, 1200);
   if (replyProblem(reply)) reply = safeLine(/[ঀ-৿]/.test(ask + reply));
   const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "rose", body: reply }).select("id,body,created_at").single();

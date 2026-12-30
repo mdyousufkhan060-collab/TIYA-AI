@@ -13,6 +13,7 @@ import { CLOSED_NOTE, closeByWords, screenNews } from './onScreen'; // 🔒 Dec 
 import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard } from './roseBoard'; // 🔒 Dec 28 2026: ROSE draws on the screen
 import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote';
 import { buildResearchTool, researchIfAsked, runResearch } from './roseResearch'; // 🔒 Dec 28 2026 14:53: real sources
+import { heardNames, wordsRefused } from './hearWords'; // 🔒 Dec 30 2026: the names he may say
 import { buildDeepThinkTool, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
 import { shortForLive } from './liveShort'; // 🔒 Dec 28 2026 13:57
 import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
@@ -928,7 +929,7 @@ const liveExtrasOn = () => false && (() => { try { return localStorage.getItem(E
 const TX_KEY = 'rose_tx_lang_off';
 // 🔒 Dec 21 2026 22:15 (owner: "বাংলা সিলেক্ট করলে বাংলায়, হিন্দি সিলেক্ট করলে হিন্দিতে"): the hint now follows the language he
 // picked (voiceLang.ts) on every model — Google documents languageCodes for gemini-3.8-live too. Only a server refusal turns it off.
-const txLangOff = (e: unknown) => { if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
+const txLangOff = (e: unknown) => { if (wordsRefused(errMsg(e))) return; if (/languageCodes|language_codes|input_audio_transcription|inputAudioTranscription/i.test(errMsg(e))) { try { localStorage.setItem(TX_KEY, '1'); } catch { /* ignore */ } } };
 const liveExtrasOff = () => { try { localStorage.setItem(EXTRAS_KEY, '1'); } catch { /* ignore */ } };
 
 let resumeRefused = false; // a server that does not know this field: connect without it (until the app is opened again)
@@ -1426,7 +1427,7 @@ export class LocalLiveSocket {
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: sysText }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
+            inputAudioTranscription: { ...(localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language)), ...heardNames() }, // 🔒 Dec 30 2026: + the names he may say (hearWords.ts) // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
             contextWindowCompression: liveWindow(sysText, tools, true), // 🔒 Dec 28 2026 13:34: her rules + room for the talk (liveWindow.ts); a fixed 20k was smaller than the rules, so she forgot after every answer
             ...(resumeOff() ? {} : { sessionResumption: this.resume ? { handle: this.resume } : {} }), // 🔒 Dec 28 2026: Google closes a line after ~10 minutes; the same talk goes on with everything said in it
@@ -1519,7 +1520,7 @@ export class LocalLiveSocket {
             ...(liveExtrasOn() ? { proactivity: { proactiveAudio: true } } : {}), // 🔒 Dec 10 2026: TV / other people → no reply
             systemInstruction: { parts: [{ text: sysText }] }, // 🔒 Dec 9 2026: core only (guideOnDemand.ts); Dec 10: calling a team member
             tools,
-            inputAudioTranscription: localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language), // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
+            inputAudioTranscription: { ...(localStorage.getItem(TX_KEY) === '1' ? {} : voiceHint(this.language)), ...heardNames() }, // 🔒 Dec 30 2026: + the names he may say (hearWords.ts) // 🔒 Dec 21 2026: the user's chosen language (voiceLang.ts)
             outputAudioTranscription: {},
             contextWindowCompression: liveWindow(sysText, tools, false), // 🔒 Dec 28 2026 13:34: her rules + room for the talk (liveWindow.ts); a fixed 20k was smaller than the rules, so she forgot after every answer
             ...(resumeOff() ? {} : { sessionResumption: this.resume ? { handle: this.resume } : {} }), // 🔒 Dec 28 2026: Google closes a line after ~10 minutes; the same talk goes on with everything said in it

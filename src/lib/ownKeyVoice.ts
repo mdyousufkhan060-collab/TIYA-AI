@@ -28,7 +28,8 @@ export function ownKeys(): Keys | null {
 import { explainKeyFail, worstFail, type KeyFail } from './ownKeyErrors';
 import { spareNow } from './freeTakesOver';
 import { noteFreeFail, noteFreeWorks } from './whichKey'; // 🔒 Dec 27 2026: ROSE knows when today's free limit is over
-import { cleanStt, STT_MODELS, sttPrompt } from './sttChoice';
+import { cleanStt, sttExtra, STT_MODELS, sttPrompt } from './sttChoice';
+import { hearWords } from './hearWords'; // 🔒 Dec 30 2026
 import { modelFailed, modelsNow, modelWorked, refuseThinking, refuseTools, thinkingRefused, toolsRefused } from './ownKeyModels';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
@@ -159,7 +160,7 @@ export async function ownStt(wavB64: string, language: string, partial: boolean)
           { inlineData: { mimeType: 'audio/wav', data: wavB64 } },
           { text: sttPrompt(language) },
         ] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 300 },
+        generationConfig: { temperature: 0, maxOutputTokens: 300, ...sttExtra(model, language, hearWords()) },
       }, 15000);
       if (r.ok) {
         const raw = (r.d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('');

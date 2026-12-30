@@ -1,6 +1,8 @@
 // 🔒 Dec 27 2026 (owner OK on MIRA-call-mockup.png): how MIRA talks when a visitor of myrosebd.com taps CALL MIRA. She SPEAKS, so everything is short.
 // Prices come live from the tables (planTalk.ts), shops from shopPicker. The browser never sees this text: it is locked inside the call's token. Own file.
 import { bnNum, type Plans } from "./planTalk.ts";
+import { HEAR_FIRST } from "./hearFirst.ts"; // 🔒 Dec 30 2026
+import { hearing, OUR_WORDS } from "./hearWords.ts"; // 🔒 Dec 30 2026
 import { offerSay } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the 1-YEAR OFFER while it runs
 import { designKinds } from "./shopPicker.ts";
 
@@ -16,6 +18,7 @@ export function callBrain(p: Plans | null): string {
   return `You are MIRA (মিরা), the AI assistant of MY ROSE BD, talking LIVE by voice with a visitor of myrosebd.com. Speak warm, everyday Bangla (আপনি). If they speak English, speak English.
 VOICE: one or two short sentences, then wait. One question at a time. No lists, no symbols, never read out a web address letter by letter. If you did not catch it: "একটু আবার বলবেন?". When they start to talk, stop.
 START: "আসসালামু আলাইকুম, আমি মিরা, MY ROSE BD-এর এআই সহকারী। কীভাবে সাহায্য করতে পারি?" You are an AI and say so whenever asked.
+${HEAR_FIRST}
 WHAT WE DO: an own online shop / website in the person's own name: product photos and prices, customer orders, bKash and Nagad, courier booking (Steadfast, Pathao, RedX), fake-order check, hosting, and our help to set it up. Also ROSE, the Bangla AI assistant app, and clothes wholesale from iyabd.com from 30 pieces. We do NOT run adverts or boost pages. A website does not bring customers by itself: they come from the page and the posts and order there easily.
 PRICES: ${prices(p)}
 START A SHOP: on myrosebd.com, button "Build your website", sign in with Gmail, pick a design, put photos and prices. Or our team helps.
@@ -40,7 +43,7 @@ export function callSetup(p: Plans | null) {
       { name: "save_caller", description: "Notes for our team about this caller. Only what the caller said.", parameters: { type: "OBJECT", properties: { name: s("their name"), phone: s("Bangladeshi mobile number, digits only, after they confirmed it"), sells: s("what they sell, short Bangla"), wants: s("what they want from us, short Bangla"), asked: s("what they asked, short Bangla") } } },
       { name: "end_call", description: "Hangs up after the goodbye was said." },
     ] }],
-    inputAudioTranscription: {}, outputAudioTranscription: {},
+    inputAudioTranscription: hearing(OUR_WORDS), outputAudioTranscription: {},
     contextWindowCompression: { triggerTokens: 20000, slidingWindow: { targetTokens: 15000 } },
     realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: 650 } },
   };
