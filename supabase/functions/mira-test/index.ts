@@ -116,7 +116,7 @@ Deno.serve(async (req) => {
     if (cases.some((c: any) => c?.matrix)) { // which name and which bytes does Google take?
       const raw = new Uint8Array(await (await fetch(att[0].payload.url)).arrayBuffer()), plain = aacFromMp4(raw), key = String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/)[0], tries: unknown[] = [];
       const e = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
-      for (const [n, u, m] of [["raw", raw, "audio/mp4"], ["raw", raw, "video/mp4"], ["raw", raw, "audio/m4a"], ["raw", raw, "audio/x-m4a"], ["raw", raw, "audio/aac"], ["raw", raw, "audio/mpeg"], ["adts", plain, "audio/aac"], ["adts", plain, "audio/x-aac"], ["adts", plain, "audio/mpeg"], ["adts", plain, "audio/mp4"]] as Array<[string, Uint8Array | null, string]>) {
+      for (const [n, u, m] of [["raw", raw, "audio/mp4"], ["adts", plain, "audio/aac"]] as Array<[string, Uint8Array | null, string]>) {
         if (!u) continue;
         const x = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: m, data: e(u) } }, { text: "Write down the Bangla words you hear. No clear speech: EMPTY" }] }] }) }), d = await x.json().catch(() => null);
         tries.push([n, m, x.status, String(d?.candidates?.[0]?.content?.parts?.map((q: any) => q.text || "").join("") || d?.error?.message || "").slice(0, 120)]);

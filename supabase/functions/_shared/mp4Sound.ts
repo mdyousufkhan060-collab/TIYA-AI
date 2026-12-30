@@ -58,6 +58,8 @@ export function aacFromMp4(b: Uint8Array): Uint8Array | null {
     }
   }
   const good = cut.filter(([p, l]) => l > 0 && l < 8000 && p + l <= b.length);
+  // the fault itself: these phones write their settings (2-5 bytes, the same as AudioSpecificConfig) as if they were the first piece of sound, and Google stops there
+  while (good.length > 1 && good[0][1] <= 5 && b[good[0][0]] === b[cfg] && b[good[0][0] + 1] === b[cfg + 1]) good.shift();
   if (!good.length) return null;
   const out = new Uint8Array(good.reduce((x, [, l]) => x + l + 7, 0)); let w = 0;
   for (const [p, l] of good) {
