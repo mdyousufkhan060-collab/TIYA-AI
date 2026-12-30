@@ -1,0 +1,27 @@
+/* 🔒 Dec 30 2026 13:29 (owner's pictures): the low sheets and small bars of phonebars.js, beatpage.js, stylepanel.js. Own file. */
+@media (max-width:899px){
+  #tools.sub{justify-content:flex-start}#tools.sub .tb:not(.back){flex:1 1 0;min-width:78px;line-height:1.15}#tools.sub .tb .tg{right:14px}
+  #panel:has(.vo-p) .ph2,#panel:has(.bt-p) .ph2{position:relative;justify-content:center;min-height:46px}#panel:has(.vo-p) .ph2 .sp,#panel:has(.bt-p) .ph2 .sp{display:none}#panel:has(.vo-p) .ph2 .ok,#panel:has(.bt-p) .ph2 .ok{position:absolute;right:10px;background:none;color:var(--fg);font-size:19px}
+  #panel:has(.vo-p) .ph2 span,#panel:has(.bt-p) .ph2 span{font-weight:600;font-size:14px}#panel .vo-p{padding:16px 20px calc(24px + env(safe-area-inset-bottom))!important}#panel .bt-p{padding:0 0 calc(18px + env(safe-area-inset-bottom))!important}
+}
+.vo{display:flex;align-items:center;gap:14px;padding:22px 0 26px;color:var(--mut);font-size:13px}.vo>div{position:relative;flex:1}.vo input{display:block;width:100%;height:30px;margin:0;-webkit-appearance:none;appearance:none;background:none;touch-action:pan-y}
+.vo input::-webkit-slider-runnable-track{height:2.5px;background:linear-gradient(90deg,var(--red) var(--p),var(--line) var(--p))}.vo input::-moz-range-track{height:2.5px;background:linear-gradient(90deg,var(--red) var(--p),var(--line) var(--p))}
+.vo input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:3px solid var(--fg);background:var(--bg)}.vo input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;border:3px solid var(--fg);background:var(--bg)}
+.vo b{position:absolute;top:-16px;transform:translateX(-50%);color:var(--fg);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}.vo.on b{font-size:16px}
+.nz small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:3px;line-height:1.35}
+.bt-w{position:relative;height:74px;margin-top:6px;touch-action:none;cursor:grab;background:var(--bg2)}.bt-w canvas{display:block;width:100%;height:100%}.bt-w i{position:absolute;left:50%;top:-6px;bottom:-14px;width:2px;margin-left:-1px;background:var(--fg);pointer-events:none}
+.bt-add{display:block;margin:34px auto 26px;min-width:112px;height:36px;padding:0 16px;background:var(--fg);color:var(--bg);font-size:13px;font-weight:600;border-radius:5px!important}.bt-add.del{background:var(--bg2);color:var(--fg);border:1px solid var(--line)}.bt-add:disabled{opacity:.35}
+.bt-f{display:flex;align-items:center;gap:18px;padding:0 20px;font-size:12px;color:var(--fg)}.bt-f>div{display:flex;flex-direction:column;align-items:center;gap:9px}.bt-f>s{width:1px;height:46px;background:var(--line)}.bt-f label{flex:1;color:var(--mut)}.bt-f label span{display:flex;justify-content:space-between;font-size:11.5px;padding-top:2px}.bt-f em{font-style:normal}.bt-f label.dim{opacity:.4}
+.bt-f input{display:block;width:100%;accent-color:var(--red)}
+.st-t canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}.st-t .fp-n{background:linear-gradient(transparent,rgba(0,0,0,.78))}.st-a .ctl{margin:0 0 8px}
+.bt-f .switch{flex:0 0 26px;width:46px;height:26px}
+.st-t .fp-n{white-space:normal;font-size:10px;line-height:1.1;padding:8px 2px 4px;text-overflow:clip}
+.fp-t.none .fp-n{color:var(--mut);background:none!important}
+/* Animations: 🔍 · saved · In · Out · Combo, then the groups, then four in a row */
+@media (max-width:899px){
+  #panel .ph2 .ap-h{align-items:center;gap:0;overflow:visible}#panel .ph2 .ap-h .ap-i{width:34px;height:34px;padding:0;display:grid;place-items:center;border:0;color:var(--fg)}#panel .ph2 .ap-h .ap-i.a{color:var(--red)}#panel .ph2 .ap-h .ap-i.a svg{fill:currentColor}
+  .ap-hs{display:flex;gap:18px;margin-left:12px}#panel .ph2 .ap-hs button{font-size:14px;font-weight:500;padding:7px 1px;color:var(--mut)}#panel .ph2 .ap-hs button.a{color:var(--fg);font-weight:600}
+  #panel:has(.ap-m) .ph2 .ok{background:none;color:var(--fg);font-size:19px}#panel:has(.ap-m){height:47%}
+  .ap-m .ap-top{padding:0 14px}.ap-m .ap-q{height:34px;margin:6px 0 0}.ap-m .ap-q[hidden]{display:none}.ap-m .ap-row{gap:18px;padding:7px 0 9px}.ap-m .ap-row button{height:26px;min-width:0;padding:0;background:none!important;font-weight:500;font-size:13px;color:var(--mut)}.ap-m .ap-row button.a{color:var(--fg);font-weight:700}
+  #panel .ap-m .ap-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 10px;flex:1 1 auto}#panel .ap-m .ap-grid button b{font-size:11px;font-weight:400}#panel .ap-m .ap-t .ap-p{border-radius:9px;outline-width:1.5px}#panel .ap-m .ap-t.a .ap-p{outline-color:var(--fg)}
+}

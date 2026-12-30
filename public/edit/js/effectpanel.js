@@ -28,6 +28,7 @@ const setFavs = a => { try { localStorage.setItem('mrbd-fav-fx', JSON.stringify(
 let group = 'V', lastSec = { V: 0, B: FX_SECTIONS.findIndex(s => s.g === 'B') }, applyAll = false;
 
 export function effectPanel(it, o = {}) {
+  if (o.only) group = o.only; // 🔒 Dec 30 2026: on the phone Video effects and Body effects are two buttons (phonebars.js)
   openPanel('effects', '', b => {
     const head = b.parentElement.querySelector('.ph2 span');
     head.className = 'fp-tabs';
@@ -35,7 +36,7 @@ export function effectPanel(it, o = {}) {
     b.appendChild(body);
     const draw = () => {
       head.innerHTML = '';
-      for (const g of ['V', 'B']) { const t = el('button', g === group ? 'a' : '', FX_GROUPS[g]); t.onclick = () => { group = g; draw(); }; head.appendChild(t); }
+      for (const g of o.only ? [o.only] : ['V', 'B']) { const t = el('button', g === group ? 'a' : '', FX_GROUPS[g]); t.onclick = () => { group = g; draw(); }; head.appendChild(t); }
       body.innerHTML = '';
       fxTab(it, body, o);
     };

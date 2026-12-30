@@ -26,6 +26,8 @@ export const TOOL_ICONS = {
   delete: I('<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>'),
   speed: I('<path d="M4.5 16a8 8 0 1 1 15 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.2"/>'),
   beats: I('<path d="M6 21V4h10l-2 4 2 4H6"/>'),
+  spnormal: I('<path d="M4 4v16h16M8 15l9-8"/>'), spcurve: I('<path d="M4 4v16h16M7 15l4-6 3 5 5-8"/>'), spvelo: I('<path d="M4.500 16a8 8 0 0 1 13-9"/><path d="M11 14l4-5"/><circle cx="11" cy="14" r="1.200"/><circle cx="17" cy="19" r="1.800"/><path d="M18.800 19v-7l2.500 1.500"/>'),
+  fxv: I('<path d="M20 11V4H4v16h7"/><path d="M4 15l4-4 4 4"/><path d="M17 12l1.500 3.200 3.500.400-2.600 2.300.700 3.400L17 19.600l-3.100 1.700.700-3.400L12 15.600l3.500-.400z"/>'), fxb: I('<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2.600 2.400 3.600 4 3.600s3-1 4-3.600zM7.500 9.500l2 1M16.500 9.500l-2 1"/>'), fxs: I('<path d="M12 2.500l8 4.500v10l-8 4.500-8-4.500V7z"/><path d="M4 7l8 4.500L20 7M12 11.500v10"/>'), fxa: I('<path d="M4 20L14 10M12.500 8.500l3 3"/><path d="M18 3v4M16 5h4M8 4v3M6.500 5.500h3M20 13v3M18.500 14.500h3"/>'),
   aivideo: I('<rect x="3" y="5" width="15" height="14"/><path d="M9 9.5v5l4-2.5z"/>' + spark(20, 4)),
   crop: I('<path d="M6 2v16h16M2 6h16v16"/><path d="M9 15l6-6"/>'),
   duplicate: I('<rect x="8" y="8" width="13" height="13"/><path d="M4 16V4h12"/>'),

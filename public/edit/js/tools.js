@@ -26,6 +26,7 @@ import { ratioPanel } from './ratiopanel.js';
 import { VISION_ACTIONS } from './visiontools.js';
 import { lanesOf, keepLanes, toLane, LANE_KINDS } from './lanes.js'; import { draftFx } from './fxpiece.js'; // 🔒 Dec 26 2026 15:42
 import * as multi from './multi.js'; // 🔒 Dec 26 2026 15:53: Select, Copy, Paste, Group, Graphs on the phone
+import { phoneBars, barOf, BARS } from './phonebars.js'; // 🔒 Dec 30 2026 13:29: Volume, Speed, Effects, Beats on the phone
 import { clipPanel } from './clippanel.js'; // 🔒 Dec 25 2026 11:25: Video · Audio · Speed · Animation · Adjust
 import { soundOf } from './soundchain.js';
 import { hasCurve, cutCurve, usedAt, srcOf, timeAt } from './speedcurve.js';
@@ -211,6 +212,7 @@ const TEXT_GROUP = [['addtext', 'A+', 'Add text', 'ok'], ['captions', 'CC', 'Aut
 const AUDIO_GROUP = [['extractpick', '♫', 'Extract', 'ok'], ['sounds', '♫', 'Sounds', 'ok'], ['sfx', '✦', 'Sound FX', 'ok'], ['record', '🎙', 'Record', 'ok'], ['tts', '♪', 'Text to audio', 'ok'], ['rights', '©', 'Copyright', 'ok']];
 export const toolsFor = sel => multi.withMulti(toolsOf(sel), sel, selected(), ADD_TOOLS); // 🔒 Dec 26 2026 15:53: multi.js
 function toolsOf(sel) {
+  if (BARS.has(group)) { const B = sel && barOf(group, selected(), sel.kind); if (B) return B; group = null; }
   if (!sel && group === 'retouch') group = null;
   if (sel && sel.kind === 'ending') return ENDING_TOOLS;
   const it = selected();
@@ -585,6 +587,7 @@ for (const [k, tab, sub] of [['speed', 'Speed'], ['volume', 'Audio', 'Basic'], [
 ACTIONS.anim = (old => it => (S.sel && S.sel.kind !== 'text' && it && it.media && it.id !== 'cover' ? clipPanel(it, 'Animation') : old(it)))(ACTIONS.anim);
 ACTIONS.noise = it => { if (it && it.media) return import('./noisepanel.js').then(m => m.noisePanel(it)); }; // 🔒 Dec 25 2026 16:52 (owner): one switch, the whole video
 ACTIONS.clippanel = it => { if (it) clipPanel(it); };
+phoneBars(ACTIONS);
 
 const STICKERS = {
   Trending: '😀😂🤣😍🥰😘😎🤩🥳😢😭😡🤔🙄😴🤯👍👎👏🙌🙏💪🔥💯✨⭐🌟💥',

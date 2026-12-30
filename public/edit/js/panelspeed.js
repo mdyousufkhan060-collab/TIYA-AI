@@ -51,6 +51,7 @@ function curve(b, A, again) {
   ad.onclick = () => { const i = near(), x = headX(); edit(() => { const p = it().sc.p.map(q => [...q]); if (i > 0 && i < p.length - 1) p.splice(i, 1); else if (i < 0 && x > 0) { p.push([+x.toFixed(4), +speedAtX(it().sc, x).toFixed(2)]); p.sort((a, c) => a[0] - c[0]); } it().sc = { n: it().sc.n, p }; }); paint(); };
   bx.querySelector('.rs').onclick = () => { edit(() => { it().sc = { n: it().sc.n, p: CURVES[it().sc.n].p.map(q => [...q]) }; }); paint(); }; paint(); follow(paint);
 }
+export const SPEED = { normal: standard, curve, velo }; // 🔒 Dec 30 2026: the phone opens them one by one (phonebars.js)
 const fmt = s => (s >= 60 ? `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}` : s.toFixed(1) + 's');
 let pic = null;
 function velo(b, A, again) {

@@ -4,6 +4,7 @@ import * as player from './player.js';
 import { initTimeline, renderTimeline, syncScroll, zoom, fmt, paintStrips } from './timeline.js';
 import { openExportSheet } from './exportsheet.js';
 import { showExportScreen } from './exportscreen.js';
+import { BARS, BACK2 } from './phonebars.js';
 import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
@@ -94,7 +95,7 @@ function drawTools() {
     else if (getGroup()) { bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { setGroup(null); closePanel(); })); for (const t of list) bar.appendChild(toolBtn(t)); }
     else bar.appendChild(Object.assign(document.createElement('div'), { className: 'note', style: 'padding:8px 10px', textContent: 'Tap something on the timeline to see Split, Delete, Speed and more.' }));
   } else {
-    if (S.sel || getGroup()) bar.appendChild(toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && (!S.sel || getGroup() === 'retouch')) setGroup(null); else select(null); closePanel(); }));
+    if (S.sel || getGroup()) { const bk = toolBtn(['back', '‹', 'Back', 'ok'], () => { if (getGroup() && (!S.sel || getGroup() === 'retouch' || BARS.has(getGroup()))) setGroup(null); else select(null); closePanel(); }); if (BARS.has(getGroup())) { bk.querySelector('.ic').innerHTML = BACK2; bar.classList.add('sub'); } else bar.classList.remove('sub'); bar.appendChild(bk); } else bar.classList.remove('sub'); // 🔒 Dec 30 2026: « = back from Speed / Effects
     for (const t of list) bar.appendChild(toolBtn(t));
   }
 }

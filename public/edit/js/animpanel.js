@@ -30,11 +30,12 @@ function tick(now) { // slow phones: only some of the tiles move in each frame
 }
 function kick() { if (!on && LIVE.size) { on = true; void wait.then(() => requestAnimationFrame(tick)); } }
 
+const SV = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`, SEARCH = SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), SAVED = SV('<path d="M6 4h12v16l-6-4.500L6 20z"/>');
 /** span() = [start, end] of the clip on the timeline · play(t0, seconds) shows the changed part */
-export function animPanel(b, it, { span, play }) {
+export function animPanel(b, it, { span, play, head }) { // head = the phone's own header: 🔍 · saved · In · Out · Combo (Dec 30 2026, phonebars.js)
   if (!it.anim) it.anim = { in: 'none', out: 'none', dur: 0.5 };
   b.classList.add('ap'); const top = el('div', 'ap-top'), seg = el('div', 'ap-seg'), q = el('input', 'ap-q'), row = el('div', 'ap-row'), grid = el('div', 'ap-grid'), foot = el('div', 'ap-foot');
-  q.type = 'search'; q.placeholder = 'Search animations'; q.setAttribute('aria-label', 'Search animations'); top.append(seg, q, row); b.append(top, grid, foot);
+  q.type = 'search'; q.placeholder = 'Search animations'; q.setAttribute('aria-label', 'Search animations'); top.append(seg, q, row); b.append(top, grid, foot); if (head) { b.classList.add('ap-m'); head.className = 'fp-tabs ap-h'; seg.className = 'ap-hs'; q.hidden = true; const f = el('button', 'ap-i', SEARCH), s = el('button', 'ap-i ap-sv', SAVED); f.setAttribute('aria-label', 'Search'); s.setAttribute('aria-label', 'Saved'); f.onclick = () => { q.hidden = !q.hidden; if (q.hidden) { q.value = ''; drawRow(); drawGrid(); } else q.focus(); }; s.onclick = () => { grp[tab] = grp[tab] === '★' ? 'Trending' : '★'; q.value = ''; q.hidden = true; drawRow(); drawGrid(); }; head.append(f, s, seg); }
   const kind = () => KIND[tab], cur = () => it.anim[kind()] || 'none';
   const show = () => { const [a, z] = span(); if (tab === 'In') play(a, (it.anim.dur || 0.5) + 0.7); else if (tab === 'Out') { const d = (it.anim.dur || 0.5) + 0.6; play(z - d, d); } else play(a, Math.min(it.anim.cdur || COMBO_LEN, z - a)); };
   const mark = () => grid.querySelectorAll('.ap-t').forEach(x => x.classList.toggle('a', x.dataset.id === cur()));
@@ -53,7 +54,7 @@ export function animPanel(b, it, { span, play }) {
     if (!s) tile('none', 0); list.forEach((id, i) => tile(id, i + 1)); mark();
     if (!list.length) grid.appendChild(el('p', 'ap-e', s ? 'No animation with this name.' : 'Tap ★ on an animation to keep it here.'));
   };
-  const drawRow = () => { row.innerHTML = ''; for (const n of ['★', ...Object.keys(VA_GROUPS[kind()])]) { const t = el('button', n === grp[tab] && !q.value ? 'a' : '', n); t.onclick = () => { grp[tab] = n; q.value = ''; drawRow(); drawGrid(); }; row.appendChild(t); } const a = row.querySelector('.a'); if (a) a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); };
+  const drawRow = () => { row.innerHTML = ''; if (head) head.querySelector('.ap-sv').classList.toggle('a', grp[tab] === '★'); for (const n of [...(head ? [] : ['★']), ...Object.keys(VA_GROUPS[kind()])]) { const t = el('button', n === grp[tab] && !q.value ? 'a' : '', n); t.onclick = () => { grp[tab] = n; q.value = ''; drawRow(); drawGrid(); }; row.appendChild(t); } const a = row.querySelector('.a'); if (a) a.scrollIntoView({ inline: 'nearest', block: 'nearest' }); };
   const drawFoot = () => {
     foot.innerHTML = ''; foot.hidden = cur() === 'none'; if (foot.hidden) return; const cb = tab === 'Combo', [a, z] = span(), len = Math.max(0.2, z - a), max = cb ? Math.max(0.5, Math.min(10, len)) : Math.max(0.2, Math.min(5, len / 2)), get = () => Math.min(max, cb ? it.anim.cdur || COMBO_LEN : it.anim.dur || 0.5);
     const r = el('input'), n = el('span', '', get().toFixed(1) + 's'); r.type = 'range'; r.min = 0.1; r.max = max.toFixed(1); r.step = 0.1; r.value = get(); r.setAttribute('aria-label', 'Duration'); let snap = false;
