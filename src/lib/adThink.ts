@@ -4,8 +4,8 @@
  * HIS question with those facts, looks things up on the web when it needs to, says where people are lost and why, weighs ways, and proposes one first change with its reason. She may propose anything that
  * fits; what the app can do itself comes back as a ready question. The one thing that stays: his money and his ads change only after his own yes. His own free key thinks; nothing is changed here. Own file.
  */
-import { adSums } from './adSums';
-import { askPool } from './aiPool';
+import { adSums, missedGap } from './adSums';
+import { writeLong } from './office/writer';
 import { firstMind, THINKERS } from './deepThink';
 import { generateContent, responseText } from './geminiRest';
 import { modelFailed, modelsNow, thinkingRefused } from './ownKeyModels';
@@ -40,8 +40,9 @@ const pick = (t: string): AdThought | null => {
 export const readThought = pick;
 
 export async function thinkAboutAds(question: string, facts: unknown): Promise<AdThought | null> {
-  const user = `Now: ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh)\nHIS QUESTION: ${question || 'অ্যাডগুলো কেমন চলছে, কোথায় সমস্যা, কী বদলানো উচিত?'}\n\nSUMS ALREADY DONE FOR YOU (right, use them; your reason must explain the biggest gap in them):\n- ${adSums(facts).join('\n- ')}\n\nFACTS:\n${JSON.stringify(facts).slice(0, 38000)}`;
-  const key = String(loadSettings()?.apiKey || '').split(',')[0].trim(), t0 = Date.now();
+  const sums = adSums(facts);
+  const user = `Now: ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh)\nHIS QUESTION: ${question || 'অ্যাডগুলো কেমন চলছে, কোথায় সমস্যা, কী বদলানো উচিত?'}\n\nSUMS ALREADY DONE FOR YOU (right, use them; your reason must explain the biggest gap in them):\n- ${sums.join('\n- ')}\n\nFACTS:\n${JSON.stringify(facts).slice(0, 38000)}`;
+  const key = String(loadSettings()?.apiKey || '').split(',')[0].trim(), t0 = Date.now(); let first: AdThought | null = null;
   if (key) {
     const ask = async (m: string): Promise<string> => {
       for (const web of /lite/.test(m) ? [false] : [true, false]) {
@@ -53,9 +54,10 @@ export async function thinkAboutAds(question: string, facts: unknown): Promise<A
       return '';
     };
     const list = modelsNow(THINKERS), got = await firstMind(list.filter((m) => !/lite/.test(m)), list.filter((m) => /lite/.test(m)), ask, 5000, 22000, 46000);
-    if (got) { vtrace('ad_think', got.model, Date.now() - t0); return pick(got.text); }
+    if (got) { const th = pick(got.text), miss = missedGap(sums, th?.answer || ''); vtrace('ad_think', `${got.model}${miss ? ' · missed the gap' : ''}`, Date.now() - t0); if (!miss) return th; first = th; }
   }
-  const p = await askPool([{ role: 'system', content: AD_SYS }, { role: 'user', content: user.slice(0, 14000) }], { maxTokens: 1800 }).catch(() => ({ text: '' }));
-  vtrace('ad_think', p.text ? 'pool' : 'none', Date.now() - t0);
-  return pick(p.text || '');
+  // every free way of his once more, Groq too, with fewer facts so that they fit; an answer that misses the biggest gap is written again once
+  const t = await writeLong(AD_SYS, user.slice(0, 15000), (x) => Boolean(pick(x)), (x) => missedGap(sums, pick(x)?.answer || '')).catch(() => '');
+  vtrace('ad_think', t ? 'second way' : 'none', Date.now() - t0);
+  return pick(t) || first;
 }

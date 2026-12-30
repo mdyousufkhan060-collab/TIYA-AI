@@ -30,3 +30,10 @@ export function adSums(f: any): string[] {
   for (const s of (f?.shops || []) as any[]) { const p = s.people_from_ads; if (p?.view > 10) out.push(`Shop "${s.shop}", people from ads: ${p.view} came, ${p.product} looked at a product, ${p.cart} put it in the cart, ${p.checkout} began the order, ${p.order} ordered.`); }
   return out;
 }
+
+/** '' = fine; else what the answer left out: the running ad pays much more for a message than his best ad, and the answer does not say so */
+export function missedGap(sums: string[], answer: string): string {
+  const s = sums.find((x) => /pays [\d.]+ times/.test(x)); if (!s) return '';
+  const cost = Math.floor(Number(s.match(/got a message for ([\d.]+)/)?.[1] || 0)), t = answer.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c))), name = s.match(/best ad "([^"]+)"/)?.[1] || '-';
+  return t.includes(name) || new RegExp(`(^|\\D)(${cost}|${cost + 1})(\\D|$)`).test(t) ? '' : `it does not tell him the biggest gap: ${s} Say this with both amounts and explain why.`;
+}
