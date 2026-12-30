@@ -2,6 +2,8 @@ import { BargeIn, herLoud } from './bargeIn'; // 🔒 Dec 30 2026
 import { voiceJob } from './jobDone'; // 🔒 Dec 27 2026
 import { sameJobAgain } from './sameJob'; // 🔒 Dec 27 2026
 import { heSendsRule } from './playSend'; // 🔒 Dec 30 2026
+import { firstOf, noRealAnswer } from './twoMinds'; // 🔒 Dec 30 2026
+import { searchFailed, searchLeft, searchOpen, searchStart } from './searchPace'; // 🔒 Dec 30 2026
 import { playVoiceRule } from './playVoiceRule'; // 🔒 Dec 21 2026: Play app never claims to comment/post
 import { getLiveToken, reportLiveUsage } from './liveToken';
 import { spokenName } from '../utils/spokenName';
@@ -441,8 +443,10 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const smallTalk = /^(এই |হ্যালো |হাই )?(রোজ,? )?(কী|কি) খবর( তোমার)?[?।!\s]*$|কেমন আছ/i.test(message.trim()) && message.length < 40;
       // Dec 5 2026 (owner test): a link or an install/click job is not a web search ("Get/Install/Update চাপো" waited 30 s)
       const notSearch = /https?:\/\/|www\.|install|ইনস্টল|চাপো|চাপ দাও|ক্লিক|লিংক|লিঙ্ক|link/i.test(message);
-      if (key && !detectAdsAsk(message)?.job && (needsSearch || PLACE_Q.test(message)) && !image && !smallTalk && !notSearch) {
-        for (const model of await pickChatModels(key, body?.model)) {
+      if (key && !detectAdsAsk(message)?.job && (needsSearch || PLACE_Q.test(message)) && !image && !smallTalk && !notSearch && searchOpen()) {
+        searchStart(); // 🔒 Dec 30 2026 (searchPace.ts)
+        for (const model of modelsNow(await pickChatModels(key, body?.model))) {
+          const left = searchLeft(); if (!left) break;
           try {
             const res = await generateContent(
               key,
@@ -461,7 +465,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 },
                 tools: [{ google_search: {} }],
               },
-              30000,
+              left,
             );
             let text = responseText(res);
             if (!text) throw new Error('empty search answer');
@@ -470,7 +474,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             if (names.length) text += `\n\nসূত্র: ${names.join(', ')}`;
             return ok({ ok: true, text, action: null, navigate: null, needsMotivation: false, model: `${model}+search` });
           } catch (err) {
-            lastErr = err;
+            searchFailed(err); lastErr = err;
             if (isBadKey(err)) break;
           }
         }
@@ -499,9 +503,12 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           },
         ];
         // 🔒 Dec 27 2026 17:15 (test on his laptop: 30 s before she even began): a model at its free limit is not asked again and nobody is waited for longer than 14 s
-        for (const model of modelsNow(await pickChatModels(key, body?.model))) {
+        const minds = modelsNow(await pickChatModels(key, body?.model)), triedToo = new Set<string>();
+        for (const model0 of minds) {
+          if (triedToo.has(model0)) continue;
+          let model = model0; // 🔒 Dec 30 2026 (twoMinds.ts): 5 s without an answer → the next model is asked beside it
           try {
-            const res = await generateContent(key, model, {
+            const res = await firstOf(minds, model0, (m) => generateContent(key, m, {
               contents,
               systemInstruction: { parts: [{ text: system }] },
               tools: [
@@ -521,7 +528,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                   ]),
                 },
               ],
-            }, 14000);
+            }, 14000), (m) => { model = m; }, (m, e) => { triedToo.add(m); modelFailed(m, Number((e as { status?: number })?.status) || 0, (e as Error)?.message); });
             modelWorked(model);
             let action = null;
             let navigate = null;
@@ -591,6 +598,10 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             if (savedLine) text = savedLine; // Dec 3 2026: the real tool result wins over a "let me check…" line
             if (action && !text) text = getConfirmationPromptText(action);
             else if (navigate && !text) text = (navigate as any).confirmBn || '';
+            if (!action && !navigate && !remembered && noRealAnswer(message, text)) { // 🔒 Dec 30 2026 (twoMinds.ts): a question never ends with only "ঠিক আছে।"
+              const own = responseText(res);
+              text = !noRealAnswer(message, own) ? own : responseText(await generateContent(key, model, { contents, systemInstruction: { parts: [{ text: `${system}\n\nAnswer his last question now in your own words, short and complete. No tools.` }] } }, 14000).catch(() => null)) || text;
+            }
             return ok({ ok: true, text: text || savedLine || (remembered ? 'আচ্ছা, মনে রাখলাম।' : 'হুম, বলো।'), action, navigate, needsMotivation, model });
           } catch (err) {
             lastErr = err;

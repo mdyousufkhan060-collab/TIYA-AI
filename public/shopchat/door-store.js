@@ -2,7 +2,7 @@
    (place.js, host-store.js, chat.js come with the first press). store-app.js loads only this small file. It also gives back what waited aside from the cart
    (host-store.js) and keeps the cart reminder of Dec 23 (mira-sell.js): back after 12 hours with things in the cart, a few words beside the button, once in 20 hours. */
 (function () {
-  var K = window.__miraHook, V = '14', FILES = ['place.js', 'money.js', 'noise.js', 'echo.js', 'voicelimit.js', 'moretools.js', 'host-store.js', 'chat.js'], moving = null, b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
+  var K = window.__miraHook, V = '15', FILES = ['place.js', 'money.js', 'noise.js', 'echo.js', 'voicelimit.js', 'moretools.js', 'host-store.js', 'chat.js'], moving = null, b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
   var S = K.S, st = K.st, bn = function () { return K.x.lang() === 'bn'; }, ASIDE = 'rose_aside_' + (S.slug || S.name), busy = 0, wait = null, face = function () { return b; };
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.async = false; s.src = '/shopchat/' + u + '?v=' + V; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }; // async = false: all come together, run in this order
   // 🔒 Dec 30 2026 11:52 (owner: "২-৩ বার চাপ দিলে এখনো হয় না"): one press is always enough. The browser swallows a press while the page still glides or the finger slips a little, so the

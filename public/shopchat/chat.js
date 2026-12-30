@@ -126,10 +126,12 @@
   function view(r) { return { ok: true, form: { name: r.name, mobile: r.mobile, address: r.address, district: r.district || '', upazila: r.upazila || '' }, products: r.items, delivery: r.delivery, total: r.total, payment: r.pay === 'cod' ? 'Cash on Delivery' : r.pay, products_cost: r.total - r.delivery + (r.discount || 0), missing: r.need.concat(r.ask).length ? r.need.concat(r.ask) : 'nothing: read it all back and ask for the yes' }; }
 
   // ---- writing
-  function send(t) {
-    t = t.trim(); if (!t || busy) return; if (H.demo) { say(true, t); say(false, DEMO); return; } if (call && call.t0) { heard += ' ' + t; word(call, false, t, true); call.ws.send(JSON.stringify({ realtimeInput: { text: t } })); return; }
-    busy = true; turnNo++; heard = t; say(true, t); var dots = add(mk('div', 'b ty')); dots.innerHTML = '<i></i><i></i><i></i>';
-    var end = function () { busy = false; dots.remove(); }, steps = [];
+  // 🔒 Dec 30 2026 16:15: written while she is still answering → shown at once and answered next, never lost or glued to the next line
+  var later = '';
+  function send(t, shown) {
+    t = t.trim(); if (!t) return; if (busy) { later += (later ? '\n' : '') + t; say(true, t); return; } if (H.demo) { say(true, t); say(false, DEMO); return; } if (call && call.t0) { heard += ' ' + t; word(call, false, t, true); call.ws.send(JSON.stringify({ realtimeInput: { text: t } })); return; }
+    busy = true; turnNo++; heard = t; if (!shown) say(true, t); var dots = add(mk('div', 'b ty')); dots.innerHTML = '<i></i><i></i><i></i>';
+    var end = function () { busy = false; dots.remove(); if (later) setTimeout(function () { if (busy) return; var q = later; later = ''; if (q) send(q, true); }, 60); }, steps = [];
     var step = function () {
       return ask({ action: 'say', text: steps.length ? '' : t, asked: t, steps: steps, form: !!(form && H.state().open), seen: Object.keys(codes).slice(-8).map(function (k) { return { code: k, id: codes[k].id }; }) }).then(function (r) {
         if (r.ok && r.calls) { return r.calls.reduce(function (q, c) { return q.then(function (l) { return tool(c.functionCall.name, c.functionCall.args, false).then(function (x) { l.push({ functionResponse: { name: c.functionCall.name, response: x } }); add(dots); return l; }); }); }, Promise.resolve([])).then(function (l) { steps.push({ parts: r.calls }, { parts: l }); return step(); }); }
@@ -252,7 +254,7 @@
     var t = mk('div', 'tk'); el.st = mk('div', 'st'); el.sb = mk('b'); el.st.append(el.sb, mk('small', '', T('চাপুন, তারপর বাংলায় বলুন', 'Press, then speak in Bangla or English'))); el.wv = mk('div', 'wv'); for (var i = 0; i < 25; i++) el.wv.appendChild(mk('i')); el.ck = mk('span', 'ck', '00:00');
     el.mu = mk('button', 'mu'); el.mu.type = 'button'; el.mu.innerHTML = MIC; el.mu.setAttribute('aria-label', T('আমার মাইক বন্ধ', 'Mute my mic')); el.mu.onclick = function () { if (!call) return; call.mute = !call.mute; el.mu.className = 'mu' + (call.mute ? ' on' : ''); el.mu.setAttribute('aria-pressed', String(call.mute)); };
     el.mc = mk('button', 'mc'); el.mc.type = 'button'; el.mc.onclick = talk; t.append(el.st, el.wv, el.ck, el.mu, el.mc);
-    var f = mk('form', 'in'); el.i = mk('input'); el.i.maxLength = 900; el.i.autocomplete = 'off'; el.i.placeholder = T('এখানে লিখুন…', 'Write here…'); el.i.setAttribute('aria-label', T('মেসেজ লিখুন', 'Write a message')); el.i.enterKeyHint = 'send'; var g = mk('button'); g.setAttribute('aria-label', T('পাঠান', 'Send')); g.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3.400 20.400 21 12 3.400 3.600 3.400 10.200 15 12 3.400 13.800z"/></svg>'; f.append(el.i, g); f.onsubmit = function (e) { e.preventDefault(); var v = el.i.value; if (busy) return; el.i.value = ''; send(v); };
+    var f = mk('form', 'in'); el.i = mk('input'); el.i.maxLength = 900; el.i.autocomplete = 'off'; el.i.placeholder = T('এখানে লিখুন…', 'Write here…'); el.i.setAttribute('aria-label', T('মেসেজ লিখুন', 'Write a message')); el.i.enterKeyHint = 'send'; var g = mk('button'); g.setAttribute('aria-label', T('পাঠান', 'Send')); g.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3.400 20.400 21 12 3.400 3.600 3.400 10.200 15 12 3.400 13.800z"/></svg>'; f.append(el.i, g); f.onsubmit = function (e) { e.preventDefault(); var v = el.i.value; el.i.value = ''; send(v); };
     b.append(h, el.ms, t, f); root.appendChild(b); document.body.appendChild(box); bar();
     var hi1 = say(false, T('আসসালামু আলাইকুম! আমি MIRA, এই দোকানের AI সহকারী। কী খুঁজছেন, লিখুন অথবা 🎤 চেপে বলুন।', 'Hi! I am MIRA, this shop\'s AI assistant. Tell me what you are looking for: write, or press 🎤 and speak.'));
     if (H.demo) { ai = false; hi1.textContent = DEMO; el.sub.textContent = T('ডেমো দোকান', 'Demo shop'); return; }

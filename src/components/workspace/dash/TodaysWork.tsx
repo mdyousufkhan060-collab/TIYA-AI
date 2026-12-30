@@ -47,7 +47,7 @@ export const TodaysWork: React.FC<Props> = ({ storeId, seeOrders, canConfirm, or
       {rep && (
         <button type="button" onClick={() => onOpen('payments')} data-testid="work-accounts" style={{ display: 'block', width: '100%', borderTop: '1px solid var(--line)', padding: '11px 16px 13px' }}>
           <span style={{ display: 'flex', fontSize: 12.5, color: 'var(--mut)', marginBottom: 4 }}>Accounts, last 7 days<b style={{ marginLeft: 'auto', color: 'var(--vt)' }}>Open ›</b></span>
-          <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>{([['Sales', taka(Number(rep.sales)), 'var(--ink)'], ['Costs', taka(cost), 'var(--ink)'], [net < 0 ? 'Loss' : 'Profit', taka(Math.abs(net)), net < 0 ? 'var(--rt)' : 'var(--gt)']] as Array<[string, string, string]>).map(([l, v, c]) => <span key={l} style={{ fontSize: 12.5, color: 'var(--ink2)' }}>{l}<b className="n" style={{ display: 'block', fontSize: 17, color: c }}>{v}</b></span>)}</span>
+          <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>{([['Money in', taka(Number(rep.sales) + Number(rep.delivery_collected)), 'var(--ink)'] /* Dec 30 2026: sales + delivery taken, so the three numbers add up */, ['Costs', taka(cost), 'var(--ink)'], [net < 0 ? 'Loss' : 'Profit', taka(Math.abs(net)), net < 0 ? 'var(--rt)' : 'var(--gt)']] as Array<[string, string, string]>).map(([l, v, c]) => <span key={l} style={{ fontSize: 12.5, color: 'var(--ink2)' }}>{l}<b className="n" style={{ display: 'block', fontSize: 17, color: c }}>{v}</b></span>)}</span>
         </button>
       )}
     </section>

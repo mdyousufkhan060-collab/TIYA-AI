@@ -201,6 +201,9 @@
       "source": "/edit/",
       "destination": "/edit/index.html"
     },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/refund", "destination": "/refund.html" },
     { "source": "/call", "destination": "/call/index.html" },
     { "source": "/call/", "destination": "/call/index.html" },
     { "source": "/fashion", "destination": "/fashion/index.html" },

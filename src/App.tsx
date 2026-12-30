@@ -2320,6 +2320,7 @@ export default function App() {
       // No own key: Premium customers (and the admin) use the ROSE PREMIUM server
       const usePremiumServer = premiumUse(profile, isAdmin).text;
       if (!key && !usePremiumServer) {
+        updateMessages((prev) => [...prev, { id: makeId(), role: 'user', text, timestamp: Date.now(), source: 'chat' }]); // Dec 30 2026: his words stay in the chat, also without a key
         setChatError('No API key. Settings > Connections: add your free key, or buy ROSE Premium credits.');
         return;
       }
