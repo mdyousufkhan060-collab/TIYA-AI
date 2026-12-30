@@ -25,3 +25,7 @@ test('faults seen on his PC at 18:33 are caught', () => {
   const old = d('বড় ভাইয়ের বিবাহ উপলক্ষে ছুটির আবেদন', 'ক'.repeat(200)); expect(docFaults('এটা আরেকটু গর্জিয়াস করো', d('বড় ভাইয়ের বিবাহ উপলক্ষে ছুটির আবেদন', 'ক'.repeat(210)), old)).toContain('one third');
   expect(sheetFaults({ title: '', sheets: [{ name: 'a', cols: [{ h: 'পণ্য' }, { h: 'মোট' }], rows: [['', '']] }] })).toContain('formulas');
 });
+test('a brother is not made an elder brother', () => {
+  const d = { title: '', blocks: [{ t: 'subject', text: 'বড় ভাইয়ের বিবাহ উপলক্ষে ছুটির আবেদন' }, { t: 'p', text: 'জনাব' }] } as never;
+  expect(docFaults('ভাইয়ের বিয়ের জন্য ছুটির আবেদন', d)).toContain('বড়'); expect(docFaults('বড় ভাইয়ের বিয়ের জন্য ছুটির আবেদন', d)).toBe('');
+});

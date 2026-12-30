@@ -51,6 +51,8 @@ export function docFaults(task: string, d: DocSpec | null, old: DocSpec | null =
   if (/কলেজ|college/i.test(t + all) && RE('প্রধান শিক্ষক').test(all) && !RE('স্কুল|প্রধান শিক্ষক').test(t)) out.push('a college has an অধ্যক্ষ (Principal), not a প্রধান শিক্ষক');
   if (RE('ব্রাহ্মণ').test(all) && !RE('ব্রাহ্মণ').test(t)) out.push('"ব্রাহ্মণিক" is a wrong word here; the reason is what he said');
   if (RE('বন্ধ দিছি|বন্ধ দিয়েছি|যাইনি|যেতে পারিনি|অনুপস্থিত ছিলাম').test(t) && RE('অনুষ্ঠিত হবে').test(all)) out.push('the days are already over: past tense (অনুষ্ঠিত হয়, উপস্থিত থাকতে পারিনি)');
+  for (const w of ['বড়', 'ছোট', 'মেজ']) if (RE('ভাই|বোন').test(t) && RE(`${w} (ভাই|বোন)`).test(all) && !RE(w).test(t + (old ? n(JSON.stringify(old)) : ''))) out.push(`he did not say "${w}": write only ভাই / বোন`);
+  if (RE('জ্যেষ্ঠ').test(all) && !RE('জ্যেষ্ঠ|বড়').test(t)) out.push('"জ্যেষ্ঠ" about himself is not known: leave it out');
   if (/দিছি|লাগব |করমু|হইছে/.test(body)) out.push('spoken words in a formal paper');
   if (old && RE('গর্জিয়াস|আরও|আরো|বড়|লম্বা|বেশি|longer').test(t) && !RE('ছোট').test(t) && body.length < bodyOf(old).length * 1.25) out.push('he asked for a fuller paper: every paragraph anew and at least one third longer than the OLD DOCUMENT');
   return out.join('; ');

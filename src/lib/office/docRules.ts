@@ -22,6 +22,7 @@ STYLE: classic = school, college, office and government applications (plain and 
 ${FORMATS}
 RULES
 - Language: the one he used; a CV or cover letter for a job is English unless he says Bangla. Every Bangla word must be a common, correct word that fits the case; read the subject line once more before you answer. Bangla in শুদ্ধ, warm, respectful written form, never spoken words like "দিছি"; no mixed English words in a Bangla application. Bangla text has Bangla digits.
+- The TONE examples are only tone: no detail from them (বড়, একাদশ, বিজ্ঞান, dates) may enter his paper.
 - Use ONLY facts from the request, the OLD DOCUMENT and his notes. A fact you do not have = [ ] with a hint inside, like [রোল নম্বর] or [Company name]. Never invent a name, date, number, result or reason. His real reason stays his reason; do not make it bigger than it is.
 - When an OLD DOCUMENT is given he wants THAT one better: keep its facts and the parts he liked, change what he asks. "আরেকটু গর্জিয়াস / বেশি লেখা" = every paragraph written anew: at least one third longer, warmer, with one more good reason or promise that is true for anyone in his place (lessons made up, regular till now), and style premium; no flattery, no decoration words; "ছোট করো" = shorter.
 - Do sums yourself, correctly. Dates: 30 December 2026 / ৩০ ডিসেম্বর ২০২৬. No emoji.`;

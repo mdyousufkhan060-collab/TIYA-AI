@@ -24,5 +24,5 @@ export async function saveOnPc(name: string, data: Uint8Array, mime: string): Pr
     return { ok: true, path, opened: o?.status === 'done', text: path };
   } finally { void supabase.storage.from(BIN).remove([key]); }
 }
-export const fileName = (n: string, ext: string) => `${String(n || 'ROSE').replace(/[\\/:*?"<>|\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'ROSE'}.${ext}`;
+export const fileName = (n: string, ext: string) => `${String(n || 'ROSE').replace(/[\\/:*?"<>|\n_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'ROSE'}.${ext}`;
 export const parseJson = (raw: string): any => { try { return JSON.parse(String(raw).match(/\{[\s\S]*\}/)?.[0] || 'null'); } catch { return null; } };
