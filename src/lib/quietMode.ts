@@ -26,7 +26,11 @@ export function buildEndTalkTool(): Record<string, unknown> {
     parameters: { type: 'OBJECT', properties: {}, required: [] },
   };
 }
-export function runEndTalk(): Record<string, unknown> {
+/** 🔒 Dec 30 2026 18:19 (owner): "উইন্ডো অফ করে দাও", "সব অ্যাপ বন্ধ করো" is about the computer, never the end of the talk */
+const A_THING = /উইন্ডো|উইনডো|window|অ্যাপ|এপ|\bapps?\b|পিসি|কম্পিউটার|ল্যাপটপ|ট্যাব|\btab\b|পেজ|পাতা|ফাইল|ফোল্ডার|ওয়ার্ড|ওয়ার্ড|এক্সেল|ক্রোম|chrome|word|excel|নোটপ্যাড|notepad|স্ক্রিন|ডকুমেন্ট|আবেদন/i;
+export const aboutAThing = (t: string): boolean => A_THING.test(String(t || ''));
+export function runEndTalk(heard = ''): Record<string, unknown> {
+  if (aboutAThing(heard)) return { ok: false, instruction: 'He did NOT end the talk: he means a window, app or file on the computer. Stay with him. If it is an order, do it now with pc_task in his own words; otherwise ask in one short Bangla line which one.' };
   try { window.dispatchEvent(new Event('rose-go-quiet')); } catch { /* ignore */ }
   return { ok: true, instruction: 'Say only your one short goodbye line now (if not said yet), then nothing more.' };
 }

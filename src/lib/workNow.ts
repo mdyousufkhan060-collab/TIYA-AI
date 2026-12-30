@@ -133,6 +133,7 @@ export function pcWords(type: string, p: Record<string, unknown>): Words {
   if (type === 'open_app') { const a = appName(String(p.name || '')) || 'অ্যাপ'; return [`${a} খুলছি…`, `${a} খুলেছি`]; }
   if (type === 'focus_app') { const a = appName(String(p.name || '')) || 'অ্যাপ'; return [`${a} সামনে আনছি…`, `${a} সামনে এনেছি`]; }
   if (type === 'open_url' || type === 'navigate') { const s = site(p.url); if (s.q && !PRIVATE.test(s.q)) return [`“${s.q}” খুঁজছি…`, `“${s.q}” খুঁজেছি`]; const t = s.name || 'পেজ'; return [`${t}-এ যাচ্ছি…`, `${t}-এ গিয়েছি`]; }
+  if (type === 'office') return [`${short(p.app, 12)}-এ লিখছি…`, `${short(p.app, 12)}-এ লেখা শেষ`]; // 🔒 Dec 30 2026
   if (type === 'scroll') return /up/i.test(String(p.dir || '')) ? ['উপরে উঠছি…', 'উপরে উঠেছি'] : ['নিচে নামছি…', 'নিচে নেমেছি'];
   return PC_WORDS[type] || (/^py\.ui_press/.test(type) ? PC_WORDS.click : ['কাজটা করছি…', 'এই ধাপটা শেষ']);
 }

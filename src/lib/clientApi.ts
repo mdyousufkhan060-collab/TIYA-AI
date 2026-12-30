@@ -28,6 +28,7 @@ const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE
 import { agentPersona, agentTop, agentCallRule, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { roomTalk } from './roomTalk';
+import { lastTalkAt, touchTalk } from './talkClock'; // 🔒 Dec 30 2026 18:19: she never goes quiet in the middle of a talk
 import { runPcJob, isTimedPc } from './phonePc'; // 🔒 Dec 27 2026: one ROSE runs the PC from the phone too
 import { CARE_RULE } from './careRule';
 import { isFragment } from './voiceFragment'; // 🔒 Dec 22 2026 // 🔒 Dec 18 2026: no replies to room talk on the PC
@@ -1957,8 +1958,8 @@ export class LocalLiveSocket {
       if (!this.turnMuted && !needsName() && roomTalk(this.turnHeard, this.convoAt)) {
         this.turnMuted = true;
         this.roomMuted += 1;
-        if (this.roomMuted >= 2) { this.roomMuted = 0; try { window.dispatchEvent(new Event('rose-go-quiet')); } catch { /* ignore */ } }
-      } else if (!this.turnMuted) this.roomMuted = 0;
+        if (this.roomMuted >= 3 && Date.now() - Math.max(this.convoAt, lastTalkAt()) > 120_000) { this.roomMuted = 0; try { window.dispatchEvent(new Event('rose-go-quiet')); } catch { /* ignore */ } }
+      } else if (!this.turnMuted) { this.roomMuted = 0; touchTalk(); }
       if (this.turnMuted) { vtrace('muted', this.turnHeard.slice(0, 30) || 'no words'); if (this.modelBusy) this.emit({ type: 'interrupted' }); }
     }
     // 🔒 Dec 28 2026 13:34: a new answer begins → is he really done, and is it "say it again" to clear words?
@@ -1987,7 +1988,7 @@ export class LocalLiveSocket {
     // Dec 6 2026 (owner: "দেরিতে বলে"): the same-question check never holds her voice more than 0.7 s
     if (this.rep && !this.rep.done && Date.now() - (this.rep.at || 0) > 700) { const rp = this.rep; if (this.promptAgain(rp.buf)) repDecide(); rp.done = true; const h = rp.held; rp.held = []; h.forEach((f) => vlHold0(f)); }
     if (content?.outputTranscription?.text && !this.turnMuted) { const tx = content.outputTranscription.text; vlHold(() => this.emit({ type: 'output_transcript', text: tx })); }
-    if (content?.outputTranscription?.text && !this.turnMuted) this.convoAt = Date.now(); // a real talk with her
+    if (content?.outputTranscription?.text && !this.turnMuted) { this.convoAt = Date.now(); touchTalk(); this.roomMuted = 0; } // a real talk with her
     if (content?.outputTranscription?.text) { this.turnSaid += content.outputTranscription.text; if (!this.turnMuted) { this.spokenTotal += content.outputTranscription.text.length; this.lastSpokeAt = Date.now(); } }
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
@@ -2173,7 +2174,7 @@ export class LocalLiveSocket {
         const ask = lookFromWords(this.turnHeard) || (Date.now() - this.lookAskAt < 6000 && !this.turnHeard.trim() ? {} : null);
         if (ask) { this.sendTool(call.id, call.name, { ok: false, instruction: 'He only asked you to change your colour / look. No phone or PC job is needed. If change_look was not called yet, call it now; then one short warm Bangla line about your new look.' }); continue; }
       }
-      { voiceJob(); heardNow(this.turnHeard); const old = staleJob(call.name, call.args as Record<string, unknown>, this.turnHeard); if (old) { vtrace('old_job', `${call.name}: ${this.turnHeard.slice(0, 40)}`); this.sendTool(call.id, call.name, { ok: false, instruction: old }); continue; } } // 🔒 Dec 26 2026 (freshAsk.ts)
+      { voiceJob(); touchTalk(); this.roomMuted = 0; heardNow(this.turnHeard); const old = staleJob(call.name, call.args as Record<string, unknown>, this.turnHeard); if (old) { vtrace('old_job', `${call.name}: ${this.turnHeard.slice(0, 40)}`); this.sendTool(call.id, call.name, { ok: false, instruction: old }); continue; } } // 🔒 Dec 26 2026 (freshAsk.ts)
       { const twice = sameJobAgain(call.name, call.args as Record<string, unknown>); if (twice) { vtrace('same_job', String(twice.status)); this.sendTool(call.id, call.name, twice); continue; } } // 🔒 Dec 27 2026 (sameJob.ts)
       if (call.name === 'change_look') { this.turnLook = true; this.lookAskAt = Date.now(); }
       { const wl = workLine(call.name, call.args); const now = Date.now(); if (wl && !(wl === lastWork.t && now - lastWork.at < 20000)) { lastWork.t = wl; lastWork.at = now; this.emit({ type: 'notice', text: wl }); } } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
@@ -2277,7 +2278,7 @@ export class LocalLiveSocket {
         const id = call.id;
         void runBoard(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'draw_board', r)); // 🔒 Dec 28 2026 (roseBoard.ts)
       } else if (call.name === 'end_talk') {
-        this.sendTool(call.id, call.name, closeByWords(this.turnHeard) ? { ok: true, instruction: CLOSED_NOTE } : runEndTalk()); // 🔒 Dec 28 2026: "এটা কেটে দাও" with a chart open = the chart
+        this.sendTool(call.id, call.name, closeByWords(this.turnHeard) ? { ok: true, instruction: CLOSED_NOTE } : runEndTalk(this.turnHeard)); // 🔒 Dec 28 2026: "এটা কেটে দাও" with a chart open = the chart
       } else if (call.name === 'ads_report') {
         this.turnAds = true;
         const id = call.id;

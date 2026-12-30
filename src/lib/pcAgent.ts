@@ -4,6 +4,9 @@ import { clickByLooking, mouseByLooking, readByLooking } from './pcVision';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
+import { isSheetJob, makeExcel } from './office/officeJob'; // 🔒 Dec 30 2026
+import { officeStep } from './pcWorkShow'; // 🔒 Dec 30 2026
+import { OFFICE_WAY } from '../utils/roseFiles/officeExpert'; // 🔒 Dec 30 2026
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { isFbPageJob, runFbPageAudit } from './fbPageAudit';
 import { mentionsAdmin, understandAdmin } from './pcUnderstand';
@@ -62,7 +65,7 @@ export function buildPcAgentTool(): Record<string, unknown> {
   return {
     name: 'pc_task',
     description:
-      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. SCROLL WORKS ON THE PC (Dec 9 2026): "স্ক্রল / স্কুল করে নিচে যাও / উপরে যাও / page down" = pc_task with his words — it scrolls the page open in Chrome; Anything about the shop ADMIN PANEL = pc_task with his exact words ("এডমিনের প্রোডাক্টে ঢোকো" opens only Products; "সব বার দেখাও" shows every bar) — ROSE understands which. Never say scrolling or clicking works only on the phone, and never open an app or a search called "scroll". Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes. SEVERAL PC jobs in one sentence, or "সব অ্যাপ বন্ধ করো": call this ONCE with his whole sentence; the app does them one after another and asks for a yes when needed.',
+      'Do a multi-step job on the user\'s own COMPUTER like a person would: look at the open window, click buttons, fill boxes, type, switch apps (e.g. "Chrome-এ YouTube খুলে Bangla news চালাও", "Word-এ নতুন ফাইল খুলে এই লেখাটা লেখো", "Settings-এ গিয়ে dark mode চালু করো"). A CV, bill / invoice, receipt, quotation, application or letter "in Word / Notepad" also goes here as ONE task (ROSE writes the whole document and opens it). An EXCEL sheet (hisab, stock, salary, attendance, results, any table) also as ONE task; and "এটা আরেকটু সুন্দর / বড় / ইংরেজিতে করো" about the file just made = pc_task again with his FULL words. Say all details he gave (names, dates, reason) in the task. "Show me myrosebd.com / scroll our website" (a website tour) and "WhatsApp message to 01… : …" also go here as ONE task. SCROLL WORKS ON THE PC (Dec 9 2026): "স্ক্রল / স্কুল করে নিচে যাও / উপরে যাও / page down" = pc_task with his words — it scrolls the page open in Chrome; Anything about the shop ADMIN PANEL = pc_task with his exact words ("এডমিনের প্রোডাক্টে ঢোকো" opens only Products; "সব বার দেখাও" shows every bar) — ROSE understands which. Never say scrolling or clicking works only on the phone, and never open an app or a search called "scroll". Use pc_control for one simple job (open one app, volume). If the job would send, post, pay, buy or delete something, first ask him and call again with confirmed=true only after he says yes. SEVERAL PC jobs in one sentence, or "সব অ্যাপ বন্ধ করো": call this ONCE with his whole sentence; the app does them one after another and asks for a yes when needed.',
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -138,7 +141,7 @@ Rules: if the open window is ROSE itself, first open or focus the app the job ne
 CHECK BEFORE DONE (Dec 10 2026, owner: "নিখুঁতভাবে"): before {"do":"done"}, look at the newest window list (or use state / wait) and make sure the result is REALLY there (the setting shows ON, the file / page is open, the text is typed). If it is not, try ONE other way (find, map, click_at); if it still fails, stop and say honestly what did not work — never say done for something you did not see.
 if the next step would send, post, pay, buy, delete or close something and the job was not confirmed, reply {"do":"ask","say":"short Bengali question"}.`;
 // Dec 7 2026 12:15 (owner): the agent thinks with the full "work like Claude" map (roseFiles/pcLikeClaude.ts)
-const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\n\n${PC_BROWSE}\n${CALC_WAY}\nReply ONLY with the JSON step described above.`;
+const SYS_FULL = `${SYS}\n\n${PC_LIKE_CLAUDE}\n\n${PC_BROWSE}\n${CALC_WAY}\n${OFFICE_WAY}\nReply ONLY with the JSON step described above.`;
 
 // Dec 6 2026 (owner OK, pc_bar_before_after): longer jobs (was 12 steps) and a STOP from PC › Live work or "থামো"
 const MAX_STEPS = 30;
@@ -426,8 +429,12 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       return { ok: w.ok, result: w.result, instruction: 'Say the result in one short Bengali line.' };
     }
     // Dec 4 2026 12:12 AM (owner): CV / bill / letter → one finished Word or Notepad document (pcDocs.ts), no clicking
+    if (isSheetJob(task)) { // 🔒 Dec 30 2026 18:19: a whole Excel file at once (officeJob.ts)
+      const x = await officeStep('Excel', () => makeExcel(task));
+      return { ok: x.ok, result: x.result, instruction: 'Say the result in one short Bengali line.' };
+    }
     if (isDocJob(task)) {
-      const d = await runPcDoc(task, yes);
+      const d = await officeStep('Word', () => runPcDoc(task, yes));
       if (d.needs_yes) return { ok: false, needs_yes: true, question: d.question, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
       return { ok: d.ok, result: d.result, instruction: 'Say the result in one short Bengali line.' };
     }

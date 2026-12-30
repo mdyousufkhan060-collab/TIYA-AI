@@ -18,6 +18,8 @@ import { runPcAgent, profileAsk, clearProfileAsk, pcStep, pcJobBusy, stopPcJob }
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
+import { isSheetJob, makeExcel } from './office/officeJob'; // 🔒 Dec 30 2026
+import { withPcWork } from './pcWorkShow'; // 🔒 Dec 30 2026
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { isFbPageJob, runFbPageAudit } from './fbPageAudit';
 import { mentionsAdmin, understandAdmin } from './pcUnderstand';
@@ -257,9 +259,13 @@ async function routePcInner(message: string): Promise<string | null> {
       if (w.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'wa' }; return w.question || 'পাঠাবো?'; }
       return w.ok ? `${w.result} ✅` : w.result;
     }
+    if (m.length <= 1500 && isSheetJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) { // 🔒 Dec 30 2026: Excel (officeJob.ts)
+      const x = await withPcWork(m, 'Excel', () => makeExcel(m));
+      return x.ok ? `${x.result} ✅` : `পিসিতে কাজটা হয়নি: ${x.result}`;
+    }
     // Dec 4 2026 12:12 AM (owner): "সিভি লিখে দাও / বিল তৈরি করো" on the PC → a whole Word / Notepad document at once (pcDocs.ts)
     if (m.length <= 1500 && isDocJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
-      const d = await runPcDoc(m);
+      const d = await withPcWork(m, 'Word', () => runPcDoc(m));
       if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'doc' }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
       return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`;
     }

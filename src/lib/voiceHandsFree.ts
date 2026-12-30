@@ -6,6 +6,7 @@
  *   screen (ROSE Android app only; nothing happens on web/PC). Not for "কল কাটো" (WhatsApp call end).
  */
 import { setVoiceMuted } from './voiceMute';
+import { aboutAThing } from './quietMode'; // 🔒 Dec 30 2026 18:19
 import { executePhoneAction } from '../utils/phoneActions';
 import type { PhoneAction } from '../types/tiya';
 
@@ -26,7 +27,7 @@ export function asksHangupHome(t: string): boolean {
 const OTHER_THING = /পিসি|পি সি|কম্পিউটার|ল্যাপটপ|ক্যামেরা|গান|ভিডিও|ইউটিউব|youtube|অ্যালার্ম|এলার্ম|লাইট|ওয়াইফাই|wifi|ব্লুটুথ|মাইক|mic|কল|call|নোটিফিকেশন|ট্যাব|অ্যাপ|ফেসবুক|মেসেঞ্জার|হোয়াটসঅ্যাপ|ডাটা|ফ্যান|টিভি|pc|computer|laptop|camera|song|video|alarm|tab|app/i;
 export function asksVoiceStop(t: string): boolean {
   const x = t.trim().toLowerCase().replace(/[।!?.,]+/g, ' ').replace(/\s+/g, ' ');
-  if (!x || x.split(' ').length > 9 || OTHER_THING.test(x)) return false;
+  if (!x || x.split(' ').length > 9 || OTHER_THING.test(x) || aboutAThing(x)) return false; // 🔒 Dec 30 2026: "এই উইন্ডোটা বন্ধ করো", "অন্য উইন্ডোতে চলে যাও" ended the whole talk
   return /(বন্ধ (করে )?(দাও|দেও|দে|করো|কর|হও|হয়ে যাও)|ভয়েস বন্ধ|স্টপ|stop|শাট ?ডাউনে|সাট ?ডাউনে|আর কথা (বলব|বলবো|কমু|বলমু) না|কথা বন্ধ|সরে (যাও|চলে যাও)|চলে যাও|বিদায়|exit|quit|close|turn off|band karo|ruk jao|रुक जाओ|बंद करो|बंद कर दो|बस करो|चुप हो जाओ)/i.test(x);
 }
 

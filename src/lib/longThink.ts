@@ -19,7 +19,7 @@ async function groqLong(key: string, sys: string, user: string, maxTokens: numbe
       const r = await within(fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ model, temperature: 0.3, max_tokens: maxTokens, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }] }),
+        body: JSON.stringify({ model, temperature: 0.3, max_tokens: Math.min(maxTokens, 4200), response_format: { type: 'json_object' }, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }] }),
       }), 60000);
       if (r.status === 401) return '';
       if (!r.ok) continue;

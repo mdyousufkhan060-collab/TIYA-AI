@@ -7,17 +7,24 @@
  */
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { wakeOk } from './pcWake';
+import { pcJobBusy } from './pcAgent';
+import { lastTalkAt, saidInMs, saidToHer } from './talkClock'; // 🔒 Dec 30 2026
 
 const TALK_MS = 25_000;
+// 🔒 Dec 30 2026 18:19 (owner): up to two minutes after the last exchange a sentence that is clearly said to her ("তুমি…", an order, a window / app) is hers without her name
+const NEAR_MS = 120_000;
 // agents called by name count as talking to her too
 const AGENT = /(মিরা|মীরা|আরিন|জায়ান|জাইয়ান|নায়রা|নাইরা|আইরিস|রাফি|রাফী|mira|arin|zayan|naira|iris|rafi)/i;
 
 /** true = this sentence is room talk: give no reply */
-export function roomTalk(heard: string, lastTalkAt: number): boolean {
+export function roomTalk(heard: string, convoAt: number): boolean {
   if (!inRoseDesktop()) return false;
   const h = String(heard || '').trim();
   if (!h) return false;
-  if (Date.now() - lastTalkAt < TALK_MS) return false;
+  if (pcJobBusy()) return false; // a job of his is running: he is talking with her
+  const quiet = Date.now() - saidInMs(h) - Math.max(convoAt, lastTalkAt()); // counted to where he BEGAN to speak, not to where he ended
+  if (quiet < TALK_MS) return false;
+  if (quiet < NEAR_MS && saidToHer(h)) return false;
   if (wakeOk(h) || AGENT.test(h)) return false;
   return true;
 }

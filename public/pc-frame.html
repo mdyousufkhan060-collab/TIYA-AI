@@ -17,10 +17,15 @@
      colour of the agent he talks with, and a small ripple wherever she stops to click */
   #edge{position:fixed;inset:0;pointer-events:none;border:4px solid var(--c,#ff4f8b);
      box-shadow:inset 0 0 28px var(--c,#ff4f8b),inset 0 0 6px var(--c,#ff4f8b);animation:breathe 2.4s ease-in-out infinite;display:none}
-  .on #edge,.on #tag{display:block}
+  .on #edge{display:block}
   @keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
   #tag{position:fixed;top:8px;left:50%;transform:translateX(-50%);pointer-events:none;background:var(--c,#ff4f8b);color:#000;
      font:700 12px/1 Segoe UI,Arial,sans-serif;letter-spacing:2px;padding:6px 12px;display:none}
+  /* 🔒 Dec 30 2026 18:19 (owner: "পুরো উইন্ডোজ জুড়েই রোজ অ্যাক্সেস লেখা আসবে"): stands there for the whole job, also when the mouse does not move (Word, Excel, files) */
+  #edge{border-width:6px;box-shadow:inset 0 0 70px var(--c,#ff4f8b),inset 0 0 14px var(--c,#ff4f8b)}
+  #tag{top:0;display:none;align-items:center;gap:12px;font-size:14px;letter-spacing:1px;padding:10px 18px;box-shadow:0 6px 24px rgba(0,0,0,.35);white-space:nowrap}
+  .on #tag{display:flex}
+  #tag b{font-size:16px;letter-spacing:3px} #tag i{width:10px;height:10px;background:#000;animation:breathe 1s ease-in-out infinite} #tag u{text-decoration:none;font-weight:600;max-width:46vw;overflow:hidden;text-overflow:ellipsis} #tag s{text-decoration:none;background:#000;color:#fff;padding:5px 9px;font-size:12px}
   .rp{position:fixed;width:12px;height:12px;margin:-6px 0 0 -6px;border:3px solid var(--c,#ff4f8b);border-radius:50%;pointer-events:none;
      animation:rp .7s ease-out forwards}
   /* 🔒 Dec 27 2026 (owner OK 10:25, ROSE-working-now-mockup): a small text beside ROSE's mouse: where she is and what she does. No button. */
@@ -34,7 +39,7 @@
 </style>
 </head>
 <body>
-<div id="edge"></div><div id="tag">ROSE IS WORKING · বলুন "রোজ স্টপ"</div>
+<div id="edge"></div><div id="tag"><i></i><b>ROSE ACCESS</b><u></u><s>বলুন “রোজ স্টপ”</s></div>
 <div id="say"><b></b><span></span></div>
 <svg id="m" viewBox="0 0 26 30" aria-hidden="true">
   <path id="mp" d="M2 2 L2 23 L8 18 L12.5 27.5 L16.5 25.8 L12 16.6 L20.5 16.6 Z" fill="#ff4f8b" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
@@ -51,30 +56,33 @@
       try { var v = JSON.parse(localStorage.getItem('rose_talk_agent') || 'null'); if (v && Date.now() - v.at < 30 * 60 * 1000 && COL[v.id]) id = v.id; } catch (e) { /* rose */ }
       document.documentElement.style.setProperty('--c', COL[id]);
       document.getElementById('mp').setAttribute('fill', COL[id]);
-      document.getElementById('tag').textContent = NAME[id] + ' IS WORKING · বলুন "রোজ স্টপ"';
+      document.querySelector('#tag b').textContent = (who = NAME[id]) + ' ACCESS';
     }
+    var who = 'ROSE', step = document.querySelector('#tag u');
     paint(); setInterval(paint, 1500);
     // what she does now (lib/workNow.ts puts it here while a job runs on this PC and takes it away at the end); plain text only
-    var say = document.getElementById('say'), who = 'ROSE';
+    var say = document.getElementById('say');
     function job() {
       var j = null;
       try { j = JSON.parse(localStorage.getItem('rose_work_now') || 'null'); } catch (e) { /* nothing to say */ }
-      var ok = !!(j && j.step && Date.now() - j.at < 60000);
-      document.body.classList.toggle('job', ok);
+      var ok = !!(j && j.step && Date.now() - j.at < 120000);
+      document.body.classList.toggle('job', ok && lx >= 0);
+      if (ok) { document.body.classList.add('on'); clearTimeout(put.off); put.off = setTimeout(off, 1500); }
+      step.textContent = ok ? [j.where, j.step].filter(Boolean).join(' · ').slice(0, 90) : 'কম্পিউটারে কাজ করছে';
       if (!ok) return;
-      who = document.getElementById('tag').textContent.split(' ')[0];
       say.firstChild.textContent = who + (j.where ? ' · ' + String(j.where).slice(0, 60) : '');
       say.lastChild.textContent = String(j.step).slice(0, 80);
     }
-    job(); setInterval(job, 300);
+    function off() { document.body.classList.remove('on'); }
     var still = null, moved = false, lx = -1, ly = -1;
+    job(); setInterval(job, 300);
     function ripple(x, y) { var d = document.createElement('div'); d.className = 'rp'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 750); }
     function put(p) {
       if (!p || p.length < 2) return;
       var r = window.devicePixelRatio || 1;
       var x = p[0] / r, y = p[1] / r;
       // the frame shows only while the app is really following a job (a left-over frame window never glows)
-      document.body.classList.add('on'); clearTimeout(put.off); put.off = setTimeout(function () { document.body.classList.remove('on'); }, 20000);
+      document.body.classList.add('on'); clearTimeout(put.off); put.off = setTimeout(off, 20000);
       // a small step off the real pointer's tip so both are seen together (ROSE's pink one just beside his)
       m.style.left = (x + 3) + 'px';
       m.style.top = (y + 3) + 'px';

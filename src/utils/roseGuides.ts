@@ -39,6 +39,7 @@ import { ROSE_MAPS } from './roseFiles/roseMaps';
 import { FB_PAGE_SETUP } from './roseFiles/fbPageSetup'; // Dec 6 2026: Facebook page setup (Business + admin, LOCKED)
 import { META_ADS } from './roseFiles/metaAds'; // Dec 6 2026 (owner): ads guide straight in the prompt (the KB sync had missed it)
 import { ADS_STRATEGY } from './roseFiles/adsStrategy';
+import { OFFICE_EXPERT } from './roseFiles/officeExpert'; // 🔒 Dec 30 2026
 import { META_CONNECT } from './roseFiles/metaConnect';
 import { PAGE_SCHEDULE } from './roseFiles/pageScheduleGuide'; // Dec 6 2026: schedule a Page video
 import { CLEANUP_GUIDE } from './roseFiles/cleanupGuide';
@@ -170,6 +171,7 @@ export const GUIDE_TOPICS: Record<string, string> = {
   team_access: 'staff, manager, moderator, access', connect_sites: 'connect another website, pixel, WordPress/Shopify', voice_messages: 'voice messages on Messenger/WhatsApp',
   maps: 'maps, route, traffic, weather', reply_style: 'voice vs typed replies', bank_guard: 'bank apps safety', community: 'community',
   gmail_login: 'Gmail / Google login', updates: 'app update, APK, beta, problems', whats_new: "what's new",
+  office_expert: 'Word and Excel: formats of applications, CV, cover letter, letters; Excel sheets, formulas, how-to',
   fb_page_setup: 'Facebook page setup', ads: 'Facebook/Instagram ads, ad account, partner', ads_strategy: 'which ad goal, budget, reading results, when to raise / lower / stop an ad, rejected ads, what ROSE does with ads herself', schedule: 'schedule a Page video',
   pc: 'ROSE on the PC', admin_panel: 'ROSE company Admin panel bars (owner only; NOT a shop admin — for shop admin bars use website_admin)', admin_pitch: 'how to sell / market ROSE (admin)', site_studio: 'SITE STUDIO (admin)',
   cleanup: 'clean-up, storage, errors, crashes (admin)',
@@ -208,6 +210,7 @@ export function guideByTopic(topic: string, mode: string | null | undefined, isA
     case 'updates': return BETA_UPDATE;
     case 'whats_new': return WHATS_NEW_USER; // 🔒 Dec 19 2026: no main-admin news for ROSE
     case 'fb_page_setup': return biz ? FB_PAGE_SETUP : onlyBiz('FACEBOOK PAGE SETUP');
+    case 'office_expert': return OFFICE_EXPERT; // 🔒 Dec 30 2026
     case 'ads_strategy': return ADS_STRATEGY; // 🔒 Dec 28 2026
     case 'ads': return biz ? META_ADS + '\n\n' + META_CONNECT : onlyBiz('FACEBOOK / INSTAGRAM ADS by ROSE');
     case 'schedule': return biz ? PAGE_SCHEDULE : onlyBiz('SCHEDULING PAGE VIDEOS by ROSE');

@@ -7,6 +7,7 @@
  * Own file; used by pcRoute.ts (typed / chat) and pcAgent.ts (voice tool).
  */
 import { pcStep } from './pcAgent';
+import { isWordJob, makeWord } from './office/officeJob'; // 🔒 Dec 30 2026 18:19: real .docx, proper formats
 import { lastReply } from './lastReply';
 import { thinkLong } from './longThink'; // Dec 13 2026: a whole document needs more than think()'s 4 s
 import { brainContext } from './brain'; // Dec 13 2026: his own CV / biodata from what ROSE knows about him
@@ -18,6 +19,7 @@ const NOTEPAD = /নোটপ্যাড|notepad|\.txt|টেক্সট ফ�
 export function isDocJob(m: string): boolean {
   // 🔒 Dec 12 2026 (owner): a MY ROSE BD bill / invoice is ROSE's bill tool (billTool.ts), never a Word document
   if (/বিল|ইনভয়েস|ইনভয়েজ|invoice|\bbill\b/i.test(m)) return false;
+  if (isWordJob(m)) return true; // 🔒 Dec 30 2026
   return DOC_WORDS.test(m) && DOC_ACT.test(m) && !/ইউটিউব|youtube|ফেসবুক|facebook|ওয়েবসাইটে পোস্ট|সেন্ড|পাঠাও|ইমেইল কর|email it/i.test(m);
 }
 
@@ -45,6 +47,7 @@ const wordDoc = (title: string, body: string) =>
 type Out = { ok: boolean; result: string; needs_yes?: boolean; question?: string };
 
 export async function runPcDoc(task: string, confirmed = false): Promise<Out> {
+  if (!NOTEPAD.test(task)) { const w = await makeWord(task); if (w.ok || !w.old) return w; } // 🔒 Dec 30 2026: the plain way below only when the real file could not be put on the PC
   const lr = lastReply();
   const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   // 🔒 Dec 13 2026 (owner PC test: "তোমার কাছে আমার যে তথ্য আছে ওগুলো দিয়ে সিভি তৈরি করো" — ROSE said she only knew his name):
