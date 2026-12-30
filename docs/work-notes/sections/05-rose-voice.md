@@ -15,4 +15,4 @@ Updated Dec 28 2026.
 - [ ] gemini-2.5-*-preview-tts: every list has the 3.8 names as a stand-in, so nothing breaks on Jan 30; video-voice, promo-voice, guide-voice ask 2.5 Pro FIRST (his known video voice), change only after he hears the new one
 - [x] Dec 29 23:00 shop MIRA: every language and district speech (typed tests). [ ] with real voices
 - [ ] ROSE herself: same rule (her language follows the setting, LOCKED Dec 21): ask him
-- [ ] Hearing: word list + new model (his yes); 3 follow-up messages after 2-3 h (his yes)
+- [x] Dec 30: hearing: word list + gemini-transcribe-1 (his test on his own phone is still left)
