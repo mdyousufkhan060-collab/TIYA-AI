@@ -102,7 +102,14 @@ export function takeCards(plans: string): [string, Record<string, string>] {
   try { return [plans.slice(0, i), JSON.parse(plans.slice(i + 7))]; } catch { return [plans.slice(0, i), {}]; }
 }
 /** while the other checks run, the mark says what is inside it, so none of them adds the free days or the offer once more */
-export const nameMarks = (r: string): string => { let n = 0; return String(r || "").replace(MARK, (_, k) => (n++ ? "" : `\n\n[[${String(k).toUpperCase()} ১৫ দিন ফ্রি অফার চলছে]]\n\n`)).replace(/\n{3,}/g, "\n\n").trim(); };
+export const nameMarks = (r0: string): string => {
+  const r = enMark(r0); let n = 0, m = -1; const t = r.replace(MARK, (_, k, at) => { if (n++) return ""; m = at; return `\n\n[[${String(k).toUpperCase()} ১৫ দিন ফ্রি অফার চলছে]]\n\n`; });
+  if (m < 1) return t.replace(/\n{3,}/g, "\n\n").trim();
+  // what the list says anyway is not said in front of it too
+  const head = t.slice(0, m), rest = t.slice(m), kept = (head.match(/[^।!?\n]+[।!?:]?|\n/g) || []).filter((x) => !/(১৫|15) ?দিন|[০-৯]{3}\s*টাকা|অফার/.test(x)).join("");
+  return `${kept.trim()}${rest}`.replace(/\n{3,}/g, "\n\n").trim();
+};
+const enMark = (r: string): string => String(r || "").replace(/\[\[[^\]\n]{1,60}\]\]/g, (x) => x.replace(/[০-৯]/g, (d) => String(BN.indexOf(d))).replace(/\[\[\s*(১ ?বছর|1 ?বছর)/, "[[12"));
 export const hasMark = (r: string): boolean => { MARK.lastIndex = 0; const y = MARK.test(String(r || "")); MARK.lastIndex = 0; return y; };
 /** the mark → its list; a mark without a list never reaches a person */
 export const putCards = (r: string, c: Record<string, string>): string => String(r || "").replace(MARK, (_, k) => `\n\n${c[String(k).toUpperCase()] || ""}\n\n`).replace(/\[\[[^\]\n]{0,60}\]\]/g, "").replace(/[ \t]*\n[ \t]*/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -114,8 +121,8 @@ const seen = (past: Past, bit: RegExp) => past.some((x) => x.me && bit.test(x.bo
 type Past = Array<{ me: boolean; body: string }>;
 /** the small model often writes the price or the benefits itself (and once "১,৮োর টাকা"): a clear question gets its list for certain, once in a chat */
 export function sureList(r: string, asked: string, past: Past): string {
-  const t = String(asked || "").trim(); if (hasMark(r) || t.length > 160) return r;
-  const q = r.match(/([^।!\n]*\?)\s*$/)?.[1]?.trim() || "", s1 = (r.match(/^[^।!\n]*[।!]/)?.[0] || "").trim(), first = /[০-৯]{2}|ফ্রি|টাকা|প্ল্যান/.test(s1) ? "" : s1;
+  const t = String(asked || "").trim(); if (hasMark(enMark(r)) || t.length > 160) return r;
+  const q = r.match(/([^।!\n]*\?)\s*$/)?.[1]?.trim() || "", s1 = (r.match(/^[^।!\n]*[।!]/)?.[0] || "").trim(), first = /\[\[|[০-৯]{2}|ফ্রি|টাকা|প্ল্যান/.test(s1) ? "" : s1;
   const put = (k: string, a = first) => [a, `[[${k}]]`, q].filter(Boolean).join("\n\n");
   if (FAILED.test(t) && /ওয়েবসাইট|ওয়েবসাইট|শুরু|ব্যবসা|বিজনেস|তখন|দোকান/.test(t) && !seen(past, /না চললে কী হবে/)) return /\?|কি|কী|তখন/.test(t) ? put("TRY") : r;
   if (NO_SALE.test(t) && t.length < 70 && !seen(past, /সেল না হলে বা ভালো না লাগলে/)) return put("NOSALE", first || "প্রশ্নটা খুব ভালো করেছেন।");
