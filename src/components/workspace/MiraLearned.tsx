@@ -48,3 +48,12 @@ export const MiraLearned: React.FC<{ rows: Taught[]; onDone: () => void }> = ({ 
     </div>
   );
 };
+
+/** the same list for a shop that has no Business Profile yet (its chats are in LIVE CHAT) */
+export const ShopLearned: React.FC<{ ownerId?: string }> = ({ ownerId }) => {
+  const [ids, setIds] = useState<string[]>([]);
+  useEffect(() => { if (ownerId) void supabase.from('stores').select('id').eq('owner_id', ownerId).limit(5).then(({ data }) => setIds(((data as Array<{ id: string }>) || []).map((x) => x.id))); }, [ownerId]);
+  const { rows, load } = useTaught(ids);
+  if (!ids.length) return null;
+  return <section><h3 className="mb-1.5 text-[13.5px] font-extrabold text-slate-900 dark:text-slate-100">MIRA LEARNED · {rows.length}</h3><MiraLearned rows={rows} onDone={() => void load()} /></section>;
+};

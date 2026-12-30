@@ -5,6 +5,7 @@ import { startFbConnect } from '../../lib/fbConnect';
 import { RoseInboxLine, takeInboxOpen, useInboxOpenEvent, useWebChats } from './InboxExtras';
 import { AdminInboxHub } from '../admin/AdminInboxHub'; // 🔒 Dec 22 2026: one INBOX design everywhere
 import { InboxAsks } from './InboxAsks'; // 🔒 Dec 22 2026 (owner OK): MIRA's YES/NO questions inside INBOX
+import { ShopLearned } from './MiraLearned'; // 🔒 Dec 30 2026 (owner OK): a shop without a Business Profile sees MIRA LEARNED too
 import { ConnectChannels } from './ConnectChannels'; // 🔒 Dec 18 2026 (owner OK, Connect-channels-mockup-v2): INBOX › CONNECT ＋ // 🔒 Dec 18 2026 (owner OK, Inbox-customer-mockup-v2): the new INBOX look (InboxHub.tsx kept, unused) // 🔒 Dec 18 2026 (owner OK, Inbox-mockup-v2): channel bars, photos, customer card // 🔒 Dec 14 2026: website chat + ROSE line + MIRA DRAFT
 
 /**
@@ -133,11 +134,14 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   if (!loaded) return <p className="flex items-center gap-2 p-4 text-[13px] text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>;
   if (!bid) {
     return (
+      <div className="space-y-3">
       <div className={card + ' text-[13px] leading-relaxed text-slate-200'}>
         <p className={lab}>INBOX · BUSINESS</p>
         {admin
           ? 'এই দোকানের এখনো Business Profile নেই, তাই INBOX নেই।'
           : 'INBOX শুধু Business ব্যবহারকারীদের জন্য: ব্যবসার WhatsApp, Facebook Page আর ওয়েবসাইটের ই-মেইলের সব মেসেজ এক জায়গায়। Business নিলে আর Business Profile পূরণ করলে এখানে চালু হবে।'}
+      </div>
+      <ShopLearned ownerId={ownerId} />
       </div>
     );
   }
@@ -180,7 +184,7 @@ export const BusinessInbox: React.FC<{ ownerId?: string; businessId?: string; ad
   return (
     <div ref={boxRef} className="space-y-2" data-testid="business-inbox">
       {showConnect && !admin && <ConnectChannels mail={mail} onClose={() => setShowConnect(false)} />}
-      <AdminInboxHub businessId={bid} admin={admin} extra={webRows} top={<div className="space-y-1.5">
+      <AdminInboxHub businessId={bid} admin={admin} extra={webRows} shops={shops.ids} top={<div className="space-y-1.5">
         {!admin && <InboxAsks businessId={bid} />}
         {!admin && !showConnect && (
           <button type="button" onClick={() => setShowConnect(true)} data-testid="inbox-connect" className="flex w-full items-center gap-2 border border-violet-500 bg-violet-600 px-3 py-2 text-left text-white">

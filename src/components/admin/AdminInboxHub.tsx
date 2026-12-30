@@ -38,7 +38,7 @@ const when = (s: string) => {
 
 /** Dec 22 2026 14:08 (owner: "এম আর রিয়েল দুইটাই যেন এক রকম"): the SAME page in the shops' INBOX and ROSE — with
  *  businessId it shows only that business (the owner's view); extra = its website chats; top = CONNECT / YES-NO above. */
-export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?: React.ReactNode; admin?: boolean }> = ({ businessId, extra, top, admin = false }) => {
+export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?: React.ReactNode; admin?: boolean; shops?: string[] }> = ({ businessId, extra, top, admin = false, shops }) => {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [biz, setBiz] = useState<Record<string, string>>({});
   const [owners, setOwners] = useState<Record<string, string>>({});
@@ -48,7 +48,7 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
   const [wide, setWide] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
   const shopIds = [...new Set((extra || []).map((x) => x.storeId || '').filter(Boolean))].sort();
-  const vo = useVoiceOff(shopIds), taught = useTaught(shopIds), learnedHere = shopIds.length > 0;
+  const vo = useVoiceOff(shopIds), taught = useTaught(shops || shopIds), learnedHere = (shops || shopIds).length > 0;
   // 🔒 Dec 27 2026 (owner OK, MIRA-call-mockup): the main admin's own INBOX has CALLS too (myrosebd.com/call); shops do not see it
   const mine = !businessId, [callsNew, setCallsNew] = useState(0);
   useEffect(() => { if (mine) void newMiraCalls().then(setCallsNew).catch(() => undefined); }, [mine, ch]);
