@@ -29,13 +29,14 @@ export function realMime(b: Uint8Array, said: string): string {
 
 /** The first audio attachment of a Messenger message → its words, or null. */
 // 🔒 Dec 30 2026 08:33 (owner): Google's own listening model first, with the names it may hear (hearWords.ts); it says nothing or refuses → the models used before
+import { aacFromMp4, lookIn } from "./mp4Sound.ts"; // 🔒 Dec 30 2026 22:45
 export async function hearVoice(attachments: unknown, geminiKeys: string[], words: string[] = [], why: string[] = []): Promise<string | null> { // why: Dec 30 2026, what each try said (for the log)
   const list = Array.isArray(attachments) ? attachments : [];
   const a = list.find((x: any) => x?.type === "audio" && x?.payload?.url);
   if (!a || !geminiKeys?.length) return null;
   const res = await fetch(String((a as any).payload.url), { signal: AbortSignal.timeout(20000) }).catch(() => null);
   if (!res?.ok) return null;
-  const buf = new Uint8Array(await res.arrayBuffer());
+  let buf = new Uint8Array(await res.arrayBuffer());
   if (!buf.length || buf.length > MAX_BYTES) return null;
   why.push(`${buf.length} bytes ${[...buf.subarray(0, 12)].map((x) => x.toString(16).padStart(2, "0")).join("")} ${res.headers.get("content-type") || ""}`);
   let mime = String(res.headers.get("content-type") || "").split(";")[0].trim();
@@ -44,7 +45,8 @@ export async function hearVoice(attachments: unknown, geminiKeys: string[], word
   const prompt = "This is a customer's voice message to a shop in Bangladesh. Write down exactly what the customer says, " +
     "word for word. Bangla or Banglish speech: write it in Bangla letters. English: write English. Only the words, nothing else. " +
     "If there is no clear speech, answer exactly: EMPTY";
-  for (const model of ["gemini-transcribe-1", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+  if (mime === "audio/mp4") { why.push(lookIn(buf)); const plain = (() => { try { return aacFromMp4(buf); } catch { return null; } })(); if (plain) { buf = plain; mime = "audio/aac"; } }
+  for (const model of ["gemini-transcribe-1", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]) {
     for (const key of geminiKeys) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
