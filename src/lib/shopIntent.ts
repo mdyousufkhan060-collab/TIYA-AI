@@ -8,11 +8,14 @@
  * Own file; clientApi.ts uses it.
  */
 const toAscii = (s: string) => s.replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
+import { shortReport } from './adminOrderAsk'; // 🔒 Dec 30 2026
+/** 🔒 Dec 30 2026 (typed test on his laptop: "সেল না হলে কী হবে?" was taken for "show the sales" and got only "ঠিক আছে।"): a what-if is a question to talk about, not a report */
+const WHAT_IF = /না হলে|নাহলে|হলে কী|হলে কি|যদি|কী হবে|কি হবে|বাড়াব|বাড়াব|বাড়ানো|বাড়ানো|উপায়|উপায়|what if/i;
 const HOW = /(কীভাবে|কিভাবে|কি ভাবে|কোথায়|কোথায়|কেন|how|where|why)/i;
 
 export function detectShopAsk(raw: string): Record<string, unknown> | null {
   const t = toAscii(raw.toLowerCase());
-  if (HOW.test(t)) return null;
+  if (HOW.test(t) || WHAT_IF.test(raw)) return null;
   if (/রিসার্চ|গবেষণা|research|নিয়ম|নিয়ম|আইন|ভ্যাট|ট্যাক্স|বাংলাদেশে/.test(t)) return null; // 🔒 Dec 28 2026 (test): a question about the world, not about his shop
   if (/(করো|করে দাও|কর\b|বানাও|বদলাও|কনফার্ম|confirm)/.test(t)) return null; // changes go through the AI (asks YES first)
   const shopWord = /(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|অর্ডার|order|বিক্রি|সেল|sale|হিসাব|স্টক)/.test(t);
@@ -95,6 +98,7 @@ export function shopPlainLine(r: Record<string, unknown>): string {
   if (r && r.customer_check && typeof r.customer_check === 'object') return `${checkLine(r.customer_check as Record<string, unknown>)} অর্ডারটা কনফার্ম করব?`;
   if (r && r.ok !== false && r.verdict !== undefined) return checkLine(r);
   if (!r || r.ok === false) return String(r?.instruction || 'দুঃখিত, দোকানের তথ্য আনা গেল না।').replace(/^Say /, '');
+  if (Array.isArray(r.report_lines) && r.report_lines.length) return shortReport(r.report_lines as string[]); // the main admin: every shop
   if (r.products !== undefined) {
     const bn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
     const top = Array.isArray(r.top_30_days) && (r.top_30_days as string[]).length ? ` গত ৩০ দিনে সবচেয়ে বেশি বিক্রি: ${bn((r.top_30_days as string[]).join(', '))}।` : ' গত ৩০ দিনে কোনো বিক্রি হয়নি।';
