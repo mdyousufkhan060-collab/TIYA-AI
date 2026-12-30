@@ -249,4 +249,4 @@
 # 2026-12-30 19:36 IMPORT reads 6Valley shops, clean words
 # done Dec 30 19:42: product-import --no-verify-jwt
 # 2026-12-30 20:05 does Meta get the shop news (signals), token judged right
-ads-care --no-verify-jwt
+# done Dec 30 20:00: ads-care --no-verify-jwt
