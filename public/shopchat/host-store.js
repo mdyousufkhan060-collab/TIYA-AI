@@ -17,7 +17,7 @@
   var OUT = /^(আছে|আছেন|কি|কী|দেখান|দেখাও|দাম|কত|একটা|একটু|আমার|আমি|চাই|লাগবে|নিব|নেব|জন্য|ভালো|আপনাদের|তোমাদের|কাছে|the|a|for|show|me|price|have|do|you|any)$/i;
   var norm = function (t) { return String(t || '').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' '); };
   function find(q) {
-    var l = P.filter(function (p) { return +p.price > 0; }); if (q.offers) { var o = l.filter(function (p) { return +p.old > +p.price || p.of; }); if (o.length) l = o; }
+    var max = +q.max_price || 0, l = P.filter(function (p) { return +p.price > 0 && (!max || +p.price <= max); }); if (q.offers) { var o = l.filter(function (p) { return +p.old > +p.price || p.of; }); if (o.length) l = o; }
     var ws = norm((q.bangla || '') + ' ' + (q.english || '')).split(/\s+/).filter(function (w) { return w.length > 1 && !OUT.test(w); }); ws = ws.filter(function (w, i) { return ws.indexOf(w) === i; }).slice(0, 10);
     var inS = l.filter(function (p) { return !(S.live && typeof p.stock === 'number' && p.stock <= 0); });
     if (!ws.length) return Promise.resolve((inS.length ? inS : l).slice(0, 4).map(pack));

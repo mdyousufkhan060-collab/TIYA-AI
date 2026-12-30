@@ -18,11 +18,12 @@
   // every word is asked by itself; the product that has most of the words comes first
   var OUT = /^(আছে|আছেন|কি|কী|দেখান|দেখাও|দাম|কত|একটা|একটু|আমার|আমি|চাই|লাগবে|নিব|নেব|জন্য|ভালো|the|a|for|show|me|price|have|do|you|any)$/i;
   function find(q) {
-    if (q.offers && !(q.bangla || '').trim()) return D.list({ offer: 1, limit: 4 }).then(function (r) { return r.map(pack); });
+    var max = +q.max_price || 0, fit = function (l) { return max ? l.filter(function (p) { return +p.price <= max; }) : l; }, few = function (r) { return fit(r).slice(0, 4).map(pack); }; // Dec 30 2026: "২০০০ টাকার মধ্যে"
+    if (q.offers && !(q.bangla || '').trim()) return D.list({ offer: 1, limit: max ? 40 : 4 }).then(few);
     var ws = ((q.bangla || '') + ' ' + (q.english || '')).replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/\s+/).filter(function (w) { return w.length > 1 && !OUT.test(w); });
-    ws = ws.filter(function (w, i) { return ws.indexOf(w) === i; }).slice(0, 8); if (!ws.length) return D.list({ limit: 4 }).then(function (r) { return r.map(pack); });
+    ws = ws.filter(function (w, i) { return ws.indexOf(w) === i; }).slice(0, 8); if (!ws.length) return D.list({ limit: max ? 60 : 4 }).then(few);
     return Promise.all(ws.map(function (w) { return D.list({ q: w.replace(/s$/i, '') || w, limit: 30, offer: q.offers ? 1 : 0 }).catch(function () { return []; }); })).then(function (ls) {
-      var by = {}; ls.forEach(function (l) { var f = 1 / Math.sqrt(l.length || 1); l.forEach(function (p) { (by[p.id] = by[p.id] || { p: p, n: 0 }).n += 1 + f; }); }); // a rare word says more than a common one
+      var by = {}; ls.map(fit).forEach(function (l) { var f = 1 / Math.sqrt(l.length || 1); l.forEach(function (p) { (by[p.id] = by[p.id] || { p: p, n: 0 }).n += 1 + f; }); }); // a rare word says more than a common one
       var a = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.n - x.n; }); var best = a[0] ? a[0].n : 0;
       return a.filter(function (x) { return x.n >= best * 0.55; }).slice(0, 4).map(function (x) { return pack(x.p); });
     });

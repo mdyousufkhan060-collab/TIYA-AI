@@ -6,7 +6,7 @@
   'use strict';
   var H = window.SHOPCHAT_HOST; if (!H || window.SHOPCHAT) return;
   var API = H.url + '/functions/v1/shop-talk', OLD = H.url + '/functions/v1/rose-chat', WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
-  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0, greeted = false, R = { list: [], signed: false }, rev = null, off = null;
+  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0, greeted = false, R = { list: [], signed: false }, rev = null, off = null, more = null;
   var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
   function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function post(u, b, keep) { return fetch(u, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: H.key }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
@@ -111,6 +111,7 @@
   function tool(name, a, live) {
     a = a || {};
     if (name === 'find_products') return H.find(a).then(function (l) { l = l.filter(function (p) { return p.price > 0; }); if (l.length) cards(l); return { found: l.length, products: l.map(brief), note: l.length ? 'They are on the buyer\'s screen now. If none is really what they asked for, say so.' : 'Nothing like this is in the shop.' }; }, function () { return { found: 0, note: 'The shop could not be read just now. Ask them to try again.' }; });
+    if (window.SHOPCHAT_MORE) { more = more || window.SHOPCHAT_MORE(H, ask, function (c) { return codes[c] && codes[c].id; }); var mt = more(name, a); if (mt) return mt; } // 🔒 Dec 30 2026 12:49 (moretools.js)
     if (name === 'open_order') { var p = codes[a.code]; if (!p) return Promise.resolve({ ok: false, why: 'unknown code: use find_products first' }); return H.open(p.id, a.size, a.colour, a.quantity, a.also).then(function (r) { opened(r); return r.open ? view(r) : r.choose ? { ok: false, ask: r.need, choose: r.choose } : { ok: false, why: r.error }; }); }
     if (name === 'fill_order') return H.fill(a).then(function (r) { if (!r.open) return { ok: false, why: 'the order form is closed: open_order first' }; if (a.name || a.mobile || a.address || a.district || a.upazila) { changed = turnNo; heard = ''; } if (!form || !form.isConnected) opened(r); draw(r); return view(r); });
     if (name === 'place_order' && !H.state().open) return Promise.resolve({ ok: false, why: 'the order form is closed: open_order first' });

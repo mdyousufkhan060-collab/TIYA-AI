@@ -216,5 +216,7 @@
 # 2026-12-30 12:58 live, on the owner word of 12:47 ("Ok" to MIRA-Voice-Limit-Design): 3 voice talks a day without an order
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:55)
 # 2026-12-30 13:05 the lab for the shops' written MIRA (own tests only)
-# lab try 3
+# lab tries 1-3 (deployed Dec 30 2026)
+# 2026-12-30 13:20 live, on the owner word of 12:49 ("ইন্টেলিজেন্ট করো"): seller mind, product eyes, order status, ask the shop
+shop-talk --no-verify-jwt
 live-lab --no-verify-jwt

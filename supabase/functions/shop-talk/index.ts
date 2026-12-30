@@ -14,6 +14,7 @@ import { wrongMoney } from "../_shared/priceGuard.ts";
 import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
 import { onlyShop } from "../_shared/shopMira.ts";
 import { keep, kept } from "../_shared/keptAnswers.ts"; // 🔒 Dec 30 2026
+import { lookAt } from "../_shared/productEyes.ts"; // 🔒 Dec 30 2026 12:49
 import { remembered, REVIEW_TOOLS, whoAmI } from "../_shared/shopMemory.ts"; // 🔒 Dec 30 2026 11:57
 import { noThanks } from "../_shared/shortTalk.ts"; // 🔒 Dec 30 2026 10:59
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
@@ -83,6 +84,19 @@ Deno.serve(async (req) => {
     return json({ ok: true, ai: !off && ks.length > 0, hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed, voice });
   }
   if (off) return json({ ok: false, reason: "closed" });
+  // 🔒 Dec 30 2026 12:49 (owner): MIRA looks at a product's photo (kept, so the AI looks once), and sends a question she cannot answer to the shop's owner
+  if (b.action === "look") {
+    if (!/^[0-9a-f-]{36}$/.test(String(b.id))) return json({ ok: false, reason: "bad" }, 400);
+    const { data: had } = await db.from("product_sight").select("seen").eq("product_id", b.id).eq("store_id", s.id).maybeSingle(), k = (await ownKeys(db, s))[0] || "";
+    const seen = k ? await lookAt(db, s.id, b.id, k).catch(() => null) : had?.seen || null; return json({ ok: !!seen, seen }); // only the owner's own key ever looks
+  }
+  if (b.action === "askshop") {
+    const q = clean(b.question, 400); if (q.length < 6 || !s.owner_id) return json({ ok: false, reason: "bad" });
+    const day = new Date(Date.now() - 864e5).toISOString(), mark = `askshop:${visitor}`, c = (f: any) => f.then((r: any) => r.count || 0), base = () => db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", s.owner_id).gt("created_at", day);
+    const [mine, all] = await Promise.all([c(base().eq("link", mark)), c(base().like("link", "askshop:%"))]); if (mine >= 3 || all >= 40) return json({ ok: false, reason: "many" });
+    const { error } = await db.from("notifications").insert({ user_id: s.owner_id, title: `💬 Customer question · ${s.name}`, body: `${q} (INBOX › Website chat › Visitor ${visitor.replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase()})`.slice(0, 300), link: mark });
+    return json({ ok: !error });
+  }
 
   if (b.action === "start") {
     const { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass), p_start: true }); if (voice?.off) return json({ ok: false, reason: "limit", voice }); // before anything is spent
@@ -158,11 +172,11 @@ Deno.serve(async (req) => {
   const ids = (Array.isArray(b.seen) ? b.seen : []).slice(0, 8).filter((x: any) => /^p\d{1,2}$/.test(x?.code) && /^[0-9a-f-]{36}$/.test(x?.id));
   const { data: sp } = ids.length ? await db.from("store_products").select("id,name,price,options").eq("store_id", s.id).eq("active", true).in("id", ids.map((x: any) => x.id)) : { data: [] };
   const seen = ids.map((x: any) => { const p = (sp || []).find((y: any) => y.id === x.id); return p ? `${x.code} = ${p.name}, ${p.price} Tk${p.options?.length ? `, sizes ${p.options.join("/")}` : ""}` : ""; }).filter(Boolean).join("; ");
-  const sys = `${talkBrain(s.name, facts, false, mem.text)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${b.greeted === true && mem.hello ? `\nTHE PAGE HAS JUST GREETED THEM with «${mem.hello}»: do not greet again, a bare yes or no answers that.` : ""}${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
+  const sys = `${talkBrain(s.name, facts, false, mem.text, ask)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${b.greeted === true && mem.hello ? `\nTHE PAGE HAS JUST GREETED THEM with «${mem.hello}»: do not greet again, a bare yes or no answers that.` : ""}${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
   type Said = { calls: any[]; t: string };
   const once = async (key: string, model: string, extra: string, stop: AbortSignal): Promise<Said | null> => {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: [...TOOLS.filter((t) => t.name !== "end_talk"), ...(mem.reviews.length ? REVIEW_TOOLS : [])] }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: stop }).catch(() => null);
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: [...TOOLS.filter((t) => t.name !== "end_talk"), ...(mem.reviews.length ? REVIEW_TOOLS : [])] }], generationConfig: { temperature: 0.4, maxOutputTokens: 2500, ...(/flash-lite/.test(model) ? { thinkingConfig: { thinkingLevel: "medium" } } : {}) } }), signal: stop }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
     const calls = parts.filter((p: any) => p.functionCall && TOOL_NAMES.has(p.functionCall.name)).slice(0, 4), t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
     if (calls.length || t) return { calls: calls.map((p: any) => ({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} }, ...(p.thoughtSignature ? { thoughtSignature: p.thoughtSignature } : {}) })), t };
@@ -171,7 +185,7 @@ Deno.serve(async (req) => {
   };
   // Dec 29 2026 17:30: a free key sometimes leaves one question hanging for 20 s. No answer after 4 s → it is asked a second time, after 9 s the bigger mind too; the first answer counts, the others are dropped
   const go = (extra = "") => new Promise<Said | null>((done) => {
-    const stop = new AbortController(), plan: [string, number][] = [["gemini-3.5-flash-lite", 0], ["gemini-3.5-flash-lite", 4000], ["gemini-3.8-flash", 9000]]; let next = 0, open = 0, timer = 0, over = false;
+    const stop = new AbortController(), plan: [string, number][] = [["gemini-3.5-flash-lite", 0], ["gemini-3.5-flash-lite", 6000], ["gemini-3.8-flash", 10000]]; let next = 0, open = 0, timer = 0, over = false;
     const end = (v: Said | null) => { if (over) return; over = true; clearTimeout(timer); clearTimeout(late); stop.abort(); done(v); };
     const fire = () => { clearTimeout(timer); if (over || next >= plan.length) return; const [m] = plan[next], k = keys[next % keys.length]; next++; open++; if (next < plan.length) timer = setTimeout(fire, plan[next][1] - plan[next - 1][1]); once(k, m, extra, stop.signal).then((v) => { open--; if (v) return end(v); if (next < plan.length) fire(); else if (!open) end(null); }); };
     const late = setTimeout(() => end(null), 20000); fire();
