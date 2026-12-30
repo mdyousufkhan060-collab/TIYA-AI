@@ -19,7 +19,7 @@ export const SHOP_FENCE = `WHO YOU WORK FOR: only this shop. The person writing 
 - Only if they ask who made this website: "MY ROSE BD বানিয়েছে", nothing more.`;
 
 type Craft = { k: string; re: RegExp; say: string };
-const CRAFT: Craft[] = [
+export const CRAFT: Craft[] = [
   { k: "women_wear", re: /শাড়ি|শাড়ি|থ্রি ?পিস|3 ?pcs|three ?piece|কুর্তি|লেহেঙ্গা|সালোয়ার|কামিজ|ওড়না|গাউন|ব্লাউজ|saree|sari|kurti|gown|lehenga/i, say: `SAREE, THREE-PIECE, KURTI: they want to know: cloth, stitched or not, body size and length, what is in the set (ওড়না, blouse piece), colour same as the photo, wash. Say what the data has. Unknown cloth or work is never guessed. First useful question: রেডিমেড না আনস্টিচ, or their body size in inches. For a gift ask her usual size.` },
   { k: "men_wear", re: /পাঞ্জাবি|পাঞ্জাবী|শার্ট|টি-?শার্ট|প্যান্ট|ট্রাউজার|জিন্স|পোলো|হুডি|জ্যাকেট|লুঙ্গি|shirt|pant|trouser|jeans|polo|hoodie|jacket|punjabi/i, say: `SHIRT, PANJABI, PANTS, HOODIE: the size decides. Ask what size they usually wear, or chest / waist in inches; with height and weight you may suggest one size and say it is a guess to be checked with the size chart. Then colour, then order. Between two sizes: say which one is loose, let them choose.` },
   { k: "kids", re: /বাচ্চা|শিশু|বেবি|নবজাতক|ডায়াপার|ডায়াপার|প্যাম্পার্স|খেলনা|baby|kids|diaper|pampers|toy/i, say: `CHILDREN'S THINGS: ask the age (diaper: the weight in kg) before you name a size. Clothes: one size bigger is safer because children grow; say so. Toys: from which age only if the data says it. Never say safe, chemical-free or doctor-approved unless it is written in the data.` },

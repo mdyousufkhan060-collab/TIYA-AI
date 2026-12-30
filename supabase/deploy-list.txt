@@ -214,4 +214,6 @@
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:47)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026, 12:47)
 # 2026-12-30 12:58 live, on the owner word of 12:47 ("Ok" to MIRA-Voice-Limit-Design): 3 voice talks a day without an order
-shop-talk --no-verify-jwt
+# shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:55)
+# 2026-12-30 13:05 the lab for the shops' written MIRA (own tests only)
+live-lab --no-verify-jwt

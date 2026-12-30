@@ -2,6 +2,7 @@
 // does, to SEE when she stays silent after a job. Only our own timer key may call it (jobGuard). It reads no user data, sends nothing to
 // anyone, and never returns a key. One short talk per call. Own function.
 import { shopFacts, talkSetup, talkWords } from "../_shared/shopTalkBrain.ts";
+import { writeLab } from "./write.ts"; // Dec 30 2026
 import { noiseGate } from "../_shared/noiseGate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SYSTEM, TOOLS } from "./real.ts";
@@ -99,6 +100,7 @@ Deno.serve(async (req) => {
     if (b.resume) { await one(lines.slice(0, -1), ""); log.push({ came_back_with_handle: !!handle }); await one(lines.slice(-1), handle); } else await one(lines, "");
     return json({ log });
   }
+  if (b.shop && b.write) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); return json(st ? await writeLab(db, st, key, b) : { error: "no shop" }); }
   // {"shop":"<slug>"} = with this shop's own MIRA setup (SHOP TALK)
   let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st), b.words === false ? [] : await talkWords(db, st)); if (shopSetup && b.model) shopSetup.model = `models/${String(b.model)}`; } // another model on the same shop talk
   // Dec 30 2026: {"shop":"…","mint":true} = does Google take this setup into a locked pass (the way buyers talk)?
