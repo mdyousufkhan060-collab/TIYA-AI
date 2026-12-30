@@ -43,3 +43,5 @@ test('why questions make her think, not recite (Dec 30 2026 18:50)', async () =>
   const { readThought } = await import('./adThink');
   assert.equal(readThought('x'), null); assert.equal(readThought(JSON.stringify({ answer: 'ক'.repeat(60), steps: [{ do: 'delete', text: 'x' }, { do: 'pause', ad: 'a', text: 'বন্ধ' }] }))?.steps.length, 1);
 });
+
+test('the whole explanation is shown, not only the question', async () => { const { manageAdsLine } = await import('./manageAds'); assert.equal(manageAdsLine({ full: true, result: 'কারণ … বন্ধ করব?', question: 'বন্ধ করব?' }), 'কারণ … বন্ধ করব?'); assert.equal(manageAdsLine({ question: 'q', result: 'r' }), 'q'); });

@@ -13,7 +13,7 @@ test('formulas: sums yes, links and commands never', () => {
   expect(t).toContain('<v>500</v>'); expect(t).toContain('<f>0+B5</f>'); expect(t).toContain('<f>C5+B6</f>'); expect(t).toContain('<f>SUM(B5:B6)</f>'); expect(t).toContain('01712345678</t>'); expect(colName(27)).toBe('AB');
 });
 test('which words are a Word or Excel job', () => {
-  for (const x of ['এক্সেলে দোকানের বিক্রির হিসাব বানাও', 'Excel-এ বেতন শিট তৈরি করে দাও']) expect(isSheetJob(x), x).toBe(true);
+  for (const x of ['এক্সেলে দোকানের বিক্রির হিসাব বানাও', 'Excel-এ বেতন শিট তৈরি করে দাও', 'আমি আমার 20 জন কর্মীকে দিব। আমার কোম্পানির বেতনের মাসিক শিটটা তুমি তৈরি করে দাও।']) expect(isSheetJob(x), x).toBe(true);
   for (const x of ['এক্সেল খোলো', 'এক্সেলটা বন্ধ করে দাও', 'এক্সেল ফাইলটা পড়ে বলো']) expect(isSheetJob(x), x).toBe(false);
   expect(isWordJob('মাইক্রোসফট ওয়ার্ডে একটা রচনা লিখে দাও')).toBe(true); expect(isWordJob('আচ্ছা তুমি একটু মাইক্রোসফট ওয়ার্ড খোলো।')).toBe(false); expect(isWordJob('এটা আরেকটু সুন্দর করো')).toBe(false);
 });

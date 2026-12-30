@@ -557,7 +557,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               if (call.name === 'my_tasks') { savedLine = tasksLine(await runMyTasks(call.args)); continue; } // 🔒 Dec 28 2026 (myTasks.ts)
               if (call.name === 'manage_ads') { // 🔒 Dec 28 2026 (manageAds.ts)
                 const r = await runManageAds(call.args as Record<string, unknown>);
-                savedLine = responseText(await generateContent(key, model, { contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] manage_ads → ${JSON.stringify(r).slice(0, 5000)}` }] }], systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || manageAdsLine(r);
+                savedLine = (r.full ? manageAdsLine(r) : '') || responseText(await generateContent(key, model, { contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] manage_ads → ${JSON.stringify(r).slice(0, 5000)}` }] }], systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || manageAdsLine(r);
                 continue;
               }
               if (call.name === 'look_in_sources') { // 🔒 Dec 28 2026 14:53 (roseResearch.ts)

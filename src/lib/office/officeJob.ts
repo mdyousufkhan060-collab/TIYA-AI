@@ -26,7 +26,7 @@ const THAT = RE('এটা|ওটা|এইটা|ওইটা|লেখাট�
 
 export function isSheetJob(m: string): boolean {
   const t = n(m);
-  if (RE('এক্সেল|\\bexcel\\b|স্প্রেডশিট|স্প্রেড শিট|spreadsheet|\\.xlsx').test(t) && !OLD_FILE.test(t) && !ONLY_OPEN.test(t) && !ELSE.test(t) && (MAKE.test(t) || CHANGE.test(t))) return true;
+  if (RE('এক্সেল|\\bexcel\\b|স্প্রেডশিট|স্প্রেড শিট|spreadsheet|\\.xlsx|(বেতন|হাজিরা|খরচ|হিসাব|বিক্রি|স্টক|বাজেট|salary|payroll|attendance).{0,30}(শিট|\\bsheet\\b)').test(t) && !OLD_FILE.test(t) && !ONLY_OPEN.test(t) && !ELSE.test(t) && (MAKE.test(t) || CHANGE.test(t))) return true;
   return Boolean(fresh('sheet')) && t.length < 260 && CHANGE.test(t) && THAT.test(t) && !ELSE.test(t) && !ONLY_OPEN.test(t);
 }
 /** "Word-এ … লিখে দাও" (an essay, a report, anything) and "ওটা আরেকটু সুন্দর করো" right after a document */

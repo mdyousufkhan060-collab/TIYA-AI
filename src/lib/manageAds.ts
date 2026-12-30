@@ -104,7 +104,7 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
   ranAt = Date.now();
   const act = String(args?.action || 'check');
   try {
-    if (act === 'no') { asked = null; return { ok: true, instruction: 'Say in one short Bengali line that nothing was changed.' }; }
+    if (act === 'no') { asked = null; return { ok: true, result: 'ঠিক আছে, কিছু বদলাইনি।', instruction: 'Say in one short Bengali line that nothing was changed.' }; }
     if (act !== 'yes') which = null;
     if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
@@ -140,7 +140,7 @@ async function why(question: string): Promise<Rec> {
   steps = t.steps;
   const plan = t.steps.map((s, i) => `${'১২৩'[i]}. ${s.text}`).join('\n'), first = t.steps[0];
   const q = first && first.do !== 'by_hand' ? await doStep(first) : null, ready = q?.needs_yes ? String(q.question) : '';
-  return { ok: true, ...(ready ? { needs_yes: true, question: ready } : {}), result: [t.answer, plan && `যা করা যায়:\n${plan}`, t.look_again && `আবার দেখব: ${t.look_again}`, ready].filter(Boolean).join('\n\n'),
+  return { ok: true, full: true, ...(ready ? { needs_yes: true, question: ready } : {}), result: [t.answer, plan && `যা করা যায়:\n${plan}`, t.look_again && `আবার দেখব: ${t.look_again}`, ready].filter(Boolean).join('\n\n'),
     instruction: `This is your OWN thinking. Say it warmly in simple spoken Bangla, every number exactly as it is, so that he understands the reason. ${ready ? 'End with exactly the question; call action "yes" only after his clear yes. NOTHING is changed yet.' : 'End by asking which step he wants; when he picks one call action "step".'} If he asks "কেন" or disagrees, explain or call "why" again with his new question.` };
 }
 async function doStep(s: Step): Promise<Rec> {
@@ -203,4 +203,4 @@ async function plan(args: Rec): Promise<Rec> {
   return { ok: true, needs_yes: true, question, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
 }
 /** what the typed chat shows when no AI can word it */
-export function manageAdsLine(r: Rec): string { return String(r.question || r.result || ((r.ads as Array<{ say?: string }> | undefined) || []).map((x) => (typeof x === 'string' ? x : x.say)).filter(Boolean).join('\n') || 'এখন করা গেল না।'); }
+export function manageAdsLine(r: Rec): string { if (r.full && r.result) return String(r.result); return String(r.question || r.result || ((r.ads as Array<{ say?: string }> | undefined) || []).map((x) => (typeof x === 'string' ? x : x.say)).filter(Boolean).join('\n') || 'এখন করা গেল না।'); }

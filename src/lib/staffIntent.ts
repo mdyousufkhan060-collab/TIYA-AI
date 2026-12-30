@@ -7,6 +7,9 @@
  */
 import { supabase } from './supabase';
 import { think } from './pcAgent';
+import { isSheetJob, isWordJob } from './office/officeJob';
+
+export const isPaperJob = (m: string): boolean => isSheetJob(m) || isWordJob(m);
 
 const STAFF = /স্টাফ|staff|কর্মী|কর্মচারী|কাজ দাও|কাজ দিয়ে দাও|কাজ ভাগ|কাজ বুঝিয়ে|কে কী কাজ|কার কী কাজ|কার কাজ|দায়িত্ব|কাজ কতদূর|কাজ শেষ করেছে/i;
 const YES = /^(হ্যাঁ|হ্যা|হা|জি|জ্বি|yes|ok|ওকে|দাও|দেন|দিয়ে দাও|ঠিক আছে)[\s!।.]*$/i;
@@ -49,6 +52,7 @@ export async function staffTurn(message: string): Promise<string | null> {
     }
     if (NO.test(m)) { pending = null; return 'ঠিক আছে, কাজ দিলাম না।'; }
   }
+  if (isPaperJob(m)) return null; // Dec 30 2026 19:15 (owner's PC): "২০ জন কর্মীর বেতনের শিট বানাও" is an Excel job, not a job for the staff
   const team = await (STAFF.test(m) ? myTeam() : Promise.resolve([] as Duty[]));
   // a staff member's name / Gmail name in the message also counts ("রাকিবকে বলো …")
   let named = team;

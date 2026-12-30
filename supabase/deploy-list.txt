@@ -243,6 +243,6 @@
 # 2026-12-30 18:00 ARIN makes the two Meta lists by himself (_shared/adLists.ts); new ads leave the cancelled people out
 # done Dec 30 17:54: ads-care --no-verify-jwt
 # 2026-12-30 19:10 ARIN thinks: ads-care facts, target, end, undo, also where it is shown
-ads-care --no-verify-jwt
+# done Dec 30 18:58: ads-care --no-verify-jwt
 # done Dec 30 17:52: fb-ad-create --no-verify-jwt
 # 17:55 the terms link Meta gave
