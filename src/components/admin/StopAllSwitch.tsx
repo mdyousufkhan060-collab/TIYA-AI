@@ -6,7 +6,7 @@ import { setStopAll, stopAllStatus } from '../../lib/stopAll';
  * EMERGENCY › STOP ALL AUTO MESSAGES — the very top of the main admin (phone menu and PC menu).
  * ON = every automatic customer reply stops at once: Facebook comments, Messenger, follow-ups, WhatsApp (Instagram too
  * when it is added) — supabase/functions/_shared/emergencyStop.ts. Messages still land in the INBOX.
- * Stopping needs no question; starting again asks first. RAFI / ROSE flip the same switch by voice (lib/stopAll.ts).
+ * Both stopping (since Dec 30 2026) and starting again ask first. RAFI / ROSE flip the same switch by voice (lib/stopAll.ts).
  * Only admins can change it (site_settings RLS). Own file; AdminScreen shows it.
  */
 export const StopAllSwitch: React.FC<{ light?: boolean }> = ({ light = false }) => {
@@ -19,7 +19,8 @@ export const StopAllSwitch: React.FC<{ light?: boolean }> = ({ light = false }) 
   const flip = async () => {
     if (on === null || busy) return;
     const next = !on;
-    if (!next && !window.confirm('সব অটো-মেসেজ আবার চালু করব?')) return;
+    // 🔒 Dec 30 2026 (owner OK 16:02): stopping asks too, a slip of the finger must not silence every page and shop
+    if (!window.confirm(next ? 'সব অটো-মেসেজ বন্ধ করব? Facebook, Messenger আর WhatsApp-এ কোনো উত্তর যাবে না।' : 'সব অটো-মেসেজ আবার চালু করব?')) return;
     setBusy(true);
     setErr('');
     const r = await setStopAll(next).catch(() => ({ ok: false }));

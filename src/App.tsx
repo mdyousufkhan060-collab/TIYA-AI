@@ -1,8 +1,8 @@
 import { chatErrorLine } from './lib/chatErrorLine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
-import { hereInstead, noteStep, plainReport, STAY_NOTE, stayAfterReplies } from './lib/stayThere'; // 🔒 Dec 30 2026 12:20: she stays on that screen
-import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine, openFirstIfNeeded, autoCommentAction, lastCommentJobAt } from './lib/replyChain';
+import { staying, hereInstead, noteStep, plainReport, STAY_NOTE, stayAfterReplies } from './lib/stayThere'; // 🔒 Dec 30 2026 12:20: she stays on that screen
+import { commentJobBusy, replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine, openFirstIfNeeded, autoCommentAction, lastCommentJobAt } from './lib/replyChain';
 import { afterOpen } from './lib/phoneEyes'; // 🔒 Dec 26 2026
 import { asksCommentReplies } from './lib/replyRequest';
 import AdminBillAsk from './components/admin/AdminBillAsk';
@@ -167,6 +167,7 @@ import { PcCare } from './components/desktop/PcCare';
 import { SmartCarePage } from './components/settings/SmartCarePage';
 import { ScanLearnPage } from './components/settings/ScanLearnPage';
 import { DailyRouter, DAILY_PAGES } from './components/daily/DailyRouter';
+import { mayLeave, STAY_HERE, toTheLast } from './lib/replyMore'; // 🔒 Dec 30 2026
 import { AGAIN_MS, AGAIN_NOTE, heSends, heSendsResult } from './lib/playSend';
 import { setUserMode } from './lib/userMode';
 import { ourPage, setOnlyRose } from './lib/onlyRose'; // 🔒 Dec 30 2026: Personal / Student have ROSE alone
@@ -228,6 +229,7 @@ export default function App() {
   // fixed line ("জি ইউসুফ, আমি আছি…") is in it (roseFiles/dialects)
   useEffect(() => { setSettingsDialect(settings.language || 'Bengali', settings.bengaliDialect); }, [settings.language, settings.bengaliDialect]);
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadChats());
+  const messagesRef = useRef<ChatMessage[]>(messages); messagesRef.current = messages; // Dec 30 2026: for a look a few seconds later
   const appOpenedAtRef = useRef<number>(Date.now());
   const fromOtherDeviceRef = useRef<Set<string>>(new Set());
   const [memories, setMemories] = useState<MemoryItem[]>(() => loadMemories());
@@ -1606,6 +1608,12 @@ export default function App() {
 
   const handleConfirmAction = useCallback(
     async (msgId: string, action: PhoneAction) => {
+      // 🔒 Dec 30 2026 16:15 (owner's log 16:13:49: she left Facebook in the middle of the comments): only his own words bring her back (replyMore.ts)
+      if (!mayLeave(action.action, staying() || commentJobBusy(), lastSaidRef.current || '')) {
+        updateMessages((prev) => prev.filter((m) => m.id !== msgId));
+        sendActionFeedback(STAY_HERE);
+        return;
+      }
       // 🔒 Dec 12 2026 (owner, WhatsApp test: the message went out twice, and "হোমে আসো" sent it AGAIN instead of going
       // home): the same message / call to the same person runs only once in 3 minutes, however many times it is asked.
       if (/^(whatsapp_message|messenger_message|call|whatsapp_call|whatsapp_video_call|messenger_call)$/.test(action.action)) {
@@ -1762,6 +1770,15 @@ export default function App() {
           const again = await executePhoneAction(action, nat, () => undefined);
           result.success = again.success; result.messageBn = again.messageBn;
         }
+        // 🔒 Dec 30 2026 16:15 (owner): to the very last comment, never "সব শেষ" while some are left (replyMore.ts)
+        if (/^reply (to )?all comments$/i.test(String((action as { app?: string }).app || '').trim())) {
+          const nat = typeof window !== 'undefined' ? window.TiyaNative : undefined;
+          const all = await toTheLast({ success: result.success, messageBn: String(result.messageBn || '') }, async (app) => {
+            const x = await executePhoneAction({ action: 'open_app', app } as PhoneAction, nat, () => undefined);
+            return { success: x.success, messageBn: String(x.messageBn || '') };
+          }).catch(() => null);
+          if (all) { result.success = all.success; result.messageBn = all.messageBn; }
+        }
         commentJobEnd();
       }
       seenWork(result.success, result.messageBn);
@@ -1824,6 +1841,14 @@ export default function App() {
       sendActionFeedback(
         `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}${endNote ? STAY_NOTE : ''}${eye}`,
       );
+      // 🔒 Dec 30 2026 16:15 (owner: "চুপচাপ হয়ে থাকে"): no word from her within 8 s after the replies → told once more
+      if (endNote) {
+        const at = Date.now();
+        window.setTimeout(() => {
+          const l = messagesRef.current.filter((m) => m.timestamp >= at - 200 && m.id !== msgId && (m.role === 'user' || (m.role === 'assistant' && !m.pendingAction && m.text.trim().length > 6)));
+          if (!l.length) sendActionFeedback(`[You said nothing yet] ${endNote.trim()}${STAY_NOTE}`);
+        }, 8000);
+      }
     },
     [sendActionFeedback, updateMessages],
   );

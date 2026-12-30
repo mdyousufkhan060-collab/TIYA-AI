@@ -32,6 +32,8 @@ let lastJobAt = 0; let wasReply = false;
 export function isCommentJob(action: PhoneAction): boolean {
   return action.action === 'open_app' && COMMENT_JOB.test(String((action as { app?: string }).app || '').trim());
 }
+/** a comment job runs now (Dec 30 2026, replyMore.ts) */
+export const commentJobBusy = (): boolean => Date.now() < busyUntil && Date.now() - startedAt < 15 * 60000;
 /** when the last comment job started (the app starts one itself if the AI did not) */
 export function lastCommentJobAt(): number { return lastJobAt; }
 /**
