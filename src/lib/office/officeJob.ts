@@ -3,7 +3,7 @@
  * build the real file, save.ts puts it in Downloads\ROSE and opens it. She keeps the last file's content for this session, so "এটা আরেকটু গর্জিয়াস করো" or "আরেকটা ঘর যোগ করো" changes THAT
  * file and gives a new one; the old file stays. Own file; pcDocs.ts and pcRoute / pcAgent call it.
  */
-import { thinkLong } from '../longThink';
+import { writeLong } from './writer';
 import { lastReply } from '../lastReply';
 import { brainContext } from '../brain';
 import { DOC_SYS } from './docRules';
@@ -42,9 +42,30 @@ async function notes(task: string): Promise<string> { // his own facts only when
   return RE('সিভি|\\bcv\\b|resume|রিজিউম|বায়োডাটা|biodata|cover letter|কভার লেটার|আমার|আমাকে|আমি|\\bmy\\b|\\bme\\b').test(n(task)) ? String((await brainContext().catch(() => '')) || '').slice(0, 5000) : '';
 }
 
+const bodyOf = (d: DocSpec | null) => n((d?.blocks || []).filter((b) => b.t === 'p').map((b) => (b as { text?: string }).text || '').join(' '));
+/** plain mistakes a reader would see at once ('' = none) */
+export function docFaults(task: string, d: DocSpec | null, old: DocSpec | null = null): string {
+  const all = n(JSON.stringify(d?.blocks || [])), t = n(task), body = bodyOf(d), out: string[] = [];
+  const sub = n((d?.blocks || []).map((b) => (b.t === 'subject' ? b.text : '')).join(' ')).trim();
+  if (sub && sub.split(/\s+/).length < 4) out.push('the subject line is too short: it must say who asks what and for which reason');
+  if (/কলেজ|college/i.test(t + all) && RE('প্রধান শিক্ষক').test(all) && !RE('স্কুল|প্রধান শিক্ষক').test(t)) out.push('a college has an অধ্যক্ষ (Principal), not a প্রধান শিক্ষক');
+  if (RE('ব্রাহ্মণ').test(all) && !RE('ব্রাহ্মণ').test(t)) out.push('"ব্রাহ্মণিক" is a wrong word here; the reason is what he said');
+  if (RE('বন্ধ দিছি|বন্ধ দিয়েছি|যাইনি|যেতে পারিনি|অনুপস্থিত ছিলাম').test(t) && RE('অনুষ্ঠিত হবে').test(all)) out.push('the days are already over: past tense (অনুষ্ঠিত হয়, উপস্থিত থাকতে পারিনি)');
+  if (/দিছি|লাগব |করমু|হইছে/.test(body)) out.push('spoken words in a formal paper');
+  if (old && RE('গর্জিয়াস|আরও|আরো|বড়|লম্বা|বেশি|longer').test(t) && !RE('ছোট').test(t) && body.length < bodyOf(old).length * 1.25) out.push('he asked for a fuller paper: every paragraph anew and at least one third longer than the OLD DOCUMENT');
+  return out.join('; ');
+}
+export function sheetFaults(b: Book | null): string {
+  const out: string[] = [];
+  for (const s of b?.sheets || []) for (const [i, r] of (s.rows || []).entries()) if (Array.isArray(r) && r.length > s.cols.length) { out.push(`row ${i + 1} of "${s.name}" has more cells than there are columns`); break; }
+  const money = (b?.sheets || []).some((s) => s.cols.some((c) => RE('^(মোট|বাকি|ব্যালেন্স|total|due|balance)').test(n(c.h)))), f = JSON.stringify((b?.sheets || []).map((s) => s.rows)).includes('"=');
+  if (money && !f) out.push('totals, dues and balances must be formulas, also when the rows are still empty (one row that holds only the formulas)');
+  return out.join('; ');
+}
+
 export async function makeWord(task: string): Promise<Out> {
   const old = CHANGE.test(n(task)) ? fresh('doc') : null, own = await notes(task), lr = old ? '' : lastReply().slice(0, 2500);
-  const raw = await thinkLong(DOC_SYS, `TODAY: ${today()}\nREQUEST: ${task}\n${old ? `OLD DOCUMENT (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${own ? `HIS NOTES (facts about him; use only what belongs in this paper):\n${own}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the content he means):\n${lr}` : ''}`, 7000, (t) => Array.isArray(parseJson(t)?.blocks) && parseJson(t).blocks.length > 0);
+  const raw = await writeLong(DOC_SYS, `TODAY: ${today()}\nREQUEST: ${task}\n${old ? `OLD DOCUMENT (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${own ? `HIS NOTES (facts about him; use only what belongs in this paper):\n${own}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the content he means):\n${lr}` : ''}`, (t) => Array.isArray(parseJson(t)?.blocks) && parseJson(t).blocks.length > 0, (t) => docFaults(task, parseJson(t), old as DocSpec | null));
   const j = parseJson(raw) as (DocSpec & { file?: string; blanks?: string[]; say?: string }) | null;
   if (!j || !Array.isArray(j.blocks) || !j.blocks.length) return { ok: false, result: 'ডকুমেন্টটা বানাতে পারিনি, আরেকবার বলুন।' };
   const { makeDocx } = await import('./docx');
@@ -56,7 +77,7 @@ export async function makeWord(task: string): Promise<Out> {
 export async function makeExcel(task: string): Promise<Out> {
   const old = fresh('sheet') && CHANGE.test(n(task)) ? fresh('sheet') : null, lr = old ? '' : lastReply().slice(0, 3500);
   const good = (t: string) => { const x = parseJson(t); return Array.isArray(x?.sheets) && Array.isArray(x.sheets[0]?.cols) && x.sheets[0].cols.length > 0; };
-  const raw = await thinkLong(SHEET_SYS, `TODAY: ${new Date().toLocaleDateString('en-CA')}\nREQUEST: ${task}\n${old ? `OLD SHEET (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the numbers he means):\n${lr}` : ''}`, 7000, good);
+  const raw = await writeLong(SHEET_SYS, `TODAY: ${new Date().toLocaleDateString('en-CA')}\nREQUEST: ${task}\n${old ? `OLD SHEET (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the numbers he means):\n${lr}` : ''}`, good, (t) => sheetFaults(parseJson(t)));
   const j = good(raw) ? (parseJson(raw) as Book & { file?: string; blanks?: string[]; say?: string }) : null;
   if (!j) return { ok: false, result: 'Excel শিটটা বানাতে পারিনি, আরেকবার বলুন কী কী ঘর লাগবে।' };
   const { makeXlsx } = await import('./xlsx');

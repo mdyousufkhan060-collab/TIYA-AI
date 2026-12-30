@@ -93,6 +93,9 @@
       // she glides to a spot and stops there to press: show a ripple where she works
       if (Math.abs(x - lx) + Math.abs(y - ly) > 2) { moved = true; lx = x; ly = y; clearTimeout(still); still = setTimeout(function () { if (moved) { moved = false; ripple(lx, ly); } }, 220); }
     }
+    // 🔒 Dec 30 2026: this window lives as long as the app; a new version of this page is taken by itself while no job runs
+    var mine = ''; function fresh() { fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { if (!t) return; if (mine && t !== mine && !document.body.classList.contains('on')) location.reload(); mine = mine || t; }).catch(function () { /* later */ }); }
+    fresh(); setInterval(fresh, 20 * 60 * 1000);
     try { T.event.listen('rose-cursor', function (e) { put(e.payload); }); } catch (e) { /* older app */ }
   })();
 </script>

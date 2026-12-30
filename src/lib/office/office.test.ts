@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
-vi.mock('../longThink', () => ({ thinkLong: async () => '' })); vi.mock('../lastReply', () => ({ lastReply: () => '' })); vi.mock('../brain', () => ({ brainContext: async () => '' })); vi.mock('./save', () => ({}));
-const { makeDocx } = await import('./docx'); const { makeXlsx, safeFormula, colName } = await import('./xlsx'); const { isSheetJob, isWordJob } = await import('./officeJob');
+vi.mock('./writer', () => ({ writeLong: async () => '' })); vi.mock('../lastReply', () => ({ lastReply: () => '' })); vi.mock('../brain', () => ({ brainContext: async () => '' })); vi.mock('./save', () => ({}));
+const { makeDocx } = await import('./docx'); const { makeXlsx, safeFormula, colName } = await import('./xlsx'); const { docFaults, isSheetJob, isWordJob, sheetFaults } = await import('./officeJob');
 const text = (b: Uint8Array) => new TextDecoder().decode(b);
 test('a Word file holds what was written, blanks are marked, nothing breaks the XML', () => {
   const t = text(makeDocx({ title: 'x', blocks: [{ t: 'subject', text: 'বিষয়: ছুটির আবেদন' }, { t: 'p', text: 'a < b & **c** [রোল]' }, { t: 'zzz' } as never, { t: 'table', head: ['A'], rows: [['1']] }] }));
@@ -16,4 +16,12 @@ test('which words are a Word or Excel job', () => {
   for (const x of ['এক্সেলে দোকানের বিক্রির হিসাব বানাও', 'Excel-এ বেতন শিট তৈরি করে দাও']) expect(isSheetJob(x), x).toBe(true);
   for (const x of ['এক্সেল খোলো', 'এক্সেলটা বন্ধ করে দাও', 'এক্সেল ফাইলটা পড়ে বলো']) expect(isSheetJob(x), x).toBe(false);
   expect(isWordJob('মাইক্রোসফট ওয়ার্ডে একটা রচনা লিখে দাও')).toBe(true); expect(isWordJob('আচ্ছা তুমি একটু মাইক্রোসফট ওয়ার্ড খোলো।')).toBe(false); expect(isWordJob('এটা আরেকটু সুন্দর করো')).toBe(false);
+});
+test('faults seen on his PC at 18:33 are caught', () => {
+  const d = (s: string, p: string) => ({ title: '', blocks: [{ t: 'lines', items: ['বরাবর, প্রধান শিক্ষক', '[কলেজের নাম]'] }, { t: 'subject', text: s }, { t: 'p', text: p }] }) as never;
+  const ask = 'আমার ভাইয়ের বিয়ের জন্য কলেজ দুই দিন বন্ধ দিছি, ছুটির জন্য আবেদন লিখে দাও';
+  const f = docFaults(ask, d('ব্রাহ্মণিক ছুটির আবেদন', 'বিয়ে অনুষ্ঠিত হবে।')); for (const x of ['subject', 'অধ্যক্ষ', 'ব্রাহ্মণিক', 'past tense']) expect(f).toContain(x);
+  expect(docFaults('স্কুলে ছুটির আবেদন লেখো', { title: '', blocks: [{ t: 'lines', items: ['প্রধান শিক্ষক'] }, { t: 'subject', text: 'অসুস্থতার কারণে দুই দিনের ছুটির আবেদন' }, { t: 'p', text: 'জনাব' }] })).toBe('');
+  const old = d('বড় ভাইয়ের বিবাহ উপলক্ষে ছুটির আবেদন', 'ক'.repeat(200)); expect(docFaults('এটা আরেকটু গর্জিয়াস করো', d('বড় ভাইয়ের বিবাহ উপলক্ষে ছুটির আবেদন', 'ক'.repeat(210)), old)).toContain('one third');
+  expect(sheetFaults({ title: '', sheets: [{ name: 'a', cols: [{ h: 'পণ্য' }, { h: 'মোট' }], rows: [['', '']] }] })).toContain('formulas');
 });
