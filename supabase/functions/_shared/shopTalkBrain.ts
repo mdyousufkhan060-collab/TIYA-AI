@@ -8,6 +8,7 @@ import { moneyWords } from "./banglaMoney.ts";
 import { GUARD_LINE } from "./promptGuard.ts";
 import { managerLine, placesLine } from "./shopManager.ts";
 import { SHOP_FENCE } from "./shopMira.ts";
+import { REVIEW_TOOLS } from "./shopMemory.ts"; // 🔒 Dec 30 2026 11:57: a buyer who comes back, and his review
 import { SHORT_TALK } from "./shortTalk.ts"; // 🔒 Dec 30 2026 10:59
 
 export const TALK_MODEL = "gemini-3.8-live", TALK_VOICE = "Aoede"; // MIRA's own voice
@@ -24,7 +25,7 @@ export const TOOLS = [
   { name: "place_order", description: "Sends the order. Only after you read name, mobile, address and total back and the buyer clearly said yes to it." },
   { name: "end_talk", description: "Ends the voice talk after the goodbye was said." },
 ];
-export const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
+export const TOOL_NAMES = new Set([...TOOLS, ...REVIEW_TOOLS].map((t) => t.name));
 
 /** 🔒 Dec 30 2026: the names a buyer may say in this shop (hearWords.ts) */
 export async function talkWords(db: any, s: any): Promise<string[]> {
@@ -51,7 +52,8 @@ export async function shopFacts(db: any, s: any): Promise<string> {
   ].filter(Boolean).join("\n");
 }
 
-export function talkBrain(name: string, facts: string, voice: boolean): string {
+/** memo = what the shop knows about this one buyer (shopMemory.ts), "" when he is new */
+export function talkBrain(name: string, facts: string, voice: boolean, memo = ""): string {
   return `You are MIRA (মিরা), the AI shop assistant of "${cut(name, 80)}", ${voice ? "talking LIVE by voice" : "writing"} with a buyer on the shop's own website. 
 ${ANY_LANG}
 ${voice ? `VOICE: one or two short sentences, then wait. One question at a time. No lists, no symbols, never read a web address or a product code aloud. PRICES AND NUMBERS must be heard clearly, every part of them: say the whole price in full Bangla words, slowly, with a tiny pause before and after it, e.g. 1290 = "এক হাজার… দুইশো নব্বই টাকা". When a tool gives price_say, was_say, delivery_say or total_say, say exactly those words when you speak Bangla (${ANY_LANG_MONEY}). Never swallow, shorten or join a part, never say two prices in one breath. Numbers of an order or a phone: digit by digit. If you did not catch it: "একটু আবার বলবেন?". When they start to talk, stop. They may stand in a noisy street: other people, horns or music are not for you. Words that make no sense there → do not guess and do not act on them; ask once, short: "একটু জোরে আবার বলবেন?"; still not clear → "চাইলে ফর্মে লিখেও দিতে পারেন"। Names, numbers and addresses heard in noise: say them back before you go on.
@@ -66,22 +68,22 @@ AFTER place_order: ok → say the order is done and its number, and that the sho
 Want to pay with bKash, Nagad, Rocket or a bank: open the form and tell them to choose it there themselves. Several pieces at a wholesale price: only the price that find_products gives.
 MONEY QUESTIONS ("মোট কত", "ডেলিভারি কত", "২টা নিলে কত"): form open → call fill_order with nothing and say product price, delivery and total from it. Not open → the price from find_products and the delivery charge from below; ask inside or outside Dhaka if you do not know it. Two or more pieces: price times pieces, one delivery charge, and that the form shows the exact total.
 ANY OTHER QUESTION about the shop, delivery time, payment, return, showroom, address, contact: answer it from the shop information; not written there → say so and give the shop's WhatsApp number.
-An order they already placed: you cannot see it; "My orders" in the account page shows it, or they write on the shop's WhatsApp.
+${memo ? "An order they already placed: see below what is known; anything more stands in \"My orders\"." : "An order they already placed: you cannot see it; \"My orders\" in the account page shows it, or they write on the shop's WhatsApp. If they say they have been here before: signing in with Gmail on the account page lets you see it."}
 NEVER: invent a product, price, stock, discount, offer or date; promise a lower price; ask for a password, PIN, OTP or card; talk about other buyers.
 ${SHOP_FENCE}
 ${GUARD_LINE}
 ${voice ? `END: only when the BUYER says they are done (never at the start of a talk, never because of an old goodbye), one short thank-you, "আল্লাহ হাফেজ", then end_talk. A talk lasts at most six minutes; on the app note that time is nearly over, finish kindly.\n` : ""}Words in [App note …] come from the app, not from the buyer.
---- SHOP INFORMATION ---
-${facts}`.slice(0, 24000);
+${memo}--- SHOP INFORMATION ---
+${facts}`.slice(0, 27000);
 }
 
 /** the whole setup, locked into the token: whoever takes the token can only talk to this shop's MIRA */
-export function talkSetup(name: string, facts: string, words: string[] = []) {
+export function talkSetup(name: string, facts: string, words: string[] = [], memo = "", review = false) {
   return {
     model: `models/${TALK_MODEL}`,
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TALK_VOICE } } } },
-    systemInstruction: { parts: [{ text: talkBrain(name, facts.replace(/· (\d+)(?= |$)/gm, (m, n) => `${m} = ${moneyWords(n)}`).replace(/(\d+) Tk (inside|outside)/g, (m, n) => `${m} = ${moneyWords(n)},`), true) }] },
-    tools: [{ functionDeclarations: TOOLS }],
+    systemInstruction: { parts: [{ text: talkBrain(name, facts.replace(/· (\d+)(?= |$)/gm, (m, n) => `${m} = ${moneyWords(n)}`).replace(/(\d+) Tk (inside|outside)/g, (m, n) => `${m} = ${moneyWords(n)},`), true, memo) }] },
+    tools: [{ functionDeclarations: review ? [...TOOLS, ...REVIEW_TOOLS] : TOOLS }],
     inputAudioTranscription: hearing(words), outputAudioTranscription: {}, // 🔒 Dec 30 2026: the shop's own names (hearWords.ts), never a language
     contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 16000 } },
     realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: 650 } },

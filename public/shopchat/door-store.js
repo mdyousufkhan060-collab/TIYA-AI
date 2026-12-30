@@ -2,7 +2,7 @@
    (place.js, host-store.js, chat.js come with the first press). store-app.js loads only this small file. It also gives back what waited aside from the cart
    (host-store.js) and keeps the cart reminder of Dec 23 (mira-sell.js): back after 12 hours with things in the cart, a few words beside the button, once in 20 hours. */
 (function () {
-  var K = window.__miraHook, V = '10', FILES = ['place.js', 'money.js', 'noise.js', 'echo.js', 'host-store.js', 'chat.js'], moving = null, b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
+  var K = window.__miraHook, V = '11', FILES = ['place.js', 'money.js', 'noise.js', 'echo.js', 'host-store.js', 'chat.js'], moving = null, b = document.getElementById('chatBtn'); if (!K || !K.x || !b) return;
   var S = K.S, st = K.st, bn = function () { return K.x.lang() === 'bn'; }, ASIDE = 'rose_aside_' + (S.slug || S.name), busy = 0, wait = null, face = function () { return b; };
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.async = false; s.src = '/shopchat/' + u + '?v=' + V; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }; // async = false: all come together, run in this order
   // 🔒 Dec 30 2026 11:52 (owner: "২-৩ বার চাপ দিলে এখনো হয় না"): one press is always enough. The browser swallows a press while the page still glides or the finger slips a little, so the
@@ -13,7 +13,7 @@
     e.addEventListener('touchend', function (v) { var p = v.changedTouches[0]; if (Math.abs(p.clientX - x) > 40 || Math.abs(p.clientY - y) > 40) return; if (v.cancelable) v.preventDefault(); at = Date.now(); fn(); });
     e.onclick = function () { if (Date.now() - at > 700) fn(); };
   }
-  function ready() { FILES.concat('chat.css').forEach(function (f) { var l = document.createElement('link'); l.rel = 'prefetch'; l.as = /css$/.test(f) ? 'style' : 'script'; l.href = '/shopchat/' + f + '?v=' + V; document.head.appendChild(l); }); }
+  function ready() { js('remember.js').catch(function () { /* later */ }); FILES.concat('chat.css').forEach(function (f) { var l = document.createElement('link'); l.rel = 'prefetch'; l.as = /css$/.test(f) ? 'style' : 'script'; l.href = '/shopchat/' + f + '?v=' + V; document.head.appendChild(l); }); }
   function shown() { window.SHOPCHAT.show(); var c = document.getElementById('shopchat'); if (c) { c.style.pointerEvents = 'none'; setTimeout(function () { c.style.pointerEvents = ''; }, 350); } } // the same press never lands on something inside the box
   function wake(on) { if (moving) { moving.cancel(); moving = null; } if (on && face().animate) moving = face().animate([{ transform: 'scale(1)' }, { transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 620, iterations: Infinity }); }
   function files() { return Promise.all(FILES.map(js)); }
@@ -22,6 +22,7 @@
     files().catch(files).then(function () { if (me !== busy) return; busy = 0; wake(false); shown(); if (then) then(); }, function () { if (me !== busy) return; busy = 0; wake(false); window.__rose.toast(bn() ? 'আসেনি, আবার চাপুন' : 'No internet, please try again.'); });
   }
   if (document.readyState === 'complete') setTimeout(ready, 1500); else addEventListener('load', function () { setTimeout(ready, 1500); });
+  try { if (S.live && sessionStorage.getItem('sc_rev')) K.x.pass().then(function (t) { if (t) open(); }); } catch (e) { /* storage off */ } // back from Google with a review in hand
   window.__asideBack = function () {
     try { var l = JSON.parse(localStorage.getItem(ASIDE) || 'null'); localStorage.removeItem(ASIDE); if (!Array.isArray(l)) return; l.forEach(function (c) { if (K.P[c.id] && !st.cart.some(function (x) { return x.id === c.id && x.opt === c.opt; })) st.cart.push({ id: c.id, opt: c.opt || '', q: Math.max(1, Math.min(99, +c.q || 1)) }); }); K.x.save(); } catch (e) { /* storage off */ }
   };

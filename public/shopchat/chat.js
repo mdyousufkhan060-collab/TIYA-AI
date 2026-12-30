@@ -6,12 +6,12 @@
   'use strict';
   var H = window.SHOPCHAT_HOST; if (!H || window.SHOPCHAT) return;
   var API = H.url + '/functions/v1/shop-talk', OLD = H.url + '/functions/v1/rose-chat', WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
-  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0;
+  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0, greeted = false, R = { list: [], signed: false }, rev = null;
   var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
   function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function post(u, b, keep) { return fetch(u, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: H.key }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
   var DEMO = T('এটা ডেমো দোকান, শুধু দেখার জন্য। এখানে চ্যাট আর মুখে কথা কাজ করে না। আপনার নিজের দোকানে কাস্টমার এখানে লিখে বা 🎤 চেপে কথা বলে পণ্য খুঁজতে আর অর্ডার দিতে পারবে।', 'This is a demo shop, only to look at. Chat and voice do not work here. In your own shop your customers write or press 🎤 here to find products and order.');
-  var ask = function (b, keep) { b.slug = H.slug; b.visitor = H.visitor; return post(API, b, keep); };
+  var ask = function (b, keep) { b.slug = H.slug; b.visitor = H.visitor; return (H.pass ? H.pass().catch(function () { return ''; }) : Promise.resolve('')).then(function (p) { if (p) b.pass = p; if (greeted) b.greeted = true; return post(API, b, keep); }); }; // the pass says who is signed in; the server asks Google's own record
   var down = function () { el.ms.scrollTop = el.ms.scrollHeight; };
   function add(e) { el.ms.appendChild(e); down(); return e; }
   // addresses in her answer become links; nothing in a text is ever read as page code
@@ -71,6 +71,38 @@
   function finished(r) { if (form) { form.remove(); form = null; } var d = mk('div', 'dn'); d.appendChild(mk('h4', '', T('✓ অর্ডার হয়ে গেছে', '✓ Order placed'))); var li = function (a, b) { var x = mk('div', 'li'); x.append(mk('span', '', a), mk('b', '', b)); d.appendChild(x); }; li(T('অর্ডার নম্বর', 'Order number'), '#' + r.no); if (r.total) li(T('মোট', 'Total'), H.tk(r.total)); add(d); }
   function awaitCode() { var t = setInterval(function () { var n = H.done(); if (n) { clearInterval(t); finished({ no: n }); tell('The code was right. The order is done, number ' + n + '. Thank them.'); } else if (!form) clearInterval(t); }, 700); }
 
+  // ---- 🔒 Dec 30 2026 11:57-11:58 (owner): he comes back: what he left or bought last time; a real buyer signed in with Gmail gives his review here
+  function back(r, hi) {
+    R.list = r.reviews || []; R.signed = !!r.signed; var saved = null; try { saved = JSON.parse(sessionStorage.getItem('sc_rev') || 'null'); if (R.signed) sessionStorage.removeItem('sc_rev'); } catch (e) { /* storage off */ }
+    if (r.hello) { greeted = true; hi.textContent = H.en ? r.helloEn : r.hello; var f = mk('button', 'fg', T('আমাকে মনে রাখবেন না', 'Do not remember me')); f.type = 'button'; f.onclick = function () { f.disabled = true; ask({ action: 'forget' }).then(function (x) { if (!x.ok) throw 0; f.remove(); greeted = false; R.list = []; hi.textContent = T('ঠিক আছে, আগের কথা মুছে দিয়েছি। কী খুঁজছেন, বলুন।', 'Done, it is forgotten. What are you looking for?'); }).catch(function () { f.disabled = false; }); }; hi.insertAdjacentElement('afterend', f); }
+    var w = saved && R.signed && R.list.filter(function (x) { return x.no === saved.no && x.id === saved.id; })[0];
+    if (w) { reviewCard(w, saved.n, saved.t); return; } if (saved && R.signed) note(T('এই Gmail-এ বা এই ফোনে ওই পণ্যের কোনো অর্ডার পাইনি।', 'No order of that product was found for this Gmail or phone.'));
+    if ((r.items || []).length && H.byId) Promise.all(r.items.slice(0, 3).map(function (i) { return H.byId(i).catch(function () { return null; }); })).then(function (l) { l = l.filter(Boolean); if (l.length) cards(l); });
+    else if (r.hello && R.list.length) { var b = mk('button', 'go', T('রিভিউ দিন', 'Write a review')); b.type = 'button'; b.style.alignSelf = 'flex-start'; b.className = 'go rb'; b.onclick = function () { reviewCard(R.list[0], 0, ''); }; add(b); }
+  }
+  function reviewCard(w, n, t) {
+    var rb = el.ms.querySelector('.rb'); if (rb) rb.remove();
+    if (!rev || rev.w !== w || !rev.e.isConnected) {
+      if (rev) rev.e.remove(); var e = mk('div', 'f'), h = mk('h4', '', T('রিভিউ', 'Review')), s = mk('div', 'str'), i = mk('textarea'), g = mk('button', 'go'), er = mk('div', 'er'), v = { w: w, n: 0, e: e, i: i, er: er, go: g, s: s }; rev = v; e.appendChild(h); e.appendChild(mk('div', 'rn', w.name)); s.setAttribute('role', 'group'); s.setAttribute('aria-label', T('কত তারা', 'How many stars'));
+      [1, 2, 3, 4, 5].forEach(function (k) { var b = mk('button', '', '★'); b.type = 'button'; b.setAttribute('aria-label', H.bn(k) + T(' তারা', ' stars')); b.onclick = function () { v.n = k; changed = turnNo; heard = ''; stars(); }; s.appendChild(b); }); i.rows = 3; i.maxLength = 600; i.placeholder = T('পণ্যটা কেমন লেগেছে, নিজের মতো লিখুন বা বলুন', 'How is it? In your own words'); i.setAttribute('aria-label', T('আপনার মতামত', 'Your opinion')); i.oninput = function () { changed = turnNo; heard = ''; };
+      g.type = 'button'; if (R.signed) g.textContent = T('রিভিউ দিন', 'Send review'); else { g.className = 'go gg'; g.innerHTML = '<img src="/brand/social/gmail.svg" alt="">'; g.append(T('Gmail দিয়ে লগইন করে দিন', 'Sign in with Gmail to send')); } g.onclick = function () { if (R.signed) sendReview(true); else signIn(); }; e.append(s, i, er, g); add(e);
+    }
+    if (n >= 1 && n <= 5) rev.n = n; if (t && t.trim()) rev.i.value = t.trim().slice(0, 600); changed = turnNo; heard = ''; stars(); down(); return rev;
+  }
+  function stars() { [].forEach.call(rev.s.children, function (b, k) { b.className = k < rev.n ? 'on' : ''; }); }
+  function signIn() {
+    if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|musical_ly/i.test(navigator.userAgent)) return micBad({ google: true }); // Google does not open inside those apps
+    try { sessionStorage.setItem('sc_rev', JSON.stringify({ no: rev.w.no, id: rev.w.id, n: rev.n, t: rev.i.value.slice(0, 600) })); } catch (e) { /* storage off */ } if (call) hang(); H.google();
+  }
+  function sendReview(tap) {
+    var v = rev, t = v.i.value.trim(), no = function (w, x) { v.er.textContent = x; return Promise.resolve({ ok: false, why: w }); }; if (!v.n) return no('how many stars of five is not said', T('কত তারা দেবেন, চাপুন।', 'Choose the stars.')); if (t.length < 5) return no('their words are missing', T('দুই একটা কথা লিখুন বা বলুন।', 'Write a few words.'));
+    v.er.textContent = ''; v.go.disabled = true; return H.pass().then(function (p) { return fetch(H.url + '/rest/v1/rpc/add_gmail_review', { method: 'POST', headers: { apikey: H.key, Authorization: 'Bearer ' + (p || H.key), 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: H.slug, p_visitor: H.visitor, p_order_no: v.w.no, p_product: v.w.id, p_stars: v.n, p_text: t }) }); }).then(function (r) { return r.json(); }).then(function (r) {
+      v.go.disabled = false; if (!r || !r.ok) { var y = { gmail: T('আগে Gmail দিয়ে লগইন করুন।', 'Sign in with Gmail first.'), already: T('এই পণ্যের রিভিউ আগেই দিয়েছেন।', 'You already reviewed this.'), waiting: T('পণ্যটা হাতে পাওয়ার পরে রিভিউ দিতে পারবেন।', 'You can review it after you have received it.') }; return no((r && r.why) || 'it did not go through', y[r && r.why] || T('হয়নি, আবার চাপুন।', 'It did not go through, try again.')); }
+      v.e.remove(); if (rev === v) rev = null; R.list = R.list.filter(function (x) { return x !== v.w; }); var d = mk('div', 'dn'); d.appendChild(mk('h4', '', r.shown ? T('✓ রিভিউটা পণ্যের নিচে দেখা যাচ্ছে', '✓ Your review is under the product') : T('✓ রিভিউ জমা হয়েছে, দোকান দেখে নিলে সবার সামনে আসবে', '✓ Saved. It shows after the shop has looked at it'))); if (r.coupon) d.appendChild(mk('div', '', T('আপনার কুপন: ', 'Your coupon: ') + r.coupon)); add(d);
+      if (tap) tell('The buyer sent the review by hand. It is done.'); return { ok: true, shown: r.shown };
+    }).catch(function () { v.go.disabled = false; return no('no internet', T('ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'No internet. Please try again.')); });
+  }
+
   // ---- did the buyer really say yes, after everything was read back?
   var YES = /^(হ্যাঁ|হ্যা|হাঁ|হা|হ|হুম|জি|জ্বি|জ্বী|জী|ঠিক|ওকে|আচ্ছা|করেন|করুন|করো|দিন|দেন|দাও|দেও|কনফার্ম|yes|yeah|yep|ok|okay|sure|confirm|confirmed|haa|ha|hae|hmm|ji|jee|den|dao)$/i, NO = /^(না|নাহ|নো|থাক|পরে|বাতিল|ভুল|no|not|dont|cancel|later|wait|wrong|na)$/i;
   function yes(t) { var w = String(t).normalize('NFC').split(/[^\p{L}\p{M}]+/u).filter(Boolean); return w.some(function (x) { return YES.test(x); }) && !w.some(function (x) { return NO.test(x); }); }
@@ -83,6 +115,8 @@
     if (name === 'fill_order') return H.fill(a).then(function (r) { if (!r.open) return { ok: false, why: 'the order form is closed: open_order first' }; if (a.name || a.mobile || a.address || a.district || a.upazila) { changed = turnNo; heard = ''; } if (!form || !form.isConnected) opened(r); draw(r); return view(r); });
     if (name === 'place_order' && !H.state().open) return Promise.resolve({ ok: false, why: 'the order form is closed: open_order first' });
     if (name === 'place_order') return new Promise(function (ok) { setTimeout(ok, live && !heard.trim() ? 1200 : 0); }).then(function () { if (!(live ? yes(heard) : changed < turnNo && yes(heard))) return { ok: false, why: 'No clear yes was heard after the last change. Read name, mobile, address and total back and ask "অর্ডারটা করে দেব?", or they press the green button.' }; return place(false); });
+    if (name === 'write_review') { var w = R.list.filter(function (x) { return x.code === a.code; })[0]; if (!w) return Promise.resolve({ ok: false, why: 'unknown review code' }); reviewCard(w, +a.stars || 0, String(a.words || '')); return Promise.resolve({ ok: true, card: { product: w.name, stars: rev.n || 'not said yet', words: rev.i.value.trim() || 'not said yet' }, signed_in_with_gmail: R.signed, next: R.signed ? 'Read it back and ask for a yes.' : 'Ask them kindly to press the Gmail button on the card. Leaving for Google ends this talk; what they said stays on the card and the chat opens again afterwards.' }); }
+    if (name === 'send_review') { if (!rev) return Promise.resolve({ ok: false, why: 'write_review first' }); if (!R.signed) return Promise.resolve({ ok: false, why: 'not signed in: they press the Gmail button on the card first' }); return new Promise(function (ok) { setTimeout(ok, live && !heard.trim() ? 1200 : 0); }).then(function () { return (live ? yes(heard) : changed < turnNo && yes(heard)) ? sendReview() : { ok: false, why: 'No clear yes was heard after the last change. Read stars and words back and ask "রিভিউটা দিয়ে দেব?"' }; }); }
     if (name === 'end_talk') { var c = call; if (c && !mayEnd(c)) return Promise.resolve({ ok: false, why: 'The buyer is still on the line and did not say they are done. Do not say goodbye. Ask in one short sentence what they need, or go on with the order.' }); if (c) setTimeout(function () { if (call === c) hang(); }, Math.max(0, c.next - c.ac.currentTime) * 1000 + 1400); return Promise.resolve({ ok: true }); }
     return Promise.resolve({ ok: false });
   }
@@ -142,7 +176,7 @@
   var WHY = { you: T('আজ অনেকবার কথা বলেছেন। এখন লিখে বলুন।', 'You have talked many times today. Please write now.'), full: T('আজ আর মুখে কথা বলা যাচ্ছে না। লিখে বলুন, উত্তর পাবেন।', 'No more voice talks today. Please write, you will get an answer.'), busy: T('এখন লাইনটা ব্যস্ত। একটু পরে চাপুন, অথবা লিখে বলুন।', 'The line is busy. Try again soon, or write.') };
   function micBad(e) {
     var app = /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|musical_ly/i.test(navigator.userAgent), and = /Android/i.test(navigator.userAgent);
-    if (app || !navigator.mediaDevices) return note(T('এই অ্যাপের ভেতরে মাইক চলে না। লিখে বলুন, অথবা ', 'The mic does not work inside this app. Write, or ') + (and ? '' : T('উপরের ⋯ চেপে Safari-তে খুলুন।', 'press ⋯ and open in Safari.')), and ? [[T('Chrome-এ খুলুন ›', 'open in Chrome ›'), 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end']] : []);
+    if (app || !navigator.mediaDevices) return note((e && e.google ? T('এই অ্যাপের ভেতরে Gmail লগইন খোলে না। ', 'Gmail sign-in does not open inside this app. ') : T('এই অ্যাপের ভেতরে মাইক চলে না। লিখে বলুন, অথবা ', 'The mic does not work inside this app. Write, or ')) + (and ? '' : T('উপরের ⋯ চেপে Safari-তে খুলুন।', 'press ⋯ and open in Safari.')), and ? [[T('Chrome-এ খুলুন ›', 'open in Chrome ›'), 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end']] : []);
     note(e && e.name === 'NotFoundError' ? T('কোনো মাইক্রোফোন পাওয়া যায়নি। লিখে বলুন।', 'No microphone was found. Please write.') : T('মাইক্রোফোনের অনুমতি দেওয়া নেই। ঠিকানার পাশে 🔒 চেপে Microphone › Allow দিন।', 'The microphone is not allowed. Press 🔒 beside the address, then Microphone › Allow.'));
   }
   // the net dropped for a moment (street, bus, lift): she comes back by herself, three times at most; what was said and the order form stay
@@ -191,7 +225,7 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=10'; root.appendChild(css);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=11'; root.appendChild(css);
     var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = css.onerror = function () { b.hidden = false; down(); };
     var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = 'MIRA'; el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) { closing = Date.now(); history.back(); } }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
@@ -202,9 +236,9 @@
     b.append(h, el.ms, t, f); root.appendChild(b); document.body.appendChild(box); bar();
     var hi1 = say(false, T('আসসালামু আলাইকুম! আমি MIRA, এই দোকানের AI সহকারী। কী খুঁজছেন, লিখুন অথবা 🎤 চেপে বলুন।', 'Hi! I am MIRA, this shop\'s AI assistant. Tell me what you are looking for: write, or press 🎤 and speak.'));
     if (H.demo) { ai = false; hi1.textContent = DEMO; el.sub.textContent = T('ডেমো দোকান', 'Demo shop'); return; }
-    ask({ action: 'info' }).then(function (r) { ai = r && r.ok ? !!r.ai : false; if (ai) return; state(); // no key of the shop's owner: no word about an AI, the shop itself answers
-      hi1.textContent = T('আসসালামু আলাইকুম! ' + H.name() + '-এ স্বাগতম। কী খুঁজছেন, লিখুন।', 'Hi! Welcome to ' + H.name() + '. Tell us what you are looking for.');
-      return post(OLD, { action: 'info', slug: H.slug, visitor: H.visitor }).then(function (o) { if (o && o.welcome) hi1.textContent = o.welcome; }); }).catch(function () { ai = null; });
+    ask({ action: 'info' }).then(function (r) { ai = r && r.ok ? !!r.ai : false; if (r && r.ok) back(r, hi1); if (ai) return; state(); // no key of the shop's owner: no word about an AI, the shop itself answers
+      if (!greeted) hi1.textContent = T('আসসালামু আলাইকুম! ' + H.name() + '-এ স্বাগতম। কী খুঁজছেন, লিখুন।', 'Hi! Welcome to ' + H.name() + '. Tell us what you are looking for.');
+      return post(OLD, { action: 'info', slug: H.slug, visitor: H.visitor }).then(function (o) { if (o && o.welcome && !greeted) hi1.textContent = o.welcome; }); }).catch(function () { ai = null; });
     post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: '' }).then(function (r) { var l = (r && r.messages) || [], hi = hi1; l.slice(-24).forEach(function (m) { seen[m.id] = 1; lastAt = m.created_at; var e = mk('div', m.sender === 'customer' ? 'u' : 'b'); text(e, m.body); el.ms.insertBefore(e, hi); talked.push({ m: m.sender !== 'customer', t: String(m.body).replace(/^🎤 /, '') }); }); talked = talked.slice(-8); down(); }).catch(function () { /* first time */ });
   }
   function look() { box.className = (H.round ? 'rd' : '') + (H.dark() ? ' dk' : ''); if (H.color) box.style.setProperty('--ac', H.color()); }

@@ -14,6 +14,7 @@ import { wrongMoney } from "../_shared/priceGuard.ts";
 import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
 import { onlyShop } from "../_shared/shopMira.ts";
 import { keep, kept } from "../_shared/keptAnswers.ts"; // 🔒 Dec 30 2026
+import { remembered, REVIEW_TOOLS, whoAmI } from "../_shared/shopMemory.ts"; // 🔒 Dec 30 2026 11:57
 import { noThanks } from "../_shared/shortTalk.ts"; // 🔒 Dec 30 2026 10:59
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
 import { shopFacts, talkBrain, talkSetup, talkWords, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
@@ -73,7 +74,12 @@ Deno.serve(async (req) => {
   if (!(pub || []).some((x: any) => (x?._public_store_ids ?? x) === s.id)) return json({ ok: false, reason: "closed" });
   const off = s.chat_ai === false || stop;
 
-  if (b.action === "info") return json({ ok: true, ai: !off && (givenNow || (await ownKeys(db, s)).length > 0) });
+  // 🔒 Dec 30 2026 11:57 (owner): who comes back is greeted with what he left or bought; he can have it forgotten. Only his own things: his browser's id or his own Google pass
+  if (b.action === "forget") { await db.rpc("_shop_forget", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass) }); return json({ ok: true }); }
+  if (b.action === "info") {
+    const [m, ks] = await Promise.all([remembered(db, s.id, visitor, b.pass, true), givenNow ? ["x"] : ownKeys(db, s)]);
+    return json({ ok: true, ai: !off && ks.length > 0, hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed });
+  }
   if (off) return json({ ok: false, reason: "closed" });
 
   if (b.action === "start") {
@@ -88,7 +94,7 @@ Deno.serve(async (req) => {
     const { data: open } = await db.rpc("_shop_talk_open", { p_store: s.id, p_who: (await hex(`${new Date().toISOString().slice(0, 10)}|${ip}|${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`)).slice(0, 32), p_visitor: visitor, p_given: given });
     if (!open?.ok) { if (paid) await giveBack(db, s.owner_id, paid, "voice"); return json({ ok: false, reason: open?.reason || "busy" }); }
     const now = Date.now(), life = given ? Math.min(7, Math.max(1, Math.ceil(Number(paid?.tokens_left || 0) / 112)) + 1) : 7;
-    const [fact, words] = await Promise.all([shopFacts(db, s), talkWords(db, s)]), setup: any = talkSetup(s.name, fact, words);
+    const [fact, words, m] = await Promise.all([shopFacts(db, s), talkWords(db, s), remembered(db, s.id, visitor, b.pass)]), setup: any = talkSetup(s.name, fact, words, m.text, m.reviews.length > 0);
     const pass = (k: string) => fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", { method: "POST", headers: { "x-goog-api-key": k, "Content-Type": "application/json" },
       body: JSON.stringify({ uses: 1, expireTime: new Date(now + life * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }), signal: AbortSignal.timeout(12000) }).catch(() => null);
     let r = await pass(key), used = skip;
@@ -117,7 +123,7 @@ Deno.serve(async (req) => {
   const ago = (m: number) => new Date(Date.now() - m * 60000).toISOString(), n = (q: any) => q.then((r: any) => r.count || 0);
   const rows = () => db.from("rose_chat").select("id", { count: "exact", head: true }).eq("store_id", s.id);
   // everything that is only read is asked at the same time: a buyer waits for this answer
-  const read = Promise.all([db.from("rose_chat").select("sender,body,created_at").eq("store_id", s.id).eq("visitor", visitor).gt("created_at", ago(720)).order("created_at", { ascending: false }).limit(14), shopFacts(db, s)]);
+  const read = Promise.all([db.from("rose_chat").select("sender,body,created_at").eq("store_id", s.id).eq("visitor", visitor).gt("created_at", ago(720)).order("created_at", { ascending: false }).limit(14), shopFacts(db, s), remembered(db, s.id, visitor, b.pass)]);
   if (text) {
     const [mine, all] = await Promise.all([n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))), n(rows().eq("sender", "rose").gt("created_at", ago(1440)))]);
     if (mine >= 30) return json({ ok: false, reason: "you" }, 429); if (all >= 600) return json({ ok: false, reason: "full" });
@@ -142,18 +148,18 @@ Deno.serve(async (req) => {
   if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }
   const keys = given ? [key] : all.length ? all : await ownKeys(db, s); key = keys[0] || "";
   if (!key) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
-  const [{ data: hist }, facts] = await read;
+  const [{ data: hist }, facts, mem] = await read;
   const said = (hist || []).reverse().map((m: any) => ({ role: m.sender === "customer" ? "user" : "model", parts: [{ text: String(m.body) }] }));
   const ask = text || clean(b.asked, 1000);
   // what stands on the buyer's screen: only the ids come from the page, the facts are read here
   const ids = (Array.isArray(b.seen) ? b.seen : []).slice(0, 8).filter((x: any) => /^p\d{1,2}$/.test(x?.code) && /^[0-9a-f-]{36}$/.test(x?.id));
   const { data: sp } = ids.length ? await db.from("store_products").select("id,name,price,options").eq("store_id", s.id).eq("active", true).in("id", ids.map((x: any) => x.id)) : { data: [] };
   const seen = ids.map((x: any) => { const p = (sp || []).find((y: any) => y.id === x.id); return p ? `${x.code} = ${p.name}, ${p.price} Tk${p.options?.length ? `, sizes ${p.options.join("/")}` : ""}` : ""; }).filter(Boolean).join("; ");
-  const sys = `${talkBrain(s.name, facts, false)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
+  const sys = `${talkBrain(s.name, facts, false, mem.text)}\nON THE BUYER'S SCREEN NOW: ${seen || "nothing chosen yet"}. ORDER FORM: ${b.form === true ? "open" : "closed"}.${b.greeted === true && mem.hello ? `\nTHE PAGE HAS JUST GREETED THEM with «${mem.hello}»: do not greet again, a bare yes or no answers that.` : ""}${looksLikeInjection(ask) ? "\n" + STRICT_LINE : ""}`;
   type Said = { calls: any[]; t: string };
   const once = async (key: string, model: string, extra: string, stop: AbortSignal): Promise<Said | null> => {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((t) => t.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: stop }).catch(() => null);
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys + extra }] }, contents: [...said, { role: "user", parts: [{ text: ask || "…" }] }, ...turn], tools: [{ functionDeclarations: [...TOOLS.filter((t) => t.name !== "end_talk"), ...(mem.reviews.length ? REVIEW_TOOLS : [])] }], generationConfig: { temperature: 0.4, maxOutputTokens: 1500 } }), signal: stop }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [];
     const calls = parts.filter((p: any) => p.functionCall && TOOL_NAMES.has(p.functionCall.name)).slice(0, 4), t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
     if (calls.length || t) return { calls: calls.map((p: any) => ({ functionCall: { name: p.functionCall.name, args: p.functionCall.args || {} }, ...(p.thoughtSignature ? { thoughtSignature: p.thoughtSignature } : {}) })), t };
@@ -172,7 +178,7 @@ Deno.serve(async (req) => {
   if (text) await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); // written down once the AI took it; else the normal chat writes it
   if (text && !said.length && s.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: text.slice(0, 140) });
   if (a.calls.length && turn.length < 8) return json({ ok: true, calls: a.calls });
-  const know = facts + "\n" + seen + "\n" + JSON.stringify(turn), bad = wrongMoney(a.t, know);
+  const know = facts + "\n" + mem.text + seen + "\n" + JSON.stringify(turn), bad = wrongMoney(a.t, know);
   if (bad.length) { const again = await go(`\nPRICE CHECK: your last draft said ${bad.join(", ")} Tk, which is not in the shop information. Use only prices written above.`); a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: "দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।" }; }
   // 🔒 Dec 30 2026 (owner: "ভুল করলে আটকে দেয়"): the second look (secondLook.ts). Wrong → once more with the reason; no better answer → an honest line
   else if (a.t && worthLook(ask, a.t)) {
@@ -186,7 +192,7 @@ Deno.serve(async (req) => {
   }
   let reply = noThanks(onlyShop(a.t || "একটু আবার বলবেন?", ask, facts).slice(0, 1200), ask, /"name":"place_order","response":\{"ok":true/.test(JSON.stringify(turn)));
   if (replyProblem(reply)) reply = safeLine(/[ঀ-৿]/.test(ask + reply));
-  if (general && text && !turn.length && !looksLikeInjection(ask) && reply === (a.t || "").slice(0, 1200)) await keep(db, s.id, text, facts, reply).catch(() => {}); // 🔒 Dec 30 2026
+  if (general && !mem.known /* what is said to one buyer is never kept for another */ && text && !turn.length && !looksLikeInjection(ask) && reply === (a.t || "").slice(0, 1200)) await keep(db, s.id, text, facts, reply).catch(() => {}); // 🔒 Dec 30 2026
   const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "rose", body: reply }).select("id,body,created_at").single();
   return json({ ok: true, reply: row });
 });

@@ -76,6 +76,7 @@
     }, 30000).then(function (r) { moved = Date.now(); if (r && r.ok) mine = []; return r || { ok: false, why: 'no answer from the shop yet; look in My orders before trying again' }; });
   }
   H = window.SHOPCHAT_HOST = {
+    pass: window.MRF_AUTH.pass, google: window.MRF_AUTH.google, byId: function (id) { return one(id).then(function (p) { return p ? pack(p) : null; }); }, // Dec 30 2026: who comes back, reviews
     slug: D.SLUG, url: D.URL, key: D.KEY, visitor: vis, en: EN, name: function () { return S().name || 'SILKZO'; }, logo: function () { return S().logo_url || ''; }, whatsapp: function () { return S().whatsapp || S().phone || ''; }, round: true, BD: window.MRF_BD, upzId: 'fUpz',
     find: find, open: open, fill: fill, state: state, send: send, tk: U.tk, bn: U.bn, sizeSay: C.say, page: function (id) { go('#/p/' + id); }, orders: function () { go('#/orders'); }, done: function () { var m = /^#\/done\/(\d+)/.exec(location.hash); return m ? m[1] : ''; },
     now: function () { var m = /^#\/p\/([0-9a-f-]{36})/.exec(location.hash); return m ? one(m[1]).then(function (p) { return p ? pack(p) : null; }) : Promise.resolve(null); },
