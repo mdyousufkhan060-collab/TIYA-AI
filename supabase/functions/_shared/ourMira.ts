@@ -122,7 +122,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
     const n = await nairaReads(String(j.reply || ""), i.text, past, `${FACTS}\n${i.plans || ""}`, lang === "bn", check).catch(() => null);
     if (n && !strayScript(n.reply) && !(/\[\[/.test(String(j.reply)) && !/\[\[/.test(n.reply))) { read = n.why || "better"; j.reply = n.reply; }
   }
-  if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(sureList(String(j.reply || ""), i.text, past));
+  if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(j.action === "reply" ? sureList(String(j.reply || ""), i.text, past) : String(j.reply || ""));
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
   if (j.action !== "ignore") j.reply = free15Once(cleanSlips(String(j.reply || "")), i.text, past);

@@ -105,14 +105,26 @@ export function takeCards(plans: string): [string, Record<string, string>] {
 export const nameMarks = (r: string): string => { let n = 0; return String(r || "").replace(MARK, (_, k) => (n++ ? "" : `\n\n[[${String(k).toUpperCase()} ১৫ দিন ফ্রি অফার চলছে]]\n\n`)).replace(/\n{3,}/g, "\n\n").trim(); };
 export const hasMark = (r: string): boolean => { MARK.lastIndex = 0; const y = MARK.test(String(r || "")); MARK.lastIndex = 0; return y; };
 /** the mark → its list; a mark without a list never reaches a person */
-export const putCards = (r: string, c: Record<string, string>): string => String(r || "").replace(MARK, (_, k) => c[String(k).toUpperCase()] || "").replace(/\[\[[^\]\n]{0,60}\]\]/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+export const putCards = (r: string, c: Record<string, string>): string => String(r || "").replace(MARK, (_, k) => `\n\n${c[String(k).toUpperCase()] || ""}\n\n`).replace(/\[\[[^\]\n]{0,60}\]\]/g, "").replace(/[ \t]*\n[ \t]*/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 const ASK_ALL = /দাম|খরচ|কত (টাকা|নিবেন|নেবেন|লাগ|করে|পড়|পড়)|(মাসে|মাসিক|বছরে|দিনে|প্রতিদিন)[^।?\n]{0,20}(কত|নিবেন|নেবেন|চার্জ|দিতে)|প্ল্যান|প্লান|প্যাকেজ|^\s*(price|কত)\s*\??\s*$/i;
-const ONE_LEN = /(এক|১|তিন|৩|ছয়|ছয়|৬|নয়|নয়|৯|বারো|১২|\d+)\s*(মাস|বছর)|লাইফ|life ?time|ডোমেইন|ডোমেন|domain|৩\s*টা|তিনটা/i;
-/** she gave the price in the old short way although they asked for it in general and never saw the list → the list goes in its place */
-export function sureList(r: string, asked: string, past: Array<{ me: boolean; body: string }>): string {
-  if (hasMark(r) || !ASK_ALL.test(asked) || ONE_LEN.test(asked) || !/মাসে\s*[০-৯,]+\s*টাকা|[০-৯,]{4,}\s*টাকা/.test(r) || past.some((x) => x.me && /% ছাড়, বাঁচবে|% ছাড়, বাঁচবে/.test(x.body))) return r;
-  const q = r.match(/([^।!\n]*\?)\s*$/)?.[1]?.trim() || "", first = (r.match(/^[^।!\n]*[।!]/)?.[0] || "").trim();
-  return [/[০-৯]{3}|ফ্রি/.test(first) ? "" : first, "[[ALL]]", q].filter(Boolean).join("\n\n");
+const LONG: Array<[string, RegExp]> = [["12", /(১২|12|বারো|বার)\s*মাস|(১|1|এক|পুরো)\s*বছর|বছরের জন্য|এক বছর/i], ["9", /(৯|9|নয়|নয়)\s*মাস/i], ["6", /(৬|6|ছয়|ছয়|ছ)\s*মাস/i], ["3", /(৩|3|তিন)\s*মাস/i], ["1", /(?<![০-৯0-9])(১|1|এক)\s*মাস/i]];
+const NOT_PRICE = /লাইফ|life ?time|ডোমেইন|ডোমেন|domain|৩\s*টা|তিনটা|মাস (পর|আগে|ধরে|লাগ|সময়|সময়|হলো|হয়েছে)|বছর (পর|আগে|ধরে|হলো|হয়েছে)|(নিব|নেব|নিবো|নেবো|নিতে চাই|নিলাম)\s*[।!]?\s*$/i;
+const NO_SALE = /(সেল|সেইল|বিক্রি|বেচাকেনা|অর্ডার)[^।?\n]{0,14}(না|নাহ)\s*(হলে|হইলে|হয়|হয়|আসলে|আসে|হলেও)/i, FAILED = /(চলল|চললো|চলে|চললে|পারলাম|পারি|পারব|টিকল)\s*না|না (চললে|পারলে)|বন্ধ (করে দি|করলে|হয়ে গেলে|হয়ে গেলে)/i;
+const seen = (past: Past, bit: RegExp) => past.some((x) => x.me && bit.test(x.body));
+type Past = Array<{ me: boolean; body: string }>;
+/** the small model often writes the price or the benefits itself (and once "১,৮োর টাকা"): a clear question gets its list for certain, once in a chat */
+export function sureList(r: string, asked: string, past: Past): string {
+  const t = String(asked || "").trim(); if (hasMark(r) || t.length > 160) return r;
+  const q = r.match(/([^।!\n]*\?)\s*$/)?.[1]?.trim() || "", s1 = (r.match(/^[^।!\n]*[।!]/)?.[0] || "").trim(), first = /[০-৯]{2}|ফ্রি|টাকা|প্ল্যান/.test(s1) ? "" : s1;
+  const put = (k: string, a = first) => [a, `[[${k}]]`, q].filter(Boolean).join("\n\n");
+  if (FAILED.test(t) && /ওয়েবসাইট|ওয়েবসাইট|শুরু|ব্যবসা|বিজনেস|তখন|দোকান/.test(t) && !seen(past, /না চললে কী হবে/)) return /\?|কি|কী|তখন/.test(t) ? put("TRY") : r;
+  if (NO_SALE.test(t) && t.length < 70 && !seen(past, /সেল না হলে বা ভালো না লাগলে/)) return put("NOSALE", first || "প্রশ্নটা খুব ভালো করেছেন।");
+  if (NOT_PRICE.test(t)) return r;
+  const len = LONG.filter(([, x]) => x.test(t)).map(([k]) => k);
+  if (len.length === 1 && (t.length < 14 || /সুবিধা|কত|পাব|পাবো|দাম|খরচ|নিলে|নেই|প্ল্যান|প্লান|সেভ|বাঁচ/.test(t)) && !(/মাসে\s*কত|মাসে কত/.test(t) && /বছর/.test(t))) return seen(past, new RegExp(`${LEN[Number(len[0])]}(ের)? ?প্ল্যান[\\s\\S]{0,120}(একসাথে নিলে|যা যা পাবেন)`)) ? r : put(len[0]);
+  const daily = /প্রতিদিন|দিনে|ডেইলি|daily/i.test(t) ? "প্রতিদিন কোনো টাকা লাগে না।" : "";
+  if ((len.length > 1 || (ASK_ALL.test(t) && /মাসে\s*[০-৯,]+\s*টাকা|[০-৯,]{4,}\s*টাকা/.test(r))) && !seen(past, /% ছাড়, বাঁচবে|% ছাড়, বাঁচবে/)) return put("ALL", daily || first);
+  return r;
 }
 /** the same words for the ear: no old struck price, no signs */
-export const forEar = (r: string): string => String(r || "").split("\n").filter((l) => !/^❌ আলাদা/.test(l)).join("\n").replace(/(?:[০-৯,]\u0336)+\s*→\s*/g, "").replace(/[\u0336❌🔹🔥✅✔🎉🎁👉⏰️]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^\s+/gm, "").trim();
+export const forEar = (r: string): string => String(r || "").split("\n").filter((l) => !/^❌ আলাদা/.test(l)).join("\n").replace(/(?:[০-৯,]\u0336)+\s*→\s*/g, "").replace(/[\u0336❌🔹🔥✅✔🎉🎁👉⏰️]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^\s+/gm, "").trim().split("\n").reduce((o, l) => (o.done || o.t.length + l.length > 860 ? { t: o.t, done: true } : { t: `${o.t}\n${l}`.trim(), done: false }), { t: "", done: false }).t; // the voice reads 900 letters: it ends after a whole line

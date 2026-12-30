@@ -224,5 +224,5 @@
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 14:1x)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026, 14:1x)
 # 2026-12-30 14:5x test copy first: neat price lists, "সেল না হলে", "ওয়েবসাইট কেন" (owner 14:38, 14:40)
-# (14:47: + "চলল না / পারলাম না", "অফলাইনে দোকান আছে")
+# (14:47: + "চলল না / পারলাম না", "অফলাইনে দোকান আছে"; 14:55 sure lists)
 mira-test --no-verify-jwt
