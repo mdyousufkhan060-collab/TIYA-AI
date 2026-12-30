@@ -2,7 +2,7 @@ import { BargeIn, herLoud } from './bargeIn'; // 🔒 Dec 30 2026
 import { voiceJob } from './jobDone'; // 🔒 Dec 27 2026
 import { sameJobAgain } from './sameJob'; // 🔒 Dec 27 2026
 import { heSendsRule } from './playSend'; // 🔒 Dec 30 2026
-import { firstOf, noRealAnswer } from './twoMinds'; // 🔒 Dec 30 2026
+import { firstOf, noRealAnswer, withoutEmpty, SORRY } from './twoMinds'; // 🔒 Dec 30 2026
 import { searchFailed, searchLeft, searchOpen, searchStart } from './searchPace'; // 🔒 Dec 30 2026
 import { playVoiceRule } from './playVoiceRule'; // 🔒 Dec 21 2026: Play app never claims to comment/post
 import { getLiveToken, reportLiveUsage } from './liveToken';
@@ -491,7 +491,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
 
       if (key) {
         const contents = [
-          ...history.map((h) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: h.text }] })),
+          ...withoutEmpty(history as any[]).map((h) => ({ role: h.role === 'assistant' ? 'model' : 'user', parts: [{ text: h.text }] })),
           {
             role: 'user',
             parts: image
@@ -600,7 +600,13 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             else if (navigate && !text) text = (navigate as any).confirmBn || '';
             if (!action && !navigate && !remembered && noRealAnswer(message, text)) { // 🔒 Dec 30 2026 (twoMinds.ts): a question never ends with only "ঠিক আছে।"
               const own = responseText(res);
-              text = !noRealAnswer(message, own) ? own : responseText(await generateContent(key, model, { contents, systemInstruction: { parts: [{ text: `${system}\n\nAnswer his last question now in your own words, short and complete. No tools.` }] } }, 14000).catch(() => null)) || text;
+text = noRealAnswer(message, own) ? '' : own;
+              for (const m of [model, ...minds.filter((x) => x !== model)].slice(0, 3)) {
+                if (text) break;
+                const t = responseText(await generateContent(key, m, { contents, systemInstruction: { parts: [{ text: `${system}\n\nAnswer his last question itself now, in two or three real sentences. No tools. Never only "ঠিক আছে".` }] } }, 12000).catch(() => null));
+                if (t && !noRealAnswer(message, t)) text = t;
+              }
+              text = text || SORRY;
             }
             return ok({ ok: true, text: text || savedLine || (remembered ? 'আচ্ছা, মনে রাখলাম।' : 'হুম, বলো।'), action, navigate, needsMotivation, model });
           } catch (err) {

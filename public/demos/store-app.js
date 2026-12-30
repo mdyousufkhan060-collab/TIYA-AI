@@ -526,7 +526,7 @@ function start(S, P, liveId) {
       (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
       '<button class="heart' + (w ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + IC.heart + '</button>' +
       '<div class="body"><span class="cat2">' + esc(p.cat || '') + '</span><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
-      (p.rating ? '<div class="rate2">' + stars2(p.rating) + (cnt ? ' <small>(' + cnt + ')</small>' : '') + '</div>' : '') +
+      (p.rating && p.rc /* 🔒 Dec 30 2026: stars only from real reviews, never a made-up number */ ? '<div class="rate2">' + stars2(p.rating) + (cnt ? ' <small>(' + cnt + ')</small>' : '') + '</div>' : '') +
       '<div class="price"><b>' + tk(p.price) + '</b>' + (off(p) ? '<s>' + tk(p.old) + '</s>' : '') + '</div>' +
       /* 🔒 Dec 17 2026 (owner OK on Mockup-2): savings chip + COD line (only when the shop has COD on) + softer button */
       (off(p) && p.old > p.price ? '<span class="sv2">Save ' + tk(p.old - p.price) + '</span>' : '') +

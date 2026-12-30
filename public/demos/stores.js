@@ -1668,7 +1668,7 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
       { title: 'Shirts, Polo & Jeans', badge: 'New stock', icon: '👔', bg: 'linear-gradient(120deg,#e2e8f0,#94a3b8)', img: 'photo-1602810316693-3667c854239a' },
     ],
     trust: ['📏 Wrong size? We change it', '🔁 7 days easy return', '🚚 1-2 days in Dhaka', '💵 Cash on delivery'],
-    categories: [['Three Piece', '👗'], ['Saree', '🥻'], ['Kurti & Tops', '👚'], ['Borka & Abaya', '🧕'], ['Ladies Bags', '👜'], ['Kids Bags', '🎒'], ['Luggage & Travel Bags', '🧳'], ['Kids Wear', '👶'], ['Shoes', '👟'], ['T-Shirts', '👕'], ['Polo Shirts', '👕'], ['Shirts', '👔'], ['Hoodies', '🧥'], ['Jeans', '👖'], ['Panjabi', '👕'], ['Belts, Caps & Wallets', '👛'], ['Jewellery', '💍'], ['Bed Sheets', '🛏️']],
+    categories: [['Three Piece', '👗'], ['Saree', '🥻'], ['Kurti & Tops', '👚'], ['Borka & Abaya', '🧕'], ['Ladies Bags', '👜'], ['Kids Bags', '🎒'], ['Luggage & Travel Bags', '🧳'], ['Kids Wear', '👶'], ['Shoes', '👟'], ['T-Shirts', '👕'], ['Polo Shirts', '👕'], ['Shirts', '👔'], ['Hoodies', '🧥'], ['Jeans', '👖'], ['Panjabi', '👕'], ['Belts, Caps & Wallets', '👛'], ['Jewellery', '💍'], ['Bed Sheets', '🛏️'], ['Makeup & Skincare', '💄']],
     sectionTitle: 'New This Week',
     note: 'Size chart: M = chest 38", L = 40", XL = 42". Wrong size is changed within 7 days.',
   }, [
@@ -1734,8 +1734,16 @@ window.ROSE_CONTACT = { phones: ['01719188777'], emails: ['info@myrosebd.com', '
     ['Folded Shirts, Pack of 3', 'Shirts', '👔', 2490, 3200, '1602810318383-e386cc2a3ccf', 'x', 'Size', ['M', 'L', 'XL', 'XXL'], 0.9],
     ['Orange Leather Belt', 'Belts, Caps & Wallets', '👔', 690, 890, '1666723043169-22e29545675c', 'x', 'Size', ['32-36', '38-42'], 0.3],
     ['Cotton Fabric by Yard', 'Three Piece', '🧵', 280, 350, '1625471592808-3b848a6e9ffd', 'x', 'Length', ['1 yard', '3 yards', '5 yards'], 0.3],
+    // Dec 30 2026 (owner's list, 16:02): a few cosmetics, the same own pictures as in Beautymela, nobody in them
+    ['Matte Lipstick, Red', 'Makeup & Skincare', '💄', 550, 750, '1586495777744-4413f21062fa', 'x', 'Shade', ['Red', 'Pink', 'Nude'], 0.05],
+    ['Vitamin C Face Serum', 'Makeup & Skincare', '🧴', 890, 1200, '1608571423902-eed4a5ad8108', 'x', 'Size', ['30 ml', '50 ml'], 0.1],
+    ['Nail Polish Set (6 colours)', 'Makeup & Skincare', '💅', 490, 650, '1636019411401-82485711b6ba', 'x', 'Set', ['6 pcs', '12 pcs'], 0.3],
+    ['Makeup Brush Set (12 pcs)', 'Makeup & Skincare', '🖌️', 990, 1450, '1620464003286-a5b0d79f32c2', 'x', 'Set', ['8 pcs', '12 pcs'], 0.3],
+    ['Moisturizing Face Cream', 'Makeup & Skincare', '🧴', 690, 950, '1585945037805-5fd82c2e60b1', 'x', 'Size', ['50 g', '100 g'], 0.1],
+    ['Floral Perfume 50 ml', 'Makeup & Skincare', '🌸', 1890, 2500, '1458538977777-0549b2370168', 'x', 'Size', ['50 ml', '100 ml'], 0.3],
   ]);
   every('fashion');
+  Object.assign(window.ROSE_CAT_BN, { 'Makeup & Skincare': 'মেকআপ, স্কিন কেয়ার' });
   Object.assign(window.ROSE_CAT_BN, { 'Three Piece': 'থ্রি পিস', 'Saree': 'শাড়ি', 'Kurti & Tops': 'কুর্তি, টপস', 'Borka & Abaya': 'বোরকা, আবায়া', 'Ladies Bags': 'মহিলাদের ব্যাগ', 'Kids Bags': 'বাচ্চাদের ব্যাগ', 'Luggage & Travel Bags': 'লাগেজ, ট্রাভেল ব্যাগ', 'Kids Wear': 'বাচ্চাদের জামা', 'Belts, Caps & Wallets': 'বেল্ট, ক্যাপ, মানিব্যাগ' });
 
   // 10 · PHARMACY (00:59 "কোন ওয়েবসাইটের সাথে কোন প্রোডাক্ট যায় … এড কর"; no people)

@@ -18,3 +18,8 @@ const EMPTY = /^\s*(ঠিক আছে|আচ্ছা|হুম|হুম,? �
 const QUESTION = /\?|(^|\s)(কী|কি|কেন|কত|কে|কোথায়|কোথায়|কখন|কীভাবে|কিভাবে|কোন|কবে|how|what|why|when|where|which)(\s|\?|$)/i;
 /** a question of his that got no real answer */
 export const noRealAnswer = (asked: string, said: string): boolean => QUESTION.test(asked) && asked.trim().length > 6 && EMPTY.test(said);
+
+/** his questions that once got only "ঠিক আছে।" are not shown to her again: she copies her own empty answer (seen on his laptop, 16:32) */
+export const withoutEmpty = <T extends { role: string; text: string }>(h: T[]): T[] =>
+  h.filter((x, i) => !(x.role === 'assistant' && i > 0 && h[i - 1].role !== 'assistant' && noRealAnswer(h[i - 1].text, x.text)) && !(x.role !== 'assistant' && h[i + 1]?.role === 'assistant' && noRealAnswer(x.text, h[i + 1].text)));
+export const SORRY = 'এই উত্তরটা এখন আনতে পারলাম না। একটু পরে আবার লিখুন।';
