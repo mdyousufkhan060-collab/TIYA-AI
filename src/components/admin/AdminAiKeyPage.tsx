@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AdminBars } from './AdminBars';
 import { AdminCostProfit } from './AdminCostProfit';
 import { Eye, EyeOff } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -142,19 +143,19 @@ export const AdminAiKeyPage: React.FC = () => {
     <div className="space-y-2.5">
       {/* Dec 14 2026 (owner OK): SERVER AI master switch, first line (ServerAiSwitch.tsx) */}
       <ServerAiSwitch />
+      {/* 🔒 Dec 30 2026 10:59 (owner): the parts are thin bars, one seen at a time */}
+      <AdminBars small id="aikey" bars={[{ t: 'Keys', el: <div className="space-y-2.5">
       <p className="px-1 text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-300">
         Paste your paid keys here. Only Gmails you give <b>ROSE PREMIUM</b> in <b>03 USERS</b> (with Gemini / Groq switched ON under their Gmail) can use them.
         Nobody can see these keys, not even on this page. Your own key in Settings → CONNECTIONS is separate and stays on your phone.
       </p>
       <KeyCard kind="gemini" status={status.gemini} />
       <KeyCard kind="groq" status={status.groq} />
-      {/* Dec 3 2026 (owner OK): COST & PROFIT under the keys (AdminCostProfit.tsx) */}
-      <AdminCostProfit />
-      <AdminLiveFiles />
       <p className="px-1 text-[10.5px] text-slate-500">
         Buying a paid plan: open BUY PAID PLAN, add your card (Gemini: "Set up billing" next to the key; Groq: Billing). The same key becomes paid, so you do not need to change it here.
         A key saved in Supabase Secrets still works as a backup.
       </p>
+      </div> }, { t: 'Cost & profit', el: <AdminCostProfit /> }, { t: 'ROSE live files', el: <AdminLiveFiles /> }]} />
     </div>
   );
 };

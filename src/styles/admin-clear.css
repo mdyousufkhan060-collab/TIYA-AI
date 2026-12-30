@@ -41,6 +41,7 @@
 :scope.adm-light .bg-\[\#0d0f14\] .text-white { color: #0f172a !important; }
 
 /* ---------- the chosen button of a row: one clear colour in both looks */
+:scope.adm-light .money-dash p[data-on-colour]:not(#z) { color: #ffffff !important; filter: none !important; } /* the small title on the coloured income box */
 :scope .money-dash button.bg-white.text-slate-900 { background-color: #0e7490 !important; color: #ffffff !important; }
 :scope .bg-\[\#3a9fc4\] { background-color: #0e7490 !important; }
 

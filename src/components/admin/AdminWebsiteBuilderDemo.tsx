@@ -74,7 +74,7 @@ const INFO: Record<Page, { what: string[]; example?: string[] }> = {
     what: ['New store opened (Gmail, link, phone, address)', 'Store info changed by the owner', 'Payment to check'],
     example: ['New store: Tazu Mart', 'owner@gmail.com · tazumart.myrosebd.com · 01XXXXXXXXX · Mirpur', '25 Nov 2026, 20:40'],
   },
-  demos: { what: ['The 6 demo designs with STORE, ADMIN and PHONE+PC buttons'] },
+  demos: { what: ['The 16 demo designs with STORE, ADMIN and PHONE+PC buttons'] },
 };
 
 // Dec 1 2026 11:49 AM (owner): 07 WEBSITE BUILDER opens in the Admin list like 05 (its parts 7.1–7.9 drop down below it);
@@ -316,6 +316,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
 
       {page === 'demos' && (
         <div className="space-y-1.5">
+          <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 400px), 1fr))' }}>{/* Dec 30 2026: side by side on PC */}
           {DEMOS.map(([k, label]) => (
             <div key={k} className={rowCls + ' space-y-1.5'}>
               <b className="block text-[12.5px] text-white">{label}</b>
@@ -326,6 +327,7 @@ export const AdminWebsiteBuilderDemo: React.FC<{ startPage?: Page | 'live' }> = 
               </div>
             </div>
           ))}
+          </div>
           <p className="px-1 text-[10.5px] text-slate-400">People open a demo and tap "Use this design · 15 days free" to get the same design as a real store.</p>
         </div>
       )}

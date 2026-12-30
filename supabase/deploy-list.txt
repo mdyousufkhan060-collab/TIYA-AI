@@ -203,5 +203,5 @@
 # real-sales --no-verify-jwt  (deployed Dec 30 2026, 09:20)
 # store-track --no-verify-jwt  (deployed Dec 30 2026, 09:20)
 # 2026-12-30 11:15 live, on the owner word of 10:59 (SILKZO's MIRA: spare words, "ধন্যবাদ" again and again)
-shop-talk --no-verify-jwt
-live-lab --no-verify-jwt
+# shop-talk --no-verify-jwt  (deployed Dec 30 2026, 11:02)
+# live-lab --no-verify-jwt  (deployed Dec 30 2026, 11:02)

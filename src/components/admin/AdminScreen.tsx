@@ -1055,8 +1055,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
           ['Income', <MoneyDashboard key="i" onPending={() => goMoneyPending()} />],
           [`To approve${pendingPayments + yearlyPending ? ' · ' + (pendingPayments + yearlyPending) : ''}`, <AdminStack key="p" parts={[
             ['SHOPS · WEBSITE PLANS', '#3b82f6', <AdminWebsiteBuilderDemo key="w" startPage="payments" />],
-            ['ROSE PREMIUM · AI CREDITS', '#a855f7', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />],
-            ['ROSE BUSINESS · 1 YEAR', '#ec4899', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />],
+            ['ROSE PREMIUM · AI CREDITS', '#a855f7', <AdminPaymentsPage key="a" onCountChange={setPendingPayments} />, pendingPayments],
+            ['ROSE BUSINESS · 1 YEAR', '#ec4899', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />, yearlyPending],
           ]} />],
           ['Bills', <AdminBills key="b" />]]} />}
         {view === 'g_prices' && <AdminMerged tabs={[['Credit packages', <AdminPlansPage key="p" only="packs" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Payment numbers', <AdminPlansPage key="n" only="pay" />], ['AI models', <AdminPlansPage key="m" only="models" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}

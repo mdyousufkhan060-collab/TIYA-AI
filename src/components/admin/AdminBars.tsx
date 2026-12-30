@@ -18,6 +18,9 @@ const IC: Record<string, React.ComponentType<{ size?: number }>> = {
   INBOX: Inbox, 'MY ROSE BD · CONNECT': Link2, "SHOPS' INBOXES": MessageSquare, 'MYROSEBD.COM CHATS': MessageCircle, 'LIVE NOW': Activity, 'SHOP VISITORS': Eye, 'MYROSEBD.COM': Globe,
   CAMPAIGNS: Megaphone, LEADS: Users, 'OTHER SITES': Link2, SWITCHES: Settings, 'BUSINESS INFO': Info, 'CONTACT PAGE': Phone, 'SHOPS BANNER': Image, REVIEWS: Star, DEVELOPERS: Code2, 'SETUP CODE': Code2,
   OVERVIEW: Info, ROSE: Star, WEBSITE: Globe, 'AI KEY': KeyRound, PAYMENTS: Wallet, MESSAGE: MessageCircle, CONNECTIONS: Link2,
+  'SHOPS · WEBSITE PLANS': Store, 'ROSE PREMIUM · AI CREDITS': Star, 'ROSE BUSINESS · 1 YEAR': Wallet, KEYS: KeyRound, 'COST & PROFIT': BarChart3, 'ROSE LIVE FILES': FileText,
+  'WHERE IT CAME FROM': Target, 'TOP CUSTOMERS': Users, 'EVERY YEAR': BarChart3, 'EVERY PAYMENT': ClipboardList,
+  PLAN: CreditCard, INVOICES: FileText, 'GIVE PLAN': Gift, // a shop's own page (2.2)
   ACTIVITY: Activity, IDEAS: Star, 'MIRA CHECK': SquareCheck, 'STUDY BRAIN': Brain, 'IMTIAZ LIST': ListChecks, 'NOTIFY ALL': Bell, 'ADMIN SMS': MessageSquare, MOTIVATION: Quote, 'TUTORIAL VIDEOS': Clapperboard,
   'AI HEALTH': HeartPulse, REPORTS: ClipboardList, 'DEVELOPER TOOLS': Wrench, 'BETA & UPDATE': Rocket, 'STORE READINESS': ListChecks, ANALYSIS: BarChart3, PIXEL: Target,
 };

@@ -83,6 +83,7 @@ export const AdminShopBanners: React.FC = () => {
         {msg && <p className="text-[12px] text-teal-200">{msg}</p>}
       </div>
       <p className="px-1 text-[11px] font-bold tracking-wider text-slate-400">BANNERS · {rows.filter((r) => r.active).length} ON · {rows.length} IN ALL</p>
+      <div className="grid items-start gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))' }}>{/* Dec 30 2026: side by side on PC */}
       {rows.map((r, i) => (
         <div key={r.id} className={box + ' space-y-2'}>
           <img src={r.image_url} alt={r.title} className="w-full rounded-lg object-cover" style={{ aspectRatio: '3 / 1' }} />
@@ -97,6 +98,7 @@ export const AdminShopBanners: React.FC = () => {
           </div>
         </div>
       ))}
+      </div>
     </div>
   );
 };

@@ -4,6 +4,9 @@
  * Tap a shop = everything open at once (nothing more to tap): owner card, website preview, shop info,
  * product limit (AdminProductLimit), plan, invoices (money_in book), give / change plan (GiveWebsiteForEmail).
  * PC: cards left · shop middle · plan & invoice right. Phone: cards; tap → the shop, back returns to the list.
+ * 🔒 Dec 30 2026 10:59 (owner: "আলাদা আলাদাভাবে যেন প্রত্যেকটা জিনিস দেখায়"): the list stands full width on PC, a shop opens its own page, split into bars
+ * (Overview · Website · Plan · Invoices · Give plan), Back = the same place in the list. The website is only looked at like a visitor; a shop's admin opens
+ * only in the SUPPORT ID bar.
  * Admin-only on the server: admin_store_list, admin_shop_detail, admin_customer_money, admin_customer_switch.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -13,7 +16,7 @@ import { useBackHandler } from '../../lib/backStack';
 import { AdminProductLimit } from './AdminProductLimit';
 import { useCustomerMoney, type MoneyRow } from './CustomerMoney';
 import { GiveWebsiteForEmail } from './AdminCustomers';
-import { StorePanel } from '../workspace/StorePanel';
+import { AdminBars } from './AdminBars';
 
 export type ShopRow = {
   id: string; slug: string; name: string; owner_email?: string; published: boolean; suspended: boolean; custom_domain?: string | null;
@@ -63,10 +66,9 @@ const KV: React.FC<{ rows: Array<[string, React.ReactNode]> }> = ({ rows }) => (
     {rows.map(([k, v]) => <React.Fragment key={k}><span className={mute}>{k}</span><span className={`min-w-0 truncate ${txt}`}>{v || '—'}</span></React.Fragment>)}
   </div>
 );
-const Head: React.FC<{ t: string }> = ({ t }) => <p className={`mb-2 mt-4 text-[11.5px] font-semibold tracking-[0.14em] ${mute}`}>{t}</p>;
 
-const ShopCard: React.FC<{ s: ShopRow; on: boolean; onOpen: () => void; onPlan: () => void }> = ({ s, on, onOpen, onPlan }) => (
-  <div className={`${on ? 'border-[#E11D48] bg-[#FFE4EA] dark:bg-[#3A1520]' : card} border`} data-testid={`shop-card-${s.slug}`}>
+const ShopCard: React.FC<{ s: ShopRow; onOpen: () => void; onPlan: () => void }> = ({ s, onOpen, onPlan }) => (
+  <div className={card} data-testid={`shop-card-${s.slug}`}>
     <button type="button" onClick={onOpen} className="block w-full text-left">
       <div className="flex gap-3 px-3.5 pb-2 pt-3.5">
         <Logo s={s} />
@@ -106,7 +108,8 @@ const openInvoice = (s: ShopRow, d: Detail, r: MoneyRow, i: number) => {
   w.document.close();
 };
 
-const ShopReport: React.FC<{ s: ShopRow; d: Detail; onAdmin: () => void; onSwitched: () => void }> = ({ s, d, onAdmin, onSwitched }) => {
+const ShopPage: React.FC<{ s: ShopRow; d: Detail; start?: number; onDone: () => void }> = ({ s, d, start, onDone }) => {
+  const plan = usePlanInvoice(s, d, onDone);
   const [busy, setBusy] = useState(false);
   const phone = (s.whatsapp || s.phone || d?.owner_phone || '').replace(/\D/g, '');
   const wa = phone ? `https://wa.me/${phone.startsWith('880') ? phone : '88' + phone}` : '';
@@ -117,11 +120,10 @@ const ShopReport: React.FC<{ s: ShopRow; d: Detail; onAdmin: () => void; onSwitc
     setBusy(true);
     await supabase.rpc('admin_customer_switch', { p_user: d.owner_id, p_part: 'website', p_on: on });
     setBusy(false);
-    onSwitched();
+    onDone();
   };
-  return (
-    <div data-testid="shop-report">
-      <div className={`${card} p-4`}>
+  const top = (
+      <div className={`${card} mb-3 p-4`}>
         <div className="flex items-center gap-3"><Logo s={s} size={54} /><div className="min-w-0"><div className="flex items-center gap-2"><b className={`truncate text-[19px] ${txt}`}>{s.name}</b><Chip s={s} /></div><p className={`text-[13px] ${mute}`}>opened {day(s.created_at)}</p></div></div>
         <div className="mt-3"><KV rows={[['Owner', d?.owner_name], ['Gmail', d?.owner_email || s.owner_email], ['Mobile', s.whatsapp || s.phone || d?.owner_phone], ['Address', s.address]]} /></div>
         <div className="mt-3 grid grid-cols-3 gap-2">
@@ -130,23 +132,24 @@ const ShopReport: React.FC<{ s: ShopRow; d: Detail; onAdmin: () => void; onSwitc
           <a href={`mailto:${d?.owner_email || s.owner_email || ''}`} className={btnGhost}><Mail className="h-4 w-4" />Email</a>
         </div>
       </div>
-      <Head t="WEBSITE" />
+  );
+  const website = (
+    <div>
+      <a href={`https://${host(s)}`} target="_blank" rel="noopener noreferrer" className={`${btnRed} mb-2`}><ExternalLink className="h-4 w-4" />VIEW WEBSITE</a>
       <div className={`${card} overflow-hidden`}>
         <div className={`flex items-center gap-1.5 border-b ${line} px-2.5 py-1.5`}>
           <span className="h-2 w-2 rounded-full bg-[#ef4444]" /><span className="h-2 w-2 rounded-full bg-[#f59e0b]" /><span className="h-2 w-2 rounded-full bg-[#22c55e]" />
           <span className={`ml-1.5 truncate text-[11.5px] ${mute}`}>{host(s)}</span>
         </div>
-        <div className="relative h-[260px] overflow-hidden bg-white">
+        <div className="relative h-[420px] overflow-hidden bg-white">
           {/* the live shop, small and read-only */}
           <iframe title={`${s.name} website`} src={`https://${host(s)}`} loading="lazy" sandbox="allow-scripts allow-same-origin"
             className="pointer-events-none absolute left-0 top-0 origin-top-left border-0" style={{ width: '250%', height: '250%', transform: 'scale(0.4)' }} />
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <a href={`https://${host(s)}`} target="_blank" rel="noopener noreferrer" className={btnRed}><ExternalLink className="h-4 w-4" />Open website</a>
-        <button type="button" onClick={onAdmin} className={btnGhost}>Open shop admin</button>
-      </div>
-      <Head t="SHOP INFO" />
+    </div>
+  );
+  const info = (
       <div className={`${card} divide-y divide-[#E3E3E8] dark:divide-[#2A2A2F]`}>
         {([['Web address', host(s)], ['Products', String(s.products ?? 0)], ['Orders', `${s.orders ?? 0} · ${tk(d?.sales || 0)} sales`]] as Array<[string, string]>).map(([k, v]) => (
           <div key={k} className="flex items-center gap-3 px-3.5 py-2.5 text-[13px]"><span className={`w-28 ${mute}`}>{k}</span><span className={`flex-1 font-semibold ${txt}`}>{v}</span></div>
@@ -159,30 +162,36 @@ const ShopReport: React.FC<{ s: ShopRow; d: Detail; onAdmin: () => void; onSwitc
         </div>
         <div className="px-3.5 py-2.5"><AdminProductLimit storeId={s.id} /></div>
       </div>
+  );
+  return (
+    <div data-testid="shop-report">
+      {top}
+      <AdminBars id={`shop-${s.id}`} start={start} bars={[{ t: 'Overview', el: info }, { t: 'Website', el: website }, { t: 'Plan', el: plan.plan }, { t: 'Invoices', n: plan.count || null, el: plan.invoices }, { t: 'Give plan', s: 'Give or change this shop\'s plan', el: plan.give }]} />
     </div>
   );
 };
 
-const PlanInvoice: React.FC<{ s: ShopRow; d: Detail; onDone: () => void }> = ({ s, d, onDone }) => {
+/** the plan, the invoices and the give-plan box of one shop, each for its own bar */
+function usePlanInvoice(s: ShopRow, d: Detail, onDone: () => void) {
   const money = useCustomerMoney(d?.owner_id || '', d?.owner_email || s.owner_email || '', Boolean(d));
   const w = d?.website || null;
   const life = lifetime(w?.ends_at);
   const rows = (money?.rows || []).filter((r) => r.kind === 'shop');
   const paid = rows.reduce((t, r) => t + r.amount, 0);
-  const box = (k: string, v: string) => <div key={k} className={`border ${line} bg-white px-2.5 py-2 dark:bg-[#0B0B0D]`}><p className={`text-[11.5px] ${mute}`}>{k}</p><p className={`text-[14px] font-semibold ${txt}`}>{v}</p></div>;
-  return (
-    <div data-testid="shop-plan-invoice">
-      <div className={`${card} p-4`}>
+  const box = (k: string, v: string) => <div key={k} className="flex items-center gap-3 py-2 text-[13px]"><span className={`w-28 ${mute}`}>{k}</span><span className={`flex-1 font-semibold ${txt}`}>{v}</span></div>;
+  const plan = (
+      <div className={`${card} p-4`} data-testid="shop-plan-invoice">
         <p className={`text-[11.5px] font-semibold tracking-[0.14em] ${mute}`}>PLAN</p>
         <p className={`mt-1 text-[20px] font-bold ${txt}`}>{w ? `${String(w.plan).toUpperCase()}${life ? ' · LIFETIME' : /trial/i.test(w.plan) ? '' : ` · ${w.months} month${w.months > 1 ? 's' : ''}`}` : 'No plan'}</p>
         <div className="mt-2.5"><DaysBar ends={w?.ends_at} months={w?.months} /></div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
+        <div className="mt-3 divide-y divide-[#E3E3E8] dark:divide-[#2A2A2F]">
           {box('Started', day(w?.starts_at))}{box('Ends', life ? 'Never' : day(w?.ends_at))}
           {box('Plan days', life ? '∞' : w ? String(Math.max(w.months, 0) * 30 || daysLeft(w.ends_at)) : '—')}{box('Days left', life ? '∞' : w ? String(daysLeft(w.ends_at)) : '—')}
           {box('Free trial', w?.trial_used ? 'used' : 'not used')}{box('Total paid', tk(paid))}
         </div>
       </div>
-      <Head t="INVOICES" />
+  );
+  const invoices = (
       <div className={card}>
         <div className={`grid grid-cols-[1.2fr_2fr_1fr_auto] gap-2 px-3.5 py-2 text-[11.5px] font-semibold ${mute}`}><span>Date</span><span>Plan</span><span className="text-right">Taka</span><span /></div>
         {!money && <p className={`border-t ${line} px-3.5 py-2.5 text-[13px] ${mute}`}>…</p>}
@@ -190,54 +199,37 @@ const PlanInvoice: React.FC<{ s: ShopRow; d: Detail; onDone: () => void }> = ({ 
         {rows.map((r, i) => (
           <div key={r.created_at + i} className={`grid grid-cols-[1.2fr_2fr_1fr_auto] items-center gap-2 border-t ${line} px-3.5 py-2.5 text-[13px] ${txt}`}>
             <span>{day(r.created_at)}</span><span className="truncate">{r.months ? `${r.months} month${r.months > 1 ? 's' : ''}` : 'Shop'}{r.note ? ` · ${r.note}` : ''}</span><span className="text-right">{Math.round(r.amount).toLocaleString('en-IN')}</span>
-            <button type="button" onClick={() => openInvoice(s, d, r, i)} className="text-[12px] font-bold" style={{ color: RED }}>View</button>
+            <button type="button" onClick={() => openInvoice(s, d, r, i)} className="text-[12px] font-bold text-[#E11D48] dark:text-[#FF6B8A]">View</button>
           </div>
         ))}
       </div>
-      <Head t="GIVE / CHANGE PLAN" />
-      {d?.owner_email ? <div className={`${card} p-3`}><GiveWebsiteForEmail email={d.owner_email} website={w} onDone={onDone} /></div> : <p className={`text-[13px] ${mute}`}>No owner Gmail.</p>}
-    </div>
   );
-};
+  const give = d?.owner_email ? <div className={`${card} p-3`}><GiveWebsiteForEmail email={d.owner_email} website={w} onDone={onDone} /></div> : <p className={`text-[13px] ${mute}`}>No owner Gmail.</p>;
+  return { plan, invoices, give, count: rows.length };
+}
 
 export const AdminShopsPage: React.FC<{ stores: ShopRow[]; loading: boolean; onReload: () => void }> = ({ stores, loading, onReload }) => {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState('');
-  const [adminOf, setAdminOf] = useState('');
+  const [start, setStart] = useState(0);
   const [detail, setDetail] = useState<Detail>(null);
   const [tick, setTick] = useState(0);
   const boxRef = useRef<HTMLDivElement | null>(null);
-  const [w, setW] = useState(0);
-  useEffect(() => {
-    const el = boxRef.current?.parentElement;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el); setW(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-  const wide = w >= 1050;
-  const three = w >= 1320;
   const ql = q.trim().toLowerCase();
   const list = stores.filter((s) => !ql || [s.name, s.slug, s.owner_email, s.phone, s.whatsapp, s.address, s.custom_domain].some((x) => String(x ?? '').toLowerCase().includes(ql)));
-  const cur = stores.find((s) => s.id === open) || (wide ? list[0] : undefined);
+  const cur = stores.find((s) => s.id === open);
   useEffect(() => {
     if (!cur) return;
     setDetail(null);
     void supabase.rpc('admin_shop_detail', { p_store: cur.id }).then(({ data }) => setDetail((data as Detail) || null));
   }, [cur?.id, tick]); // eslint-disable-line react-hooks/exhaustive-deps
-  const back = useCallback(() => { if (adminOf) setAdminOf(''); else setOpen(''); }, [adminOf]);
-  useBackHandler(Boolean(adminOf) || (!wide && open !== ''), back, 5);
+  const scroller = () => boxRef.current?.closest<HTMLElement>('.tiya-scroll') || null;
+  const was = useRef(0);
+  const go = (id: string, part = 0) => { was.current = scroller()?.scrollTop || 0; setStart(part); setOpen(id); requestAnimationFrame(() => scroller()?.scrollTo({ top: 0 })); };
+  const back = useCallback(() => { setOpen(''); requestAnimationFrame(() => scroller()?.scrollTo({ top: was.current })); }, []);
+  useBackHandler(open !== '', back, 6); // 6 = the header's Back comes here first
   const reload = () => { onReload(); setTick((t) => t + 1); };
-  const goPlan = (id: string) => { setOpen(id); requestAnimationFrame(() => document.querySelector('[data-testid="shop-plan-invoice"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); };
 
-  if (adminOf) {
-    return (
-      <div ref={boxRef}>
-        <button type="button" onClick={() => setAdminOf('')} className="mb-2 flex items-center gap-1.5 text-[13px] font-bold" style={{ color: RED }}><ArrowLeft className="h-4 w-4" />Shops</button>
-        <StorePanel userId="" forceStoreId={adminOf} onExit={() => setAdminOf('')} />
-      </div>
-    );
-  }
   const live = stores.filter((s) => s.published && !s.suspended).length;
   const trial = stores.filter((s) => /trial/i.test(s.plan || '')).length;
   const ending = stores.filter((s) => s.ends_at && !lifetime(s.ends_at) && daysLeft(s.ends_at) <= 7).length;
@@ -253,30 +245,14 @@ export const AdminShopsPage: React.FC<{ stores: ShopRow[]; loading: boolean; onR
         ))}
       </div>
       {!list.length && <p className={`text-[13px] ${mute}`}>{loading ? 'Loading…' : 'No shop.'}</p>}
-      {list.map((s) => <ShopCard key={s.id} s={s} on={wide && cur?.id === s.id} onOpen={() => setOpen(s.id)} onPlan={() => goPlan(s.id)} />)}
+      <div className="grid items-start gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))' }}>{list.map((s) => <ShopCard key={s.id} s={s} onOpen={() => go(s.id)} onPlan={() => go(s.id, 2)} />)}</div>
     </div>
   );
-  if (!wide && !open) return <div ref={boxRef} data-testid="admin-shops">{listEl}</div>;
-  if (!wide && cur) {
-    return (
-      <div ref={boxRef} data-testid="admin-shops">
-        <button type="button" onClick={() => setOpen('')} className="mb-2 flex items-center gap-1.5 text-[13px] font-bold" style={{ color: RED }}><ArrowLeft className="h-4 w-4" />Shops</button>
-        <ShopReport s={cur} d={detail} onAdmin={() => setAdminOf(cur.id)} onSwitched={reload} />
-        <div className="mt-4"><PlanInvoice s={cur} d={detail} onDone={reload} /></div>
-      </div>
-    );
-  }
+  if (!cur) return <div ref={boxRef} data-testid="admin-shops">{listEl}</div>;
   return (
-    <div ref={boxRef} data-testid="admin-shops" className="flex items-start gap-4">
-      <div className="w-[400px] shrink-0">{listEl}</div>
-      {cur && (three ? (
-        <>
-          <div className="min-w-0 flex-1"><ShopReport s={cur} d={detail} onAdmin={() => setAdminOf(cur.id)} onSwitched={reload} /></div>
-          <div className="w-[360px] shrink-0"><PlanInvoice s={cur} d={detail} onDone={reload} /></div>
-        </>
-      ) : (
-        <div className="min-w-0 flex-1"><ShopReport s={cur} d={detail} onAdmin={() => setAdminOf(cur.id)} onSwitched={reload} /><div className="mt-4"><PlanInvoice s={cur} d={detail} onDone={reload} /></div></div>
-      ))}
+    <div ref={boxRef} data-testid="admin-shops">
+      <button type="button" onClick={back} className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-[#E11D48] dark:text-[#FF6B8A]"><ArrowLeft className="h-4 w-4" />Shops</button>
+      <ShopPage key={cur.id} s={cur} d={detail} start={start} onDone={reload} />
     </div>
   );
 };

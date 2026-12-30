@@ -8,6 +8,7 @@
  * supabase/migrations/20261218090000_money_in.sql). Nothing here writes anything.
  */
 import { photoUrl } from '../../lib/photoUrl'; // 🔒 Dec 18 2026: Google photos always load
+import { AdminBars } from './AdminBars';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useBackHandler } from '../../lib/backStack';
@@ -331,7 +332,7 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
       {cards}
 
       <div className="rounded-3xl border border-white/[0.08] p-4 pb-3" style={{ background: lightUi ? (tab === 'all' ? 'linear-gradient(135deg,#0d9488,#4f46e5)' : `linear-gradient(135deg, ${color}, #4f46e5)`) : tab === 'all' ? 'radial-gradient(120% 90% at 0% 0%, #134e4a 0%, #0f172a 55%, #1e1b4b 100%)' : `radial-gradient(120% 90% at 0% 0%, ${color}55 0%, #0f172a 60%)` }}>
-        <p className="text-[10.5px] font-extrabold tracking-wider" style={{ color: tab === 'all' ? '#99f6e4' : '#cbd5e1' }}>{tab === 'all' ? view.title : `${KT[tab as Kind]} · ${periodName}`}</p>
+        <p className="text-[10.5px] font-extrabold tracking-wider" data-on-colour style={{ color: tab === 'all' ? '#99f6e4' : '#cbd5e1' }}>{tab === 'all' ? view.title : `${KT[tab as Kind]} · ${periodName}`}</p>
         <p className="text-[32px] leading-tight font-extrabold text-white" data-testid="money-total">{tk(view.total)}</p>
         {view.vs && <Grow now={view.total} prev={view.prevTotal} text={view.vs} />}
         <Area vals={view.vals} prev={view.prev} labels={view.labels} color={tab === 'all' ? '#2dd4bf' : color} onPick={view.pickMonth ? (i) => { if (year < thisY || i <= thisM) setMonth(i); } : undefined} />
@@ -361,7 +362,9 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
         </button>
       )}
 
-      {tab === 'all' ? (
+      {/* 🔒 Dec 30 2026 10:59 (owner): the parts under the chart are thin bars, one seen at a time */}
+      <AdminBars small id="money" bars={[
+        { t: tab === 'all' ? 'Where it came from' : 'Overview', el: tab === 'all' ? (
         <div className={card}>
           <p className={h4}>WHERE IT CAME FROM <span className="text-teal-300">{periodName}</span></p>
           <div className="flex items-center gap-3">
@@ -383,9 +386,8 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
             <div key={a} className="rounded-2xl border border-white/[0.07] bg-[#0f141d] px-2.5 py-2"><p className="text-[9px] font-extrabold text-slate-400">{a}</p><b className="text-[14px] text-white">{b}</b></div>
           ))}
         </div>
-      )}
-
-      {top.length > 0 && (
+      ) },
+        { t: 'Top customers', el: top.length > 0 && (
         <div className={card}>
           <p className={h4}>TOP PAYING CUSTOMERS <span className="text-teal-300">{periodName}</span></p>
           {top.map((t) => (
@@ -396,9 +398,8 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
             </div>
           ))}
         </div>
-      )}
-
-      <div className={card}>
+      ) || null },
+        { t: 'Every year', el: <div className={card}>
         <p className={h4}>EVERY YEAR</p>
         {years.map((y) => {
           const ys = byMonth(mine, y).reduce((a, b) => a + b, 0);
@@ -411,16 +412,16 @@ export const MoneyDashboard: React.FC<{ onPending?: () => void }> = ({ onPending
             </button>
           );
         })}
-      </div>
-
-      <div className={card}>
+      </div> },
+        { t: 'Every payment', n: inRange.length || null, el: <div className={card}>
         <p className={h4}>{tab === 'all' ? 'EVERY PAYMENT' : `${KT[tab as Kind]} PAYMENTS`} <span className="flex items-center gap-3">{inRange.length > 0 && <button type="button" onClick={() => csv(inRange, `ROSE-money-${periodName.replace(/\s/g, '')}.csv`)} className="text-teal-300">⬇ EXCEL</button>}<span className="text-slate-500">newest first</span></span></p>
         {!inRange.length && <p className="py-4 text-center font-['Hind_Siliguri'] text-[12.5px] text-slate-400">এই সময়ে কোনো টাকা আসেনি</p>}
         {pays.map((r) => <PayRow key={r.id} r={r} />)}
         {!allPays && inRange.length > pays.length && (
           <button type="button" onClick={() => setAllPays(true)} className="mt-1 h-9 w-full rounded-xl bg-white/[0.06] text-[11.5px] font-extrabold text-teal-300">SHOW ALL {inRange.length}</button>
         )}
-      </div>
+      </div> },
+      ]} />
     </div>
   );
 };

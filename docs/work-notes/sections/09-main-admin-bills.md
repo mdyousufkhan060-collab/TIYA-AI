@@ -8,7 +8,10 @@ Updated Dec 30 2026.
 - [x] Dec 30: main admin clear in light and dark, every button; new first page (dashboard, round logos, lists of Gmails, what he uses, came from)
 - [x] Dec 30 10:51: bars on top of every main admin page, 2.1 full width list, 5.1 one part at a time
 - [ ] CAME FROM of the older paying Gmails: the owner taps it once
-- [ ] 2.2 Shops redesign
+- [x] Dec 30: a Gmail's page in bars + VIEW WEBSITE (visitor only)
+- [x] Dec 30 (2.2 Shops redesign): full width list, a shop opens its own page in bars (Overview, Website, Plan, Invoices, Give plan); Open shop admin taken out, his admin only by SUPPORT ID
+- [x] Dec 30: Income parts, To approve, AI key & billing in thin bars; Shops banner and Demo stores side by side
+- [ ] his look at these pages on his PC
 - [ ] STOP ALL should ask before ON
 - [ ] SHAD SODAI bill question
 - [ ] Jan 3 plan-end mail check; Jan 11 /pricing back to 14,400

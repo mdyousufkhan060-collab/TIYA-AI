@@ -24,3 +24,7 @@ Remove the import of admin-clear.css; in AdminScreen render `hubBars` for hub an
 ## A Gmail's own page in bars (asked 10:56, 10:57, 10:59 "complete it")
 - OVERVIEW · ROSE · WEBSITE · AI KEY · PAYMENTS · MESSAGE · CONNECTIONS; every part stays mounted, CSS shows the chosen one (`.cs[data-sec]`). A line of "What he uses" opens its bar. Two columns on a computer.
 - VIEW WEBSITE = the shop as a visitor sees it, new tab. Never the shop admin (that stays behind the Support ID).
+
+## 11:50 the rest of the long pages (owner 10:59)
+- AdminShopsPage.tsx: list full width, a shop's own page (header Back and phone back return to the list: back level 6); AdminStack.tsx = thin bars, all parts stay loaded (waiting numbers); MoneyDashboard.tsx, AdminAiKeyPage.tsx thin bars; AdminShopBanners.tsx and demo stores in a grid.
+- Tested with made-up data, PC + phone, light + dark. Undo: git revert of this commit.
