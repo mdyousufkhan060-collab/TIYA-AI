@@ -16,5 +16,7 @@ Updated Dec 28 2026.
 - [ ] Meta Business Verification (looked Dec 29 22:12): "Eligible", but Start verification still grey: "You must complete your ongoing verification attempt before starting this flow" (old Meta Verified try). App MY ROSE BD: Live, 0 required actions. Look again Dec 31; still grey → support case again.
 - [x] Dec 30 09:15 (owner 09:07): what reaches Meta, looked at in Events Manager (IYABD, Dec 2-29): PageView 1.4K, ViewContent 178, AddToCart 68, InitiateCheckout 38, Purchase 21 (last 21 days ago); match quality 6.1. No custom audience exists. ConfirmedPurchase / DeliveredPurchase: 0 so far (no confirmed order). Cancelled orders do not go.
 - [x] Dec 30 09:16: cancelled / returned / confirmed / delivered go to Meta, TikTok, GA4 in every shop; TikTok region fixed; SILKZO pixel code ready
-- [ ] SILKZO: he puts his Pixel ids in · audiences "looked, did not buy" and "cancelled": his yes
+- [ ] SILKZO: he puts his Pixel ids in
 - [ ] Diagnostics: Meta asks to confirm the domain iyabd.com (allowlist): his click or his yes
+- [x] Dec 30 17:46 (owner OK): ARIN makes both lists by himself for everybody with CONNECT ADS + Pixel; note 2026-12-30-arin-two-lists.md
+- [ ] IYABD: he accepts Meta's Custom Audience terms (error 2663), then look that both lists stand and grow

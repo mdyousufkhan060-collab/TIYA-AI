@@ -17,4 +17,5 @@ export function sizeOf(d: { approximate_count_lower_bound?: number; approximate_
   const lo = Number(d?.approximate_count_lower_bound); return Number.isFinite(lo) && lo > 0 ? lo : null;
 }
 export const needsTerms = (msg: string) => /terms|tos\b|accept/i.test(msg);
-export const termsUrl = (act: string) => `https://business.facebook.com/ads/manage/customaudiences/tos/?act=${act.replace(/^act_/, "")}`;
+/** the page Meta itself named in its answer (seen Dec 30 2026, error 2663), only for this very account */
+export const termsUrl = (act: string) => `https://www.facebook.com/customaudiences/app/tos/?act=${act.replace(/\D/g, "")}`;
