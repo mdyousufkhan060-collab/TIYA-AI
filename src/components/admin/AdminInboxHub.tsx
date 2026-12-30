@@ -14,6 +14,8 @@ import { BrandLogo } from '../brand/BrandLogo';
 import { MiraDraft } from '../workspace/InboxExtras';
 import { useBackHandler } from '../../lib/backStack';
 import { useVoiceOff, VoiceOffBox, VoiceTag } from '../workspace/InboxVoice'; // 🔒 Dec 30 2026 12:47 (owner OK): VOICE OFF + UNBLOCK on a website chat
+import { MiraLearned, useTaught } from '../workspace/MiraLearned'; // 🔒 Dec 30 2026 16:02 (owner OK): what MIRA learned from the owner's answers
+import { Brain } from 'lucide-react';
 import { MiraCalls, newMiraCalls } from './MiraCalls'; // 🔒 Dec 27 2026 (owner OK): CALLS from myrosebd.com/call
 
 type Row = { storeId?: string; visitor?: string; id: string; business_id: string; channel: string; direction: string; body: string; customer_name: string | null; sender_id: string | null; status: string | null; created_at: string; page_id: string | null };
@@ -45,7 +47,8 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
   const [sel, setSel] = useState('');
   const [wide, setWide] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
-  const vo = useVoiceOff([...new Set((extra || []).map((x) => x.storeId || '').filter(Boolean))].sort());
+  const shopIds = [...new Set((extra || []).map((x) => x.storeId || '').filter(Boolean))].sort();
+  const vo = useVoiceOff(shopIds), taught = useTaught(shopIds), learnedHere = shopIds.length > 0;
   // 🔒 Dec 27 2026 (owner OK, MIRA-call-mockup): the main admin's own INBOX has CALLS too (myrosebd.com/call); shops do not see it
   const mine = !businessId, [callsNew, setCallsNew] = useState(0);
   useEffect(() => { if (mine) void newMiraCalls().then(setCallsNew).catch(() => undefined); }, [mine, ch]);
@@ -136,6 +139,12 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
           <Phone className="h-5 w-5 text-teal-600 dark:text-teal-300" />CALLS{callsNew > 0 && <span className={`ml-auto ${nw}`}>{callsNew}</span>}
         </button>
       )}
+      {learnedHere && (
+        <button type="button" onClick={() => goCh('learned')} data-testid="aih-ch-learned"
+          className={`col-span-7 flex items-center gap-2 border-t px-3 py-2.5 text-[13.5px] font-bold ${line} ${ch === 'learned' ? 'bg-violet-50 shadow-[inset_0_-3px_0_#7c3aed] dark:bg-violet-500/10' : ''}`}>
+          <Brain className="h-5 w-5 text-rose-600 dark:text-rose-400" />MIRA LEARNED · {taught.rows.length}
+        </button>
+      )}
     </div>
   );
 
@@ -161,6 +170,14 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
           <Phone className="h-[22px] w-[22px] text-teal-600 dark:text-teal-300" />
           <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold">CALLS</span><span className={`block text-[11px] ${sub}`}>talks with MIRA on the website</span></span>
           {callsNew > 0 && <span className={nw}>{callsNew} CALL BACK</span>}
+          <span className={sub}>›</span>
+        </button>
+      )}
+      {learnedHere && (
+        <button type="button" onClick={() => goCh('learned')} data-testid="aih-bar-learned" className={`flex w-full items-center gap-2.5 border-t px-3 py-2.5 text-left ${line}`}>
+          <span className={`w-8 text-[10.5px] ${sub}`}>2.4.{CH.length + (mine ? 2 : 1)}</span>
+          <Brain className="h-[22px] w-[22px] text-rose-600 dark:text-rose-400" />
+          <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold">MIRA LEARNED</span><span className={`block text-[11px] ${sub}`}>{taught.rows.length ? `${taught.rows.length} from your own answers` : 'from your own answers'}</span></span>
           <span className={sub}>›</span>
         </button>
       )}
@@ -247,6 +264,15 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
       </div>
     );
   })();
+
+  if (ch === 'learned') {
+    return (
+      <div ref={box} className="space-y-3" data-testid="admin-inbox-hub">
+        {wide ? tabs : <button type="button" onClick={back} className="text-[13px] font-extrabold text-rose-600">‹ Back</button>}
+        <MiraLearned rows={taught.rows} onDone={() => void taught.load()} />
+      </div>
+    );
+  }
 
   if (ch === 'calls') {
     return (

@@ -323,13 +323,13 @@ export const PageInbox: React.FC<{ userId: string; onOpenRules?: () => void }> =
           <span className="min-w-0 flex-1 text-[12.5px]">
             <b className="text-[13.5px]">{post.kind === 'video' || post.kind === 'reel' ? 'NEW VIDEO' : 'NEW POST'} ON {(post.page_name || '').toUpperCase()}</b> · {time(post.created_at)}
             {post.link && <> · <a href={post.link} target="_blank" rel="noreferrer" className="font-extrabold text-sky-300">OPEN</a></>}
-            <span className="block text-indigo-100/80">You posted it yourself · MIRA is answering its comments</span>
+            <span className="block text-slate-600 dark:text-indigo-100/80">You posted it yourself · MIRA is answering its comments</span>
             {post.checked_at ? (
               <button type="button" onClick={() => setShowReport(true)} className="mt-1.5 rounded-lg border border-pink-400/70 bg-pink-500/15 px-3 py-1 text-[11px] font-extrabold text-pink-100">
                 SEE REPORT
               </button>
             ) : (
-              <span className="mt-1 block text-[11px] text-indigo-200/70">ROSE is checking this post…</span>
+              <span className="mt-1 block text-[11px] text-slate-600 dark:text-indigo-200/70">ROSE is checking this post…</span>
             )}
           </span>
           {post.checked_at && typeof post.report?.score === 'number' && (

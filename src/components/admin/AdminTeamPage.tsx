@@ -5,6 +5,7 @@
  * Same data and the same actions as the old parts (AdminTeamActivityPage, TeamIdeas, AdminStudyBrain, TeamChecklist),
  * which stay untouched for their own old pages. Light/dark through `dark:`. Own file.
  */
+import { AdminConnectors } from './AdminConnectors'; // 🔒 Dec 30 2026 (owner OK)
 import { MiraCheck } from './MiraCheck'; // 🔒 Dec 29 2026 (owner OK)
 import { MiraNumbers } from './MiraNumbers'; // Dec 29 2026 (owner 22:14)
 import { AdminBars } from './AdminBars';
@@ -388,6 +389,7 @@ export const AdminTeamPage: React.FC = () => {
         { t: 'MIRA check', s: 'what went wrong in our Messenger, and what the customer did after', el: box(<MiraCheck />) },
         { t: 'Ideas', n: n?.[1], hot: true, s: 'from your own data · 2–3 times a day', el: box(uid ? <Ideas uid={uid} onChange={recount} /> : <Spin />) },
         { t: 'Study brain', n: n?.[2], s: 'what ROSE learned for students · number = new', el: box(<StudyBrain onChange={recount} />) },
+        { t: 'Connectors', s: 'where ROSE looks for research · which apps are connected', el: box(<AdminConnectors />) },
         { t: 'Imtiaz list', n: n?.[3], s: 'laptop jobs for MD IMTIAZ KHAN · number = left', el: box(<ImtiazList onChange={recount} />) },
       ]} />
     </div>

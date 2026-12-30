@@ -29,6 +29,8 @@ export const LookBall: React.FC<{
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <div aria-hidden="true" className="pointer-events-none absolute" style={{ inset: '-14%', background: `radial-gradient(circle, ${c}${light ? '66' : '99'} 0, transparent 66%)`, transition: 'background .5s' }} />
+      {/* 🔒 Dec 30 2026 16:15 (owner's picture): the rings around her are part of the button too, a tap anywhere in the circle = talk / stop */}
+      <button type="button" onClick={onTap} tabIndex={-1} aria-hidden="true" data-testid="look-ring" className="absolute inset-0 cursor-pointer" style={{ borderRadius: '50%', background: 'transparent', border: 0 }} />
       <svg width={size} height={size} className="pointer-events-none absolute inset-0" aria-hidden="true" style={{ overflow: 'visible' }}>
         <g ref={outer}>{Array.from({ length: 90 }, (_, i) => { const a = (i * Math.PI) / 45, r1 = size * 0.495, r2 = size * (i % 5 ? 0.47 : 0.452); return <line key={i} x1={m + r1 * Math.cos(a)} y1={m + r1 * Math.sin(a)} x2={m + r2 * Math.cos(a)} y2={m + r2 * Math.sin(a)} stroke={c} strokeWidth="2" opacity={i % 5 ? 0.45 : 0.95} />; })}</g>
         <g ref={arcs}>
