@@ -6,7 +6,7 @@
   'use strict';
   var H = window.SHOPCHAT_HOST; if (!H || window.SHOPCHAT) return;
   var API = H.url + '/functions/v1/shop-talk', OLD = H.url + '/functions/v1/rose-chat', WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
-  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0, greeted = false, R = { list: [], signed: false }, rev = null;
+  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0, greeted = false, R = { list: [], signed: false }, rev = null, off = null;
   var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
   function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function post(u, b, keep) { return fetch(u, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: H.key }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
@@ -181,11 +181,13 @@
   }
   function save(c, end) {
     if (c.saved || !c.id) return Promise.resolve(); if (end) c.saved = true; var n = end ? c.talk.length : c.talk.length - 1, l = c.talk.slice(c.sent, Math.max(c.sent, n)).slice(0, 40); if (!l.length && !end && !c.beat) return Promise.resolve(); c.beat = false;
-    return post(API, { action: 'save', id: c.id, secret: c.secret, from: c.sent, lines: l.map(function (x) { return { m: x.m, t: x.t }; }), seconds: c.t0 ? (Date.now() - c.t0) / 1000 : 0, end: !!end }, end).then(function (r) { if (r && r.ok) { c.sent = r.saved; if (r.stop && call === c) hang(); } }).catch(function () { /* the line is gone */ });
+    return post(API, { action: 'save', id: c.id, secret: c.secret, from: c.sent, lines: l.map(function (x) { return { m: x.m, t: x.t }; }), seconds: c.t0 ? (Date.now() - c.t0) / 1000 : 0, end: !!end, redo: !!c.redo }, end).then(function (r) { if (r && r.ok) { c.sent = r.saved; if (r.voice && r.voice.off && !call) limit(r.voice); if (r.stop && call === c) hang(); } }).catch(function () { /* the line is gone */ });
   }
   function tell(t) { if (call && call.t0 && call.ws.readyState === 1) call.ws.send(JSON.stringify({ realtimeInput: { text: '[App note] ' + t } })); }
   function state() { if (!el.sub) return; el.sub.textContent = (ai === false ? '' : 'MIRA · ') + (!call ? ai === false ? T('লিখুন, উত্তর পাবেন', 'Write, you will get an answer') : T('AI সহকারী · লিখুন বা বলুন', 'AI assistant · write or speak') : !call.t0 ? T('যুক্ত হচ্ছে…', 'connecting…') : call.src.length ? T('কথা বলছে', 'speaking') : T('শুনছে', 'listening')); }
-  function bar() { var on = !!(call && call.t0); el.st.hidden = on; el.wv.hidden = el.mu.hidden = el.ck.hidden = !on; el.mc.innerHTML = call ? STOP : MIC; el.mc.setAttribute('aria-label', call ? T('কথা বন্ধ করুন', 'Stop talking') : T('কথা বলুন', 'Talk')); el.sb.textContent = call ? T('যুক্ত হচ্ছে…', 'Connecting…') : T('কথা বলুন', 'Speak'); state(); }
+  // 🔒 Dec 30 2026 12:47 (owner OK): 3 voice talks in a day without an order → voice off (voicelimit.js, the server decides); writing and ordering stay
+  function limit(v) { off = v; bar(); if (!window.SHOPCHAT_LIMIT) return note(WHY.you); var o = el.ms.querySelector('.lim'); if (o) o.remove(); add(window.SHOPCHAT_LIMIT(H, T, mk, function () { var k = Object.keys(codes).pop(); if (k && !/^#\/checkout/.test(location.hash)) H.page(codes[k].id); hide(true); })(v)); }
+  function bar() { var on = !!(call && call.t0); el.st.hidden = on; el.wv.hidden = el.mu.hidden = el.ck.hidden = !on; el.mc.innerHTML = call ? STOP : MIC; el.mc.setAttribute('aria-label', call ? T('কথা বন্ধ করুন', 'Stop talking') : T('কথা বলুন', 'Talk')); el.sb.textContent = call ? T('যুক্ত হচ্ছে…', 'Connecting…') : off ? T('ভয়েস এখন বন্ধ', 'Voice is off') : T('কথা বলুন', 'Speak'); el.st.lastChild.textContent = off ? T('লিখে জানাতে পারেন', 'You can write') : T('চাপুন, তারপর বাংলায় বলুন', 'Press, then speak in Bangla or English'); el.mc.disabled = !!off && !call; el.mc.classList.toggle('no', el.mc.disabled); state(); }
   function hang(why) {
     var c = call; if (!c) return; call = null; clearInterval(c.tick); hush(c); try { c.ws && c.ws.close(); } catch (e) { /* closed */ } if (c.mic) c.mic.getTracks().forEach(function (t) { t.stop(); }); if (c.loop) c.loop.close(); c.ac.close().catch(function () { /* closed */ }); if (c.wake) c.wake.release().catch(function () { /* gone */ });
     talked = talked.concat(c.talk).slice(-8); save(c, true); if (window.SHOPCHAT_DOOR && box.style.display === 'none') window.SHOPCHAT_DOOR(true, false); bar(); draw(); if (why) note(why);
@@ -198,18 +200,18 @@
   }
   // the net dropped for a moment (street, bus, lift): she comes back by herself, three times at most; what was said and the order form stay
   function lost(c, used, more) {
-    var s = (Date.now() - c.t0) / 1000; hang(); if (s > 45) redos = 0; if (++redos > 3) { redos = 0; return note(T('ইন্টারনেট বারবার কেটে যাচ্ছে। একটু পরে 🎤 চাপুন, অথবা লিখে বলুন।', 'The internet keeps breaking. Press 🎤 again in a moment, or write.')); }
+    var s = (Date.now() - c.t0) / 1000; c.redo = true; hang(); if (s > 45) redos = 0; if (++redos > 3) { redos = 0; return note(T('ইন্টারনেট বারবার কেটে যাচ্ছে। একটু পরে 🎤 চাপুন, অথবা লিখে বলুন।', 'The internet keeps breaking. Press 🎤 again in a moment, or write.')); }
     note(T('লাইনটা কেটে গিয়েছিল, আবার যুক্ত হচ্ছে…', 'The line dropped, connecting again…')); var n = 0; clearTimeout(redoT);
     redoT = setTimeout(function go() { if (call) return; if (navigator.onLine === false && ++n < 20) { redoT = setTimeout(go, 1000); return; } talk(null, s < 8 && more ? used + 1 : 0); }, 700);
   }
   async function talk(e, skip) {
     clearTimeout(redoT); if (e) redos = 0;
-    if (H.demo) return void (el.ms.lastElementChild && el.ms.lastElementChild.textContent === DEMO || say(false, DEMO)); if (call) return hang(); if (busy) return; if (ai === false) return dictate();
+    if (H.demo) return void (el.ms.lastElementChild && el.ms.lastElementChild.textContent === DEMO || say(false, DEMO)); if (call) return hang(); if (busy) return; if (ai === false) return dictate(); if (off) return limit(off);
     var AC = window.AudioContext || window.webkitAudioContext, c = call = { talk: [], sent: 0, src: [], env: [], held: null, next: 0, mute: false, ac: new AC() }; c.ac.resume(); bar();
     var drop = function (f) { if (call === c) call = null; if (c.mic) c.mic.getTracks().forEach(function (x) { x.stop(); }); c.ac.close().catch(function () { /* closed */ }); bar(); f(); };
     try { c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true, channelCount: 1 } }); } catch (e) { return drop(function () { micBad(e); }); }
     var r; try { r = await ask({ action: 'start', skip: skip || 0 }); } catch (e) { return drop(function () { note(T('ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'No internet. Please try again.')); }); }
-    if (!r.ok) return drop(function () { if (r.reason === 'nokey' || r.reason === 'closed') { ai = false; dictate(); } else note(WHY[r.reason] || WHY.busy); });
+    if (!r.ok) return drop(function () { if (r.reason === 'nokey' || r.reason === 'closed') { ai = false; dictate(); } else if (r.reason === 'limit') limit(r.voice); else note(WHY[r.reason] || WHY.busy); });
     c.id = r.id; c.secret = r.secret; var again = function () { hang(); return r.more ? talk(null, r.used + 1) : note(WHY.busy); }; // no line on this owner's key: the other owner's if (call !== c) { save(c, true); return drop(function () {}); }
     try { await c.ac.audioWorklet.addModule('/call/mic.js?v=1'); c.node = new AudioWorkletNode(c.ac, 'mira-mic'); var hp = c.ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; c.ac.createMediaStreamSource(c.mic).connect(hp).connect(c.node); if (window.SHOPCHAT_LOOP) { c.loop = window.SHOPCHAT_LOOP(c.ac); c.guard = window.SHOPCHAT_BARGE(); } /* 🔒 Dec 30 2026: she does not hear herself (echo.js) */ c.gate = window.SHOPCHAT_NOISE ? window.SHOPCHAT_NOISE() : function (b) { return b; }; var q0 = c.ac.createGain(); q0.gain.value = 0; c.node.connect(q0).connect(c.ac.destination); } catch (e) { return hang(T('এই ব্রাউজারে মুখে কথা চলছে না। Chrome-এ খুলুন, অথবা লিখে বলুন।', 'Voice does not work in this browser. Open Chrome, or write.')); }
     var here = await H.now().catch(function () { return null; }); if (call !== c) return;
@@ -242,7 +244,7 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=11'; root.appendChild(css);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=12'; root.appendChild(css);
     var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = css.onerror = function () { b.hidden = false; down(); };
     var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = 'MIRA'; el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) { closing = Date.now(); history.back(); } }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
@@ -253,7 +255,7 @@
     b.append(h, el.ms, t, f); root.appendChild(b); document.body.appendChild(box); bar();
     var hi1 = say(false, T('আসসালামু আলাইকুম! আমি MIRA, এই দোকানের AI সহকারী। কী খুঁজছেন, লিখুন অথবা 🎤 চেপে বলুন।', 'Hi! I am MIRA, this shop\'s AI assistant. Tell me what you are looking for: write, or press 🎤 and speak.'));
     if (H.demo) { ai = false; hi1.textContent = DEMO; el.sub.textContent = T('ডেমো দোকান', 'Demo shop'); return; }
-    ask({ action: 'info' }).then(function (r) { ai = r && r.ok ? !!r.ai : false; if (r && r.ok) back(r, hi1); if (ai) return; state(); // no key of the shop's owner: no word about an AI, the shop itself answers
+    ask({ action: 'info' }).then(function (r) { ai = r && r.ok ? !!r.ai : false; if (r && r.ok) back(r, hi1); if (ai && r.voice && r.voice.off) limit(r.voice); if (ai) return; state(); // no key of the shop's owner: no word about an AI, the shop itself answers
       if (!greeted) hi1.textContent = T('আসসালামু আলাইকুম! ' + H.name() + '-এ স্বাগতম। কী খুঁজছেন, লিখুন।', 'Hi! Welcome to ' + H.name() + '. Tell us what you are looking for.');
       return post(OLD, { action: 'info', slug: H.slug, visitor: H.visitor }).then(function (o) { if (o && o.welcome && !greeted) hi1.textContent = o.welcome; }); }).catch(function () { ai = null; });
     post(OLD, { action: 'poll', slug: H.slug, visitor: H.visitor, after: '' }).then(function (r) { var l = (r && r.messages) || [], hi = hi1; l.slice(-24).forEach(function (m) { seen[m.id] = 1; lastAt = m.created_at; var e = mk('div', m.sender === 'customer' ? 'u' : 'b'); text(e, m.body); el.ms.insertBefore(e, hi); talked.push({ m: m.sender !== 'customer', t: String(m.body).replace(/^🎤 /, '') }); }); talked = talked.slice(-8); down(); }).catch(function () { /* first time */ });

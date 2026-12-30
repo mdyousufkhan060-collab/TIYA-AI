@@ -63,7 +63,9 @@ Deno.serve(async (req) => {
     const { data: s } = r.tell || r.given ? await db.from("stores").select("name,owner_id").eq("id", r.store).maybeSingle() : { data: null };
     if (r.tell && s?.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: `🎤 ${lines.find((x: any) => !x.m && x.t)?.t || "একজন কাস্টমার MIRA-র সাথে কথা বলছেন"}`.slice(0, 140) });
     const more = r.given && s ? await settle(db, b.id, s.owner_id, r.charged, r.mins) : true;
-    return json({ ok: true, saved: r.saved, stop: !more });
+    // 🔒 Dec 30 2026 12:47 (owner OK): the third talk of a day without an order is over → voice off (_shop_voice); a line that only dropped (redo) is not judged here
+    let voice = null; if (b.end === true && b.redo !== true && r.store) { const { data: t } = await db.from("shop_talks").select("visitor").eq("id", b.id).maybeSingle(); if (t) voice = (await db.rpc("_shop_voice", { p_store: r.store, p_visitor: t.visitor })).data; }
+    return json({ ok: true, saved: r.saved, stop: !more, voice });
   }
 
   const slug = clean(b.slug, 60).toLowerCase(), visitor = clean(b.visitor, 64);
@@ -77,12 +79,13 @@ Deno.serve(async (req) => {
   // 🔒 Dec 30 2026 11:57 (owner): who comes back is greeted with what he left or bought; he can have it forgotten. Only his own things: his browser's id or his own Google pass
   if (b.action === "forget") { await db.rpc("_shop_forget", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass) }); return json({ ok: true }); }
   if (b.action === "info") {
-    const [m, ks] = await Promise.all([remembered(db, s.id, visitor, b.pass, true), givenNow ? ["x"] : ownKeys(db, s)]);
-    return json({ ok: true, ai: !off && ks.length > 0, hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed });
+    const [m, ks, me] = await Promise.all([remembered(db, s.id, visitor, b.pass, true), givenNow ? ["x"] : ownKeys(db, s), whoAmI(db, b.pass)]), { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: me, p_start: true });
+    return json({ ok: true, ai: !off && ks.length > 0, hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed, voice });
   }
   if (off) return json({ ok: false, reason: "closed" });
 
   if (b.action === "start") {
+    const { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass), p_start: true }); if (voice?.off) return json({ ok: false, reason: "limit", voice }); // before anything is spent
     let given = givenNow, key = "", paid: any = null;
     if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "voice" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c, "voice"); given = false; paid = null; } }
     const all = given ? [] : await ownKeys(db, s), skip = Math.max(0, Math.min(5, Math.round(Number(b.skip)) || 0)); // skip = owners' keys that already gave no line in this try

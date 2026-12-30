@@ -213,3 +213,5 @@
 # 2026-12-30 12:50 live, on the owner word of 12:44: a buyer already signed in with Gmail is never asked for it
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:47)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026, 12:47)
+# 2026-12-30 12:58 live, on the owner word of 12:47 ("Ok" to MIRA-Voice-Limit-Design): 3 voice talks a day without an order
+shop-talk --no-verify-jwt

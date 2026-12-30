@@ -1,0 +1,6 @@
+# Voice off for who talks again and again without ordering (owner 12:22, 12:44, "Ok" 12:47; design MIRA-Voice-Limit-Design.png)
+**Rule** · 3 voice talks (8 s or more; a dropped line back within 90 s is one talk; 6 minutes = one) in 24 h without an order → voice off 24 h for that browser and that Gmail. 3 such days in a week → off until UNBLOCK. Who ordered here (not cancelled / returned), the shop's owner and its people are free. Never by internet address. Writing and ordering by hand stay open.
+**Database** · migrations/20261230_shop_voice_limit.sql: table shop_voice_limits (nobody reads it), _shop_voice (server only), shop_voice_list / shop_voice_free (shop owner, staff with chat, main admin). Tested with made-up people, rolled back: 2 talks open, 3rd off, stranger and other shop open, another shop's owner sees and frees nothing, table and inner function closed.
+**Code** · shop-talk (info, start before anything is spent, save at the end), public/shopchat/voicelimit.js (the card), chat.js limit(), InboxVoice.tsx in AdminInboxHub (VOICE OFF on the row, UNBLOCK on the customer).
+**Not possible** · a new phone or browser starts from zero; then the old limits hold (60 talks a day a shop, 6 minutes each).
+**Undo** · take the _shop_voice lines out of shop-talk and deploy; the table may stay.

@@ -13,6 +13,7 @@ import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../brand/BrandLogo';
 import { MiraDraft } from '../workspace/InboxExtras';
 import { useBackHandler } from '../../lib/backStack';
+import { useVoiceOff, VoiceOffBox, VoiceTag } from '../workspace/InboxVoice'; // 🔒 Dec 30 2026 12:47 (owner OK): VOICE OFF + UNBLOCK on a website chat
 import { MiraCalls, newMiraCalls } from './MiraCalls'; // 🔒 Dec 27 2026 (owner OK): CALLS from myrosebd.com/call
 
 type Row = { storeId?: string; visitor?: string; id: string; business_id: string; channel: string; direction: string; body: string; customer_name: string | null; sender_id: string | null; status: string | null; created_at: string; page_id: string | null };
@@ -44,6 +45,7 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
   const [sel, setSel] = useState('');
   const [wide, setWide] = useState(false);
   const box = useRef<HTMLDivElement | null>(null);
+  const vo = useVoiceOff([...new Set((extra || []).map((x) => x.storeId || '').filter(Boolean))].sort());
   // 🔒 Dec 27 2026 (owner OK, MIRA-call-mockup): the main admin's own INBOX has CALLS too (myrosebd.com/call); shops do not see it
   const mine = !businessId, [callsNew, setCallsNew] = useState(0);
   useEffect(() => { if (mine) void newMiraCalls().then(setCallsNew).catch(() => undefined); }, [mine, ch]);
@@ -182,7 +184,7 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
               <span className="block truncate text-[13.5px] font-bold">{c.name} {!businessId && <span className={`font-normal ${sub}`}>· {biz[c.biz] || 'shop'}</span>}</span>
               {(() => { const ph = phoneOf(c.msgs.map((m) => m.body).join(' ') + ' ' + c.name); return ph ? <span className="block text-[11px] font-bold text-green-700 dark:text-green-400">📞 {ph}</span> : null; })()}<span className={`block truncate font-['Hind_Siliguri'] text-[12px] ${sub}`}>{(c.lastIn?.body || '').slice(0, 80)}</span>
             </span>
-            <span className="flex shrink-0 flex-col items-end gap-1"><span className={`text-[10.5px] ${sub}`}>{when(c.last.created_at)}</span>{c.fresh > 0 && <span className={nw}>{c.fresh}</span>}</span>
+            <span className="flex shrink-0 flex-col items-end gap-1"><span className={`text-[10.5px] ${sub}`}>{when(c.last.created_at)}</span>{c.fresh > 0 && <span className={nw}>{c.fresh}</span>}<VoiceTag off={vo.of(c.lastIn)} /></span>
           </button>
         ))}
       </div>
@@ -239,7 +241,7 @@ export const AdminInboxHub: React.FC<{ businessId?: string; extra?: Row[]; top?:
     );
     return (
       <div className={card} data-testid="aih-chat">
-        {head}{stats}
+        {head}<VoiceOffBox off={vo.of(cur.lastIn)} onDone={() => void vo.load()} />{stats}
         {wide ? <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) 280px' }}><div className={`border-r ${line}`}>{talk}</div>{side}</div> : <>{talk}<details className={`border-t ${line}`}><summary className={`cursor-pointer px-3 py-2 text-[12px] font-bold ${sub}`}>MORE ABOUT THIS CUSTOMER</summary>{side}</details></>}
         {cur.lastIn && <div className={`border-t ${line}`}><MiraDraft key={cur.lastIn.id} m={cur.lastIn} canSend={!(admin && businessId)} bare /></div>}
       </div>
