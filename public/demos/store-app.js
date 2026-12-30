@@ -591,8 +591,9 @@ function start(S, P, liveId) {
   }
   var slideTimer;
   function home() {
-    if (!S.live && window.__human && window.__human.has(id)) return window.__human.home({ key: id, S: S, P: P, pic: pic, tk: tk, card: card, bimg: bimg, trust: LOOK2 ? trust2 : null, recent: window.__recent ? window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }) : '' }); /* 🔒 Dec 16 2026: human-made look for demo shops (humanlook.js) */
-    var b = S.banners;
+    var DR = !S.live && window.__demoReal ? window.__demoReal(id, S, P) : null; /* Dec 30 2026 (owner 22:26): demo shops = the same page as a real shop (demoreal.js) */
+    if (!DR && !S.live && window.__human && window.__human.has(id)) return window.__human.home({ key: id, S: S, P: P, pic: pic, tk: tk, card: card, bimg: bimg, trust: LOOK2 ? trust2 : null, recent: window.__recent ? window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }) : '' }); /* 🔒 Dec 16 2026: human-made look for demo shops (humanlook.js) */
+    var b = DR ? DR.banners : S.banners;
     // Dec 4 2026 (owner, LOCKED): a banner with a photo = the whole photo fills the banner; the two optional words
     // (big h, small sub) sit on the photo with a soft shade and Shop Now. Old title/badge are not shown on photos.
     var allPic = b.length && b.every(function (x) { return x.img; });
@@ -604,8 +605,8 @@ function start(S, P, liveId) {
     if (window.__recent) html += window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }); /* 🔒 Dec 14 2026: RECENTLY VIEWED under the banner (recent.js) */
     html = html + catTiles(true);
     if (!LOOK2) html += '<div class="trust">' + S.trust.map(function (t) { var x = t.replace(/^[^A-Za-z0-9]+/, ''), sp = x.indexOf(' '); return '<div>' + trustIcon(x) + '<span>' + esc(sp > 0 ? x.slice(0, sp) : x) + '<br>' + esc(sp > 0 ? x.slice(sp + 1) : '') + '</span></div>'; }).join('') + '</div>';
-    html += '<div class="head"><h3>' + IC.bolt + esc(S.sectionTitle) + '</h3><a href="#/all">See All →</a></div><div class="grid">' + P.slice(0, 8).map(card).join('') + '</div>';
-    html += '<div class="head"><h3>New Arrivals</h3><a href="#/all">See All →</a></div><div class="grid">' + P.slice(-4).map(card).join('') + '</div>';
+    html += '<div class="head"><h3>' + IC.bolt + esc(DR ? 'Popular Products' : S.sectionTitle) + '</h3><a href="#/all">See All →</a></div><div class="grid">' + (DR ? DR.top : P).slice(0, 8).map(card).join('') + '</div>';
+    html += '<div class="head"><h3>New Arrivals</h3><a href="#/all">See All →</a></div><div class="grid">' + (DR ? DR.fresh : P.slice(-4)).map(card).join('') + '</div>';
     if (LOOK2) html += trust2();
     return html;
   }

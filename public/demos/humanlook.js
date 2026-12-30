@@ -580,6 +580,7 @@
   }, 3500);
   window.__human = {
     has: function (key) { return !!H[key]; },
+    look: function (key) { return H[key] || null; }, // Dec 30 2026: demoreal.js takes the banners and the best products from here
     home: function (c) {
       var h = H[c.key], P = c.P, out = '';
       // 🔒 Dec 20 2026: products were mixed in stores.js — old numbers point to where they moved; new ones join the big rows

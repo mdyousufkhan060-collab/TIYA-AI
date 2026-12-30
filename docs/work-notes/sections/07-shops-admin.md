@@ -24,3 +24,4 @@ Updated Dec 28 2026.
 
 - [x] Dec 30: three owners (OWNERS in STAFF), Groq writing + Gemini voice, SILKZO photo search + stock alert
 - [x] third owner: old database lock out Dec 30 21:11
+- [x] Dec 30 22:45: 16 demo shops have the same front page as a real shop, with the line "আপনার দোকানও এরকম দেখা যাবে"
