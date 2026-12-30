@@ -46,7 +46,7 @@ export const VISION_ACTIONS = {
   },
   reframe(it) {
     openPanel('reframe', 'Auto reframe', b => {
-      chips(b, 'New size', { '9:16': '9:16 Reels', '1:1': '1:1 Post', '4:5': '4:5', '16:9': '16:9 YouTube' }, () => S.P.ratio, k => { S.P.ratio = k; }, { after: () => player.fit && player.fit() });
+      chips(b, 'New size', { '9:16': '9:16 Reels', '1:1': '1:1 Post', '4:5': '4:5', '16:9': '16:9 YouTube' }, () => S.P.ratio, k => { S.P.ratio = k; S.P.rset = 1; }, { after: () => player.fit && player.fit() });
       switchRow(b, 'Follow the person', 'Keeps the person in the middle, in every clip', () => S.P.clips.length > 0 && S.P.clips.every(c => c.vis && c.vis.reframe), async on => {
         if (on && !(await ensureModel())) return;
         change(P => P.clips.forEach(c => { if (c.type !== 'image') { c.vis = c.vis || {}; c.vis.reframe = on; if (on) c.fit = 'fill'; } }));

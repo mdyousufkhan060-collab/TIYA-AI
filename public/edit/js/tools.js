@@ -1,5 +1,5 @@
 // MY ROSE BD Editing — every tool button and its panel (sliders, chips) for clips, overlays, texts and sounds.
-import { S, media, uid, change, snapshot, scheduleSave, emit, select, selected, layout, clipDur, totalDur, probeMedia, defaultClipFields, RATIOS } from './store.js';
+import { S, media, uid, change, snapshot, scheduleSave, emit, select, selected, layout, clipDur, totalDur, probeMedia, defaultClipFields, RATIOS, ownShape } from './store.js';
 import { FILTERS, EFFECTS, EFFECT_CATS, ANIMS, TEXT_ANIMS, TRANSITIONS, TRANS_CATS, COMBOS, MASKS } from './render.js';
 import * as player from './player.js';
 import { findBeats } from './audiomix.js';
@@ -160,9 +160,10 @@ export async function addMediaFiles(files, where = 'end') {
   if (!ms.length) { toast('Could not open this file'); return; }
   change(P => {
     if (!P.clips.length && P.ratio === 'original' && !P.photo && ms[0].w) P.origWH = [ms[0].w, ms[0].h]; // 🔒 Dec 30 2026 13:12 (owner): a new video has the size of its first video
-    let at = P.clips.length;
+    const none = !P.clips.length; let at = P.clips.length;
     if (where === 'after' && S.sel && S.sel.kind === 'clip') at = P.clips.findIndex(c => c.id === S.sel.id) + 1;
     for (const m of ms) P.clips.splice(at++, 0, newClip(m));
+    if (none) ownShape(P);
   }, 'project');
 }
 export function newClip(m) {

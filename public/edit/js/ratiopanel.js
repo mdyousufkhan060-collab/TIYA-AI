@@ -14,7 +14,7 @@ export function ratioPanel() {
         const [w, h] = k === 'original' ? canvasSize({ ...S.P, ratio: 'original' }, 100) : k === 'custom' ? (S.P.ratioWH || [10, 10]) : SHAPE[k], z = 38 / Math.max(w, h);
         const x = document.createElement('button'); x.className = 'rt' + (S.P.ratio === k ? ' a' : ''); x.dataset.k = k;
         x.innerHTML = `<span class="rt-b"><i style="width:${(w * z).toFixed(1)}px;height:${(h * z).toFixed(1)}px"${k === 'custom' ? ' class="cu"' : ''}></i></span><b>${n}</b><small>${s || '&nbsp;'}</small>`;
-        x.onclick = () => { change(P => { if (k === 'custom' && !P.ratioWH) { const [cw, ch] = canvasSize(P, 1080); P.ratioWH = [cw, ch]; } P.ratio = k; }); draw(); player.fit(); };
+        x.onclick = () => { change(P => { if (k === 'custom' && !P.ratioWH) { const [cw, ch] = canvasSize(P, 1080); P.ratioWH = [cw, ch]; } P.ratio = k; P.rset = 1; }); draw(); player.fit(); };
         row.appendChild(x);
       }
       const cur = row.querySelector('.a'); if (cur) row.scrollLeft = cur.offsetLeft - row.clientWidth / 2 + 36;

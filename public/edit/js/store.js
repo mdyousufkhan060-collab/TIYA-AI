@@ -145,6 +145,13 @@ export function totalDur(P) {
   if (!end) for (const a of P.audios) end = Math.max(end, a.start + clipDur(a)); // audio alone sets the length only when there is no picture
   return end;
 }
+// 🔒 Dec 30 2026 14:22 (owner's pictures): a video that nobody gave a shape takes the shape of its first video, so a wide one fills the width. Also projects made before today,
+// but only when nothing was done yet that depends on the old shape (no words, layers, template, moved or resized piece, blurred background, chosen Ratio).
+export function ownShape(P) {
+  if (P.ratio !== '9:16' || P.rset || P.tpl || P.photo || !P.clips.length || (P.bgMode || 'color') !== 'color' || P.texts.length || P.overlays.length) return;
+  if (P.clips.some(c => { const t = c.tf || {}; return (t.scale ?? 1) !== 1 || t.x || t.y || t.rot || (c.fit && c.fit !== 'fit'); })) return;
+  const m = media.get(P.clips[0].media); if (m && m.w && m.h) { P.ratio = 'original'; P.origWH = [m.w, m.h]; }
+}
 export function canvasSize(P, shortSide = 1080) {
   let r = P.ratio === 'custom' && P.ratioWH ? P.ratioWH : RATIOS[P.ratio];
   if (!r && P.origWH) r = P.origWH; // Dec 30 2026: the size of the first video stays, also when it is moved or deleted
@@ -219,7 +226,7 @@ export async function openProject(id) {
     const m = { id: mid, blob: mr.blob, url: URL.createObjectURL(mr.blob), kind: mr.kind, name: mr.name, saved: true };
     await loadInfo(m); media.set(mid, m);
   }
-  return P;
+  ownShape(P); return P;
 }
 export async function deleteProject(id) {
   const rec = await tx('projects', 'readonly', s => s.get(id));

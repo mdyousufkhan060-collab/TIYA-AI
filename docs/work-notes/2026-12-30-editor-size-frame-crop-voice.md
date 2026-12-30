@@ -10,3 +10,9 @@
 ## 14:05 Resize page written again (his recordings: on his phone the frame was a small "+", no shape worked)
 croppage.js new (classes rz-, css/resize.css): the frame fills the place and the picture moves behind it (one finger move, two fingers bigger / smaller, corners and sides), one canvas that follows its place (ResizeObserver). it.crop unchanged. The old .cp- lines in clipsee.css are not used any more.
 Tested: touch in Chrome (move, pinch, corner, turn, all 11 shapes, Reset, X, V), window changing size while open, a broken old crop, export. Not on his phone.
+
+## 14:22 (his three pictures): still small in a tall frame, and two fingers did nothing in Resize
+- store.js ownShape(): a video nobody gave a shape takes the shape of its first video, also projects made before today (only when there are no words, layers, template, moved piece, blurred background or a chosen Ratio; P.rset = he chose one).
+- timeline.js / tlphone.css (phone only): 52 px row, 52 px a second, square pictures, one label a second, no grey scroll bars.
+- croppage.js: fingers are read from e.touches (a lost finger can not block the next pinch), the second one may lie beside the picture; pinching smaller than the frame gives way and springs back.
+Tested in Chrome phone size: wide and tall video, an old 9:16 project, a chosen 9:16 stays, pinch with fingers put down one after another. Not on his phone; why the first pinch failed there is a guess.

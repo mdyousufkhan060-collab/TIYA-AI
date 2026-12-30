@@ -16,7 +16,7 @@ let pg = null; export const cropOpen = () => !!pg;
 export function openCrop(it) {
   const m = media.get(it.media); if (pg || !m) return; player.pause();
   const img = m.kind === 'image', dur = img ? 0 : clipDur(it), o0 = it.crop || {}, c = { l: num(o0.l), t: num(o0.t), r: num(o0.r), b: num(o0.b), a: num(o0.a) }; if (1 - c.l - c.r < MIN || 1 - c.t - c.b < MIN) Object.assign(c, { l: 0, t: 0, r: 0, b: 0 });
-  let w = m.w || 16, h = m.h || 9, shape = 0, el = null, vid = null, V = null, anim = 0;
+  let w = m.w || 16, h = m.h || 9, shape = 0, shrink = 1, el = null, vid = null, V = null, anim = 0;
   const W0 = () => 1 - c.l - c.r, H0 = () => 1 - c.t - c.b; { const k = W0() * w / (H0() * h), hit = (c.l || c.r || c.t || c.b) && SH.find(x => x[1] && Math.abs(x[1] / k - 1) < 0.012); if (hit) shape = hit[1]; }
   pg = document.createElement('div'); pg.id = 'rzpg'; pg.setAttribute('role', 'dialog'); pg.setAttribute('aria-label', 'Resize');
   pg.innerHTML = `<div class="rz-h"><button class="rz-x" aria-label="Close without saving">${I('<path d="M5 5l14 14M19 5L5 19"/>', 22)}</button><b>Resize</b><button class="rz-ok" aria-label="Save">${I('<path d="M4 12.5l5.5 5.5L20 7"/>', 24)}</button></div>
@@ -29,12 +29,12 @@ export function openCrop(it) {
   let CW = 0, CH = 0, D = 1;
   const goal = () => { const fw = W0() * w, fh = H0() * h, s = Math.min((CW - 6) / fw, (CH - 6) / fh); return { s, x: CW / 2 - (c.l * w + fw / 2) * s, y: CH / 2 - (c.t * h + fh / 2) * s }; };
   const box = () => ({ x: V.x + c.l * w * V.s, y: V.y + c.t * h * V.s, w: W0() * w * V.s, h: H0() * h * V.s });
-  function glide() { cancelAnimationFrame(anim); const a = { ...V }, t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 240), e = 1 - (1 - k) ** 3, z = goal(); V = { s: a.s + (z.s - a.s) * e, x: a.x + (z.x - a.x) * e, y: a.y + (z.y - a.y) * e }; paint(); if (k < 1 && pg) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); }
+  function glide() { cancelAnimationFrame(anim); const a = { ...V }, s0 = shrink, t0 = performance.now(), f = t => { const k = Math.min(1, (t - t0) / 240), e = 1 - (1 - k) ** 3, z = goal(); shrink = s0 + (1 - s0) * e; V = { s: a.s + (z.s - a.s) * e, x: a.x + (z.x - a.x) * e, y: a.y + (z.y - a.y) * e }; paint(); if (k < 1 && pg) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f); }
   const stay = () => { cancelAnimationFrame(anim); V = goal(); draw(); }; let raf = 0; const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (pg) paint(); }); };
   function size() { const a = st.clientWidth, b = st.clientHeight, ww = wh.clientWidth; if (!a || !b) return; D = Math.min(2.5, window.devicePixelRatio || 1); CW = a; CH = b; cv.width = Math.round(a * D); cv.height = Math.round(b * D); wc.width = Math.round(ww * D); wc.height = Math.round(44 * D); V = goal(); paint(); }
   function paint() {
     if (!CW || !pg) return; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, CW, CH); const F = box();
-    if (el) { const z = zoomFor(c, w, h) * V.s; g.save(); g.translate(V.x + w * V.s / 2, V.y + h * V.s / 2); g.rotate(c.a * Math.PI / 180); g.scale(z, z); g.imageSmoothingQuality = 'high'; try { g.drawImage(el, -w / 2, -h / 2, w, h); } catch { /* not ready yet */ } g.restore(); }
+    if (el) { const z = zoomFor(c, w, h) * V.s; g.save(); if (shrink < 1) { g.translate(CW / 2, CH / 2); g.scale(shrink, shrink); g.translate(-CW / 2, -CH / 2); } g.translate(V.x + w * V.s / 2, V.y + h * V.s / 2); g.rotate(c.a * Math.PI / 180); g.scale(z, z); g.imageSmoothingQuality = 'high'; try { g.drawImage(el, -w / 2, -h / 2, w, h); } catch { /* not ready yet */ } g.restore(); }
     g.fillStyle = hand ? 'rgba(0,0,0,.38)' : 'rgba(0,0,0,.55)'; g.beginPath(); g.rect(0, 0, CW, CH); g.rect(F.x, F.y, F.w, F.h); g.fill('evenodd');
     g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1; g.beginPath(); for (const k of [1 / 3, 2 / 3]) { g.moveTo(F.x + F.w * k, F.y); g.lineTo(F.x + F.w * k, F.y + F.h); g.moveTo(F.x, F.y + F.h * k); g.lineTo(F.x + F.w, F.y + F.h * k); } g.stroke(); g.lineWidth = 1.5; g.strokeRect(F.x, F.y, F.w, F.h);
     g.fillStyle = '#fff'; const L = Math.min(20, F.w / 3, F.h / 3), T = 4, X = F.x, Y = F.y, R = F.x + F.w, B = F.y + F.h, r = (x, y, a, b) => g.fillRect(x, y, a, b); // corners and the middle of the sides
@@ -53,12 +53,14 @@ export function openCrop(it) {
   const where = e => { const b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
   const near = p => { const F = box(), z = 26, L = Math.abs(p.x - F.x) < z, R = Math.abs(p.x - F.x - F.w) < z, T = Math.abs(p.y - F.y) < z, B = Math.abs(p.y - F.y - F.h) < z, ix = p.x > F.x - z && p.x < F.x + F.w + z, iy = p.y > F.y - z && p.y < F.y + F.h + z; if ((L || R) && (T || B)) return (T ? 't' : 'b') + (L ? 'l' : 'r'); const mx = Math.abs(p.x - F.x - F.w / 2) < 34, my = Math.abs(p.y - F.y - F.h / 2) < 34; if (ix && mx && (T || B)) return T ? 't' : 'b'; if (iy && my && (L || R)) return L ? 'l' : 'r'; return ''; };
   const zoomAt = (f, px, py) => { const F = box(), W = W0(), H = H0(), big = Math.min(1 / W, 1 / H), k = lim(1 / f, MIN / Math.min(W, H), big), u = lim((px - F.x) / F.w, 0, 1), v = lim((py - F.y) / F.h, 0, 1), nW = W * k, nH = H * k; const X = c.l + W * u - nW * u, Y = c.t + H * v - nH * v; put(X + nW / 2, Y + nH / 2, nW, nH); stay(); };
-  st.addEventListener('pointerdown', e => { e.preventDefault(); const p = where(e); P.set(e.pointerId, p); try { st.setPointerCapture(e.pointerId); } catch { /* gone */ } cancelAnimationFrame(anim); V = goal(); if (P.size === 2) { const [a, b] = [...P.values()]; hand = { k: 'two' }; last = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } else if (P.size === 1) hand = { k: near(p) || 'move', p, c: { ...c }, s: V.s }; draw(); });
+  const down = (id, p) => { P.set(id, p); cancelAnimationFrame(anim); shrink = 1; if (P.size === 2 && hand && hand.c && hand.k !== 'move') Object.assign(c, hand.c); V = goal(); if (P.size === 2) { const [a, b] = [...P.values()]; hand = { k: 'two', W: W0() }; last = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } else if (P.size === 1) hand = { k: near(p) || 'move', p, c: { ...c }, s: V.s }; draw(); };
   st.addEventListener('pointermove', e => {
-    if (!P.has(e.pointerId)) { if (e.pointerType === 'mouse') st.style.cursor = { tl: 'nwse-resize', br: 'nwse-resize', tr: 'nesw-resize', bl: 'nesw-resize', l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize' }[V ? near(where(e)) : ''] || 'grab'; return; }
-    const p = where(e), was = P.get(e.pointerId); P.set(e.pointerId, p); if (!hand) return;
+    if (e.pointerType === 'touch') return; if (!P.has(e.pointerId)) { if (e.pointerType === 'mouse') st.style.cursor = { tl: 'nwse-resize', br: 'nwse-resize', tr: 'nesw-resize', bl: 'nesw-resize', l: 'ew-resize', r: 'ew-resize', t: 'ns-resize', b: 'ns-resize' }[V ? near(where(e)) : ''] || 'grab'; return; } move(e.pointerId, where(e)); });
+  const move = (id, p) => {
+    const was = P.get(id); P.set(id, p); if (!hand) return;
     const slide = (dx, dy) => { const X = lim(-dx / V.s / w, -c.l, c.r), Y = lim(-dy / V.s / h, -c.t, c.b); c.l += X; c.r -= X; c.t += Y; c.b -= Y; };
-    if (hand.k === 'two') { if (P.size < 2) return; const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; slide(x - last.x, y - last.y); if (last.d > 8 && d > 8) zoomAt(d / last.d, x, y); else stay(); last = { d, x, y }; return; }
+    if (hand.k === 'two') { if (P.size < 2) return; const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; slide(x - last.x, y - last.y); if (last.d > 8 && d > 8) { // smaller than the frame is not possible: the picture gives way a little and comes back when the fingers go (so the pinch is always felt)
+        const max = W0() * Math.min(1 / W0(), 1 / H0()); hand.W = Math.min(max * 6, hand.W * last.d / d); zoomAt(W0() / Math.min(hand.W, max), x, y); if (hand.W < W0()) hand.W = W0(); shrink = hand.W > max ? Math.max(0.55, (max / hand.W) ** 0.6) : 1; } else stay(); last = { d, x, y }; return; }
     if (hand.k === 'move') { slide(p.x - was.x, p.y - was.y); return stay(); }
     // a corner or a side: the side across stays; the picture stands still until the finger is lifted
     const o = hand.c, k = hand.k, dx = (p.x - hand.p.x) / hand.s / w, dy = (p.y - hand.p.y) / hand.s / h, L = k.includes('l'), R = k.includes('r'), T = k[0] === 't', B = k[0] === 'b', kr = shape ? shape * h / w : 0, oW = 1 - o.l - o.r, oH = 1 - o.t - o.b;
@@ -66,9 +68,13 @@ export function openCrop(it) {
     if (kr) { const side = k.length === 1; if (side && (T || B)) W = H * kr; else if (side) H = W / kr; else if (Math.abs(dx * w) > Math.abs(dy * h)) H = W / kr; else W = H * kr; const cx = side && (T || B) ? o.l + oW / 2 : null, cy = side && (L || R) ? o.t + oH / 2 : null, mW = cx != null ? 2 * Math.min(cx, 1 - cx) : L ? 1 - o.r : 1 - o.l, mH = cy != null ? 2 * Math.min(cy, 1 - cy) : T ? 1 - o.b : 1 - o.t; W = lim(W, MIN, Math.min(mW, mH * kr)); H = W / kr; c.l = cx != null ? cx - W / 2 : L ? 1 - o.r - W : o.l; c.t = cy != null ? cy - H / 2 : T ? 1 - o.b - H : o.t; }
     else { W = lim(W, MIN, L ? 1 - o.r : 1 - o.l); H = lim(H, MIN, T ? 1 - o.b : 1 - o.t); c.l = L ? 1 - o.r - W : o.l; c.t = T ? 1 - o.b - H : o.t; }
     c.r = Math.max(0, 1 - c.l - W); c.b = Math.max(0, 1 - c.t - H); draw();
-  });
-  const up = e => { if (!P.delete(e.pointerId)) return; const k = hand && hand.k; if (P.size === 1 && k === 'two') { hand = { k: 'move' }; return; } if (P.size) return; hand = null; if (k && k !== 'move' && k !== 'two') glide(); else stay(); }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
-  st.addEventListener('wheel', e => { e.preventDefault(); const p = where(e); zoomAt(e.deltaY < 0 ? 1.08 : 1 / 1.08, p.x, p.y); }, { passive: false }); for (const n of ['touchstart', 'touchmove']) st.addEventListener(n, e => e.cancelable && e.preventDefault(), { passive: false });
+  };
+  const up = id => { if (!P.delete(id)) return; const k = hand && hand.k; if (P.size === 1 && k === 'two') { hand = { k: 'move' }; if (shrink < 1) glide(); return; } if (P.size) return; hand = null; if ((k && k !== 'move' && k !== 'two') || shrink < 1) glide(); else stay(); };
+  st.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch { /* gone */ } down(e.pointerId, where(e)); }); for (const n of ['pointerup', 'pointercancel']) st.addEventListener(n, e => e.pointerType !== 'touch' && up(e.pointerId));
+  // fingers: the browser's own list of touches is used, so no finger is ever lost or counted twice (Dec 30 2026 14:22: two fingers did nothing on his phone). The second finger may lie beside the picture.
+  const touch = e => { const l = [...e.touches].filter(t => P.has(t.identifier) || P.size || st.contains(t.target)).slice(0, 2), on = new Set(l.map(t => t.identifier)); if (!l.length && !P.size) return; if (e.cancelable) e.preventDefault(); for (const id of [...P.keys()]) if (!on.has(id)) up(id); for (const t of l) { const q = where(t); if (P.has(t.identifier)) { const o = P.get(t.identifier); if (o.x !== q.x || o.y !== q.y) move(t.identifier, q); } else down(t.identifier, q); } };
+  for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) pg.addEventListener(n, touch, { passive: false });
+  st.addEventListener('wheel', e => { e.preventDefault(); const p = where(e); zoomAt(e.deltaY < 0 ? 1.08 : 1 / 1.08, p.x, p.y); }, { passive: false });
 
   // ---- the wheel
   let r = null; const turn = v => { v = lim(v, -45, 45); const z = Math.abs(v) < 0.7; if (z && Math.round(c.a) !== 0) buzz(15); c.a = z ? 0 : Math.round(v * 10) / 10; draw(); };

@@ -9,7 +9,7 @@ import { multiOn } from './multi.js'; import * as ops from './deskops.js'; // �
 import { initHold, held, later } from './holdmove.js'; // 🔒 Dec 25 2026 18:16: press, then take a piece to another place
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
 
-let host, sc, inner, pps = window.matchMedia('(min-width:900px)').matches ? 60 : 34, setAt = -9, topAt = 0, onAdd = null, onTrans = null, onSide = null;
+let host, sc, inner, pps = window.matchMedia('(min-width:900px)').matches ? 60 : 52, setAt = -9, topAt = 0, onAdd = null, onTrans = null, onSide = null;
 let laneTop = 0; const LH = () => SUB + 4;
 let ROW = 44, GAP = 6, TOP = 24, SUB = 32, fix = []; // phone: taller rows like CapCut (Dec 25 2026)
 const phone = () => !window.matchMedia('(min-width:900px)').matches;
@@ -57,10 +57,10 @@ export function renderTimeline() {
   if (held()) return later();
   const P = S.P, p = pad(), total = totalDur(P);
   const width = p * 2 + (Math.max(total, 1) + endLen(P)) * pps;
-  const ph = phone(); [ROW, GAP, TOP, SUB] = ph ? [42, 9, 28, 28] : [44, 6, 24, 32]; fix = [];
+  const ph = phone(); [ROW, GAP, TOP, SUB] = ph ? [52, 9, 28, 28] : [44, 6, 24, 32]; fix = [];
   let y = TOP; const html = [];
   // ruler
-  let step = pps > 90 ? 1 : pps > 28 ? 2 : pps > 12 ? 5 : 10; // 🔒 Dec 26 2026 15:15 (owner's picture): finer look, css/tlphone.css
+  let step = pps > 44 ? 1 : pps > 24 ? 2 : pps > 12 ? 5 : 10; // 🔒 Dec 26 2026 15:15 (owner's picture): finer look, css/tlphone.css
   html.push('<div class="ruler">');
   for (let s = 0; s <= total + endLen(P); s += step) html.push(`<span style="left:${p + s * pps}px">${fmt(s)}</span><span style="left:${p + (s + step / 2) * pps}px">·</span>`);
   html.push('</div>');
@@ -123,7 +123,7 @@ export function paintStrips(force) {
     inner.querySelectorAll('.blk.v,.blk.o').forEach(b => {
       const c = findItem(b.dataset.id), fs = b.firstElementChild, th = b.classList.contains('o') ? SUB : ROW - 2; if (!c || !fs) return;
       const m = media.get(c.media) || {}, left = b.offsetLeft, bw = b.offsetWidth;
-      const tw = Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16)))), n = Math.ceil(bw / tw);
+      const tw = phone() && !b.classList.contains('o') ? ROW : Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16)))) /* phone: square pictures, one a second (Dec 30 2026 14:22) */, n = Math.ceil(bw / tw);
       const k0 = Math.max(0, Math.floor((x0 - left) / tw)), k1 = Math.min(n - 1, Math.floor((x1 - left) / tw));
       if (k1 < k0) { if (fs._k) { fs.innerHTML = ''; fs._k = ''; } return; }
       const key = (k0 >> 3) + '|' + (k1 >> 3) + '|' + tw; if (!force && fs._k === key) return; fs._k = key;

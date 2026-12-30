@@ -1696,3 +1696,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 30 2026 14:1x — SHOPS: ownerTaught.ts + shop_taught: only general answers of the owner are kept, never a price, a person or a day; only the shop owner's own key judges. Note: docs/work-notes/2026-12-30-mira-owner-taught.md
 - 🔒 Dec 30 2026 14:2x — EDITOR Resize page (owner 14:05): croppage.js, css/resize.css. The frame fills the place, the picture moves; never measure once at the start (ResizeObserver).
 - 🔒 Dec 30 2026 — src/lib/importLeft.ts (IMPORT remembers what is still OFF) and productsOf() in allProducts.ts (never `.limit(5000)` for products: the database gives 1,000).
+- 🔒 Dec 30 2026 14:3x — EDITOR: ownShape() in store.js (wide video fills the width), phone timeline 52 px a second with square pictures, Resize reads fingers from e.touches.
