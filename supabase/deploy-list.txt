@@ -194,4 +194,4 @@
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 08:25)
 # mira-call --no-verify-jwt  (deployed Dec 30 2026, 08:25)
 # 2026-12-30 08:35 live: ROSE's own listening, new model first + word list (owner 08:14)
-rose-stt
+# rose-stt  (deployed Dec 30 2026, 08:29, login lock kept)

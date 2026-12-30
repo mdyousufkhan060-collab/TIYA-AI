@@ -34,7 +34,7 @@ Updated Dec 28 2026.
 - [ ] Dec 29 22:11 he asked: MIRA writes by herself on WhatsApp to people who gave their number (slowly, so Meta does not notice). Hiding from Meta: no. Official way: Cloud API, only people who said yes to WhatsApp, approved first message (Bangladesh Oct 2026: marketing $0.0732, utility/service $0.0037, 1,000 service messages a month free), 250 new people a day without verification. Waits: Business Verification, his number choice, his YES (wa-shop / wa-webhook locked). Free now: WHATSAPP button with ready text in MIRA CHECK › WAITING (offered, mockup first).
 - [x] Dec 29 22:22 live on his word: voice asked right in Messenger, MIRA hears it, he gets a note with number + words. [ ] see it with a real customer.
 - [x] Dec 29 22:31 live (his OK 22:29): GAVE THEIR NUMBER list with WHATSAPP / CALL / DONE, main admin › 5.1 Team › E, on top. [ ] he presses it once on his phone.
-- [ ] The GAVE THEIR NUMBER list is NOT live yet: database done, commit on main, Vercel said "rate limited" (100 builds a day). Pushed again Dec 30 08:20.
+- [x] The GAVE THEIR NUMBER list is live on the website since Dec 30 08:32 (Vercel success)
 - [x] Dec 29 23:05 live: one message 2-3 h after they go quiet (three lines). [ ] first look Dec 30 14:10
 - [x] Dec 30: shops and CALL MIRA: word list, hear first, second look before a written answer (live)
 - [ ] The same second look for Messenger (fb-webhook): waits for his word
