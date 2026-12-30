@@ -22,5 +22,14 @@ export async function adminOrderAnswer(text: string): Promise<string | null> {
   const r = (await runShopTool({ action: 'order_report' }).catch(() => null)) as { report_lines?: string[] } | null;
   const lines = r?.report_lines || [];
   if (!lines.length) return null;
-  return `দোকানগুলোর আসল অবস্থা দেখলাম:\n${lines.map((l) => `• ${l}`).join('\n')}`;
+  return shortReport(lines);
+}
+
+/** 🔒 Dec 30 2026 (typed test on his laptop: 14 shops with nothing filled the whole chat): only shops that have something, the quiet ones as one number */
+export function shortReport(lines: string[]): string {
+  const bn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
+  const busy = lines.filter((l) => !(/আজ ০টা/.test(l) && /বাকি কোনো অর্ডার নেই/.test(l)));
+  const quiet = lines.length - busy.length;
+  if (!busy.length) return `আজ এখনো কোনো দোকানে নতুন অর্ডার আসেনি, পাঠানো বাকিও নেই। ${bn(lines.length)}টা দোকান দেখেছি।`;
+  return `${busy.map((l) => `• ${l}`).join('\n')}${quiet ? `\nবাকি ${bn(quiet)}টা দোকানে আজ নতুন কিছু নেই।` : ''}`;
 }

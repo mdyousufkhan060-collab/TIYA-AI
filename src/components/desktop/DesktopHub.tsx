@@ -816,7 +816,7 @@ export const DesktopRosePanel: React.FC<{
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [recent.length, isSending, work?.id, work?.steps.length, work?.end]);
+  }, [recent[recent.length - 1]?.id, recent.length, isSending, work?.id /* 🔒 Dec 30 2026: the list holds 60, so its length stops changing; the last line's id does not */, work?.steps.length, work?.end]);
 
   const send = () => {
     const v = text.trim();
