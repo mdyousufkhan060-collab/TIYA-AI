@@ -206,5 +206,5 @@
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 11:02)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026, 11:02)
 # 2026-12-30 12:30 live, on the owner word of 12:08 ("ঠিক আছে বসাও তুমি"): who comes back, reviews with Gmail, quiet when the buyer speaks
-shop-talk --no-verify-jwt
-live-lab --no-verify-jwt
+# shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:13)
+# live-lab --no-verify-jwt  (deployed Dec 30 2026, 12:13)
