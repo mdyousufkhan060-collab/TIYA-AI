@@ -259,3 +259,5 @@
 # done Dec 30 21:05: ads-care --no-verify-jwt
 # 2026-12-30 22:20 next step by code, voices tried again (test copy, 6th)
 # done Dec 30 22:22: mira-test --no-verify-jwt
+# 2026-12-30 22:28 MIRA live on his word (22:26, 22:27): next step, every phone voice, Helium
+fb-webhook --no-verify-jwt
