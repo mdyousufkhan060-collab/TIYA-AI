@@ -220,3 +220,6 @@
 # 2026-12-30 13:20 live, on the owner word of 12:49 ("ইন্টেলিজেন্ট করো"): seller mind, product eyes, order status, ask the shop
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026)
+# 2026-12-30 14:0x live, on the owner word of 14:00 ("হ্যাঁ কর ওইটা শুরু করো"): what the shop's owner answered is kept for the next buyer
+shop-talk --no-verify-jwt
+live-lab --no-verify-jwt

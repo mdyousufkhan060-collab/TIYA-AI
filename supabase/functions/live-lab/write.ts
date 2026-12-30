@@ -2,8 +2,10 @@
 // deno-lint-ignore-file no-explicit-any
 import { shopFacts, talkBrain, TOOLS } from "../_shared/shopTalkBrain.ts";
 import { lookAt } from "../_shared/productEyes.ts";
+import { judge, mayKeep } from "../_shared/ownerTaught.ts"; // Dec 30 2026 14:00
 export async function writeLab(db: any, s: any, key: string, b: any) {
-  const facts = await shopFacts(db, s), { data: all } = await db.from("store_products").select("id,name,price,old_price,stock,options,specs").eq("store_id", s.id).eq("active", true).order("sort").limit(200);
+  if (b.judge) return await Promise.all(b.judge.slice(0, 5).map(async (x: any) => { const j = await judge(key, String(x.q), String(x.p || ""), String(x.said)); return { said: x.said, ...j, kept: !!j && j.answers && j.general && mayKeep(j.line, String(x.said)) }; })); // nothing is saved
+  const facts = await shopFacts(db, s) + (b.teach ? `\nTHE OWNER HIMSELF ANSWERED THESE BEFORE (true, answer from them; newest first; a line with a product's name is only about that product):\n${b.teach.join("\n")}` : ""), { data: all } = await db.from("store_products").select("id,name,price,old_price,stock,options,specs").eq("store_id", s.id).eq("active", true).order("sort").limit(200);
   const codes: Record<string, any> = {}; let n = 0; const code = (p: any) => { for (const k in codes) if (codes[k].id === p.id) return k; const k = "p" + ++n; codes[k] = p; return k; };
   const brief = (p: any) => ({ code: code(p), name: p.name, price: p.price, was: p.old_price > p.price ? p.old_price : undefined, stock: p.stock != null && p.stock <= 0 ? "OUT OF STOCK" : "in stock", sizes: p.options || [], details: Object.entries(p.specs || {}).filter(([k, v]) => !k.startsWith("_") && typeof v === "string").map(([k, v]) => `${k}: ${v}`).join("; ").slice(0, 400) || "nothing more is written" });
   const run = async (name: string, a: any) => {

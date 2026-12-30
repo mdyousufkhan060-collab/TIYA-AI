@@ -1,7 +1,7 @@
 /* 🔒 SILKZO · the round chat button that opens the shop chat (owner, Dec 29 2026 16:34; 17:53: MIRA's picture with a microphone, the same in every shop, so people see that they can order by voice). Only the button is in the shop's own file; the chat itself
    (public/shopchat/: host-fashion.js, chat.js, chat.css) comes with the first press, so the shop stays as fast as before. */
 (function () {
-  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = 0, moving = null, V = '13', FILES = ['place.js', 'money.js', 'noise.js', 'echo.js', 'voicelimit.js', 'moretools.js', 'host-fashion.js', 'chat.js'], face = function () { return b.lastChild; };
+  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = 0, moving = null, V = '14', FILES = ['place.js', 'money.js', 'noise.js', 'echo.js', 'voicelimit.js', 'moretools.js', 'host-fashion.js', 'chat.js'], face = function () { return b.lastChild; };
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.async = false; s.src = '/shopchat/' + u + '?v=' + V; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }; // async = false: all come together, run in this order
   // 🔒 Dec 30 2026 11:52 (owner: "২-৩ বার চাপ দিলে এখনো হয় না"): one press is always enough. The browser swallows a press while the page still glides or the finger slips a little, so the
   // button listens to the finger itself; the chat's files come quietly beforehand and all at once; and it moves at once, so people see that it was heard.

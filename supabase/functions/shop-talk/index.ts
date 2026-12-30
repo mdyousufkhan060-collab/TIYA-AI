@@ -13,6 +13,7 @@ import { giveBack, readGiven } from "../_shared/givenKey.ts";
 import { wrongMoney } from "../_shared/priceGuard.ts";
 import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
 import { onlyShop } from "../_shared/shopMira.ts";
+import { learn, waiting } from "../_shared/ownerTaught.ts"; // 🔒 Dec 30 2026 14:00
 import { keep, kept } from "../_shared/keptAnswers.ts"; // 🔒 Dec 30 2026
 import { lookAt } from "../_shared/productEyes.ts"; // 🔒 Dec 30 2026 12:49
 import { remembered, REVIEW_TOOLS, whoAmI } from "../_shared/shopMemory.ts"; // 🔒 Dec 30 2026 11:57
@@ -81,6 +82,7 @@ Deno.serve(async (req) => {
   if (b.action === "forget") { await db.rpc("_shop_forget", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass) }); return json({ ok: true }); }
   if (b.action === "info") {
     const [m, ks, me] = await Promise.all([remembered(db, s.id, visitor, b.pass, true), givenNow ? ["x"] : ownKeys(db, s), whoAmI(db, b.pass)]), { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: me, p_start: true });
+    if (!off && !givenNow && ks[0]) (globalThis as any).EdgeRuntime?.waitUntil(learn(db, s, ks[0]).catch((e: any) => console.error("taught", String(e?.message || e).slice(0, 120)))); // what the owner answered since; the buyer does not wait
     return json({ ok: true, ai: !off && ks.length > 0, hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed, voice });
   }
   if (off) return json({ ok: false, reason: "closed" });
@@ -95,6 +97,7 @@ Deno.serve(async (req) => {
     const day = new Date(Date.now() - 864e5).toISOString(), mark = `askshop:${visitor}`, c = (f: any) => f.then((r: any) => r.count || 0), base = () => db.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", s.owner_id).gt("created_at", day);
     const [mine, all] = await Promise.all([c(base().eq("link", mark)), c(base().like("link", "askshop:%"))]); if (mine >= 3 || all >= 40) return json({ ok: false, reason: "many" });
     const { error } = await db.from("notifications").insert({ user_id: s.owner_id, title: `💬 Customer question · ${s.name}`, body: `${q} (INBOX › Website chat › Visitor ${visitor.replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase()})`.slice(0, 300), link: mark });
+    if (!error) await waiting(db, s.id, visitor, q, b.product); // 🔒 Dec 30 2026 14:00 (owner): his answer is kept for the next buyer (ownerTaught.ts)
     return json({ ok: !error });
   }
 

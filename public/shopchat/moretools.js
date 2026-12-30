@@ -10,7 +10,7 @@ window.SHOPCHAT_MORE = function (H, ask, idOf) {
       if (++tries > 5) return Promise.resolve({ ok: false, why: 'too many tries: ask_shop' });
       return fetch(H.url + '/rest/v1/rpc/track_store_order', { method: 'POST', headers: { apikey: H.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: H.slug, p_no: +no, p_phone: m }) }).then(function (r) { return r.json(); }).then(function (o) {
         return o && o.ok ? { ok: true, status: SAY[o.status] || o.status, courier: o.courier || 'not given to a courier yet', tracking: o.tracking || undefined, total: o.total, ordered_on: String(o.created_at || '').slice(0, 10) } : { ok: false, why: 'no order with this number and mobile together: check both once, then ask_shop' }; }); }
-    if (name === 'ask_shop') return ask({ action: 'askshop', question: String(a.question || '').slice(0, 400) }).then(function (r) { return r.ok ? { ok: true, note: 'The owner has the question. The answer comes in this chat; no time is known.' } : { ok: false, why: r.reason === 'many' ? 'already asked enough today: they can write on the shop\'s WhatsApp' : 'it did not go: give the shop\'s WhatsApp' }; });
+    if (name === 'ask_shop') return ask({ action: 'askshop', question: String(a.question || '').slice(0, 400), product: a.code ? idOf(a.code) || '' : '' }).then(function (r) { return r.ok ? { ok: true, note: 'The owner has the question. The answer comes in this chat; no time is known.' } : { ok: false, why: r.reason === 'many' ? 'already asked enough today: they can write on the shop\'s WhatsApp' : 'it did not go: give the shop\'s WhatsApp' }; });
     return null;
   };
 };

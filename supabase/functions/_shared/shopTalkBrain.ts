@@ -1,6 +1,7 @@
 // 🔒 Dec 29 2026 (owner 15:53, 16:34): how MIRA helps a buyer in a shop's OWN chat, by voice and in writing: finds the product, shows it, opens the order
 // form, writes what the buyer says into it, and orders only after the buyer's clear yes. Every fact comes from the shop's rows. Own file; shop-talk uses it.
 // deno-lint-ignore-file no-explicit-any
+import { taughtLines } from "./ownerTaught.ts"; // 🔒 Dec 30 2026 14:00
 import { ANY_LANG, ANY_LANG_MONEY } from "./anyLang.ts"; // 🔒 Dec 29 2026 22:51
 import { HEAR_FIRST } from "./hearFirst.ts"; // 🔒 Dec 30 2026
 import { hearing, shopWords } from "./hearWords.ts"; // 🔒 Dec 30 2026
@@ -38,7 +39,7 @@ export async function talkWords(db: any, s: any): Promise<string[]> {
 /** the shop's own facts, the same ones the written chat uses */
 export async function shopFacts(db: any, s: any): Promise<string> {
   const { data: rows, count } = await db.from("store_products").select("name,price,old_price,stock", { count: "exact" }).eq("store_id", s.id).eq("active", true).order("sort").limit(60);
-  const [{ data: cats }, manager] = await Promise.all([db.from("store_categories").select("name").eq("store_id", s.id).is("parent_id", null).limit(40), managerLine(db, s.id)]);
+  const [taught, { data: cats }, manager] = await Promise.all([taughtLines(db, s.id), db.from("store_categories").select("name").eq("store_id", s.id).is("parent_id", null).limit(40), managerLine(db, s.id)]);
   const pn = (s.pay_numbers || {}) as Record<string, string>, po = (s.policies || {}) as Record<string, any>, rd = po.return_days;
   const pay = (Array.isArray(s.pay_methods) && !s.pay_methods.includes("cod") ? [] : ["Cash on Delivery"]).concat(["bkash", "nagad", "rocket"].filter((k) => pn[k] && pn["off_" + k] !== "1"));
   return [
@@ -51,6 +52,7 @@ export async function shopFacts(db: any, s: any): Promise<string> {
     `THE SHOP HAS ${count ?? (rows || []).length} PRODUCTS. ${(count || 0) > 60 ? "Some of them" : "All of them"} (name · price Tk · in stock or not; sizes and details come from find_products):`,
     ...(rows || []).map((p: any) => `- ${cut(p.name, 70)} · ${p.price}${Number(p.old_price) > Number(p.price) ? ` (was ${p.old_price})` : ""}${p.stock != null && p.stock <= 0 ? " · OUT OF STOCK" : ""}`),
     manager,
+    taught,
   ].filter(Boolean).join("\n");
 }
 
