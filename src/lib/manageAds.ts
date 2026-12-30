@@ -42,12 +42,13 @@ export function buildManageAdsTool(): Rec {
       + '"pause" / "resume" / "budget": the app gives a question; ask him exactly that. "new_ad": he wants to run an ad on a video of his Page → a plan with the total cost. "yes": call it ONLY when he has just clearly said yes to the question you asked; "no" when he refuses. '
       + '"why": he asks WHY (nobody sees it, no orders, no messages, money goes and nothing comes), what is wrong, what to change, or wants you to research or think about his ads → you read everything about them and think; put his whole question in "question". "step": he picks one of the steps you just proposed ("দ্বিতীয়টা করো") → step = its number. '
       + '"target": change who sees an ad (want: ages, men / women / all, leave_out_cancelled, only_looked, everywhere = also Reels and Instagram). "end": run it until another day (end_day). "undo": put the last change back. '
+      + '"signals": does Meta really get the shop\'s visits and orders? Use it when he says the Pixel / token / Conversions API is set but nothing arrives, asks "Meta তথ্য পাচ্ছে?", "Pixel কাজ করছে?", or wants to know what is still to be set up → what Meta got, what is missing, who must do it; what you can do yourself comes as a question. '
       + '"lists": make or show his two lists of people in Meta, free, no ad is touched: who looked and did not buy, who cancelled or returned ("অ্যাডের তালিকা বানাও", "যারা কেনেনি তাদের লিস্ট"). new_ad with who "looked" = an ad only for those who looked and did not buy. '
       + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy or ads. Never say an ad was changed or started unless this tool says so.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'why', 'step', 'target', 'end', 'undo', 'yes', 'no'] },
+        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'why', 'step', 'target', 'end', 'undo', 'signals', 'yes', 'no'] },
         question: { type: 'STRING', description: 'why: his whole question in his words' }, step: { type: 'NUMBER', description: 'step: 1, 2 or 3' }, end_day: { type: 'STRING', description: 'end: YYYY-MM-DD' },
         want: { type: 'OBJECT', description: 'target: only what should change', properties: { age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' }, gender: { type: 'STRING', enum: ['men', 'women', 'all'] }, leave_out_cancelled: { type: 'BOOLEAN' }, only_looked: { type: 'BOOLEAN' }, everywhere: { type: 'BOOLEAN', description: 'also show it in Reels, Stories and Instagram' } } },
         ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
@@ -73,6 +74,8 @@ export function hisYes(askedAt: number, h: { at: number; text: string }): 'yes' 
   const no = /(^|[\s,।!])(না|নাহ|থাক|লাগবে না|দরকার নেই|পরে|no|not now|stop)([\s,।!]|$)/i.test(t), yes = /হ্যাঁ|হ্যা|হা(?=[\s,।!]|$)|জি|জ্বি|ঠিক আছে|ওকে|আচ্ছা|করো|কর(?=[\s,।!]|$)|করে দাও|চালাও|চালু|বানাও|দাও|ok|yes|sure/i.test(t);
   return no ? 'no' : yes ? 'yes' : 'silent';
 }
+/** the Pixel / token is set, but does Meta get anything? */
+export const SIGNAL = /(pixel|পিক্সেল|পিক্সেল|টোকেন|token|conversions? api|capi|মেটা|meta|ফেসবুক|facebook).{0,60}(তথ্য|ডাটা|ডেটা|data|খবর|ইভেন্ট|event|কাজ কর|ঠিক আছে|সেট|পাচ্ছে|যাচ্ছে|পৌঁছা)/i;
 let ranAt = 0;
 /** typed "হ্যাঁ" / "না" to an open question about an ad: done at once, whatever AI is free (test on his PC, Dec 28 14:58) */
 export async function adYesNo(message: string): Promise<string | null> {
@@ -89,6 +92,7 @@ export function adJob(message: string): Rec {
   const money = num(/দিনে\s*([\d,]{2,7})/) || num(/([\d,]{2,7})\s*(?:টাকা|tk|taka)/i), asks = /কি না|কিনা|উচিত|দরকার|\?|কেমন/.test(t);
   if (/আগের মতো|আগের মত|ফিরিয়ে দাও|undo/i.test(t)) return { action: 'undo' };
   if (/(^|\s)কেন(?![\u0980-\u09FF])|দেখছে না|দেখতেছে না|দেখে না|অর্ডার (হচ্ছে|হয়|আসছে|আসে|পাচ্ছি|পাই) ?না|মেসেজ (আসছে|আসে|পাচ্ছি|পাই) ?না|বিশ্লেষণ|রিসার্চ|রিচার্জ করে|গবেষণা|সমস্যা কোথায়|কী বদলা|কি বদলা|ভেবে|why|analy[sz]e|research/i.test(t)) return { action: 'why', question: String(message || '').slice(0, 500) }; // 🔒 Dec 30 2026
+  if (SIGNAL.test(t)) return { action: 'signals' }; // 🔒 Dec 30 2026 19:51
   if (/তালিকা|লিস্ট|audience|অডিয়েন্স|অডিয়েন্স/i.test(t)) return { action: 'lists' }; // 🔒 Dec 30 2026
   if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages', ...(/কেনেনি|কেনে নাই|কিনে নাই|কিনেনি/.test(t) ? { who: 'looked', goal: 'messages' } : {}) };
   if (!asks && /বাজেট/.test(t)) { const b = (t.match(/[\d,]{2,7}/g) || []).map((x) => Number(x.replace(/,/g, ''))).filter((x) => x > 0).pop(); if (b) return { action: 'budget', budget: b, ad }; }
@@ -109,6 +113,7 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
     if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
     if (act === 'why') return await why(String(args?.question || ''));
+    if (act === 'signals') return await signals(); // 🔒 Dec 30 2026 19:51
     if (act === 'step') { const s = steps[Math.max(1, Math.round(Number(args?.step) || 1)) - 1]; return s ? await doStep(s) : { ok: false, instruction: 'There is no such step now. Ask him in one short Bengali line what to change.' }; }
     if (act === 'lists') return await (await import('./adLists')).runAdLists(call); // 🔒 Dec 30 2026
     const r = await call('ads-care', { action: 'review', all: act === 'resume' });
@@ -142,6 +147,21 @@ async function why(question: string): Promise<Rec> {
   const q = first && first.do !== 'by_hand' ? await doStep(first) : null, ready = q?.needs_yes ? String(q.question) : '';
   return { ok: true, full: true, ...(ready ? { needs_yes: true, question: ready } : {}), result: [t.answer, plan && `যা করা যায়:\n${plan}`, t.look_again && `আবার দেখব: ${t.look_again}`, ready].filter(Boolean).join('\n\n'),
     instruction: `This is your OWN thinking. Say it warmly in simple spoken Bangla, every number exactly as it is, so that he understands the reason. ${ready ? 'End with exactly the question; call action "yes" only after his clear yes. NOTHING is changed yet.' : 'End by asking which step he wants; when he picks one call action "step".'} If he asks "কেন" or disagrees, explain or call "why" again with his new question.` };
+}
+/** 🔒 Dec 30 2026 19:51 (owner): what Meta got beside what the shop had; the first thing she can do herself becomes a question */
+async function signals(): Promise<Rec> {
+  const r = await call('ads-care', { action: 'signals' });
+  if (!r?.ok) return bad(r);
+  type T = { code: string; who: string; say: string; todo: string; fix?: string };
+  const shops = (r.shops || []) as Array<{ store_id: string; shop: string; line: string; troubles: T[] }>;
+  if (!shops.length) return { ok: true, result: 'আপনার কোনো চালু দোকানে Pixel বসানো পাইনি। দোকানের admin › TRACKING & PIXELS-এ Pixel ID বসালে আমি মিলিয়ে দেখতে পারব।', instruction: 'Say this in one or two warm lines.' };
+  const mine = shops.flatMap((s) => s.troubles.filter((t) => t.fix).map((t) => ({ s, t })))[0];
+  const q = mine ? await call('ads-care', { action: 'signal_ask', store_id: mine.s.store_id, fix: mine.t.fix }) : null, ready = q?.ok ? String(q.question) : '';
+  if (ready) asked = { kind: 'change', id: q.id, at: Date.now() };
+  const bnn = (n: number) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  const text = shops.map((s) => `${s.shop}\n${s.line}${s.troubles.length ? `${s.line ? '\n' : ''}বাকি কাজ:\n${s.troubles.map((t, i) => `${bnn(i + 1)}. ${t.say}${t.fix ? ' এটা আমি করে দিতে পারি।' : ` ${t.todo}`}`).join('\n')}` : '\nসব ঠিক আছে, এখন কিছু করতে হবে না।'}`).join('\n\n');
+  return { ok: true, full: true, ...(ready ? { needs_yes: true, question: ready } : {}), result: [text, ready].filter(Boolean).join('\n\n'),
+    instruction: `Say it warmly in simple spoken Bangla: does Meta get the news, what is still to be done and exactly where, one thing after the other. ${ready ? 'End with exactly the question; call action "yes" only after his clear yes. NOTHING is changed yet.' : 'Offer to stay with him while he does the first one.'} Never ask him to tell or type a token to you.` };
 }
 async function doStep(s: Step): Promise<Rec> {
   if (s.do === 'by_hand') return { ok: true, result: s.text, instruction: 'Explain in two or three short Bangla sentences exactly how to do this, and offer the teammate whose work it is (ZAYAN video and words, MIRA answers, ROSE the shop).' };

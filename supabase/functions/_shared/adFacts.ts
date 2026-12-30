@@ -2,6 +2,7 @@
 // road (shown → stopped to watch → clicked → came to the site → cart → order, or wrote a message), who and where, the words and the button, Meta's own quality marks, what was changed before and what
 // happened after it, and what those people did later in HIS chats and HIS shop. Only facts, no verdict: the thinking is hers (src/lib/adThink.ts). Reads only; no name, phone or private message leaves:
 // chats are counted, and only sentences written the same way by three or more people (the ready buttons) are shown. Shop numbers only for a shop he owns, runs as FULL, or as our admin. Own file.
+import { signalsForMe } from "./signalRun.ts";
 // deno-lint-ignore-file no-explicit-any
 const G = "https://graph.facebook.com/v25.0";
 const get = async (T: string, path: string, params: Record<string, string>) => {
@@ -88,5 +89,6 @@ export async function adFacts(db: any, me: { id: string; email: string }, f: any
   }));
   const { data: ch } = await db.from("ad_changes").select("ad_id,name,what,before,after,done_at").eq("user_id", me.id).eq("status", "done").order("done_at", { ascending: false }).limit(12);
   const [chat, shop, lists] = await Promise.all([chats(db, me.id, now - 14 * 864e5).catch(() => null), shops(db, me.id, me.email, from).catch(() => []), db.from("ad_lists").select("kind,people,list_id,problem,account_id").eq("user_id", me.id).then((r: any) => r.data || [])]);
-  return { today: day(now), ads, trouble, changes_made_before: (ch || []).map((c: any) => ({ ad: c.name, what: c.what, from: c.what === "budget" ? c.before?.daily_budget : c.before?.shown_to || c.before?.status, to: c.after?.daily_budget || c.after?.shown_to || c.after?.status || c.after, day: String(c.done_at || "").slice(0, 10) })), chats_14_days: chat, shops: shop, lists: lists.map((l: any) => ({ kind: l.kind, ready: Boolean(l.list_id), people: l.people })) };
+  const news = await signalsForMe(db, me, f).catch(() => []); // Dec 30 2026 19:51: an ad cannot learn from what Meta never gets
+  return { today: day(now), ads, trouble, does_meta_get_the_shops_news: news.map((s) => ({ shop: s.shop, how: s.line, missing: s.troubles.map((t) => t.say) })), changes_made_before: (ch || []).map((c: any) => ({ ad: c.name, what: c.what, from: c.what === "budget" ? c.before?.daily_budget : c.before?.shown_to || c.before?.status, to: c.after?.daily_budget || c.after?.shown_to || c.after?.status || c.after, day: String(c.done_at || "").slice(0, 10) })), chats_14_days: chat, shops: shop, lists: lists.map((l: any) => ({ kind: l.kind, ready: Boolean(l.list_id), people: l.people })) };
 }

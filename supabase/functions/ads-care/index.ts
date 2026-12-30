@@ -9,6 +9,7 @@ import { fromOurTimer, refuse, whoIs } from "../_shared/jobGuard.ts";
 import { type Ad, bn, cost, countResults, judge, type Nums, RESULT, say, usualCost, type Verdict } from "../_shared/adRules.ts";
 import { adFacts } from "../_shared/adFacts.ts"; // 🔒 Dec 30 2026 (owner 18:50): what she thinks with
 import { newTarget } from "../_shared/adTarget.ts"; // 🔒 Dec 30 2026
+import { signalAsk, signalDo, signalsForAll, signalsForMe } from "../_shared/signalRun.ts"; // 🔒 Dec 30 2026 19:51: does Meta get the shop's news
 import { listsForAll, listsForMe } from "../_shared/adListsRun.ts"; // 🔒 Dec 30 2026 (owner 17:46)
 // deno-lint-ignore-file no-explicit-any
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -84,13 +85,15 @@ Deno.serve(async (req) => {
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
     if (await fromOurTimer(req, db)) { const p = await req.clone().json().catch(() => ({})); if (p?.facts_for) { const { data: x } = await db.from("fb_ads").select("user_token,ad_accounts").eq("user_id", String(p.facts_for)).maybeSingle(), { data: w } = await db.auth.admin.getUserById(String(p.facts_for)); return json({ ok: true, facts: x ? await adFacts(db, { id: String(p.facts_for), email: String(w?.user?.email || "").toLowerCase() }, x) : null }); } } // our own test of the reading, own key only
-    if (await fromOurTimer(req, db)) return json({ ok: true, ...(await watchAll(db)), two_lists: await listsForAll(db).catch((e) => String(e?.message || e).slice(0, 160)) });
+    if (await fromOurTimer(req, db)) return json({ ok: true, ...(await watchAll(db)), two_lists: await listsForAll(db).catch((e) => String(e?.message || e).slice(0, 160)), signals: await signalsForAll(db).catch((e) => String(e?.message || e).slice(0, 160)) });
     const me = await whoIs(req, db);
     if (!me) return refuse();
     const body = await req.json().catch(() => ({})), action = String(body?.action || "");
     const { data: f } = await db.from("fb_ads").select("user_token,ad_account_id,ad_accounts").eq("user_id", me.id).maybeSingle();
-    if (!f?.user_token) return json({ ok: false, connect: true, message: "Facebook যুক্ত নেই। দোকানের admin › TRACKING & PIXELS › META BUSINESS & ADS › CONNECT ADS একবার চাপুন।" });
-    const T = f.user_token;
+    if (action === "signals") return json({ ok: true, connected: Boolean(f?.user_token), shops: await signalsForMe(db, me, f) }); // 🔒 Dec 30 2026: reads; works with the shop's own token too
+    if (action === "signal_ask") return json(await signalAsk(db, me, f, String(body?.store_id || ""), String(body?.fix || "")));
+    if (!f?.user_token && action !== "do") return json({ ok: false, connect: true, message: "Facebook যুক্ত নেই। দোকানের admin › TRACKING & PIXELS › META BUSINESS & ADS › CONNECT ADS একবার চাপুন।" });
+    const T = f?.user_token;
     if (action === "review") {
       const r = await review(db, me.id, f, body?.all === true);
       if (r.gone) return json({ ok: false, connect: true, message: "Facebook-এর সংযোগ শেষ হয়ে গেছে। META BUSINESS & ADS › RECONNECT একবার চাপুন।" });
@@ -167,6 +170,7 @@ Deno.serve(async (req) => {
       if (age < 2500) return json({ ok: false, message: "আগে মালিককে জিজ্ঞেস করতে হবে।" }, 400);
       const { data: mine } = await db.from("ad_changes").update({ status: "doing" }).eq("id", c.id).eq("status", "asked").select("id").maybeSingle(); // once only
       if (!mine) return json({ ok: false, message: "এটা আগেই করা হয়েছে।" });
+      if (c.what === "signal") return json(await signalDo(db, me, c));
       const jobs: Array<[string, Record<string, string>]> = c.after?.targeting ? [[c.before.adset, { targeting: JSON.stringify(c.after.targeting) }]] : c.after?.end_time ? [[c.before.adset, { end_time: c.after.end_time }]]
         : c.what === "budget" || c.after?.undo === "budget" ? [[c.before.at, { daily_budget: String(Math.round(Number(c.after.daily_budget) * 100)) }]]
         : c.what === "pause" ? [[c.ad_id, { status: "PAUSED" }]]
