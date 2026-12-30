@@ -10,6 +10,8 @@ import { productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { bringPhoto, findFromLink, WHY, type FoundProduct } from '../../lib/productImport';
 import { readProductFile } from '../../lib/productSheet';
 import { clearLeft, keepLeft, leftOff } from '../../lib/importLeft';
+import { keepSource, pageKey, readSources, sourceName, type Source } from '../../lib/importSources'; // Dec 30 2026 19:44: IMPORTED FROM
+import { ImportedFrom } from './ImportedFrom';
 
 type Cat = { id: string; name: string };
 type Props = {
@@ -54,12 +56,18 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
   useEffect(() => { void leftOff(storeId).then((l) => { if (!l.length || begun.current || !alive.current) return; setIds(l); setDone(l.length); setBefore(l.length); setStep(3); }); }, [storeId]);
   const again = () => { clearLeft(storeId); setBefore(0); setIds([]); setDone(0); setAllOn(false); setNoPhoto(0); setMsg(''); setStep(1); };
 
+  // Dec 30 2026 19:44 (owner): where each product came from (importSources.ts)
+  const [from, setFrom] = useState<{ list: Source[]; pages: Set<string> }>({ list: [], pages: new Set() });
+  const src = useRef({ name: '', link: '' });
+  const sources = () => { void readSources(storeId).then((r) => { if (alive.current) setFrom(r); }); };
+  useEffect(sources, [storeId]);
+
   const working = step === 3 && busy;
   const back = () => { if (working) { stop.current = true; return; } setMsg(''); if (step === 2) setStep(1); else onClose(); };
   useBackHandler(true, back, 60);
 
   const old = useMemo(() => ({ n: new Set(have.map((p) => same(p.name))), s: new Set(have.map((p) => same(p.sku || '')).filter(Boolean)) }), [have]);
-  const inShop = (p: FoundProduct) => old.n.has(same(p.name)) || (!!p.sku && old.s.has(same(p.sku)));
+  const inShop = (p: FoundProduct) => old.n.has(same(p.name)) || (!!p.sku && old.s.has(same(p.sku))) || (!!p.url && from.pages.has(pageKey(p.url)));
   const foreign = !!money && money !== 'BDT';
   const price = (n: number) => { const b = n * (foreign ? Number(rate) || 0 : 1), a = Math.max(0, Number(add) || 0); return Math.round(addKind === '%' ? b * (1 + a / 100) : b + (b > 0 ? a : 0)); };
 
@@ -69,12 +77,15 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
     l.forEach((p, i) => { if (!inShop(p) && !seen.has(same(p.name))) { seen.add(same(p.name)); free.push(i); } });
     setPick(new Set(free.slice(0, room))); setStep(2);
   };
-  const find = async () => {
+  const find = async (again = '') => {
     if (busy) return;
-    if (!url.trim()) return setMsg(WHY.link);
-    if (!mine) return setMsg(WHY.mine);
+    const link = again || url.trim();
+    if (!link) return setMsg(WHY.link);
+    if (!mine && !again) return setMsg(WHY.mine); // FIND NEW: said when it was brought in the first time
+    if (again) { setUrl(again); setMine(true); }
+    src.current = { name: sourceName(link), link };
     begun.current = true; setBusy(true); setMsg('');
-    const r = await findFromLink(storeId, url.trim());
+    const r = await findFromLink(storeId, link);
     if (!alive.current) return;
     setBusy(false);
     if (!r.ok || !r.products?.length) return setMsg(WHY[r.code || 'empty'] || WHY.empty);
@@ -93,7 +104,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
   const file = async (f?: File) => {
     if (!f || busy) return;
     if (!mine) return setMsg(WHY.mine);
-    begun.current = true; setBusy(true); setMsg('');
+    begun.current = true; setBusy(true); setMsg(''); src.current = { name: sourceName('', f.name), link: '' };
     try { const l = await readProductFile(f); setBusy(false); if (l.length) show(l.slice(0, 1000)); else setMsg(WHY.file); }
     catch (e) { setBusy(false); setMsg(WHY[(e as Error).message] || WHY.file); }
   };
@@ -124,12 +135,12 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
           option_prices: Object.fromEntries(Object.entries(p.optPrices).map(([k, v]) => [k, price(v)])), specs: p.specs, sku: p.sku || autoSku(p.name), seo: { slug: slugify(p.name) }, active: false, sort: have.length + n,
         }).select('id').single();
         if (error) { bad = productLimitMsg(error.message) || error.message; break; }
-        got.push((data as { id: string }).id); keepLeft(storeId, (data as { id: string }).id); saved += 1; if (!pics.length) bare += 1;
+        got.push((data as { id: string }).id); keepLeft(storeId, (data as { id: string }).id); await keepSource(storeId, (data as { id: string }).id, src.current.name, src.current.link, p.url || ''); saved += 1; if (!pics.length) bare += 1;
         if (alive.current) { setDone(saved); setNoPhoto(bare); }
       }
     };
     await Promise.all([one(), one()]);
-    onSaved();
+    onSaved(); sources();
     if (!alive.current) return;
     setIds(got); setBusy(false); setMsg(bad);
   };
@@ -172,6 +183,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
             <span>These are my products, or the seller allows me to sell them and use the photos.</span>
           </label>
           {busy && <p className="px-1 text-[12.5px] text-teal-200">পণ্য খোঁজা হচ্ছে। এক মিনিটের মতো লাগতে পারে…</p>}
+          <ImportedFrom storeId={storeId} list={from.list} busy={busy} cap={cap} onFind={(l) => void find(l)} onGone={() => { sources(); onSaved(); }} />
         </>
       )}
 
