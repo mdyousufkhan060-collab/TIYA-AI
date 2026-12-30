@@ -102,8 +102,9 @@ export function takeCards(plans: string): [string, Record<string, string>] {
   try { return [plans.slice(0, i), JSON.parse(plans.slice(i + 7))]; } catch { return [plans.slice(0, i), {}]; }
 }
 /** while the other checks run, the mark says what is inside it, so none of them adds the free days or the offer once more */
-export const nameMarks = (r0: string): string => {
-  const r = enMark(r0); let n = 0, m = -1; const t = r.replace(MARK, (_, k, at) => { if (n++) return ""; m = at; return `\n\n[[${String(k).toUpperCase()} ১৫ দিন ফ্রি অফার চলছে]]\n\n`; });
+export const nameMarks = (r0: string, past: Past = []): string => {
+  const free = past.some((x) => x.me && /(১৫|15) ?দিন/.test(x.body)) ? "" : "১৫ দিন ফ্রি "; // told before: the check against saying it twice would take the whole mark out
+  const r = enMark(r0); let n = 0, m = -1; const t = r.replace(MARK, (_, k, at) => { if (n++) return ""; m = at; return `\n\n[[${String(k).toUpperCase()} ${free}অফার চলছে]]\n\n`; });
   if (m < 1) return t.replace(/\n{3,}/g, "\n\n").trim();
   // what the list says anyway is not said in front of it too
   const head = t.slice(0, m), rest = t.slice(m), kept = (head.match(/[^।!?\n]+[।!?:]?|\n/g) || []).filter((x) => !/(১৫|15) ?দিন|[০-৯]{3}\s*টাকা|অফার/.test(x)).join("");

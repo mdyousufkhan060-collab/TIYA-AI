@@ -1698,3 +1698,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 30 2026 — src/lib/importLeft.ts (IMPORT remembers what is still OFF) and productsOf() in allProducts.ts (never `.limit(5000)` for products: the database gives 1,000).
 - 🔒 Dec 30 2026 14:3x — EDITOR: ownShape() in store.js (wide video fills the width), phone timeline 52 px a second with square pictures, Resize reads fingers from e.touches.
 - 🔒 Dec 30 2026 14:4x — src/lib/micBack.ts (she never says 'your voice was cut' twice), src/lib/fbSheet.ts (Facebook's new list), EDITOR Resize: smaller stays smaller (crop below 0).
+- 🔒 Dec 30 2026 15:1x — MIRA's price lists and four answers: supabase/functions/_shared/planCard.ts (amounts only from the live tables, a mark never reaches a person).
