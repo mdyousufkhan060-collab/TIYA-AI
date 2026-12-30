@@ -43,7 +43,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · info · banner · reviews · developers · other sites' },
     ] },
     { k: 'team', t: 'Team & app', ic: '🛠', c: '#9b86e8', items: [
-      { v: 'g_team', ic: '📋', t: 'Team', s: 'activity · ideas · study brain · Imtiaz list' },
+      { v: 'g_team', ic: '📋', t: 'Team', s: 'activity · WhatsApp numbers · MIRA check · ideas · study brain · Imtiaz list' },
       { v: 'g_send', ic: '📣', t: 'Send to users', s: 'notify all · SMS · motivation · videos' },
       { v: 'g_health', ic: '❤️', t: 'Health & releases', s: b.health ? `AI ${b.health} · reports · developer tools · beta · store readiness` : 'AI health · reports · developer tools · beta · store readiness', badge: b.reports },
       { v: 'guide', ic: '📘', t: 'Admin guide', s: 'what is where' },
