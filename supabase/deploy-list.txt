@@ -240,3 +240,6 @@
 # 17:35 shorter answers
 # 17:45 orders on Gemini first
 # 17:55 size rule
+# 2026-12-30 18:00 ARIN makes the two Meta lists by himself (_shared/adLists.ts); new ads leave the cancelled people out
+ad-lists --no-verify-jwt
+fb-ad-create --no-verify-jwt

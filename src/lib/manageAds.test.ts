@@ -30,3 +30,9 @@ test('a new ad with a date in its name is told apart from the running one (test 
   assert.equal(j.action, 'budget'); assert.equal(j.budget, 160); assert.deepEqual(pickAd(two, j.ad).map((r) => r.no), [2]);
   assert.deepEqual(pickAd(two, 'ROSE').map((r) => r.no), [2, 3]);
 });
+test('the two lists (Dec 30 2026)', async () => {
+  const { listsLine } = await import('./adLists');
+  assert.equal(adJob('অ্যাডের তালিকা বানাও').action, 'lists'); assert.equal(detectAdsAsk('অ্যাডের তালিকা বানাও')?.job, true);
+  assert.equal(adJob('যারা দেখে কেনেনি তাদের জন্য একটা অ্যাড চালাও').who, 'looked'); assert.equal(adJob('একটা অ্যাড চালাও').who, undefined);
+  assert.match(listsLine([{ shop: 'A', kind: 'looked', ok: true, people: 1200, made: false }]), /১২০০/);
+});

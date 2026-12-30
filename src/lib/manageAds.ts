@@ -38,16 +38,18 @@ export function buildManageAdsTool(): Rec {
     name: 'manage_ads',
     description: 'ARIN runs and looks after his Facebook / Instagram ADS. action "check": is each running ad going well, should the budget go up, down, or the ad be stopped ("ক্যাম্পেইন ঠিক চলছে?", "বাজেট বাড়াব?", "টাকা নষ্ট হচ্ছে?") → real advice for each ad. '
       + '"pause" / "resume" / "budget": the app gives a question; ask him exactly that. "new_ad": he wants to run an ad on a video of his Page → a plan with the total cost. "yes": call it ONLY when he has just clearly said yes to the question you asked; "no" when he refuses. '
+      + '"lists": make or show his two lists of people in Meta, free, no ad is touched: who looked and did not buy, who cancelled or returned ("অ্যাডের তালিকা বানাও", "যারা কেনেনি তাদের লিস্ট"). new_ad with who "looked" = an ad only for those who looked and did not buy. '
       + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy or ads. Never say an ad was changed or started unless this tool says so.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'yes', 'no'] },
+        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'yes', 'no'] },
         ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
         budget: { type: 'NUMBER', description: 'budget / new_ad: money a day in the ad account\'s own currency, only if he said a number (or yes to the advised one)' },
         days: { type: 'NUMBER', description: 'new_ad: how many days (default 5)' },
         goal: { type: 'STRING', enum: ['messages', 'views'], description: 'new_ad: messages = people write in Messenger (best for selling, default); views = more people watch the video' },
         video: { type: 'STRING', description: 'new_ad: words from the video post he means; empty = the newest video on his Page' },
+        who: { type: 'STRING', enum: ['all', 'looked'], description: 'new_ad: all (default), or looked = only people who looked at the shop and did not buy' },
         age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' },
       },
       required: ['action'],
@@ -79,7 +81,8 @@ export function adJob(message: string): Rec {
   const t = digits(String(message || '')), num = (re: RegExp) => Number(t.match(re)?.[1]?.replace(/,/g, '') || 0) || undefined;
   const no = t.match(/(\d{1,2})\s*(?:নম্বর|নাম্বার|নং)/)?.[1], ad = no || (t.match(/\d{4}-\d\d-\d\d|[A-Za-z][A-Za-z-]{1,}/g) || []).filter((w) => !/^(ads?|facebook|video|messenger|budget)$/i.test(w)).join(' ');
   const money = num(/দিনে\s*([\d,]{2,7})/) || num(/([\d,]{2,7})\s*(?:টাকা|tk|taka)/i), asks = /কি না|কিনা|উচিত|দরকার|\?|কেমন/.test(t);
-  if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages' };
+  if (/তালিকা|লিস্ট|audience|অডিয়েন্স|অডিয়েন্স/i.test(t)) return { action: 'lists' }; // 🔒 Dec 30 2026
+  if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages', ...(/কেনেনি|কেনে নাই|কিনে নাই|কিনেনি/.test(t) ? { who: 'looked', goal: 'messages' } : {}) };
   if (!asks && /বাজেট/.test(t)) { const b = (t.match(/[\d,]{2,7}/g) || []).map((x) => Number(x.replace(/,/g, ''))).filter((x) => x > 0).pop(); if (b) return { action: 'budget', budget: b, ad }; }
   if (!asks && /বন্ধ কর|বন্ধ করে|থামাও|থামিয়ে|pause|off কর/i.test(t)) return { action: 'pause', ad };
   if (!asks && /চালু কর|চালু করে|আবার চালাও|resume|on কর/i.test(t)) return { action: 'resume', ad };
@@ -97,6 +100,7 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
     if (act !== 'yes') which = null;
     if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
+    if (act === 'lists') return await (await import('./adLists')).runAdLists(call); // 🔒 Dec 30 2026
     const r = await call('ads-care', { action: 'review', all: act === 'resume' });
     if (!r?.ok) return bad(r);
     list = r.ads as AdRow[];
@@ -160,7 +164,7 @@ async function plan(args: Rec): Promise<Rec> {
   if (!vids.length) return bad({ message: 'আপনার পেজে কোনো ভিডিও পোস্ট পাইনি। আগে পেজে ভিডিওটা দিন, তারপর আমি অ্যাড বানাব।' });
   const w = String(args.video || '').toLowerCase().split(/\s+/).filter((x) => x.length > 2);
   const vid = (w.length && vids.map((x) => ({ x, n: w.filter((k) => x.text.toLowerCase().includes(k)).length })).filter((x) => x.n).sort((p, q) => q.n - p.n)[0]?.x) || vids[0];
-  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : 'messages', age_min: args.age_min, age_max: args.age_max });
+  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : 'messages', who: args.who === 'looked' ? 'looked' : undefined, age_min: args.age_min, age_max: args.age_max });
   if (!r?.ok) return bad(r);
   const p = r.plan;
   asked = { kind: 'plan', id: '', data: p, at: Date.now() };

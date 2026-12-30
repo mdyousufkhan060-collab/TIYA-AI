@@ -130,6 +130,12 @@ Deno.serve(async (req) => {
         if (z) { text = z.text; headline = headline || z.headline; void log("ZAYAN", `অ্যাডের লেখা লিখেছি (NAIRA দেখেছে): ${z.headline}`); }
         else text = `${page.name} — এখনই দেখুন 👇`;
       }
+      // 🔒 Dec 30 2026 (owner 17:46, ad-lists): ARIN's two lists of THIS ad account: cancelled / returned are left out; "looked" = only people who looked and did not buy
+      const { data: ls } = await db.from("ad_lists").select("kind,list_id,people,name").eq("user_id", uid).eq("account_id", ACT).not("list_id", "is", null);
+      const lk = (ls || []).filter((x: any) => x.kind === "looked"), cx = (ls || []).filter((x: any) => x.kind === "cancelled");
+      if (body?.who === "looked" && !lk.some((x: any) => Number(x.people) >= 100)) return json({ ok: false, message: lk.length ? "যারা দেখে কেনেনি, সেই তালিকায় এখনো যথেষ্ট মানুষ হয়নি। আরও কিছুদিন লাগবে, এখন সবার জন্য অ্যাড চালানো যাবে।" : "এই অ্যাড অ্যাকাউন্টে এখনো “দেখেছে, কেনেনি” তালিকা নেই। আগে তালিকা বানাতে বলুন।" });
+      if (body?.who === "looked") notes.push("শুধু তাদের দেখাবে, যারা ৩০ দিনে দোকান দেখেছে কিন্তু কেনেনি।");
+      if (cx.length) notes.push("যারা অর্ডার বাতিল বা ফেরত দিয়েছে, তারা বাদ থাকবে।");
       const funded = Boolean(a.d.funding_source_details?.id || a.d.funding_source_details?.display_string);
       if (!funded) notes.push("এই অ্যাকাউন্টে এখনো পেমেন্ট মেথড দেখা যাচ্ছে না। অ্যাড বানানো যাবে, কিন্তু চালু করার আগে কার্ড আপনাকে নিজে যোগ করতে হবে।");
       if (Number(a.d.account_status) !== 1) notes.push("এই Ad Account এখন চালু (Active) নেই।");
@@ -141,6 +147,7 @@ Deno.serve(async (req) => {
           budget, days, total: Math.round(budget * days * 100) / 100, currency: cur, start: when,
           start_at: dhaka(st), end_at: dhaka(en), country: "BD", age_min: Math.min(64, Math.max(18, Math.round(Number(body?.age_min) || 18))), age_max: Math.max(Math.min(64, Math.max(18, Number(body?.age_min) || 18)) + 1, Math.min(65, Math.round(Number(body?.age_max) || 65))),
           goal: postAd && body?.goal === "messages" ? "messages" : undefined, // 🔒 Dec 28 2026 (owner 14:37): an ad that brings Messenger messages
+          only: body?.who === "looked" ? lk.filter((x: any) => Number(x.people) >= 100).map((x: any) => x.list_id) : undefined, leave_out: cx.length ? cx.map((x: any) => x.list_id) : undefined, // Dec 30 2026
           text, headline, link, button: "LEARN_MORE",
           post_id: /^\d+_\d+$/.test(String(body?.post_id || "")) ? String(body.post_id) : undefined,
         },
@@ -199,7 +206,8 @@ Deno.serve(async (req) => {
           name: `${name} · BD ${P.age_min}+`, campaign_id: job.campaign_id, status: "PAUSED",
           daily_budget: String(Math.round(Number(P.budget) * 100)), billing_event: "IMPRESSIONS", optimization_goal: POST ? (P.goal === "messages" ? "CONVERSATIONS" : "THRUPLAY") : "LINK_CLICKS", ...(POST && P.goal === "messages" ? { promoted_object: JSON.stringify({ page_id: P.page.id }) } : {}),
           bid_strategy: "LOWEST_COST_WITHOUT_CAP", destination_type: POST ? (P.goal === "messages" ? "MESSENGER" : "ON_VIDEO") : "WEBSITE", // a Page video post: more people watch it
-          targeting: JSON.stringify({ geo_locations: { countries: [P.country || "BD"] }, age_min: P.age_min || 18, age_max: P.age_max || 65, targeting_automation: { advantage_audience: 0 } }),
+          targeting: JSON.stringify({ geo_locations: { countries: [P.country || "BD"] }, age_min: P.age_min || 18, age_max: P.age_max || 65, targeting_automation: { advantage_audience: 0 },
+            ...(P.only?.length ? { custom_audiences: P.only.map((x: string) => ({ id: String(x) })) } : {}), ...(P.leave_out?.length ? { excluded_custom_audiences: P.leave_out.map((x: string) => ({ id: String(x) })) } : {}) }),
           start_time: P.start === "now" ? dhaka(new Date(Date.now() + 10 * 60e3)) : P.start_at, end_time: P.end_at, access_token: T,
         });
         if (!s.ok || !s.d?.id) return await fail(s.d);
