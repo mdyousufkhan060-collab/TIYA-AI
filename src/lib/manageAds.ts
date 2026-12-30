@@ -5,6 +5,7 @@
  * No money is ever spent by one call alone: every change needs a question that was really asked before. Own file.
  */
 import { supabase } from './supabase';
+import type { Step } from './adThink'; // 🔒 Dec 30 2026 18:50
 
 type Rec = Record<string, unknown>;
 const call = async (fn: string, body: Rec): Promise<any> => {
@@ -15,6 +16,7 @@ const call = async (fn: string, body: Rec): Promise<any> => {
 type AdRow = { no: number; ad_id: string; name: string; say: string; advice: string; new_budget?: number; budget_a_day: number; currency: string };
 let list: AdRow[] = [];
 let asked: { kind: 'change' | 'plan' | 'start'; id: string; data?: any; at: number } | null = null;
+let steps: Step[] = []; // 🔒 Dec 30 2026: what she proposed last; "দ্বিতীয়টা করো" means one of these
 let which: { act: string; budget?: number; at: number } | null = null; // "কোন অ্যাডটা?" is open: "১ নম্বর" answers it
 const fresh = () => (asked && Date.now() - asked.at < 15 * 60000 ? asked : null);
 
@@ -38,12 +40,16 @@ export function buildManageAdsTool(): Rec {
     name: 'manage_ads',
     description: 'ARIN runs and looks after his Facebook / Instagram ADS. action "check": is each running ad going well, should the budget go up, down, or the ad be stopped ("ক্যাম্পেইন ঠিক চলছে?", "বাজেট বাড়াব?", "টাকা নষ্ট হচ্ছে?") → real advice for each ad. '
       + '"pause" / "resume" / "budget": the app gives a question; ask him exactly that. "new_ad": he wants to run an ad on a video of his Page → a plan with the total cost. "yes": call it ONLY when he has just clearly said yes to the question you asked; "no" when he refuses. '
+      + '"why": he asks WHY (nobody sees it, no orders, no messages, money goes and nothing comes), what is wrong, what to change, or wants you to research or think about his ads → you read everything about them and think; put his whole question in "question". "step": he picks one of the steps you just proposed ("দ্বিতীয়টা করো") → step = its number. '
+      + '"target": change who sees an ad (want: ages, men / women / all, leave_out_cancelled, only_looked). "end": run it until another day (end_day). "undo": put the last change back. '
       + '"lists": make or show his two lists of people in Meta, free, no ad is touched: who looked and did not buy, who cancelled or returned ("অ্যাডের তালিকা বানাও", "যারা কেনেনি তাদের লিস্ট"). new_ad with who "looked" = an ad only for those who looked and did not buy. '
       + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy or ads. Never say an ad was changed or started unless this tool says so.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'yes', 'no'] },
+        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'why', 'step', 'target', 'end', 'undo', 'yes', 'no'] },
+        question: { type: 'STRING', description: 'why: his whole question in his words' }, step: { type: 'NUMBER', description: 'step: 1, 2 or 3' }, end_day: { type: 'STRING', description: 'end: YYYY-MM-DD' },
+        want: { type: 'OBJECT', description: 'target: only what should change', properties: { age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' }, gender: { type: 'STRING', enum: ['men', 'women', 'all'] }, leave_out_cancelled: { type: 'BOOLEAN' }, only_looked: { type: 'BOOLEAN' } } },
         ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
         budget: { type: 'NUMBER', description: 'budget / new_ad: money a day in the ad account\'s own currency, only if he said a number (or yes to the advised one)' },
         days: { type: 'NUMBER', description: 'new_ad: how many days (default 5)' },
@@ -81,6 +87,8 @@ export function adJob(message: string): Rec {
   const t = digits(String(message || '')), num = (re: RegExp) => Number(t.match(re)?.[1]?.replace(/,/g, '') || 0) || undefined;
   const no = t.match(/(\d{1,2})\s*(?:নম্বর|নাম্বার|নং)/)?.[1], ad = no || (t.match(/\d{4}-\d\d-\d\d|[A-Za-z][A-Za-z-]{1,}/g) || []).filter((w) => !/^(ads?|facebook|video|messenger|budget)$/i.test(w)).join(' ');
   const money = num(/দিনে\s*([\d,]{2,7})/) || num(/([\d,]{2,7})\s*(?:টাকা|tk|taka)/i), asks = /কি না|কিনা|উচিত|দরকার|\?|কেমন/.test(t);
+  if (/আগের মতো|আগের মত|ফিরিয়ে দাও|undo/i.test(t)) return { action: 'undo' };
+  if (/(^|\s)কেন(?![\u0980-\u09FF])|দেখছে না|দেখতেছে না|দেখে না|অর্ডার (হচ্ছে|হয়|আসছে|আসে|পাচ্ছি|পাই) ?না|মেসেজ (আসছে|আসে|পাচ্ছি|পাই) ?না|বিশ্লেষণ|রিসার্চ|রিচার্জ করে|গবেষণা|সমস্যা কোথায়|কী বদলা|কি বদলা|ভেবে|why|analy[sz]e|research/i.test(t)) return { action: 'why', question: String(message || '').slice(0, 500) }; // 🔒 Dec 30 2026
   if (/তালিকা|লিস্ট|audience|অডিয়েন্স|অডিয়েন্স/i.test(t)) return { action: 'lists' }; // 🔒 Dec 30 2026
   if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : 'messages', ...(/কেনেনি|কেনে নাই|কিনে নাই|কিনেনি/.test(t) ? { who: 'looked', goal: 'messages' } : {}) };
   if (!asks && /বাজেট/.test(t)) { const b = (t.match(/[\d,]{2,7}/g) || []).map((x) => Number(x.replace(/,/g, ''))).filter((x) => x > 0).pop(); if (b) return { action: 'budget', budget: b, ad }; }
@@ -100,6 +108,8 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
     if (act !== 'yes') which = null;
     if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
+    if (act === 'why') return await why(String(args?.question || ''));
+    if (act === 'step') { const s = steps[Math.max(1, Math.round(Number(args?.step) || 1)) - 1]; return s ? await doStep(s) : { ok: false, instruction: 'There is no such step now. Ask him in one short Bengali line what to change.' }; }
     if (act === 'lists') return await (await import('./adLists')).runAdLists(call); // 🔒 Dec 30 2026
     const r = await call('ads-care', { action: 'review', all: act === 'resume' });
     if (!r?.ok) return bad(r);
@@ -112,11 +122,31 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
     if (!hit.length && act !== 'resume') { const w = await call('ads-care', { action: 'review', all: true }); if (w?.ok) { const more = pickAd(w.ads as AdRow[], String(args?.ad || '')); if (more.length) { list = w.ads; hit = more; } } } // a stopped ad he named
     if (hit.length !== 1) which = { act, budget: Number(args?.budget) || undefined, at: Date.now() };
     if (hit.length !== 1) return { ok: false, result: list.length ? `কোন অ্যাডটা? নম্বরটা বলুন।\n${(hit.length ? hit : list).slice(0, 8).map((x) => `${x.no}. ${x.name}`).join('\n')}` : 'এমন কোনো অ্যাড পেলাম না।', ads: (hit.length ? hit : list).map((x) => `${x.no}. ${x.name}`), instruction: list.length ? 'Ask in one short Bengali line which of these ads he means.' : 'Say in one short Bengali line that no such ad was found.' };
-    const q = await call('ads-care', { action: 'ask', ad_id: hit[0].ad_id, do: act, budget: Number(args?.budget) || hit[0].new_budget });
+    const q = await call('ads-care', { action: 'ask', ad_id: hit[0].ad_id, do: act, budget: Number(args?.budget) || hit[0].new_budget, want: args?.want, end_day: args?.end_day });
     if (!q?.ok) return bad(q);
     asked = { kind: 'change', id: q.id, at: Date.now() };
     return { ok: true, needs_yes: true, question: q.question, instruction: 'Ask him exactly this question and wait. Call manage_ads action "yes" only after he clearly says yes. NOTHING is changed yet.' };
   } catch (e) { return bad({ message: String((e as Error)?.message || '').slice(0, 120) }); }
+}
+
+/** 🔒 Dec 30 2026 18:50 (owner): she reads, thinks, explains, and asks about the first step (adThink.ts) */
+async function why(question: string): Promise<Rec> {
+  const r = await call('ads-care', { action: 'facts' });
+  if (!r?.ok) return bad(r);
+  if (!r.facts?.ads?.length && !r.facts?.trouble?.length) return { ok: true, result: 'গত ৩০ দিনে কোনো অ্যাড চলেনি, তাই বোঝার মতো তথ্য নেই। চাইলে পেজের একটা ভিডিও দিয়ে ছোট বাজেটে শুরু করা যায়।', instruction: 'Say this in one or two warm lines.' };
+  const { thinkAboutAds } = await import('./adThink');
+  const t = await thinkAboutAds(question, r.facts);
+  if (!t) return { ok: true, facts: JSON.stringify(r.facts).slice(0, 6000), result: 'অ্যাডের সব তথ্য পেয়েছি, কিন্তু ভেবে বলার মতো AI এখন ব্যস্ত। একটু পরে আবার জিজ্ঞেস করুন।', instruction: 'Think yourself with these facts: where are most people lost (shown, watched, clicked, wrote, cart, order) and why? Say the reason with two numbers in 3 or 4 short Bangla sentences, and the one thing you would change first. Nothing is changed.' };
+  steps = t.steps;
+  const plan = t.steps.map((s, i) => `${'১২৩'[i]}. ${s.text}`).join('\n'), first = t.steps[0];
+  const q = first && first.do !== 'by_hand' ? await doStep(first) : null, ready = q?.needs_yes ? String(q.question) : '';
+  return { ok: true, ...(ready ? { needs_yes: true, question: ready } : {}), result: [t.answer, plan && `যা করা যায়:\n${plan}`, t.look_again && `আবার দেখব: ${t.look_again}`, ready].filter(Boolean).join('\n\n'),
+    instruction: `This is your OWN thinking. Say it warmly in simple spoken Bangla, every number exactly as it is, so that he understands the reason. ${ready ? 'End with exactly the question; call action "yes" only after his clear yes. NOTHING is changed yet.' : 'End by asking which step he wants; when he picks one call action "step".'} If he asks "কেন" or disagrees, explain or call "why" again with his new question.` };
+}
+async function doStep(s: Step): Promise<Rec> {
+  if (s.do === 'by_hand') return { ok: true, result: s.text, instruction: 'Explain in two or three short Bangla sentences exactly how to do this, and offer the teammate whose work it is (ZAYAN video and words, MIRA answers, ROSE the shop).' };
+  if (s.do === 'new_ad') return await plan({ budget: s.budget, days: s.days, goal: s.goal, who: s.who, age_min: s.age_min ?? s.want?.age_min, age_max: s.age_max ?? s.want?.age_max });
+  return await runManageAds({ action: s.do, ad: s.ad, budget: s.budget, want: s.want, end_day: s.end_day });
 }
 
 async function yes(heard?: Heard): Promise<Rec> {

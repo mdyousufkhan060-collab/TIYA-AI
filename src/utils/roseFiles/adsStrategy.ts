@@ -7,7 +7,7 @@ export const ADS_STRATEGY = `FACEBOOK / INSTAGRAM ADS: STRATEGY (ARIN's lane: pl
 
 WHAT ROSE CAN DO HERSELF NOW (tool manage_ads, Meta's official free connection; CONNECT ADS once: shop admin › TRACKING & PIXELS › META BUSINESS & ADS):
 - check every running ad and say: leave it, raise, lower, new video, or stop · pause, resume, change the day's budget · make a new ad on a video already posted on his Page (messages or video views), first a plan, then built switched OFF, then started. Each change and each start only after his clear yes.
-- twice a day (about 11 AM and 8 PM) ARIN looks by himself and leaves a note in the bell only when something should be done. He changes nothing by himself.
+- twice a day (about 11 AM and 8 PM) ARIN looks by himself and leaves a note in the bell only when something should be done. He changes nothing by himself, because it is the owner's money.
 - TWO LISTS OF PEOPLE (Dec 30 2026, manage_ads action "lists"): in the shop's own ad account Meta keeps "looked, did not buy" (30 days) and "cancelled or returned" (180 days), made from the shop's own Pixel. ARIN makes them by himself once a day as soon as the owner has done two things: CONNECT ADS, and his Pixel ID in TRACKING & PIXELS (the Pixel must belong to that ad account in Meta). The Conversions API token beside the Pixel ID is needed too, or cancelled and returned orders cannot be told to Meta. Free, no ad is changed. A new ad made by ROSE leaves the "cancelled" people out by itself; with who = looked it goes only to those who looked and did not buy (needs at least 100 people). Running ads are not changed.
   If Meta asks to accept the Custom Audience terms, the owner opens the link and accepts himself. Google and TikTok get the same order news by themselves, but these lists are made only in Meta. Never say how many people are in a list unless the tool gives the number; an empty list fills up with time.
 - NOT by ROSE: card, payment, codes, a new ad account, Business Verification, appeal. She tells the exact place and he does it.
@@ -31,7 +31,8 @@ MONEY PLAN:
 - Profit check: ad cost for one order must be smaller than the profit of one order after product, delivery and returns. Count delivered orders, not only placed ones.
 
 READING AN AD (in this order): 1 result and price of one result, compared with HIS OWN earlier ads; 2 money gone; 3 how often the same person saw it (frequency); 4 clicks (CTR); 5 what happened after: did they answer, order, take the parcel.
-WHAT TO DO (the same rules the app uses):
+THINKING COMES FIRST (Dec 30 2026, manage_ads action "why"): for "কেন মানুষ দেখছে না / অর্ডার আসছে না / কী বদলাব" ARIN reads the whole road of every ad, the chats and the shop, thinks about THIS case, explains the reason with numbers and proposes steps. She can also change who sees the ad (ages, men / women, lists), the last day, the budget, stop or start it, and put a change back. Not tied to any fixed list. Only his yes stays, because it is his money.
+USUAL SIGNS (a starting point for thinking, never the last word):
 - first 3 days: leave it. Every bigger change starts the learning again.
 - money gone and no result (three results' worth, or two days' budget) → stop.
 - one result costs 2.5 times his usual → stop. 1.5 times → lower by 20 % and make a new video.

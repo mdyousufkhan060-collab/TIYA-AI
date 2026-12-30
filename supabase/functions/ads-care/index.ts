@@ -7,6 +7,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fromOurTimer, refuse, whoIs } from "../_shared/jobGuard.ts";
 import { type Ad, bn, cost, countResults, judge, type Nums, RESULT, say, usualCost, type Verdict } from "../_shared/adRules.ts";
+import { adFacts } from "../_shared/adFacts.ts"; // 🔒 Dec 30 2026 (owner 18:50): what she thinks with
+import { newTarget } from "../_shared/adTarget.ts"; // 🔒 Dec 30 2026
 import { listsForAll, listsForMe } from "../_shared/adListsRun.ts"; // 🔒 Dec 30 2026 (owner 17:46)
 // deno-lint-ignore-file no-explicit-any
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
@@ -81,6 +83,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+    if (await fromOurTimer(req, db)) { const p = await req.clone().json().catch(() => ({})); if (p?.facts_for) { const { data: x } = await db.from("fb_ads").select("user_token,ad_accounts").eq("user_id", String(p.facts_for)).maybeSingle(), { data: w } = await db.auth.admin.getUserById(String(p.facts_for)); return json({ ok: true, facts: x ? await adFacts(db, { id: String(p.facts_for), email: String(w?.user?.email || "").toLowerCase() }, x) : null }); } } // our own test of the reading, own key only
     if (await fromOurTimer(req, db)) return json({ ok: true, ...(await watchAll(db)), two_lists: await listsForAll(db).catch((e) => String(e?.message || e).slice(0, 160)) });
     const me = await whoIs(req, db);
     if (!me) return refuse();
@@ -94,11 +97,12 @@ Deno.serve(async (req) => {
       if (r.error && !r.rows.length) return json({ ok: false, message: r.error });
       return json({ ok: true, ads: r.rows.map((x, i) => ({ no: i + 1, ad_id: x.ad_id, name: x.name, account: x.account, currency: x.currency, budget_a_day: x.budget, start: x.start, end: x.end, brings: x.unit, since_start: { ...x.life, one_costs: cost(x.life) }, last_3_days: { ...x.d3, one_costs: cost(x.d3) }, his_usual_cost: x.usual, advice: x.verdict.v, new_budget: x.verdict.budget, say: x.say })) });
     }
+    if (action === "facts") return json({ ok: true, facts: await adFacts(db, me, f) }); // 🔒 Dec 30 2026: reads only
     if (action === "lists") return json(await listsForMe(db, me.id, f)); // 🔒 Dec 30 2026: makes lists only, no ad is touched
     if (action === "ask") {
       const id = String(body?.ad_id || ""), what = String(body?.do || "");
-      if (!/^\d{6,25}$/.test(id) || !["pause", "resume", "budget"].includes(what)) return json({ ok: false, message: "কোন অ্যাড আর কী বদলাতে হবে বুঝিনি।" }, 400);
-      const a = await call(T, id, { fields: "id,name,status,effective_status,account_id,adset{id,status,daily_budget,start_time,end_time},campaign{id,status,daily_budget}" });
+      if (!/^\d{6,25}$/.test(id) || !["pause", "resume", "budget", "target", "end", "undo"].includes(what)) return json({ ok: false, message: "কোন অ্যাড আর কী বদলাতে হবে বুঝিনি।" }, 400);
+      const a = await call(T, id, { fields: "id,name,status,effective_status,account_id,adset{id,status,daily_budget,start_time,end_time,targeting},campaign{id,status,daily_budget}" });
       if (!a.ok) return json({ ok: false, message: err(a.d) });
       const A = ((f.ad_accounts || []) as any[]).find((x) => x.id === `act_${a.d.account_id}`);
       if (!A) return json({ ok: false, message: "এই অ্যাডটা আপনার যুক্ত করা অ্যাকাউন্টের না।" }, 403);
@@ -129,7 +133,29 @@ Deno.serve(async (req) => {
         if (b > old * 2) return json({ ok: false, message: `একবারে দ্বিগুণের বেশি বাড়াই না। দিনে ${bn(old)} থেকে সর্বোচ্চ ${bn(old * 2)} ${m} করা যাবে।` });
         after = { daily_budget: b }; q = `“${a.d.name}” অ্যাডের বাজেট দিনে ${bn(old)} থেকে ${bn(b)} ${m} করব?${days ? ` আর ${bn(days, 0)} দিন চলবে, মোট প্রায় ${bn(b * days)} ${m}।` : ""}${a.d.adset?.daily_budget ? "" : " এই বাজেট পুরো ক্যাম্পেইনের, ভেতরের সব অ্যাড মিলে।"}${b > old * 1.2 ? " একবারে ২০%-এর বেশি বাড়ালে Facebook আবার নতুন করে শিখতে শুরু করতে পারে।" : ""}`;
       }
-      const { data: row, error } = await db.from("ad_changes").insert({ user_id: me.id, ad_id: id, name: String(a.d.name || "").slice(0, 200), what, before: { status: a.d.status, daily_budget: old, at: a.d.adset?.daily_budget ? a.d.adset.id : a.d.campaign?.id, adset: a.d.adset?.id, campaign: a.d.campaign?.id, adset_status: a.d.adset?.status, campaign_status: a.d.campaign?.status }, after }).select("id").single();
+      let keep: any = null; // 🔒 Dec 30 2026: the whole old setting, for "আগের মতো করে দাও"
+      if (what === "target") {
+        const { data: ls } = await db.from("ad_lists").select("kind,list_id,people").eq("user_id", me.id).eq("account_id", A.id).not("list_id", "is", null);
+        const ids = (k: string, min: number) => (ls || []).filter((x: any) => x.kind === k && Number(x.people || 0) >= min).map((x: any) => String(x.list_id));
+        const w = body?.want || {}, n = newTarget(a.d.adset?.targeting, { age_min: Number(w.age_min) || undefined, age_max: Number(w.age_max) || undefined, gender: ["men", "women", "all"].includes(w.gender) ? w.gender : undefined, leave_out_cancelled: w.leave_out_cancelled === true, only_looked: w.only_looked === true }, { cancelled: ids("cancelled", 0), looked: ids("looked", 100) });
+        if (n.problem) return json({ ok: false, message: n.problem });
+        keep = { targeting: a.d.adset?.targeting }; after = { targeting: n.target, shown_to: n.said.join(", ") }; q = `“${a.d.name}” অ্যাডটা কারা দেখবে বদলাব: ${n.said.join(", ")}। বাজেট একই থাকবে। এতে Facebook আবার ২-৩ দিন নতুন করে শিখবে, তাই তখন দাম একটু ওঠানামা করতে পারে। করব?`;
+      }
+      if (what === "end") {
+        const t = Date.parse(`${String(body?.end_day || "")}T23:59:00+06:00`), max = Date.now() + 60 * 864e5;
+        if (!t || t < Date.now() + 3600e3 || t > max) return json({ ok: false, message: "শেষের তারিখটা বুঝিনি। কোন তারিখ পর্যন্ত চলবে বলুন (৬০ দিনের মধ্যে)।" });
+        const d2 = Math.max(1, Math.ceil((t - from) / 864e5));
+        keep = { end_time: a.d.adset?.end_time || null }; after = { end_time: new Date(t).toISOString() }; q = `“${a.d.name}” অ্যাডটা ${bnTime(t)} পর্যন্ত চালাব? দিনে ${bn(old)} ${m} করে এখান থেকে মোট সর্বোচ্চ প্রায় ${bn(old * d2)} ${m} খরচ হবে।`;
+      }
+      if (what === "undo") {
+        const { data: c } = await db.from("ad_changes").select("what,before,name").eq("user_id", me.id).eq("ad_id", id).eq("status", "done").in("what", ["target", "end", "budget"]).order("done_at", { ascending: false }).limit(1).maybeSingle();
+        if (!c) return json({ ok: false, message: "এই অ্যাডে ফেরানোর মতো কোনো বদল নেই।" });
+        if (c.what === "budget") { if (Number(c.before.daily_budget) > old * 2) return json({ ok: false, message: "আগের বাজেট এখনকার দ্বিগুণের বেশি, তাই ধাপে ধাপে বাড়াতে হবে।" }); after = { daily_budget: Number(c.before.daily_budget), undo: "budget" }; q = `“${a.d.name}” অ্যাডের বাজেট আবার দিনে ${bn(Number(c.before.daily_budget))} ${m} করব?`; }
+        else if (c.what === "end") { if (!c.before.end_time || Date.parse(c.before.end_time) < Date.now()) return json({ ok: false, message: "আগের শেষ তারিখ পার হয়ে গেছে, তাই ফেরানো যাচ্ছে না।" }); after = { end_time: c.before.end_time, undo: "end" }; q = `“${a.d.name}” অ্যাডের শেষ আবার ${bnTime(Date.parse(c.before.end_time))} করব?`; }
+        else { after = { targeting: c.before.targeting, undo: "target" }; q = `“${a.d.name}” অ্যাডটা যাদের আগে দেখাত, আবার তাদেরই দেখাব?`; }
+        keep = { targeting: a.d.adset?.targeting, end_time: a.d.adset?.end_time || null };
+      }
+      const { data: row, error } = await db.from("ad_changes").insert({ user_id: me.id, ad_id: id, name: String(a.d.name || "").slice(0, 200), what, before: { status: a.d.status, daily_budget: old, at: a.d.adset?.daily_budget ? a.d.adset.id : a.d.campaign?.id, adset: a.d.adset?.id, campaign: a.d.campaign?.id, adset_status: a.d.adset?.status, campaign_status: a.d.campaign?.status, ...(keep || {}) }, after }).select("id").single();
       if (error || !row) return json({ ok: false, message: "এখন করা গেল না, একটু পরে বলুন।" });
       return json({ ok: true, id: row.id, question: q });
     }
@@ -141,16 +167,23 @@ Deno.serve(async (req) => {
       if (age < 2500) return json({ ok: false, message: "আগে মালিককে জিজ্ঞেস করতে হবে।" }, 400);
       const { data: mine } = await db.from("ad_changes").update({ status: "doing" }).eq("id", c.id).eq("status", "asked").select("id").maybeSingle(); // once only
       if (!mine) return json({ ok: false, message: "এটা আগেই করা হয়েছে।" });
-      const jobs: Array<[string, Record<string, string>]> = c.what === "budget" ? [[c.before.at, { daily_budget: String(Math.round(Number(c.after.daily_budget) * 100)) }]]
+      const jobs: Array<[string, Record<string, string>]> = c.after?.targeting ? [[c.before.adset, { targeting: JSON.stringify(c.after.targeting) }]] : c.after?.end_time ? [[c.before.adset, { end_time: c.after.end_time }]]
+        : c.what === "budget" || c.after?.undo === "budget" ? [[c.before.at, { daily_budget: String(Math.round(Number(c.after.daily_budget) * 100)) }]]
         : c.what === "pause" ? [[c.ad_id, { status: "PAUSED" }]]
         : [...(c.before.campaign_status !== "ACTIVE" ? [[c.before.campaign, { status: "ACTIVE" }] as [string, Record<string, string>]] : []), ...(c.before.adset_status !== "ACTIVE" ? [[c.before.adset, { status: "ACTIVE" }] as [string, Record<string, string>]] : []), [c.ad_id, { status: "ACTIVE" }]];
       for (const [id, p] of jobs) {
         const r = await call(T, id, p, true);
         if (!r.ok) { await db.from("ad_changes").update({ status: "failed", done_at: new Date().toISOString() }).eq("id", c.id); return json({ ok: false, message: err(r.d) }); }
       }
-      const back = await call(T, c.ad_id, { fields: "status,effective_status,adset{daily_budget},campaign{daily_budget}" }); // read back from Facebook, not from hope
+      const back = await call(T, c.ad_id, { fields: "status,effective_status,adset{daily_budget,end_time,targeting{age_min,age_max,genders}},campaign{daily_budget}" }); // read back from Facebook, not from hope
       const nowB = Number(back.d?.adset?.daily_budget || back.d?.campaign?.daily_budget || 0) / 100;
-      const ok = c.what === "budget" ? Math.abs(nowB - Number(c.after.daily_budget)) < 0.02 : back.d?.status === c.after.status;
+      if (c.after?.targeting || c.after?.end_time) { // 🔒 Dec 30 2026: read back too
+        const g = back.d?.adset || {}, fine = c.after.end_time ? Math.abs(Date.parse(g.end_time || "") - Date.parse(c.after.end_time)) < 120000 : Number(g.targeting?.age_min || 18) === Number(c.after.targeting.age_min || 18) && Number(g.targeting?.age_max || 65) === Number(c.after.targeting.age_max || 65);
+        await db.from("ad_changes").update({ status: fine ? "done" : "failed", done_at: new Date().toISOString() }).eq("id", c.id);
+        await db.from("team_log").insert({ user_id: me.id, from_who: "ARIN", to_who: "ROSE", text: `মালিকের হ্যাঁ পেয়ে “${c.name}”: ${c.after.end_time ? "শেষের তারিখ" : "কারা দেখবে"} বদলেছি` }).then(() => null, () => null);
+        return json({ ok: fine, status: back.d?.effective_status, message: fine ? `“${c.name}” অ্যাডে বদলটা হয়েছে। Facebook-এ মিলিয়ে দেখেছি। ৩ দিন পর ফল মিলিয়ে দেখা ভালো।` : "Facebook কাজটা নিয়েছে বলেনি। Ads Manager-এ একবার দেখুন।" });
+      }
+      const ok = c.what === "budget" || c.after?.undo === "budget" ? Math.abs(nowB - Number(c.after.daily_budget)) < 0.02 : back.d?.status === c.after.status;
       await db.from("ad_changes").update({ status: ok ? "done" : "failed", done_at: new Date().toISOString() }).eq("id", c.id);
       await db.from("team_log").insert({ user_id: me.id, from_who: "ARIN", to_who: "ROSE", text: `মালিকের হ্যাঁ পেয়ে “${c.name}”: ${c.what === "budget" ? `বাজেট ${c.before.daily_budget} → ${c.after.daily_budget}` : c.what === "pause" ? "বন্ধ করেছি" : "চালু করেছি"}` }).then(() => null, () => null);
       return json({ ok, status: back.d?.effective_status, budget: nowB, message: ok ? `“${c.name}” ${c.what === "budget" ? `অ্যাডের বাজেট এখন দিনে ${bn(nowB)}।` : c.what === "pause" ? "অ্যাডটা বন্ধ হয়েছে, আর খরচ হবে না।" : "অ্যাডটা চালু হয়েছে।"} Facebook-এ মিলিয়ে দেখেছি।` : "Facebook কাজটা নিয়েছে বলেনি। Ads Manager-এ একবার দেখুন।" });

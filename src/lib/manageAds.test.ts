@@ -36,3 +36,10 @@ test('the two lists (Dec 30 2026)', async () => {
   assert.equal(adJob('যারা দেখে কেনেনি তাদের জন্য একটা অ্যাড চালাও').who, 'looked'); assert.equal(adJob('একটা অ্যাড চালাও').who, undefined);
   assert.match(listsLine([{ shop: 'A', kind: 'looked', ok: true, people: 1200, made: false }]), /১২০০/);
 });
+test('why questions make her think, not recite (Dec 30 2026 18:50)', async () => {
+  for (const t of ['আমার অ্যাড মানুষ দেখতেছে না কেন', 'অ্যাড চলছে কিন্তু অর্ডার হচ্ছে না', 'অ্যাডটা রিসার্চ করে বলো কী বদলাব']) { assert.equal(adJob(t).action, 'why', t); assert.equal(detectAdsAsk(t)?.job, true, t); }
+  assert.equal(adJob('অ্যাডটা আগের মতো করে দাও').action, 'undo'); assert.equal(adJob('অ্যাডটা বন্ধ করো').action, 'pause');
+  assert.equal(detectAdsAsk('আজ অ্যাডে কত খরচ হলো')?.job, false);
+  const { readThought } = await import('./adThink');
+  assert.equal(readThought('x'), null); assert.equal(readThought(JSON.stringify({ answer: 'ক'.repeat(60), steps: [{ do: 'delete', text: 'x' }, { do: 'pause', ad: 'a', text: 'বন্ধ' }] }))?.steps.length, 1);
+});

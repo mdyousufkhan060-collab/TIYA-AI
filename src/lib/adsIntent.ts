@@ -12,7 +12,7 @@ const ASK = /অবস্থা|রিপোর্ট|report|কেমন|কত
 const RUN = /চালাও|চালু কর|বানাও|create|start|বন্ধ কর|stop|pause|বাজেট বাড়াও|বাজেট কমাও/i;
 
 // 🔒 Dec 28 2026 (owner 14:37): judging or changing an ad ("ঠিক চলছে?", "বাজেট বাড়াব?", "বন্ধ করো", "একটা অ্যাড চালাও") is ARIN's job with the AI (manageAds.ts), not this ready report
-const JOB = /বাজেট|বাড়া|বাড়া|কমা(?:ব|ও|নো|ই)|বন্ধ|থামাও|উচিত|দরকার|নষ্ট|লস|লাভ|ঠিক (?:মতো |ভাবে |করে )?চল|ঠিকমতো|পর্যালোচনা|বিশ্লেষণ|পরামর্শ|তালিকা|লিস্ট|অডিয়েন্স|অডিয়েন্স|audience|budget|pause|resume|scale/i;
+const JOB = /বাজেট|বাড়া|বাড়া|কমা(?:ব|ও|নো|ই)|বন্ধ|থামাও|উচিত|দরকার|নষ্ট|লস|লাভ|ঠিক (?:মতো |ভাবে |করে )?চল|ঠিকমতো|পর্যালোচনা|বিশ্লেষণ|পরামর্শ|কেন(?![\u0980-\u09FF])|দেখছে না|দেখতেছে না|দেখে না|আসছে না|আসে না|হচ্ছে না|হয় না|পাচ্ছি না|রিসার্চ|গবেষণা|সমস্যা|বদলা|তালিকা|লিস্ট|অডিয়েন্স|অডিয়েন্স|audience|budget|pause|resume|scale/i;
 
 export function detectAdsAsk(m: string): { days: number; run: boolean; q?: string; job?: boolean } | null {
   // "অ্যাড্রেস" (address) and "অ্যাড করো" (add something) are not ads
