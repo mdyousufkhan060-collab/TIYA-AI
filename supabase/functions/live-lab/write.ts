@@ -2,7 +2,6 @@
 // deno-lint-ignore-file no-explicit-any
 import { shopFacts, talkBrain, TOOLS } from "../_shared/shopTalkBrain.ts";
 import { lookAt } from "../_shared/productEyes.ts";
-import { craftOf, MORE_TOOLS, SELLER_MIND } from "../_shared/sellerMind.ts";
 export async function writeLab(db: any, s: any, key: string, b: any) {
   const facts = await shopFacts(db, s), { data: all } = await db.from("store_products").select("id,name,price,old_price,stock,options,specs").eq("store_id", s.id).eq("active", true).order("sort").limit(200);
   const codes: Record<string, any> = {}; let n = 0; const code = (p: any) => { for (const k in codes) if (codes[k].id === p.id) return k; const k = "p" + ++n; codes[k] = p; return k; };
@@ -19,10 +18,10 @@ export async function writeLab(db: any, s: any, key: string, b: any) {
     const said: any[] = [], lines: any[] = [];
     for (const q of (Array.isArray(talk) ? talk : [talk]).slice(0, 5)) {
       const t0 = Date.now(), turn: any[] = [], used: string[] = []; let t = "";
-      const sys = (b.old ? talkBrain(s.name, facts, false) : talkBrain(s.name, facts, false).replace(SELLER_MIND, "").replace("PRODUCTS: asked", `${SELLER_MIND}\n${craftOf(q, facts)}\nPRODUCTS: asked`)) + `\nON THE BUYER'S SCREEN NOW: ${Object.entries(codes).slice(-8).map(([k, p]) => `${k} = ${p.name}, ${p.price} Tk`).join("; ") || "nothing chosen yet"}. ORDER FORM: closed.`;
+      const sys = talkBrain(s.name, facts, false, "", q) + `\nON THE BUYER'S SCREEN NOW: ${Object.entries(codes).slice(-8).map(([k, p]) => `${k} = ${p.name}, ${p.price} Tk`).join("; ") || "nothing chosen yet"}. ORDER FORM: closed.`;
       for (let i = 0; i < 5; i++) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${b.model || "gemini-3.5-flash-lite"}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(30000),
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [...said, { role: "user", parts: [{ text: q }] }, ...turn], tools: [{ functionDeclarations: b.old ? TOOLS : [...TOOLS.filter((x: any) => !MORE_TOOLS.some((y) => y.name === x.name)), ...MORE_TOOLS] }], generationConfig: { temperature: 0.4, maxOutputTokens: 2500, ...(b.level ? { thinkingConfig: { thinkingLevel: b.level } } : {}) } }) }).catch(() => null);
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [...said, { role: "user", parts: [{ text: q }] }, ...turn], tools: [{ functionDeclarations: TOOLS.filter((x: any) => x.name !== "end_talk") }], generationConfig: { temperature: 0.4, maxOutputTokens: 2500, ...(b.level ? { thinkingConfig: { thinkingLevel: b.level } } : {}) } }) }).catch(() => null);
         const d = r ? await r.json().catch(() => null) : null, parts = d?.candidates?.[0]?.content?.parts || [], calls = parts.filter((p: any) => p.functionCall); t = parts.filter((p: any) => p.text && !p.thought).map((p: any) => p.text).join("").trim();
         if (!r?.ok) { t = `(${r?.status || "late"}) ${String(d?.error?.message || "").slice(0, 80)}`; break; } if (!calls.length) break;
         turn.push({ role: "model", parts: calls }); turn.push({ role: "user", parts: await Promise.all(calls.map(async (c: any) => { used.push(c.functionCall.name + JSON.stringify(c.functionCall.args).slice(0, 120)); return { functionResponse: { name: c.functionCall.name, response: await run(c.functionCall.name, c.functionCall.args || {}) } }; })) });
