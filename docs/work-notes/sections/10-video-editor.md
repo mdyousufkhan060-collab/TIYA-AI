@@ -16,3 +16,4 @@ Updated Dec 28 2026.
 - [ ] After New Year (about Jan 5): `hot` away, AI Lab title changed
 - [x] Dec 30 14:2x: Resize (Crop) page written again after his recording · [ ] his test on his phone
 - [x] Dec 30 14:3x: wide video fills the width (old projects too), timeline pictures one a second, two fingers in Resize · [ ] his test on his phone
+- [x] Dec 30 14:4x: Resize: made smaller stays smaller, inside the frame · [ ] his test on his phone

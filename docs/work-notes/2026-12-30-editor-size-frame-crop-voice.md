@@ -16,3 +16,6 @@ Tested: touch in Chrome (move, pinch, corner, turn, all 11 shapes, Reset, X, V),
 - timeline.js / tlphone.css (phone only): 52 px row, 52 px a second, square pictures, one label a second, no grey scroll bars.
 - croppage.js: fingers are read from e.touches (a lost finger can not block the next pinch), the second one may lie beside the picture; pinching smaller than the frame gives way and springs back.
 Tested in Chrome phone size: wide and tall video, an old 9:16 project, a chosen 9:16 stays, pinch with fingers put down one after another. Not on his phone; why the first pinch failed there is a guess.
+
+## 14:29: Resize: smaller stays smaller
+The picture may be smaller than the frame (down to a fifth) and stays so, whole inside the frame, one finger moves it. it.crop l, t, r, b may be below 0 = empty room round it (black or the chosen Background). Almost full (3 in 100) = full. cropgeo.js zoomFor counts only what is above 0. Tested: preview, saved, opened again, turned, MP4.

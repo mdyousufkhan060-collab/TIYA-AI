@@ -74,10 +74,20 @@ export async function prepareCommentJob(action: PhoneAction, said: string, run: 
     const named = names.length ? matchProfile(t, names) : null;
     if (named) {
       if (plainName(nowRow) !== plainName(named)) {
-        const s2 = await run(`switch profile ${plainName(named)}`);
-        const sw = (s2.messageBn.match(/SWITCHED:\s*([^"\n]+)/) || [])[1];
-        if (!s2.success || !sw) {
-          return { action, stop: `${plainName(named)}-এ ঢুকতে পারিনি। এই ফোনের Facebook-এ ওই আইডি বা পেজটা লগইন করা নেই মনে হচ্ছে; আমি পাসওয়ার্ড লিখি না, তাই একবার নিজে লগইন করে দিন, তারপর আবার বলুন।` };
+        const go = async () => { const s = await run(`switch profile ${plainName(named)}`); return s.success ? (s.messageBn.match(/SWITCHED:\s*([^"\n]+)/) || [])[1] : ''; };
+        let sw = await go();
+        // 🔒 Dec 30 2026 14:29 (owner's picture: "লগইন করা নেই" about his own ID, which IS in the phone): look at the list again; already there → go on, else one more try
+        let there = names;
+        if (!sw) {
+          const again = await run('list my profiles');
+          if (again.success) there = saveProfiles(again.messageBn);
+          const first = (again.messageBn.match(/PROFILES:\s*([^|"\n]+)/) || [])[1]?.replace(/^P:/, '').trim() || '';
+          if (first && plainName(first) === plainName(named)) { sw = named; await run('facebook home'); } else sw = await go();
+        }
+        if (!sw) {
+          return { action, stop: there.some((n) => plainName(n) === plainName(named))
+            ? `${plainName(named)} এই ফোনের Facebook-এ আছে, কিন্তু আমি ওটাতে বদলাতে পারলাম না। আপনি Facebook-এ একবার ওটা খুলে দিন, তারপর আবার বলুন।`
+            : `${plainName(named)}-এ ঢুকতে পারিনি। এই ফোনের Facebook-এ ওই আইডি বা পেজটা লগইন করা নেই মনে হচ্ছে; আমি পাসওয়ার্ড লিখি না, তাই একবার নিজে লগইন করে দিন, তারপর আবার বলুন।` };
         }
         ls.set('rose_fb_active', plainName(sw) === plainName(names[0]) ? '' : plainName(sw));
         await new Promise((r2) => setTimeout(r2, 5000)); // Facebook opens that profile / page

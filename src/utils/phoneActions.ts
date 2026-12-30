@@ -1,3 +1,4 @@
+import { mendFbSheet } from '../lib/fbSheet';
 import { DispatchStep, PhoneAction, TiyaNativeResult } from '../types/tiya';
 import { isVoiceText, stripVoiceTag } from '../lib/voiceTag';
 import { tourClose, tourCommand, tourGo, tourOpen, tourPath } from '../lib/roseTour';
@@ -868,6 +869,17 @@ export async function executePhoneAction(
         const fb = buildWebFallback(action);
         if (fb.fallbackUrl && onOpenFallbackUrl) onOpenFallbackUrl(fb.fallbackUrl);
         return fb;
+      }
+      // 🔒 Dec 30 2026: Facebook's new list of IDs and Pages (fbSheet.ts)
+      if (action.action === 'open_app') {
+        const mended = await mendFbSheet(String(action.app || ''), String(parsed?.message || ''), async (app) => {
+          const id = Math.random().toString(36).slice(2);
+          let r = await nativeBridge.run(JSON.stringify({ action: 'open_app', app, async: true, rid: id }));
+          if (typeof r === 'string' && /"pending"\s*:\s*true/.test(r)) r = await waitNativeResult(id, 20000);
+          const o = (typeof r === 'string' ? JSON.parse(r) : r) as TiyaNativeResult;
+          return { ok: Boolean(o?.success), msg: String(o?.message || '') };
+        }).catch(() => null);
+        if (mended) return { success: true, via: 'android_native', messageBn: mended };
       }
       return {
         success: false,

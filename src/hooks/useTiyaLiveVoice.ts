@@ -49,6 +49,7 @@ import { NavigationCommand, parseNavigationCommand } from '../utils/tiyaNavigati
 
 // LOCKED (owner, Dec 3 2026 11:43 PM): the one voice model for every user (see connect below)
 import { MIC_BACK_NOTE } from '../lib/careRule';
+import { MicBack } from '../lib/micBack'; // 🔒 Dec 30 2026
 export const FAST_LIVE_MODEL = 'gemini-3.8-live';
 /** Dec 20 2026: owner-only trial of the newest Live model (see docs/work-notes/2026-12-20-live-1-trial.md) */
 // 🔒 Dec 21 2026 22:05 (owner: "একটা বললে আরেকটা বলে, উল্টাপাল্টা"): voice_diag showed 3.8 Live writing his Bangla as Hindi/Banglish
@@ -554,7 +555,7 @@ export function useTiyaLiveVoice({
           // 🔒 Dec 20 2026 11:43 (owner: "দ্বিতীয়বার কথার উত্তর দিচ্ছে না"): voice_diag showed the phone mic giving pure
           // zeros IN THE MIDDLE of a talk (not muted), so his 2nd question was never heard. A mid-talk run of ~3 s of exact
           // zeros (mic not muted) now opens the mic again, up to 3 times per talk, and notes it in the check-up.
-          let midZero = 0; let midReopens = 0;
+          let midZero = 0; let midReopens = 0; const micBack = new MicBack();
           let micBlocks = 0; let guardTook = false; // 🔒 Dec 25 2026: micGuard.ts (no block at all from the mic)
           const onBlock = (raw: Float32Array) => {
             micBlocks++;
@@ -564,13 +565,14 @@ export function useTiyaLiveVoice({
             } else if (!isVoiceMuted()) {
               let allZero = true;
               for (let i = 0; i < raw.length; i += 8) if (raw[i] !== 0) { allZero = false; break; }
+              micBack.block(allZero ? 0 : computeRmsEnergy(raw), allZero, activeSourcesRef.current.size > 0);
               if (!allZero) midZero = 0;
               else if (++midZero >= 40 && midReopens < 3) {
                 midZero = 0; midReopens++;
                 try { diag.error(`mic gave zeros mid-talk → reopened (${midReopens})`); } catch { /* ignore */ }
                 void reopenPlain();
                 // 🔒 Dec 27 2026 (owner's reference video): she notices that his voice was cut and asks for it again (careRule.ts)
-                window.setTimeout(() => { try { if (wsRef.current === ws) ws.send(JSON.stringify({ type: 'text', text: MIC_BACK_NOTE })); } catch { /* the talk ended */ } }, 1800);
+                if (micBack.mayAsk()) window.setTimeout(() => { try { if (wsRef.current === ws) ws.send(JSON.stringify({ type: 'text', text: MIC_BACK_NOTE })); } catch { /* the talk ended */ } }, 1800);
               }
             }
             if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;

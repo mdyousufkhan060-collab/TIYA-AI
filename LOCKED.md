@@ -1697,3 +1697,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 30 2026 14:2x — EDITOR Resize page (owner 14:05): croppage.js, css/resize.css. The frame fills the place, the picture moves; never measure once at the start (ResizeObserver).
 - 🔒 Dec 30 2026 — src/lib/importLeft.ts (IMPORT remembers what is still OFF) and productsOf() in allProducts.ts (never `.limit(5000)` for products: the database gives 1,000).
 - 🔒 Dec 30 2026 14:3x — EDITOR: ownShape() in store.js (wide video fills the width), phone timeline 52 px a second with square pictures, Resize reads fingers from e.touches.
+- 🔒 Dec 30 2026 14:4x — src/lib/micBack.ts (she never says 'your voice was cut' twice), src/lib/fbSheet.ts (Facebook's new list), EDITOR Resize: smaller stays smaller (crop below 0).
