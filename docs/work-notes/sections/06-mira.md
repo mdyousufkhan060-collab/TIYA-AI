@@ -37,4 +37,6 @@ Updated Dec 28 2026.
 - [x] The GAVE THEIR NUMBER list is live on the website since Dec 30 08:32 (Vercel success)
 - [x] Dec 29 23:05 live: one message 2-3 h after they go quiet (three lines). [ ] first look Dec 30 14:10
 - [x] Dec 30: shops and CALL MIRA: word list, hear first, second look before a written answer (live)
-- [ ] The same second look for Messenger (fb-webhook): waits for his word
+- [x] Dec 30 08:33: Messenger: customers' shops checked before sending; our own inbox had it since Dec 27; voice notes heard with the word list
+- [x] Dec 30 08:32: shop voice: she no longer hears herself (echo.js) · [ ] his test on his phone / PC speaker
+- [ ] CALL MIRA (public/call/call.js) plays the same old way: put echo.js there too, waits for his word

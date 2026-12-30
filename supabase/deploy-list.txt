@@ -195,3 +195,5 @@
 # mira-call --no-verify-jwt  (deployed Dec 30 2026, 08:25)
 # 2026-12-30 08:35 live: ROSE's own listening, new model first + word list (owner 08:14)
 # rose-stt  (deployed Dec 30 2026, 08:29, login lock kept)
+# 2026-12-30 08:45 live, on the owner word of 08:33 ("Messenger-এর MIRA-তেও উত্তর যাচাই বসাও, fb-webhook লাইভ করো"): second look for customers' shops, voices heard by the listening model with the word list
+fb-webhook --no-verify-jwt

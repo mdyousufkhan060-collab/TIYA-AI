@@ -16,7 +16,8 @@ function b64(bytes: Uint8Array): string {
 }
 
 /** The first audio attachment of a Messenger message → its words, or null. */
-export async function hearVoice(attachments: unknown, geminiKeys: string[]): Promise<string | null> {
+// 🔒 Dec 30 2026 08:33 (owner): Google's own listening model first, with the names it may hear (hearWords.ts); it says nothing or refuses → the models used before
+export async function hearVoice(attachments: unknown, geminiKeys: string[], words: string[] = []): Promise<string | null> {
   const list = Array.isArray(attachments) ? attachments : [];
   const a = list.find((x: any) => x?.type === "audio" && x?.payload?.url);
   if (!a || !geminiKeys?.length) return null;
@@ -29,13 +30,13 @@ export async function hearVoice(attachments: unknown, geminiKeys: string[]): Pro
   const prompt = "This is a customer's voice message to a shop in Bangladesh. Write down exactly what the customer says, " +
     "word for word. Bangla or Banglish speech: write it in Bangla letters. English: write English. Only the words, nothing else. " +
     "If there is no clear speech, answer exactly: EMPTY";
-  for (const model of ["gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
+  for (const model of ["gemini-transcribe-1", "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]) {
     for (const key of geminiKeys) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64(buf) } }, { text: prompt }] }], generationConfig: { temperature: 0 } }),
-        signal: AbortSignal.timeout(40000),
+        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64(buf) } }, { text: prompt }] }], generationConfig: { temperature: 0, ...(/transcribe/.test(model) ? { audioTranscriptionConfig: { languageCodes: ["bn-BD", "en-US"], ...(words.length ? { customVocabulary: words } : {}) } } : {}) } }),
+        signal: AbortSignal.timeout(/transcribe/.test(model) ? 15000 : 40000),
       }).catch(() => null);
       if (!r) continue;
       if (r.status === 400 || r.status === 401 || r.status === 403) { if (r.status === 400) break; continue; }

@@ -43,6 +43,8 @@ import { nairaGate } from "../_shared/sendCheck.ts"; // 🔒 Dec 19 2026 (owner)
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from "../_shared/promptGuard.ts"; // 🔒 Dec 21 2026 security audit
 import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
+import { OUR_WORDS, shopWords } from "../_shared/hearWords.ts"; // 🔒 Dec 30 2026
+import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
 import { sureGate, SURE_LINE } from "../_shared/sureGate.ts"; // 🔒 Dec 22 2026
 import { langLine, chatLang } from "../_shared/replyLang.ts"; import { gaveNumber, withVoiceAsk } from "../_shared/leaveVoice.ts"; // 🔒 Dec 25 2026
 import { COMMENT_LINE, JUST_SAID, justSaid } from "../_shared/chatSense.ts"; // 🔒 Dec 25 2026 15:37
@@ -329,7 +331,7 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
   if (!text && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
     await loadKeys();
     await openFor(page.user_id); // 🔒 Dec 27 2026: listening too only on a given key or his own
-    const heard = await hearVoice(ev.message.attachments, myKeys().gemini || []).catch(() => null);
+    const heard = await hearVoice(ev.message.attachments, myKeys().gemini || [], isOurs(String(page.name || "")) ? OUR_WORDS : shopWords(page.name, "", [])).catch(() => null);
     if (heard) { text = heard; isVoice = true; }
   }
   const ad = ev.message?.referral?.ad_id || ev.referral?.ad_id || ev.postback?.referral?.ad_id || "";
@@ -499,7 +501,20 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
     `BUSINESS DATA:\n${data.text}`,
   ].filter(Boolean).join("\n");
   const card = await customerCard(db, biz, psid); // 🔒 Dec 22 2026: returning customer's real records (_shared/customerCard.ts)
-  const j = nairaGate(jsonOf(await ask(null, system, `${card}${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`)), data.text, text);
+  const said0 = `${card}${thread ? `CHAT SO FAR:\n${thread}\n` : ""}CUSTOMER ${who} WROTE NOW: ${text}`;
+  let j = nairaGate(jsonOf(await ask(null, system, said0)), data.text, text);
+  // 🔒 Dec 30 2026 08:33 (owner: "Messenger-এর MIRA-তেও উত্তর যাচাই"): a customer's shop: a second AI reads the answer beside the shop's facts. Our own inbox has NAIRA for this (nairaReads.ts).
+  // Wrong → once more with the reason; wrong again → the shop's owner is asked. The checker is silent → as before
+  const lookKey = (myKeys().gemini || [])[0];
+  if (!ourBiz && lookKey && j?.action === "reply" && typeof j.reply === "string" && worthLook(text, j.reply)) {
+    const see = { facts: `${data.text}\n${card}`, before: thread, ask: text }, look = await secondLook(lookKey, { ...see, reply: j.reply });
+    if (look && !look.ok) {
+      const k = nairaGate(jsonOf(await ask(null, system, `${said0}\n\nCHECK: your last draft was «${j.reply.slice(0, 600)}». A checker found: ${look.why || "it does not answer the question"} Answer again, right this time, only from the BUSINESS DATA. Do not mention the check.`)), data.text, text);
+      const ok = k && typeof k.reply === "string" && k.reply.trim() ? await secondLook(lookKey, { ...see, reply: k.reply }) : { ok: false, why: "" };
+      j = k && ok?.ok !== false ? k : { ...j, action: "ask_owner", reply: /[\u0980-\u09FF]/.test(text) ? "এটা নিশ্চিত হয়ে আপনাকে জানাচ্ছি, একটু সময় দিন।" : "Let me make sure about this and get back to you.", owner_note: `কাস্টমার জানতে চেয়েছেন: ${text.slice(0, 160)}` };
+      console.log("second look: made right", j.action);
+    }
+  }
   if (j && typeof j.reply === "string" && replyProblem(j.reply)) j.reply = safeLine(/[\u0980-\u09FF]/.test(text)); // 🔒 Dec 21 2026: no secrets / own rules leave
   if (j && typeof j.reply === "string" && !ourBiz) j.reply = onlyShop(j.reply, text, data.text); // 🔒 Dec 26 2026
   if (!j) { await giveBack(db, room().uid, room().pay); await db.from("business_messages").update({ needs_human: true, status: "ai_failed" }).eq("id", msg.id); return; }

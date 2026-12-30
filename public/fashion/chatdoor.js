@@ -1,11 +1,11 @@
 /* 🔒 SILKZO · the round chat button that opens the shop chat (owner, Dec 29 2026 16:34; 17:53: MIRA's picture with a microphone, the same in every shop, so people see that they can order by voice). Only the button is in the shop's own file; the chat itself
    (public/shopchat/: host-fashion.js, chat.js, chat.css) comes with the first press, so the shop stays as fast as before. */
 (function () {
-  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = false, V = '8';
+  var EN = window.MRF_LANG.en, d = null, root = null, b = null, tx = null, busy = false, V = '9';
   var js = function (u) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
   function open() {
     if (window.SHOPCHAT) return window.SHOPCHAT.show(); if (busy) return; busy = true; b.style.opacity = '.6';
-    js('/shopchat/place.js?v=' + V).then(function () { return js('/shopchat/money.js?v=' + V); }).then(function () { return js('/shopchat/noise.js?v=' + V); }).then(function () { return js('/shopchat/host-fashion.js?v=' + V); }).then(function () { return js('/shopchat/chat.js?v=' + V); }).then(function () { busy = false; b.style.opacity = ''; window.SHOPCHAT.show(); }, function () { busy = false; b.style.opacity = ''; window.MRF_UI.toast(EN ? 'No internet, please try again.' : 'আসেনি, আবার চাপুন'); });
+    js('/shopchat/place.js?v=' + V).then(function () { return js('/shopchat/money.js?v=' + V); }).then(function () { return js('/shopchat/noise.js?v=' + V); }).then(function () { return js('/shopchat/echo.js?v=' + V); }).then(function () { return js('/shopchat/host-fashion.js?v=' + V); }).then(function () { return js('/shopchat/chat.js?v=' + V); }).then(function () { busy = false; b.style.opacity = ''; window.SHOPCHAT.show(); }, function () { busy = false; b.style.opacity = ''; window.MRF_UI.toast(EN ? 'No internet, please try again.' : 'আসেনি, আবার চাপুন'); });
   }
   window.SHOPCHAT_DOOR = function (on, live) { if (!d) return; d.hidden = !on; b.className = 'door' + (live ? ' hi' : ''); if (live) tx.textContent = EN ? 'Talking · back to chat' : 'কথা চলছে · ফিরে যান'; look(); };
   function look() { if (d) d.className = 'rd' + (document.documentElement.classList.contains('dark') ? ' dk' : ''); }
