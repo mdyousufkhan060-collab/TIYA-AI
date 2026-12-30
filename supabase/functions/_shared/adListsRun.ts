@@ -1,14 +1,11 @@
-// 🔒 Dec 30 2026 (owner 17:46). ARIN MAKES THE TWO LISTS BY HIMSELF (_shared/adLists.ts) for everybody who has connected his Facebook and put his Pixel in his shop. Own function.
+// 🔒 Dec 30 2026 (owner 17:46). ARIN MAKES THE TWO LISTS BY HIMSELF (_shared/adLists.ts) for everybody who has connected his Facebook and put his Pixel in his shop. Own file, used by ads-care
+// (the free Supabase plan holds no more functions, Dec 30 2026).
 //  · timer (own key): once a day; makes what is missing, reads how many people are in, tells the owner once (bell). Signed-in person {"action":"lists"}: the same for himself, at once.
 //  · whose Pixel? Only one that META ITSELF shows inside that person's own ad account. A Pixel number copied from someone's page therefore gives nothing.
 //  · makes lists only: no ad is made, started, stopped or changed here, nothing costs money, nothing is ever deleted. An own list with the same name is taken, never made twice.
 //  · Meta's "Custom Audience terms" are accepted by the owner himself: he gets the link.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { fromOurTimer, refuse, whoIs } from "../_shared/jobGuard.ts";
-import { KINDS, type Kind, listName, listRule, needsTerms, sizeOf, termsUrl } from "../_shared/adLists.ts";
+import { KINDS, type Kind, listName, listRule, needsTerms, sizeOf, termsUrl } from "./adLists.ts";
 // deno-lint-ignore-file no-explicit-any
-const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const G = "https://graph.facebook.com/v25.0";
 const call = async (T: string, path: string, params: Record<string, string>, post = false) => {
   const r = await fetch(post ? `${G}/${path}` : `${G}/${path}?${new URLSearchParams(params)}`, { method: post ? "POST" : "GET", headers: { Authorization: `Bearer ${T}` }, ...(post ? { body: new URLSearchParams(params) } : {}), signal: AbortSignal.timeout(25000) }).catch(() => null);
@@ -57,26 +54,20 @@ async function tell(db: any, uid: string, lists: Out[]) { // the bell: when list
   return 1;
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  try {
-    const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-    if (await fromOurTimer(req, db)) {
-      const { data: all } = await db.from("fb_ads").select("user_id,user_token,ad_accounts").not("user_token", "is", null).limit(300);
-      const r = { people: 0, lists: 0, made: 0, told: 0, problems: [] as string[] };
-      for (const f of all || []) {
-        const x = await forPerson(db, f.user_id, f).catch((e) => ({ lists: [] as Out[], noPixel: false, problem: String(e?.message || e).slice(0, 160) }));
-        r.people++; r.lists += x.lists.filter((l) => l.ok).length; r.made += x.lists.filter((l) => l.made).length; r.told += await tell(db, f.user_id, x.lists);
-        for (const p of [x.problem, ...x.lists.map((l) => l.problem)]) if (p && r.problems.length < 6) r.problems.push(p);
-      }
-      return json({ ok: true, ...r });
-    }
-    const me = await whoIs(req, db);
-    if (!me) return refuse();
-    const { data: f } = await db.from("fb_ads").select("user_token,ad_accounts").eq("user_id", me.id).maybeSingle();
-    if (!f?.user_token) return json({ ok: false, connect: true, message: "Facebook যুক্ত নেই। দোকানের admin › TRACKING & PIXELS › META BUSINESS & ADS › CONNECT ADS একবার চাপুন।" });
-    const x = await forPerson(db, me.id, f);
-    if (!x.lists.length) return json({ ok: false, message: x.noPixel && !x.problem ? "আপনার অ্যাড অ্যাকাউন্টে দোকানের Pixel পাইনি। দোকানের admin › TRACKING & PIXELS-এ Pixel ID বসান, আর Meta-তে ওই Pixel-টা এই অ্যাড অ্যাকাউন্টের সাথে যুক্ত রাখুন।" : x.problem || "এখন করা গেল না।" });
-    return json({ ok: true, lists: x.lists });
-  } catch (e) { return json({ ok: false, message: String((e as Error)?.message || e).slice(0, 200) }, 500); }
-});
+/** the timer: everybody who connected his Facebook */
+export async function listsForAll(db: any) {
+  const { data: all } = await db.from("fb_ads").select("user_id,user_token,ad_accounts").not("user_token", "is", null).limit(300);
+  const r = { lists: 0, made: 0, told: 0, problems: [] as string[] };
+  for (const f of all || []) {
+    const x = await forPerson(db, f.user_id, f).catch((e) => ({ lists: [] as Out[], noPixel: false, problem: String(e?.message || e).slice(0, 160) }));
+    r.lists += x.lists.filter((l) => l.ok).length; r.made += x.lists.filter((l) => l.made).length; r.told += await tell(db, f.user_id, x.lists);
+    for (const p of [x.problem, ...x.lists.map((l) => l.problem)]) if (p && r.problems.length < 6) r.problems.push(p);
+  }
+  return r;
+}
+/** he asks: the same for himself, at once */
+export async function listsForMe(db: any, uid: string, f: any) {
+  const x = await forPerson(db, uid, f);
+  if (!x.lists.length) return { ok: false, message: x.noPixel && !x.problem ? "আপনার অ্যাড অ্যাকাউন্টে দোকানের Pixel পাইনি। দোকানের admin › TRACKING & PIXELS-এ Pixel ID বসান, আর Meta-তে ওই Pixel-টা এই অ্যাড অ্যাকাউন্টের সাথে যুক্ত রাখুন।" : x.problem || "এখন করা গেল না।" };
+  return { ok: true, lists: x.lists };
+}

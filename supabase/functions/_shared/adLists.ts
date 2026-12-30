@@ -1,4 +1,4 @@
-// 🔒 Dec 30 2026 (owner 17:46: "আমাদের টিম যেন নিজের থেকে করতে পারে"). ARIN'S TWO LISTS in Meta, made from what the shop's own Pixel already tells it. Own file; ad-lists uses it.
+// 🔒 Dec 30 2026 (owner 17:46: "আমাদের টিম যেন নিজের থেকে করতে পারে"). ARIN'S TWO LISTS in Meta, made from what the shop's own Pixel already tells it. Own file; adListsRun.ts uses it.
 //  · looked    = saw a product, filled the cart or began an order in the last 30 days and did not buy → can be shown an ad again
 //  · cancelled = cancelled or sent back an order in the last 180 days (events of real-sales) → can be left out of ads
 // No name, phone or order leaves our server for this: Meta builds the lists itself from the Pixel's events. Making a list costs nothing and touches no ad.

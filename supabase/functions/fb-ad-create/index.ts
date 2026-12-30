@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
         if (z) { text = z.text; headline = headline || z.headline; void log("ZAYAN", `অ্যাডের লেখা লিখেছি (NAIRA দেখেছে): ${z.headline}`); }
         else text = `${page.name} — এখনই দেখুন 👇`;
       }
-      // 🔒 Dec 30 2026 (owner 17:46, ad-lists): ARIN's two lists of THIS ad account: cancelled / returned are left out; "looked" = only people who looked and did not buy
+      // 🔒 Dec 30 2026 (owner 17:46, adListsRun.ts): ARIN's two lists of THIS ad account: cancelled / returned are left out; "looked" = only people who looked and did not buy
       const { data: ls } = await db.from("ad_lists").select("kind,list_id,people,name").eq("user_id", uid).eq("account_id", ACT).not("list_id", "is", null);
       const lk = (ls || []).filter((x: any) => x.kind === "looked"), cx = (ls || []).filter((x: any) => x.kind === "cancelled");
       if (body?.who === "looked" && !lk.some((x: any) => Number(x.people) >= 100)) return json({ ok: false, message: lk.length ? "যারা দেখে কেনেনি, সেই তালিকায় এখনো যথেষ্ট মানুষ হয়নি। আরও কিছুদিন লাগবে, এখন সবার জন্য অ্যাড চালানো যাবে।" : "এই অ্যাড অ্যাকাউন্টে এখনো “দেখেছে, কেনেনি” তালিকা নেই। আগে তালিকা বানাতে বলুন।" });

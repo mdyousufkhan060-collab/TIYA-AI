@@ -1,5 +1,5 @@
 /**
- * 🔒 Dec 30 2026 (owner 17:46): ARIN'S TWO LISTS by voice or chat (manage_ads action "lists"). The server (ad-lists) makes what is missing in the person's own ad account
+ * 🔒 Dec 30 2026 (owner 17:46): ARIN'S TWO LISTS by voice or chat (manage_ads action "lists"). The server (ads-care) makes what is missing in the person's own ad account
  * from his own Pixel and says how many people are in. Free, no ad is touched, so no question is needed. Own file.
  */
 type Rec = Record<string, unknown>;
@@ -10,7 +10,7 @@ export function listsLine(ls: L[]): string {
   return `${ls.map(one).join('\n')}\nকোনো অ্যাড বদলাইনি, খরচও নেই।`;
 }
 export async function runAdLists(call: (fn: string, body: Rec) => Promise<any>): Promise<Rec> {
-  const r = await call('ad-lists', { action: 'lists' });
+  const r = await call('ads-care', { action: 'lists' });
   if (!r?.ok) return { ok: false, result: r?.message || 'এখন করা গেল না।', instruction: 'Say this honestly in one or two short Bengali lines.' };
   return { ok: true, result: listsLine(r.lists as L[]), instruction: 'Say it in short, warm spoken Bangla; never read a link aloud, say it is in the chat.' };
 }

@@ -7,6 +7,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { fromOurTimer, refuse, whoIs } from "../_shared/jobGuard.ts";
 import { type Ad, bn, cost, countResults, judge, type Nums, RESULT, say, usualCost, type Verdict } from "../_shared/adRules.ts";
+import { listsForAll, listsForMe } from "../_shared/adListsRun.ts"; // 🔒 Dec 30 2026 (owner 17:46)
 // deno-lint-ignore-file no-explicit-any
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
-    if (await fromOurTimer(req, db)) return json({ ok: true, ...(await watchAll(db)) });
+    if (await fromOurTimer(req, db)) return json({ ok: true, ...(await watchAll(db)), two_lists: await listsForAll(db).catch((e) => String(e?.message || e).slice(0, 160)) });
     const me = await whoIs(req, db);
     if (!me) return refuse();
     const body = await req.json().catch(() => ({})), action = String(body?.action || "");
@@ -93,6 +94,7 @@ Deno.serve(async (req) => {
       if (r.error && !r.rows.length) return json({ ok: false, message: r.error });
       return json({ ok: true, ads: r.rows.map((x, i) => ({ no: i + 1, ad_id: x.ad_id, name: x.name, account: x.account, currency: x.currency, budget_a_day: x.budget, start: x.start, end: x.end, brings: x.unit, since_start: { ...x.life, one_costs: cost(x.life) }, last_3_days: { ...x.d3, one_costs: cost(x.d3) }, his_usual_cost: x.usual, advice: x.verdict.v, new_budget: x.verdict.budget, say: x.say })) });
     }
+    if (action === "lists") return json(await listsForMe(db, me.id, f)); // 🔒 Dec 30 2026: makes lists only, no ad is touched
     if (action === "ask") {
       const id = String(body?.ad_id || ""), what = String(body?.do || "");
       if (!/^\d{6,25}$/.test(id) || !["pause", "resume", "budget"].includes(what)) return json({ ok: false, message: "কোন অ্যাড আর কী বদলাতে হবে বুঝিনি।" }, 400);
