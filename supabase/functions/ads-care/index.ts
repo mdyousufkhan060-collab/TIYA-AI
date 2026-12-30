@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
       if (what === "target") {
         const { data: ls } = await db.from("ad_lists").select("kind,list_id,people").eq("user_id", me.id).eq("account_id", A.id).not("list_id", "is", null);
         const ids = (k: string, min: number) => (ls || []).filter((x: any) => x.kind === k && Number(x.people || 0) >= min).map((x: any) => String(x.list_id));
-        const w = body?.want || {}, n = newTarget(a.d.adset?.targeting, { age_min: Number(w.age_min) || undefined, age_max: Number(w.age_max) || undefined, gender: ["men", "women", "all"].includes(w.gender) ? w.gender : undefined, leave_out_cancelled: w.leave_out_cancelled === true, only_looked: w.only_looked === true }, { cancelled: ids("cancelled", 0), looked: ids("looked", 100) });
+        const w = body?.want || {}, n = newTarget(a.d.adset?.targeting, { age_min: Number(w.age_min) || undefined, age_max: Number(w.age_max) || undefined, gender: ["men", "women", "all"].includes(w.gender) ? w.gender : undefined, leave_out_cancelled: w.leave_out_cancelled === true, only_looked: w.only_looked === true, everywhere: w.everywhere === true }, { cancelled: ids("cancelled", 0), looked: ids("looked", 100) });
         if (n.problem) return json({ ok: false, message: n.problem });
         keep = { targeting: a.d.adset?.targeting }; after = { targeting: n.target, shown_to: n.said.join(", ") }; q = `“${a.d.name}” অ্যাডটা কারা দেখবে বদলাব: ${n.said.join(", ")}। বাজেট একই থাকবে। এতে Facebook আবার ২-৩ দিন নতুন করে শিখবে, তাই তখন দাম একটু ওঠানামা করতে পারে। করব?`;
       }

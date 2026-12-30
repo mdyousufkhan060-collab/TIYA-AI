@@ -41,7 +41,7 @@ export function buildManageAdsTool(): Rec {
     description: 'ARIN runs and looks after his Facebook / Instagram ADS. action "check": is each running ad going well, should the budget go up, down, or the ad be stopped ("ক্যাম্পেইন ঠিক চলছে?", "বাজেট বাড়াব?", "টাকা নষ্ট হচ্ছে?") → real advice for each ad. '
       + '"pause" / "resume" / "budget": the app gives a question; ask him exactly that. "new_ad": he wants to run an ad on a video of his Page → a plan with the total cost. "yes": call it ONLY when he has just clearly said yes to the question you asked; "no" when he refuses. '
       + '"why": he asks WHY (nobody sees it, no orders, no messages, money goes and nothing comes), what is wrong, what to change, or wants you to research or think about his ads → you read everything about them and think; put his whole question in "question". "step": he picks one of the steps you just proposed ("দ্বিতীয়টা করো") → step = its number. '
-      + '"target": change who sees an ad (want: ages, men / women / all, leave_out_cancelled, only_looked). "end": run it until another day (end_day). "undo": put the last change back. '
+      + '"target": change who sees an ad (want: ages, men / women / all, leave_out_cancelled, only_looked, everywhere = also Reels and Instagram). "end": run it until another day (end_day). "undo": put the last change back. '
       + '"lists": make or show his two lists of people in Meta, free, no ad is touched: who looked and did not buy, who cancelled or returned ("অ্যাডের তালিকা বানাও", "যারা কেনেনি তাদের লিস্ট"). new_ad with who "looked" = an ad only for those who looked and did not buy. '
       + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy or ads. Never say an ad was changed or started unless this tool says so.',
     parameters: {
@@ -49,7 +49,7 @@ export function buildManageAdsTool(): Rec {
       properties: {
         action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'why', 'step', 'target', 'end', 'undo', 'yes', 'no'] },
         question: { type: 'STRING', description: 'why: his whole question in his words' }, step: { type: 'NUMBER', description: 'step: 1, 2 or 3' }, end_day: { type: 'STRING', description: 'end: YYYY-MM-DD' },
-        want: { type: 'OBJECT', description: 'target: only what should change', properties: { age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' }, gender: { type: 'STRING', enum: ['men', 'women', 'all'] }, leave_out_cancelled: { type: 'BOOLEAN' }, only_looked: { type: 'BOOLEAN' } } },
+        want: { type: 'OBJECT', description: 'target: only what should change', properties: { age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' }, gender: { type: 'STRING', enum: ['men', 'women', 'all'] }, leave_out_cancelled: { type: 'BOOLEAN' }, only_looked: { type: 'BOOLEAN' }, everywhere: { type: 'BOOLEAN', description: 'also show it in Reels, Stories and Instagram' } } },
         ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
         budget: { type: 'NUMBER', description: 'budget / new_ad: money a day in the ad account\'s own currency, only if he said a number (or yes to the advised one)' },
         days: { type: 'NUMBER', description: 'new_ad: how many days (default 5)' },
