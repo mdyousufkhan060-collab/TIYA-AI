@@ -197,3 +197,5 @@
 # rose-stt  (deployed Dec 30 2026, 08:29, login lock kept)
 # 2026-12-30 08:45 live, on the owner word of 08:33 ("Messenger-এর MIRA-তেও উত্তর যাচাই বসাও, fb-webhook লাইভ করো"): second look for customers' shops, voices heard by the listening model with the word list
 # fb-webhook --no-verify-jwt  (deployed Dec 30 2026, 08:4x)
+# 2026-12-30 08:55 live, on the owner word of 08:40: the same question is answered from what was kept
+shop-talk --no-verify-jwt

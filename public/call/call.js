@@ -27,7 +27,7 @@
   function play(call, data) {
     var s = atob(data), n = s.length >> 1, a = call.ac.createBuffer(1, n, 24000), f = a.getChannelData(0), sum = 0;
     for (var k = 0; k < n; k++) { var v = s.charCodeAt(2 * k) | (s.charCodeAt(2 * k + 1) << 8); if (v > 32767) v -= 65536; f[k] = v / 32768; sum += Math.abs(f[k]); }
-    var q = call.ac.createBufferSource(), now = call.ac.currentTime; q.buffer = a; q.connect(call.ac.destination);
+    var q = call.ac.createBufferSource(), now = call.ac.currentTime; q.buffer = a; q.connect(call.loop ? call.loop.out : call.ac.destination);
     if (call.next < now + 0.02) call.next = now + 0.12; // a little room, so a slow line does not crackle
     q.start(call.next); call.next += a.duration; call.src.push(q); q.onended = function () { call.src = call.src.filter(function (x) { return x !== q; }); };
     var p = sum / Math.max(1, n); setTimeout(function () { if (c === call) wave(p); }, Math.max(0, (call.next - a.duration - now) * 1000));
@@ -60,7 +60,7 @@
   function hang(why) {
     var call = c; if (!call) return; c = null; clearInterval(call.tick); hush(call);
     try { call.ws && call.ws.close(); } catch (e) { /* closed */ }
-    call.mic && call.mic.getTracks().forEach(function (t) { t.stop(); }); call.ac && call.ac.close().catch(function () { /* closed */ });
+    call.mic && call.mic.getTracks().forEach(function (t) { t.stop(); }); if (call.loop) call.loop.close(); call.ac && call.ac.close().catch(function () { /* closed */ });
     if (call.wake) call.wake.release().catch(function () { /* gone */ });
     if (call.id) save(call, true);
     show(false); ready(); $('msg').hidden = true; $('pr').hidden = true;
@@ -87,14 +87,15 @@
     try {
       await call.ac.audioWorklet.addModule('/call/mic.js?v=1');
       call.node = new AudioWorkletNode(call.ac, 'mira-mic'); call.ac.createMediaStreamSource(call.mic).connect(call.node);
-      var quiet = call.ac.createGain(); quiet.gain.value = 0; call.node.connect(quiet).connect(call.ac.destination);
+      var quiet = call.ac.createGain(); quiet.gain.value = 0; if (window.SHOPCHAT_LOOP) { call.loop = window.SHOPCHAT_LOOP(call.ac); call.guard = window.SHOPCHAT_GUARD(); } /* 🔒 Dec 30 2026: she does not hear herself (/shopchat/echo.js) */ call.node.connect(quiet).connect(call.ac.destination);
     } catch (e) { return hang('এই ব্রাউজারে কল চলছে না। Chrome-এ খুলে চেষ্টা করুন।'); }
     if (c !== call) return;
     var ws = call.ws = new WebSocket(WS + encodeURIComponent(r.token)), late = setTimeout(function () { if (c === call && !call.t0) hang(WHY.busy); }, 15000);
     call.node.port.onmessage = function (e) {
       if (c !== call || !call.t0 || ws.readyState !== 1) return;
       if (!call.src.length) wave(call.mute ? 0 : e.data.p);
-      ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(call.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b), mimeType: 'audio/pcm;rate=16000' } } }));
+      var b = call.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b;
+      (call.guard ? call.guard(b, call.mute ? 0 : e.data.p, !!call.src.length) : [b]).forEach(function (o) { ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(o), mimeType: 'audio/pcm;rate=16000' } } })); });
     };
     ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.8-live', generationConfig: { responseModalities: ['AUDIO'] } } })); }; // the token's own setup counts, not this one
     ws.onclose = function () { clearTimeout(late); if (c === call) hang(call.t0 ? (call.talk.length ? '' : WHY.busy) : WHY.busy); };

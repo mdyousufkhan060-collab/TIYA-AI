@@ -13,6 +13,7 @@ import { giveBack, readGiven } from "../_shared/givenKey.ts";
 import { wrongMoney } from "../_shared/priceGuard.ts";
 import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
 import { onlyShop } from "../_shared/shopMira.ts";
+import { keep, kept } from "../_shared/keptAnswers.ts"; // 🔒 Dec 30 2026
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
 import { shopFacts, talkBrain, talkSetup, talkWords, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
 
@@ -127,6 +128,14 @@ Deno.serve(async (req) => {
     const { data: au } = await db.rpc("store_auto_answer", { p_store: s.id, p_text: text });
     if (au) { await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "owner", auto: true, body: String(au).slice(0, 1000) }).select("id,body,created_at").single(); return json({ ok: true, reply: row }); }
     if (/ছাড়|ডিসকাউন্ট|কম (হবে|রাখ|দে|কর)|কমান|লাস্ট কত|discount|last price|less price/i.test(text) && (await db.rpc("store_autopilot_plan_ok", { p_store: s.id })).data === true) return json({ ok: false, reason: "rules" });
+    // 🔒 Dec 30 2026 08:40 (owner): the same general question again → the checked answer that was kept, no AI (keptAnswers.ts)
+    const [{ data: h0 }, f0] = await read, old = await kept(db, s.id, text, f0).catch(() => null);
+    if (old) {
+      await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text });
+      if (!(h0 || []).length && s.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: text.slice(0, 140) });
+      const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "rose", body: old }).select("id,body,created_at").single();
+      return json({ ok: true, reply: row, kept: true });
+    }
   }
   let given = givenNow, key = "", paid: any = null;
   if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }
@@ -157,7 +166,7 @@ Deno.serve(async (req) => {
     const fire = () => { clearTimeout(timer); if (over || next >= plan.length) return; const [m] = plan[next], k = keys[next % keys.length]; next++; open++; if (next < plan.length) timer = setTimeout(fire, plan[next][1] - plan[next - 1][1]); once(k, m, extra, stop.signal).then((v) => { open--; if (v) return end(v); if (next < plan.length) fire(); else if (!open) end(null); }); };
     const late = setTimeout(() => end(null), 20000); fire();
   });
-  let a = await go();
+  let a = await go(), general = false;
   if (!a) { if (paid) await giveBack(db, s.owner_id, paid); return json({ ok: false, reason: "quota" }); }
   if (text) await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); // written down once the AI took it; else the normal chat writes it
   if (text && !said.length && s.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: text.slice(0, 140) });
@@ -167,6 +176,7 @@ Deno.serve(async (req) => {
   // 🔒 Dec 30 2026 (owner: "ভুল করলে আটকে দেয়"): the second look (secondLook.ts). Wrong → once more with the reason; no better answer → an honest line
   else if (a.t && worthLook(ask, a.t)) {
     const see = { facts: know, before: (hist || []).map((m: any) => `${m.sender === "customer" ? "BUYER" : "SHOP"}: ${m.body}`).join("\n"), ask }, look = await secondLook(keys[keys.length - 1], { ...see, reply: a.t });
+    if (look?.ok && look.general) general = true;
     if (look && !look.ok) {
       const again = await go(`\nSECOND LOOK: your last draft was «${a.t.slice(0, 500)}». A checker found: ${look.why || "it does not answer the question"} Answer the buyer's question again, right this time, in their language, only with what stands above. Do not mention the check.`);
       a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: /[ঀ-৿]/.test(ask) ? "এটা নিশ্চিত না হয়ে বলছি না। দোকানের WhatsApp-এ জিজ্ঞেস করলে সঠিকটা জানতে পারবেন।" : "I do not want to tell you this without being sure. Please ask the shop on WhatsApp for the exact answer." };
@@ -175,6 +185,7 @@ Deno.serve(async (req) => {
   }
   let reply = onlyShop(a.t || "একটু আবার বলবেন?", ask, facts).slice(0, 1200);
   if (replyProblem(reply)) reply = safeLine(/[ঀ-৿]/.test(ask + reply));
+  if (general && text && !turn.length && !looksLikeInjection(ask) && reply === (a.t || "").slice(0, 1200)) await keep(db, s.id, text, facts, reply).catch(() => {}); // 🔒 Dec 30 2026
   const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "rose", body: reply }).select("id,body,created_at").single();
   return json({ ok: true, reply: row });
 });
