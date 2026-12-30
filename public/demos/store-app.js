@@ -189,7 +189,7 @@ if (liveSlug || ownDomain) {
   var demoId = qs.get('s') || 'foodbazaar';
   var DS = window.ROSE_STORES[demoId] || window.ROSE_STORES.foodbazaar;
   start(DS, DS.products.map(function (p, i) {
-    return { id: i, name: p[0], cat: p[1], e: p[2], price: p[3], old: p[4], rx: p[5] === 'rx', img: p[6] ? window.ROSE_IMG(p[6]) : '', imgs: p[6] ? [window.ROSE_IMG(p[6], 900)] : [], rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 40 + ((i * 37) % 300) };
+    return { id: i, name: p[0], cat: p[1], e: p[2], price: p[3], old: p[4], rx: p[5] === 'rx', img: p[6] ? window.ROSE_IMG(p[6]) : '', imgs: p[6] ? [window.ROSE_IMG(p[6], 900)] : [], rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0 };
   }), '');
 }
 
@@ -866,7 +866,7 @@ function start(S, P, liveId) {
         return ph.slice(0, 2).concat(vd, ph.slice(2)).join('');
       })() + '</div>';
   }
-  var DEMO_REV = [['Rahim Uddin', 5, 'Good quality and fast delivery. Same as the photo.'], ['Nusrat Jahan', 4, 'Nice product, packing was good. Will order again.'], ['Tanvir Ahmed', 5, 'Price is fair. Delivery man was polite.']];
+  var DEMO_REV = []; // Dec 30 2026: no made-up reviews, stars or sold numbers in the demo shops (owner's rule); only what a visitor writes himself
   // live shops: approved reviews from the server (buyers only, checked by the shop)
   var REV = {};
   if (S.live) sb('store_reviews?select=product_id,name,stars,body,reply,photos,created_at&store_id=eq.' + S.id + '&approved=eq.true&order=created_at.desc&limit=1000').then(function (rows) {

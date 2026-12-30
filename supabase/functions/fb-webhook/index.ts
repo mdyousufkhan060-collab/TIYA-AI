@@ -25,7 +25,8 @@ import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 202
 import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
 import { laterLine, laterNumber } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
-import { designsReply, designCardsMessenger, designKinds, designUrl, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
+import { gridMessage, sendShopPictures } from "../_shared/shopGrid.ts";
+import { designsReply, designCardsMessenger, designKinds, designUrl, ALL_DESIGNS_URL, OUR_DESIGNS_LINE } from "../_shared/shopPicker.ts"; // 🔒 Dec 17 2026: MY ROSE BD inbox → matching demo designs
 import { wantsList, productCards, sendCards, shopFacts } from "../_shared/msgrProducts.ts";
 import { freeAnswer } from "../_shared/freeAnswers.ts"; // 🔒 Dec 17 2026: Messenger free first answers (no AI) // 🔒 Dec 17 2026: Messenger product cards (free)
 import { fixAddress, greetReady, personFromName, personLine, personOf } from "../_shared/whoIsIt.ts"; // 🔒 Dec 24 2026 (owner): real Messenger name, স্যার / ম্যাডাম
@@ -609,7 +610,9 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const kind = action === "reply" && designKinds().find((k) => k.key === o.designs[0]);
   const dc = kind ? designCardsMessenger(kind.bn, !bn) : null;
   const taps = action === "reply" ? tapsFor(reply, bn, Boolean(kind), text, past.filter((p) => !p.me).map((p) => p.body).join("\n")) : []; // 🔒 Dec 26 2026 08:27: they answer with one tap
-  const rc = dc ? await sendCards(G, page, psid, { ...dc, intro: reply, taps }) : { ok: false };
+  // Dec 30 2026 (owner 22:26, 22:39): four pictures of the matching sample shop in one message; refused → the swipe cards as before (_shared/shopGrid.ts)
+  const grid = kind && dc ? gridMessage({ key: kind.key, name: kind.name, url: designUrl(kind.key), start: `https://www.myrosebd.com/start?d=${kind.key}` }, ALL_DESIGNS_URL, !bn) : null;
+  const rc = dc ? await sendShopPictures(G, page, psid, { intro: reply, grid, cards: dc.message, taps }) : { ok: false };
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
