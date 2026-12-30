@@ -16,3 +16,5 @@ Updated Dec 30 2026.
 - [ ] SHAD SODAI bill question
 - [ ] Jan 3 plan-end mail check; Jan 11 /pricing back to 14,400
 - [ ] Who pays the domain's 1,800 Tk from year two
+
+- [x] Dec 30: every main admin page opened on PC; Income = dashboard; CONNECTORS

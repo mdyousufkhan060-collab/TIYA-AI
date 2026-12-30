@@ -18,3 +18,6 @@ Updated Dec 28 2026.
 - [x] Dec 29 19:30 shop voice no longer stops by itself, comes back when the net drops, works in a noisy street. [ ] The owner's own test in the street
 - [x] Dec 29 21:20 CLEAR CACHE in every shop admin (first page, top). [ ] first press on the real site by an owner
 - [ ] Dec 30 14:29: cosmetics (5-6 things) in the Poshakmela demo: asked by him; reading those files was refused by the privacy check, waits for his word. Clothes shops can sell them already: ADD PRODUCT has the kind Beauty
+
+- [x] Dec 30: every SILKZO admin page opened by hand on PC (light), broken pictures, Back name, MIRA LEARNED
+- [ ] SILKZO: photo search + stock alert (other shops have both), mockup sent Dec 30

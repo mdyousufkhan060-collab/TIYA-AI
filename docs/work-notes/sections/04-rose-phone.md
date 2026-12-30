@@ -16,3 +16,6 @@ Updated Dec 28 2026.
 - [ ] A real Play phone: "রহিমকে WhatsApp-এ বলো …" once; a Personal account on a real phone
 - [x] Dec 30 15:3x: ROSE 70 out to everybody on the website (owner 15:22), note 2026-12-30-rose-70-for-all.md · [ ] a real phone after the update
 - [ ] Dec 30 15:4x: IMTIAZ LIST in the app (team_checklist, sections CHECK A to H, 34 rows): his ticks; read what stays open and what he reports
+
+- [x] Dec 30: comment replies to the last one (web part, works with ROSE 70)
+- [ ] ROSE 71: build in Android Studio, his phone first, everybody only when he names 71

@@ -9,3 +9,6 @@ Updated Dec 28 2026.
 - [ ] Wikipedia, papers, code, books, health asked through ROSE
 - [ ] By voice
 - [ ] Gmail, Calendar, Drive, YouTube, Notion sign-in
+
+- [x] Dec 30: CONNECTORS page live
+- [ ] Google / Notion sign-in for Gmail, Calendar, Drive, YouTube, Notion

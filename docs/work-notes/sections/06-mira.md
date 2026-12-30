@@ -54,3 +54,7 @@ Updated Dec 28 2026.
 - [x] Dec 30 15:1x live: prices as a list with per cent, one length alone, "সেল না হলে", "চলল না", "ওয়েবসাইট কেন", "অফলাইনে দোকান" (note 2026-12-30-mira-price-lists.md) · [ ] look at the first real ones · [ ] CALL MIRA does not have them yet
 - [x] Dec 30 15:11: prices per length, no sales, why a website, could not manage, offline shop: also in CALL MIRA, INBOX drafts, ROSE and the team in the app (planWhy.ts)
 - [ ] Hear these answers once in a real call
+
+- [x] Dec 30: learns how he answers in Messenger (night study)
+- [ ] first owner lesson seen in chat_insights
+- [ ] GET FREE KEY card: mockup sent Dec 30, waits for his OK
