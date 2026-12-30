@@ -188,5 +188,8 @@
 # 2026-12-30 08:25 test copies first: word list, hear first, second look (owner 08:14)
 # mira-test --no-verify-jwt  (deployed Dec 30 2026, 08:16)
 # 2026-12-30 08:35 test bench again: does Google take the word list into a locked pass
+# live-lab --no-verify-jwt  (deployed Dec 30 2026, 08:23)
 mira-test --no-verify-jwt
-live-lab --no-verify-jwt
+# 2026-12-30 08:30 live, on the owner word of 08:14 ("১ নম্বর শুরু করো, লাইভ করো"): word list, hear first, second look in every shop's MIRA and CALL MIRA
+shop-talk --no-verify-jwt
+mira-call --no-verify-jwt
