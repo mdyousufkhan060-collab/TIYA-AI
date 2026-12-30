@@ -1702,3 +1702,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 30 2026 15:10 (owner): PERSONAL / STUDENT = the neon home and ROSE alone, no team, no business tools (`src/lib/onlyRose.ts`). Never give them the coloured look or a team member again without his word.
 - 🔒 Dec 30 2026 15:10 (owner): GOOGLE PLAY app, a message to a name: opened with the text, said once, he presses Send; never "পাঠাবো?" there (`src/lib/playSend.ts`).
 - 🔒 Dec 30 2026 15:11 (owner): the website worries are answered the same in calls, drafts and the app (`supabase/functions/_shared/planWhy.ts`).
+- 🔒 Dec 30 2026 15:22 (owner named it): ROSE 70 on the website for everybody. Note: docs/work-notes/2026-12-30-rose-70-for-all.md
