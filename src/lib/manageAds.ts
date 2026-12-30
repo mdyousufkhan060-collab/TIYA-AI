@@ -43,18 +43,19 @@ export function buildManageAdsTool(): Rec {
       + '"why": he asks WHY (nobody sees it, no orders, no messages, money goes and nothing comes), what is wrong, what to change, or wants you to research or think about his ads → you read everything about them and think; put his whole question in "question". "step": he picks one of the steps you just proposed ("দ্বিতীয়টা করো") → step = its number. '
       + '"target": change who sees an ad (want: ages, men / women / all, leave_out_cancelled, only_looked, everywhere = also Reels and Instagram). "end": run it until another day (end_day). "undo": put the last change back. '
       + '"signals": does Meta really get the shop\'s visits and orders? Use it when he says the Pixel / token / Conversions API is set but nothing arrives, asks "Meta তথ্য পাচ্ছে?", "Pixel কাজ করছে?", or wants to know what is still to be set up → what Meta got, what is missing, who must do it; what you can do yourself comes as a question. '
+      + '"domain_code": he gives the line facebook-domain-verification (pasted or in a picture) → you put it into his shop\'s own website after his yes. The steps before it: read_rose_guide meta_setup. '
       + '"lists": make or show his two lists of people in Meta, free, no ad is touched: who looked and did not buy, who cancelled or returned ("অ্যাডের তালিকা বানাও", "যারা কেনেনি তাদের লিস্ট"). new_ad with who "looked" = an ad only for those who looked and did not buy. '
       + 'Only reading numbers ("আজ কত খরচ") → ads_report. How ads, Pixel, Business Manager work → read_rose_guide ads_strategy, meta_setup or ads. Never say an ad was changed or started unless this tool says so.',
     parameters: {
       type: 'OBJECT',
       properties: {
-        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'why', 'step', 'target', 'end', 'undo', 'signals', 'yes', 'no'] },
+        action: { type: 'STRING', enum: ['check', 'pause', 'resume', 'budget', 'new_ad', 'lists', 'why', 'step', 'target', 'end', 'undo', 'signals', 'domain_code', 'yes', 'no'] }, code: { type: 'STRING', description: 'domain_code: the whole line facebook-domain-verification=… exactly as he pasted it or as it stands in his picture (1 and l, 0 and o are different)' },
         question: { type: 'STRING', description: 'why: his whole question in his words' }, step: { type: 'NUMBER', description: 'step: 1, 2 or 3' }, end_day: { type: 'STRING', description: 'end: YYYY-MM-DD' },
         want: { type: 'OBJECT', description: 'target: only what should change', properties: { age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' }, gender: { type: 'STRING', enum: ['men', 'women', 'all'] }, leave_out_cancelled: { type: 'BOOLEAN' }, only_looked: { type: 'BOOLEAN' }, everywhere: { type: 'BOOLEAN', description: 'also show it in Reels, Stories and Instagram' } } },
         ad: { type: 'STRING', description: 'Which ad: its number from the last check, or its name in his words. Empty when there is only one.' },
         budget: { type: 'NUMBER', description: 'budget / new_ad: money a day in the ad account\'s own currency, only if he said a number (or yes to the advised one)' },
         days: { type: 'NUMBER', description: 'new_ad: how many days (default 5)' },
-        goal: { type: 'STRING', enum: ['messages', 'views', 'orders'], description: 'new_ad: messages = people write in Messenger (best for selling, default); views = more people watch the video; orders = people come to the shop website and order there (needs the Pixel)' }, shop: { type: 'STRING', description: 'new_ad with goal orders: the shop\'s name, only if he said it' },
+        goal: { type: 'STRING', enum: ['messages', 'views', 'orders'], description: 'new_ad: messages = people write in Messenger (best for selling, default); views = more people watch the video; orders = people come to the shop website and order there (needs the Pixel)' }, shop: { type: 'STRING', description: 'new_ad with goal orders, domain_code: the shop\'s name or website, only if he said it' },
         video: { type: 'STRING', description: 'new_ad: words from the video post he means; empty = the newest video on his Page' },
         who: { type: 'STRING', enum: ['all', 'looked'], description: 'new_ad: all (default), or looked = only people who looked at the shop and did not buy' },
         age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' },
@@ -92,6 +93,7 @@ export function adJob(message: string): Rec {
   const money = num(/দিনে\s*([\d,]{2,7})/) || num(/([\d,]{2,7})\s*(?:টাকা|tk|taka)/i), asks = /কি না|কিনা|উচিত|দরকার|\?|কেমন/.test(t);
   if (/আগের মতো|আগের মত|ফিরিয়ে দাও|undo/i.test(t)) return { action: 'undo' };
   if (/(^|\s)কেন(?![\u0980-\u09FF])|দেখছে না|দেখতেছে না|দেখে না|অর্ডার (হচ্ছে|হয়|আসছে|আসে|পাচ্ছি|পাই) ?না|মেসেজ (আসছে|আসে|পাচ্ছি|পাই) ?না|বিশ্লেষণ|রিসার্চ|রিচার্জ করে|গবেষণা|সমস্যা কোথায়|কী বদলা|কি বদলা|ভেবে|why|analy[sz]e|research/i.test(t)) return { action: 'why', question: String(message || '').slice(0, 500) }; // 🔒 Dec 30 2026
+  if (/facebook-domain-verification/i.test(t)) return { action: 'domain_code', code: String(message), shop: String(message).match(/[a-z0-9-]+\.(?:com|net|shop|store|xyz|org|bd|com\.bd)\b/i)?.[0] }; // 🔒 Dec 30 2026 20:52
   if (SIGNAL.test(t)) return { action: 'signals' }; // 🔒 Dec 30 2026 19:51
   if (/তালিকা|লিস্ট|audience|অডিয়েন্স|অডিয়েন্স/i.test(t)) return { action: 'lists' }; // 🔒 Dec 30 2026
   if (!asks && /নতুন|একটা|একটি/.test(t) && /চালাও|চালিয়ে|চালিয়ে|বানাও|বানিয়ে|বানিয়ে|দাও|ছাড়|ছাড়/.test(t) && !/চালু কর|বন্ধ/.test(t)) return { action: 'new_ad', budget: money, days: num(/(\d{1,2})\s*দিন/), goal: /ভিউ|দেখা/.test(t) ? 'views' : /ওয়েবসাইট|ওয়েবসাইট|website|সাইটে|অর্ডার আন/i.test(t) ? 'orders' : 'messages', ...(/কেনেনি|কেনে নাই|কিনে নাই|কিনেনি/.test(t) ? { who: 'looked', goal: 'messages' } : {}) };
@@ -113,6 +115,7 @@ export async function runManageAds(args: Rec | undefined, heard?: Heard): Promis
     if (act === 'yes') return await yes(heard);
     if (act === 'new_ad') return await plan(args || {});
     if (act === 'why') return await why(String(args?.question || ''));
+    if (act === 'domain_code') { const q = await call('ads-care', { action: 'signal_ask', fix: 'domain_code', code: args?.code, shop: args?.shop }); if (!q?.ok) return bad(q); asked = { kind: 'change', id: q.id, at: Date.now() }; return { ok: true, needs_yes: true, question: q.question, instruction: 'Ask him exactly this question and wait. Call action "yes" only after his clear yes. NOTHING is changed yet.' }; } // 🔒 Dec 30 2026 20:52
     if (act === 'signals') return await signals(); // 🔒 Dec 30 2026 19:51
     if (act === 'step') { const s = steps[Math.max(1, Math.round(Number(args?.step) || 1)) - 1]; return s ? await doStep(s) : { ok: false, instruction: 'There is no such step now. Ask him in one short Bengali line what to change.' }; }
     if (act === 'lists') return await (await import('./adLists')).runAdLists(call); // 🔒 Dec 30 2026
@@ -169,6 +172,8 @@ async function doStep(s: Step): Promise<Rec> {
   return await runManageAds({ action: s.do, ad: s.ad, budget: s.budget, want: s.want, end_day: s.end_day });
 }
 
+/** CLEAR CACHE of that one shop (api/_clear_cache.js, with his own login) */
+async function freshPages(store: string) { try { const { data } = await supabase.auth.getSession(); await fetch('/api/clear-cache', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` }, body: JSON.stringify({ store }) }); } catch { /* they renew by themselves in a few minutes */ } }
 async function yes(heard?: Heard): Promise<Rec> {
   const a = fresh();
   if (!a) return { ok: false, instruction: 'There is no open question about an ad. Ask him in one short Bengali line what to change. Nothing was changed.' };
@@ -182,6 +187,7 @@ async function yes(heard?: Heard): Promise<Rec> {
   asked = null;
   if (a.kind === 'change') {
     const r = await call('ads-care', { action: 'do', id: a.id, confirm: 'YES' });
+    if (r?.ok && r.clear_store) await freshPages(String(r.clear_store)); // the saved pages go, so Meta sees the new one
     return r?.ok ? { ok: true, result: r.message, budget_now: r.budget, state: r.status, instruction: 'Say in one short Bengali line that it is done and checked on Facebook.' } : bad(r);
   }
   if (a.kind === 'plan') {

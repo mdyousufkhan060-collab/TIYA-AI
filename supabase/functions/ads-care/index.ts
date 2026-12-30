@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({})), action = String(body?.action || "");
     const { data: f } = await db.from("fb_ads").select("user_token,ad_account_id,ad_accounts").eq("user_id", me.id).maybeSingle();
     if (action === "signals") return json({ ok: true, connected: Boolean(f?.user_token), shops: await signalsForMe(db, me, f) }); // 🔒 Dec 30 2026: reads; works with the shop's own token too
-    if (action === "signal_ask") return json(await signalAsk(db, me, f, String(body?.store_id || ""), String(body?.fix || "")));
+    if (action === "signal_ask") return json(await signalAsk(db, me, f, String(body?.store_id || ""), String(body?.fix || ""), String(body?.code || "").slice(0, 600), String(body?.shop || "").slice(0, 200)));
     if (!f?.user_token && action !== "do") return json({ ok: false, connect: true, message: "Facebook যুক্ত নেই। দোকানের admin › TRACKING & PIXELS › META BUSINESS & ADS › CONNECT ADS একবার চাপুন।" });
     const T = f?.user_token;
     if (action === "review") {

@@ -255,3 +255,5 @@
 # 2026-12-30 20:20 an ad for orders on the website; links in the signals
 # done Dec 30 20:20: ads-care --no-verify-jwt
 # done Dec 30 20:20: fb-ad-create --no-verify-jwt
+# 2026-12-30 21:05 Meta domain code by ARIN
+ads-care --no-verify-jwt

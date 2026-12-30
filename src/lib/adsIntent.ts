@@ -18,6 +18,7 @@ export function detectAdsAsk(m: string): { days: number; run: boolean; q?: strin
   // "অ্যাড্রেস" (address) and "অ্যাড করো" (add something) are not ads
   const t = m.replace(/অ্যাড্রেস|এড্রেস|এ্যাড্রেস|address|অ্যাড কর\S*|এড কর\S*|add to cart/gi, ' ');
   if (/(pixel|পিক্সেল|পিক্সেল|মেটা|\bmeta\b|conversions? api|\bcapi\b)/i.test(t) && /(তথ্য|ডাটা|ডেটা|\bdata\b|খবর|ইভেন্ট|event).{0,30}(পাচ্ছে|পায়|পাইতেছে|যাচ্ছে|আসছে|পৌঁছা)|কাজ করছে|কাজ করে|ঠিক আছে|ঠিকমতো|আর কী (বাকি|করতে)|আর কি (বাকি|করতে)/i.test(t) && !/কীভাবে|কিভাবে|কেমনে/.test(t)) return { days: 7, run: false, q: m, job: true }; // 🔒 Dec 30 2026 19:51: does Meta get the shop's news (manageAds signals)
+  if (/facebook-domain-verification/i.test(m)) return { days: 7, run: false, q: m, job: true }; // 🔒 Dec 30 2026 20:52: ARIN puts Meta's domain code in
   if (!ADS.test(t)) return null;
   // Dec 6 2026 (owner test): "কীভাবে চালাবো / ধাপগুলো বলো / অন্য বিজনেস আইডি…" is a how-to → ROSE answers from the ads guide, not the report
   if (/কীভাবে|কিভাবে|কি ভাবে|কেমনে|ক্যামনে|ধাপ|গাইড|how to|how do|কানেক্ট|connect|পার্টনার|partner|বিজনেস আইডি|business id|যুক্ত কর|অনুমতি|permission/i.test(t) && !/অবস্থা|রিপোর্ট|report|কত খরচ|রেজাল্ট|result|status/i.test(t)) return null;

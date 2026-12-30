@@ -3,6 +3,7 @@
 //    the last orders sent; its own token is tried too, but most such tokens may only send. No token leaves the server.
 //  · only shops he owns, runs as FULL, or our admin; the timer tells a shop's owner once per trouble, again after 7 days. Nothing is changed by the timer.
 //  · two small things can be done after his yes to the exact question (ask → do, once, within 15 minutes): Server-side tracking ON, and his account's only Pixel into a shop that has none.
+import { domainCode, domainShop } from "./domainCode.ts";
 import { type Signal, signalLine, signalTroubles, type Trouble } from "./signalRules.ts";
 // deno-lint-ignore-file no-explicit-any
 const G = "https://graph.facebook.com/v25.0";
@@ -42,7 +43,7 @@ async function oneShop(db: any, s: any, f: any, mine: Array<{ id: string; name: 
     server: String(px.server ?? "on") !== "off", token: Boolean(sec?.meta_token), token_ok: tokenOk, send_error: why("meta"), tiktok_error: px.tiktok ? why("tiktok") : "", terms, now };
   return { store_id: s.id, shop: String(s.name || "দোকান"), line: signalLine(x), troubles: signalTroubles(x) };
 }
-const F = "id,name,pixels,owner_id";
+const F = "id,name,slug,custom_domain,pixels,owner_id";
 /** the shops this person may look at */
 async function hisShops(db: any, me: { id: string; email: string }): Promise<any[]> {
   const [{ data: own }, { data: full }, { data: adm }] = await Promise.all([db.from("stores").select(F).eq("owner_id", me.id).eq("published", true).limit(8), db.from("store_staff").select("store_id").eq("email", me.email || "-").eq("role", "full").eq("suspended", false).limit(8), db.from("admins").select("email").eq("email", me.email || "-").maybeSingle()]);
@@ -56,10 +57,17 @@ export async function signalsForMe(db: any, me: { id: string; email: string }, f
   return out;
 }
 /** the question for one of the two small things; the id is needed to do it */
-export async function signalAsk(db: any, me: { id: string; email: string }, f: any, store: string, fix: string) {
-  const s = (await hisShops(db, me)).find((x) => x.id === store); if (!s) return { ok: false, message: "এই দোকানটা আপনার না।" };
+export async function signalAsk(db: any, me: { id: string; email: string }, f: any, store: string, fix: string, said = "", words = "") {
+  const code = fix === "domain_code" ? domainCode(said) : "", shops = await hisShops(db, me), w = fix === "domain_code" ? domainShop(shops, words) : null;
+  if (fix === "domain_code" && !code) return { ok: false, message: "কোডটা পেলাম না। Meta-র পাতা থেকে facebook-domain-verification লেখা পুরো লাইনটা কপি করে দিন।" };
+  if (w?.problem) return { ok: false, message: w.problem };
+  const s = w ? w.shop as any : shops.find((x) => x.id === store); if (!s) return { ok: false, message: "এই দোকানটা আপনার না।" };
   const px = (s.pixels || {}) as Record<string, string>; let set: Record<string, string> = {}, q = "";
-  if (fix === "server_on") { if (String(px.server ?? "on") !== "off") return { ok: false, message: "এটা আগে থেকেই চালু আছে।" }; set = { server: "on" }; q = `${s.name} দোকানের Server-side tracking চালু করব? অর্ডারের খবর তখন সার্ভার থেকেও Meta-তে যাবে। পরে বন্ধ করা যায়।`; }
+  if (fix === "domain_code") {
+    if (s.slug === "my-rose-fashion") return { ok: false, message: "SILKZO-র সামনের পাতা আলাদা, তাই কোডটা আমাদের টিম ডোমেইনে বসাবে। কোডটা MY ROSE BD টিমকে দিন।" };
+    if (px.fb_verify === code) return { ok: false, message: `কোডটা ${s.custom_domain}-এ আগেই বসানো আছে। এখন Meta-র ওই পাতায় Verify domain চাপুন।` };
+    set = { fb_verify: code }; q = `এই কোডটা ${s.custom_domain}-এ বসাব? ${code} (Meta-র পাতার সাথে একবার মিলিয়ে নিন)`;
+  } else if (fix === "server_on") { if (String(px.server ?? "on") !== "off") return { ok: false, message: "এটা আগে থেকেই চালু আছে।" }; set = { server: "on" }; q = `${s.name} দোকানের Server-side tracking চালু করব? অর্ডারের খবর তখন সার্ভার থেকেও Meta-তে যাবে। পরে বন্ধ করা যায়।`; }
   else if (fix === "set_pixel") {
     if (px.fb) return { ok: false, message: "দোকানে আগে থেকেই একটা Pixel আছে, ওটা বদলাই না।" };
     const all = await accountPixels(f); if (all?.length !== 1 || !PX.test(all[0].id)) return { ok: false, message: "আপনার অ্যাড অ্যাকাউন্টে ঠিক একটা Pixel পাইনি, তাই নিজে বেছে বসাই না।" };
@@ -74,7 +82,8 @@ export async function signalDo(db: any, me: { id: string; email: string }, c: an
   await db.from("stores").update({ pixels: { ...(s.pixels || {}), ...c.after }, updated_at: new Date().toISOString() }).eq("id", s.id);
   const { data: back } = await db.from("stores").select("pixels").eq("id", s.id).maybeSingle(), ok = Object.entries(c.after || {}).every(([k, v]) => back?.pixels?.[k] === v);
   await db.from("ad_changes").update({ status: ok ? "done" : "failed", done_at: new Date().toISOString() }).eq("id", c.id);
-  await db.from("team_log").insert({ user_id: me.id, from_who: "ARIN", to_who: "ROSE", text: `মালিকের হ্যাঁ পেয়ে ${c.name}: ${c.after?.fb ? "Pixel বসিয়েছি" : "Server-side tracking চালু করেছি"}` }).then(() => null, () => null);
+  await db.from("team_log").insert({ user_id: me.id, from_who: "ARIN", to_who: "ROSE", text: `মালিকের হ্যাঁ পেয়ে ${c.name}: ${c.after?.fb_verify ? "Meta-র ডোমেইন কোড বসিয়েছি" : c.after?.fb ? "Pixel বসিয়েছি" : "Server-side tracking চালু করেছি"}` }).then(() => null, () => null);
+  if (c.after?.fb_verify) return { ok, clear_store: s.id, message: ok ? `কোডটা ${s.custom_domain}-এ বসানো হয়েছে। ১০ মিনিট পরে Meta-র ওই পাতায় “Add a meta-tag” বাছা রেখে Verify domain চাপুন। না হলে একটু পরে আবার চাপুন, Meta-র কখনো ৭২ ঘণ্টা পর্যন্ত লাগে। পাতাটা: https://business.facebook.com/latest/settings/domains` : "কোডটা বসেনি, একটু পরে আবার বলুন।" };
   return { ok, message: ok ? `${c.name} দোকানে ${c.after?.fb ? "Pixel বসানো হয়েছে" : "Server-side tracking চালু হয়েছে"}। দোকানটা একবার খুলে দেখুন, তারপর আমি কাল মিলিয়ে দেখব Meta পাচ্ছে কিনা।` : "বদলটা থাকেনি, একটু পরে আবার বলুন।" };
 }
 /** the timer: every shop with a Pixel, and the shops of everybody who connected his Facebook */

@@ -91,6 +91,7 @@ export default async function handler(req, res) {
       let head = [
         `<title>${esc(title)}</title>`,
         '<meta name="robots" content="index, follow" />',
+        /^[a-z0-9]{20,64}$/i.test(String((s.pixels || {}).fb_verify || '')) ? `<meta name="facebook-domain-verification" content="${s.pixels.fb_verify}" />` : '', // 🔒 Dec 30 2026 20:52 (_shared/domainCode.ts)
         `<meta name="description" content="${esc(descCut)}" />`,
         `<link rel="canonical" href="${esc(url)}" />`,
         `<meta property="og:type" content="website" />`,

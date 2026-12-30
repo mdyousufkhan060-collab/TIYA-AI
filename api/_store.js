@@ -32,7 +32,7 @@ export function whichShop(req) {
 }
 
 export async function loadShop(w) {
-  const cols = 'id,slug,name,name_bn,tagline,logo_url,banners,seo,city,phone,whatsapp,address,custom_domain,domain_ready,subdomain_ready,updated_at';
+  const cols = 'id,slug,name,name_bn,tagline,logo_url,banners,seo,city,phone,whatsapp,address,custom_domain,domain_ready,subdomain_ready,updated_at,pixels'; // pixels: Dec 30 2026, Meta's domain code (api/shop.js)
   let rows = [];
   if (w.slug) rows = await sb(`stores?select=${cols}&slug=eq.${encodeURIComponent(w.slug)}`);
   else if (w.domain) rows = await sb(`stores?select=${cols}&custom_domain=eq.${encodeURIComponent(w.domain)}`);

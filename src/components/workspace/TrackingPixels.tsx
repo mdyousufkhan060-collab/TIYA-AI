@@ -53,7 +53,7 @@ export const TrackingPixels: React.FC<{ storeId: string; pixels: Record<string, 
     setBusy(true);
     setMsg('');
     // IDs and test codes (not secret) → stores.pixels; only the right ones, empty ones are left out (no error)
-    const clean: Record<string, string> = { server: serverOn ? 'on' : 'off' };
+    const clean: Record<string, string> = { server: serverOn ? 'on' : 'off', ...(pixels?.fb_verify ? { fb_verify: pixels.fb_verify } : {}) }; // Dec 30 2026: Meta's domain code (put in by ARIN) stays
     for (const p of PLATFORMS) for (const f of p.fields) {
       if (f.secret) continue;
       const x = norm(f, v[f.k] || '');
