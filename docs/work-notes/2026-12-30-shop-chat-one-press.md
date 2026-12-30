@@ -1,0 +1,5 @@
+# The MIRA button in every shop opens with one press (owner Dec 30 11:52, "২-৩ বার চাপ দিলে এখনো হয় না")
+**Why (seen in a phone test)** · 1) finger slipped 22 px = the browser threw the press away; 2) press while the page still glided = thrown away (store.html shops); 3) slow net: six files one after another, 4.1 s with nothing to see; 4) the words beside the button could not be pressed.
+**Changed** · public/fashion/chatdoor.js, public/shopchat/door-store.js: press() listens to touchend itself (slip up to 40 px), files fetched quietly 1.2-1.5 s after the page and run together, the button moves while it opens, a stuck load can be tried again after 9 s, the same press never lands inside the box. chat.js: our own step back after ✕ no longer shuts a chat opened again; same css version. vercel.json: /shopchat/ kept 1 hour, so **raise V (chatdoor.js, door-store.js, css in chat.js, store-app.js line) with every change there**.
+**Test** · slip, glide, slow net (400 ms), close and open again, phone back: SILKZO and store.html, all open with one press. Not tested on his own phone.
+**Undo** · git revert of this commit.

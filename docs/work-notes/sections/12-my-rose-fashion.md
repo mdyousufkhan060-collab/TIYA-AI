@@ -188,3 +188,4 @@ Updated Dec 28 2026.
 - [x] Chat box with MIRA, writing and voice (Dec 29 17:20)
 - [ ] SILKZO's own Gemini key (now the main owner's free key is used)
 - [x] Dec 30 11:02: MIRA's spare words taken out · [ ] his test
+- [x] Dec 30: MIRA button opens with one press (slip, glide, slow net) · [ ] his test on his phone

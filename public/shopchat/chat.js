@@ -6,7 +6,7 @@
   'use strict';
   var H = window.SHOPCHAT_HOST; if (!H || window.SHOPCHAT) return;
   var API = H.url + '/functions/v1/shop-talk', OLD = H.url + '/functions/v1/rose-chat', WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
-  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0;
+  var T = function (bn, en) { return H.en ? en : bn; }, box = null, root = null, el = {}, ai = null, call = null, codes = {}, codeN = 0, form = null, turnNo = 0, changed = -1, heard = '', busy = false, seen = {}, lastAt = '', pollT = 0, tickT = 0, talked = [], redoT = 0, redos = 0, closing = 0;
   var MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.920V22h2v-3.080A7 7 0 0 0 19 12z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
   function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function post(u, b, keep) { return fetch(u, { method: 'POST', keepalive: !!keep, headers: { 'Content-Type': 'application/json', apikey: H.key }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); }
@@ -191,9 +191,9 @@
 
   // ---- the box
   function build() {
-    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=8'; root.appendChild(css);
-    var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = function () { b.hidden = false; down(); };
-    var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = 'MIRA'; el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) history.back(); }; h.append(im, d, x);
+    box = mk('div'); box.id = 'shopchat'; root = box.attachShadow({ mode: 'open' }); var css = mk('link'); css.rel = 'stylesheet'; css.href = '/shopchat/chat.css?v=10'; root.appendChild(css);
+    var b = el.box = mk('section', 'box'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', T('চ্যাট', 'Chat')); b.hidden = true; css.onload = css.onerror = function () { b.hidden = false; down(); };
+    var h = mk('div', 'hd'), im = mk('img'), d = mk('div'), x = el.x = mk('button', 'x'); im.src = '/agents/sm/mira.webp'; im.alt = 'MIRA'; el.sub = mk('small'); d.append(mk('b', '', H.name()), el.sub); x.type = 'button'; x.setAttribute('aria-label', T('বন্ধ করুন', 'Close')); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'; x.onclick = function () { hide(); if (history.state && history.state.sc) { closing = Date.now(); history.back(); } }; h.append(im, d, x);
     el.ms = mk('div', 'ms'); el.ms.setAttribute('aria-live', 'polite');
     var t = mk('div', 'tk'); el.st = mk('div', 'st'); el.sb = mk('b'); el.st.append(el.sb, mk('small', '', T('চাপুন, তারপর বাংলায় বলুন', 'Press, then speak in Bangla or English'))); el.wv = mk('div', 'wv'); for (var i = 0; i < 25; i++) el.wv.appendChild(mk('i')); el.ck = mk('span', 'ck', '00:00');
     el.mu = mk('button', 'mu'); el.mu.type = 'button'; el.mu.innerHTML = MIC; el.mu.setAttribute('aria-label', T('আমার মাইক বন্ধ', 'Mute my mic')); el.mu.onclick = function () { if (!call) return; call.mute = !call.mute; el.mu.className = 'mu' + (call.mute ? ' on' : ''); el.mu.setAttribute('aria-pressed', String(call.mute)); };
@@ -214,6 +214,7 @@
     clearInterval(tickT); tickT = setInterval(function () { look(); if (form) draw(); }, 800); if (el.ms) setTimeout(down, 60);
   }
   function hide(keep) { if (!box || box.style.display === 'none') return; if (keep !== true) { clearTimeout(redoT); hang(); } box.style.display = 'none'; document.documentElement.style.overflow = ''; clearInterval(pollT); clearInterval(tickT); if (window.SHOPCHAT_DOOR) window.SHOPCHAT_DOOR(true, !!call); }
-  addEventListener('popstate', function () { if (!H.moved() && innerWidth <= 1000) hide(); }); addEventListener('pagehide', function () { if (call) save(call, true); });
+  // closing = our own step back after ✕: it must not shut a chat opened again right after
+  addEventListener('popstate', function () { if (Date.now() - closing < 900) { closing = 0; return; } if (!H.moved() && innerWidth <= 1000) hide(); }); addEventListener('pagehide', function () { if (call) save(call, true); });
   window.SHOPCHAT = { show: show, hide: hide, cards: function (l, t) { show(); if (t) say(false, t); if (l && l.length) cards(l); } };
 })();

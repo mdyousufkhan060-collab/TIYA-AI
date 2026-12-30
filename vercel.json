@@ -307,6 +307,10 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
+      "source": "/shopchat/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+    },
+    {
       "source": "/fashion/art/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }]
     },

@@ -44,3 +44,4 @@ Updated Dec 28 2026.
 - [ ] Boy / girl voice with picture change + GET FREE KEY button (11 of 13 shops have no key): mockup first, waits for who the boy is
 - [x] Dec 30 11:02: no spare words, "ধন্যবাদ" once (shortTalk.ts), every shop · [ ] his test on silkzo.com
 - [ ] RETURNING BUYER's unfinished order: information given Dec 30; build only after his word. Tables there: store_checkout_drafts, store_later_buyers, shop_visitor_links, rose_chat. Same browser = known by itself; another phone = only after the number AND a second proof, never tell an address by number alone
+- [x] Dec 30: MIRA button opens with one press (slip, glide, slow net) · [ ] his test on his phone
