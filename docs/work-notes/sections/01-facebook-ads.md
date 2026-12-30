@@ -20,3 +20,5 @@ Updated Dec 28 2026.
 - [ ] Diagnostics: Meta asks to confirm the domain iyabd.com (allowlist): his click or his yes
 - [x] Dec 30 17:46 (owner OK): ARIN makes both lists by himself for everybody with CONNECT ADS + Pixel; note 2026-12-30-arin-two-lists.md
 - [ ] IYABD: he accepts Meta's Custom Audience terms (error 2663), then look that both lists stand and grow
+- [x] Dec 30 19:26 (owner 18:50): ARIN thinks and explains by herself; note 2026-12-30-arin-thinks.md
+- [ ] The same by voice; target / end / undo on a real ad with his yes
