@@ -199,3 +199,6 @@
 # fb-webhook --no-verify-jwt  (deployed Dec 30 2026, 08:4x)
 # 2026-12-30 08:55 live, on the owner word of 08:40: the same question is answered from what was kept
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 08:42)
+# 2026-12-30 09:40 live, on the owner word of 09:16: cancelled / returned / confirmed / delivered orders go to Facebook, TikTok and Google by themselves, in every shop
+real-sales --no-verify-jwt
+store-track --no-verify-jwt

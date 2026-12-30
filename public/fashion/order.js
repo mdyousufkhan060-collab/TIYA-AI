@@ -72,7 +72,7 @@
     guard(O).then(function (pass) { if (!pass) return free();
       return P.send().then(function (proof) { return D.rpc('place_store_order_v5', { p_slug: D.SLUG, p_name: o.name, p_phone: o.phone, p_email: o.email || (window.MRF_AUTH.user() || {}).email || '', p_division: o.division, p_district: o.district, p_upazila: o.upazila, p_address: o.address, p_items: items, p_payment: pay, p_trx: trx, p_note: pay === 'bank' ? 'Bank ref: ' + trx : '', p_proof: proof, p_coupon: '', p_pass: pass }); }).then(function (r) {
         if (o.save) me = { name: o.name, phone: o.phone, email: o.email, division: o.division, district: o.district, upazila: o.upazila, address: o.address }; try { if (o.save) localStorage.setItem('mrf_me', JSON.stringify(me)); var a = orders(); a.unshift({ no: r.order_no, phone: o.phone, total: r.total, at: Date.now(), pay: pay, items: kept }); localStorage.setItem(KEY, JSON.stringify(a.slice(0, 30))); } catch (e) {}
-        D.seen('order', { amount: r.total }); D.bought(); busy = false; location.replace('#/done/' + r.order_no);
+        D.seen('order', { amount: r.total, no: r.order_no, items: kept.map(function (x) { return { id: x.id, name: x.name, price: (goods[x.id] || {}).price, q: x.q }; }) }); D.bought(); busy = false; location.replace('#/done/' + r.order_no);
       });
     }).catch(function (e) { note(e.message || 'আবার চেষ্টা করুন।'); free(); });
   }

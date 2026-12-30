@@ -71,6 +71,8 @@ serve(async (req) => {
     if ((count || 0) > 0) return json({ ok: true, skipped: "already_sent" });
     const { data: sec } = await db.from("store_tracking_secrets").select("meta_token,tiktok_token,ga4_secret").eq("store_id", st.id).maybeSingle();
 
+    // 🔒 Dec 30 2026 09:16: kept (server only, 30 days) so that confirmed / delivered / cancelled reach the same visitor later (real-sales)
+    await db.from("store_order_marks").upsert({ store_id: st.id, order_no: no, cid: str(body?.cid, 100) || null, fbp: str(body?.fbp, 200) || null, fbc: str(body?.fbc, 300) || null, ttp: str(body?.ttp, 200) || null, ttclid: str(body?.ttclid, 300) || null }, { onConflict: "store_id,order_no" }).then(() => {}, () => {});
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
     const ua = str(body?.ua || req.headers.get("user-agent"), 400);
     const url = str(body?.url, 500);

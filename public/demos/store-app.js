@@ -368,7 +368,7 @@ function start(S, P, liveId) {
       var fbc = ck('_fbc') || (qp.get('fbclid') ? 'fb.1.' + Date.now() + '.' + qp.get('fbclid') : '');
       var ga = (ck('_ga') || '').split('.').slice(2).join('.');
       var ttclid = qp.get('ttclid') || (function () { try { return localStorage.getItem('rose_ttclid') || ''; } catch (e) { return ''; } })();
-      fetch(SB_URL + '/functions/v1/store-track', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      fetch(SB_URL + '/functions/v1/store-track?forceFunctionRegion=ap-southeast-1', { /* Dec 30 2026: Singapore, TikTok refuses India */ method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'purchase', slug: S.slug, order_no: no, fbp: ck('_fbp'), fbc: fbc, ttp: ck('_ttp'), ttclid: ttclid, cid: ga, url: location.href, ua: navigator.userAgent }) }).catch(function () {});
     } catch (e) {}
   }

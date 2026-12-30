@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
-type Stats = { confirmed: number; delivered: number; not_sent: number; failed: number; ready: boolean };
+type Stats = { confirmed: number; delivered: number; not_sent: number; cancelled?: number; failed: number; ready: boolean };
 
 export const RealSalesBox: React.FC<{ storeId: string }> = ({ storeId }) => {
   const [s, setS] = useState<Stats | null>(null);
@@ -19,14 +19,14 @@ export const RealSalesBox: React.FC<{ storeId: string }> = ({ storeId }) => {
   return (
     <div className="mt-3 rounded-xl border border-pink-400/40 bg-pink-500/[0.06] p-2.5" data-testid="real-sales">
       <div className="flex items-center gap-2">
-        <b className="text-[12.5px] tracking-wide text-white">REAL SALES → META</b>
+        <b className="text-[12.5px] tracking-wide text-white">REAL SALES → META · TIKTOK · GOOGLE</b>
         <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${s.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}`}>{s.ready ? 'AUTO ✓' : 'NEEDS PIXEL + TOKEN'}</span>
       </div>
-      <p className="mt-0.5 text-[10.5px] text-slate-400">Sent when an order is confirmed or delivered — Meta learns from real buyers, not fake orders</p>
+      <p className="mt-0.5 text-[10.5px] text-slate-400">Sent by itself when an order is confirmed, delivered, cancelled or returned, so the ads learn from real buyers</p>
       <div className="mt-2 flex gap-2">
         <div className={box}>Confirmed<b className="block text-[17px] text-white">{s.confirmed}</b></div>
         <div className={box}>Delivered<b className="block text-[17px] text-white">{s.delivered}</b></div>
-        <div className={box}>Not sent (fake / returned)<b className="block text-[17px] text-white">{s.not_sent}</b></div>
+        <div className={box}>Cancelled / returned<b className="block text-[17px] text-white">{s.cancelled ?? 0}</b></div>
       </div>
       {s.failed > 0 && <p className="mt-1.5 text-[10.5px] text-amber-300">{s.failed} could not be sent this week — check the CAPI token above.</p>}
       <p className="mt-1.5 text-[10.5px] text-slate-400">Tip: in Ads Manager set the ad set to optimise for <b className="text-white">ConfirmedPurchase</b> (shows there after the first one is sent).</p>
