@@ -32,6 +32,7 @@ import { ANY_QUESTION, dropStray, strayScript, trueWords } from "./anyQuestion.t
 import { helpSteps } from "./helpSteps.ts"; // 🔒 Dec 27 2026 10:52: videos, support, no computer, no goods, address: one part at a time
 import { newToWeb } from "./newToWeb.ts"; // 🔒 Dec 29 2026 18:14: people who never had a website
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
+import { nextStep } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
 import { cleanSlips, free15Once, numberForCall, problemNow } from "./remembers.ts"; // 🔒 Dec 28 2026 09:50: his problem first, the free days once, the number when a call is promised
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
@@ -138,6 +139,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   }
   const nm = designKinds().find((d) => d.key === designs[0])?.name; // 🔒 Dec 27 2026: a sample shop never goes without its name
   if (nm && lang === "bn" && j.action === "reply" && !new RegExp(nm, "i").test(rightShopName(String(j.reply), designs[0], nm))) j.reply = String(j.reply).replace(/^([\s\S]*?)(\n*[^।!.\n]*\?\s*)?$/, (_: string, x: string, q = "") => `${x.trim()} আপনার জন্য আমাদের ${nm} দোকানটা মানাবে।${q ? `\n\n${q.trim()}` : ""}`);
+  if (j.action === "reply" && !i.extra) j.reply = nextStep(String(j.reply || ""), i.text, past, lang === "bn", designs.length > 0 || !!sk || designKinds().some((d) => shown.includes(designUrl(d.key)))); // 🔒 Dec 30 2026 22:20: a warm talk never ends without the next step
   return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: putCards(sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), cards), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read };
 }

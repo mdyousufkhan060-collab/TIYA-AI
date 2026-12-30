@@ -1,0 +1,35 @@
+// 🔒 Dec 30 2026 22:20 (owner: "ওদেরকে আরো ইন্টালিজেন্ট করো"). Own file, MY ROSE BD's own inbox only.
+// Read in two days of real chats: when a person is warm, she sometimes ends without telling what comes next, and the talk stops there:
+//  · "বুজিয়ে দিলে ভালো হবে" (the number was asked one line before) → only "জি, আমরা অবশ্যই সাহায্য করব।"
+//  · a village shopkeeper told her whole story and wanted advice → three kind answers, no next step, her number was never asked again;
+//  · "ফ্যাশনেবল আইটেম" → the right sample shop, no question, she wrote no more.
+// The rule was in her orders and the small model skips it, so code adds ONE line, only when her reply asks nothing and leads nowhere.
+type Past = Array<{ me: boolean; body: string }>;
+const n = (s: string) => String(s || "").normalize("NFC");
+const NUM = /(?:\+?88|৮৮)?[0০][1১][3-9৩-৯][0-9০-৯]{8}/;
+const hasNum = (s: string) => NUM.test(n(s).replace(/[\s-]/g, ""));
+const ASKED = /(নম্বর|নাম্বার)[^।?!\n]{0,60}(দিন|দেন|দেবেন|দিবেন|লিখ|জানান|পাঠান)/;
+const HELP = new RegExp(n("দেখি?য়ে|দেখায়|বু[ঝজ]ি?য়ে|বোঝায়|শিখি?য়ে|সাহায্য|সহযোগিতা|পরামর্শ|হেল্প|help|সাজি?য়ে|করে (দেন|দিন|দিবেন|দেবেন)|পারতে?(ছি|সি|তাছি) না|পারি না|পারব না|প্রথম.{0,12}নতুন|গ্রাম"), "i");
+const REFUSED = /(নম্বর|নাম্বার)[^।\n]{0,20}(দিব|দিমু|দেব|দিতে)[^।\n]{0,12}না/;
+const OVER = new RegExp(n("^(ধন্যবাদ|থ্যাংক|thanks?|thank you|ok|okay|ওকে|আচ্ছা|ঠিক আছে|পরে|bye|বাই|লাগবে না|লাগবো না|দরকার না)|পরে (জানাব|বলব|কথা)|নিতে পারছি না|আগ্রহ নেই|লাগবে না|দরকার নেই|দরকার নাই|ভালো থাক"), "i");
+const LEADS = /\?|？|myrosebd\.com\/start|📌|youtu\.?be|wa\.me|\[\[/;
+
+/** goods = she knows what they sell (a sample shop goes along, or one was shown before) */
+export function nextStep(reply: string, text: string, past: Past, bn: boolean, goods: boolean): string {
+  const r = n(reply).trim(), t = n(text).trim();
+  if (!bn || !r || OVER.test(t) || OVER.test(r) || LEADS.test(r) || ASKED.test(r)) return reply;
+  const mine = past.filter((p) => p.me).map((p) => n(p.body)), his = past.filter((p) => !p.me).map((p) => n(p.body)).concat(t);
+  const add = (q: string) => `${r}\n\n${q}`;
+  const last = mine[mine.length - 1] || "";
+  if (his.some(hasNum)) return reply; // we can phone; nothing more to ask for
+  const refused = his.some((x) => REFUSED.test(x));
+  if (!refused && his.slice(-4).some((x) => HELP.test(x))) {
+    if (ASKED.test(last)) return add("তাহলে আপনার মোবাইল নম্বরটা এখানে লিখে দিন, আমাদের টিম ফোন করে ধাপে ধাপে বুঝিয়ে দেবে।");
+    const ago = [...mine].reverse().findIndex((x) => ASKED.test(x)); // -1 = never; asked 3 or more answers ago and still warm = once more
+    if ((ago < 0 || ago >= 2) && mine.filter((x) => ASKED.test(x)).length < 2) return add("চাইলে আপনার মোবাইল নম্বরটা এখানে লিখে দিন, আমাদের টিম ফোন করে আপনার সাথে কথা বলে সব বুঝিয়ে দেবে।");
+    return reply;
+  }
+  if (goods && !mine.some((x) => /নিজে(ই)?[^?\n]{0,60}নাকি/.test(x))) return add("আপনি কি নিজে শুরু করবেন, নাকি আমরা দেখিয়ে দেব?");
+  if (!goods && !mine.some((x) => /(কী|কি|কোন)[^?\n]{0,30}(পণ্য|বিক্রি|জিনিস)/.test(x))) return add("আপনি কী ধরনের পণ্য নিয়ে ভাবছেন?");
+  return reply;
+}

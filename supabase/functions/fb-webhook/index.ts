@@ -33,6 +33,7 @@ import { NO_REPEAT, noRepeat } from "../_shared/noRepeat.ts"; // Dec 8 2026 (own
 import { isOwnerPsid, ownerFacts, OWNER_TALK, tryLinkOwner } from "../_shared/ownerTalk.ts";
 import { ourAnswer } from "../_shared/ourAnswers.ts"; import { fresh, HUMAN_LINE } from "../_shared/freshReply.ts"; import { OUR_SHOP_TALK } from "../_shared/ourShopTalk.ts"; // 🔒 Dec 24 2026: a ready answer once per customer // 🔒 Dec 18 2026: MY ROSE BD inbox — price / want a website / start a business, free
 import { ensureIce } from "../_shared/iceBreakers.ts"; // 🔒 Dec 18 2026: 4 ready questions on every connected Page's Messenger
+import { hearLater, saidNotHeard, UNHEARD } from "../_shared/hearLater.ts"; // 🔒 Dec 30 2026 22:20
 import { NOT_HEARD, numberBefore, VOICE_AFTER_NUMBER, voiceForOwner, withTeamLine } from "../_shared/voiceKept.ts"; // 🔒 Dec 29 2026 22:15
 import { hearVoice, sendVoiceDm } from "../_shared/miraVoice.ts"; // Dec 13 2026 (owner): MIRA hears customer voice messages // 🔒 Dec 10 2026 (owner): the shop owner himself on Messenger
 
@@ -399,8 +400,9 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
   }
   // 🔒 Dec 29 2026 22:15 (owner): a voice nobody could hear is never left silent on our own Page (_shared/voiceKept.ts)
   if (!text && !again && isOurs(String(biz.name || page.name || "")) && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
-    const r = await sendDm(page, psid, NOT_HEARD);
-    await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: NOT_HEARD, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r?.ok ? "sent" : "failed", handled: true });
+    const twice = await saidNotHeard(db, biz.id, psid).catch(() => false); // 🔒 Dec 30 2026 22:20: two voices in a row get this line once
+    const r = twice ? null : await sendDm(page, psid, NOT_HEARD);
+    if (!twice) await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: NOT_HEARD, ai_generated: false, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r?.ok ? "sent" : "failed", handled: true });
     await db.from("business_messages").update({ body: "🎤 [ভয়েস, Facebook inbox-এ শুনুন]" }).eq("id", msg.id);
   }
   if (!text) { await db.from("business_messages").update({ needs_human: true, status: "waiting" }).eq("id", msg.id); return; }
@@ -826,6 +828,16 @@ async function followup() {
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
+// 🔒 Dec 30 2026 22:20: voices of our own Page that nobody could hear (_shared/hearLater.ts)
+async function voicesAgain(replay: (row: any) => Promise<void>): Promise<number> {
+  const { data: some } = await db.from("business_messages").select("business_id,page_id").eq("channel", "messenger").eq("direction", "in").eq("body", UNHEARD).gt("created_at", new Date(Date.now() - 57 * 60000).toISOString()).limit(1);
+  if (!some?.length) return 0;
+  const { data: b } = await db.from("businesses").select("owner_id").eq("id", some[0].business_id).maybeSingle();
+  const { data: pg } = await db.from("fb_pages").select("user_id,page_id,name,token").eq("user_id", b?.owner_id || "").eq("page_id", some[0].page_id).maybeSingle();
+  if (!pg || !isOurs(String(pg.name || ""))) return 0;
+  return await inRoom(async () => await hearLater(db, some[0].business_id, String(pg.page_id), pg.token, async (att) => { await loadKeys(); await openFor(pg.user_id); return await hearVoice(att, myKeys().gemini || [], OUR_WORDS); }, replay));
+}
+
 // ---------- the owner writes his own answer ----------
 async function ownerReply(req: Request, body: any) {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -881,6 +893,7 @@ Deno.serve(async (req) => {
       if (pg) await onMessage(pg, { sender: { id: row.sender_id }, message: { mid: row.ext_id, text: row.body } }, row);
     };
     await resumeExpired(db, replay).catch(() => 0);
+    await voicesAgain(replay).catch(() => 0); // 🔒 Dec 30 2026 22:20: a voice nobody could hear is tried again (_shared/hearLater.ts)
     await retryFailed(db, replay).catch(() => 0); // 🔒 Dec 26 2026 18:05: no AI answered → again every minute, for 20 minutes
     const n = await inRoom(followup).catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });

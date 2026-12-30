@@ -16,6 +16,9 @@ import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 
 import { numberBefore, VOICE_AFTER_NUMBER } from "../_shared/voiceKept.ts"; // Dec 29 2026: {"voice":true} = the voice after a number
 import { CHECK, WAYS } from "../_shared/thinkWays.ts";
 import { pickWays } from "../_shared/brainPick.ts"; // 🔒 Dec 28 2026
+import { audioOf } from "../_shared/hearLater.ts"; // Dec 30 2026
+import { hearVoice } from "../_shared/miraVoice.ts";
+import { OUR_WORDS } from "../_shared/hearWords.ts";
 import { nairaReads } from "../_shared/nairaReads.ts";
 import { seePhoto } from "../_shared/miraEyes.ts";
 import { designKinds } from "../_shared/shopPicker.ts";
@@ -100,6 +103,16 @@ Deno.serve(async (req) => {
     const facts = await shopFacts(db, st);
     for (const q of sec.second.slice(0, 12)) { const t = Date.now(); out.push({ ask: q.ask, reply: q.reply, look: await secondLook(key, { facts, before: String(q.before || ""), ask: String(q.ask), reply: String(q.reply) }, 9000), ms: Date.now() - t }); }
     return json({ facts: facts.slice(0, 1500), second: out });
+  }
+  // Dec 30 2026 22:20: {"voice_of":"m_…"} = can this customer voice of our own Page be heard now? Own free key, nothing sent, nothing saved
+  const vo = cases.find((c: any) => c?.voice_of)?.voice_of;
+  if (vo) {
+    const { data: pg } = await db.from("fb_pages").select("token,user_id").eq("page_id", "1576685345519418").maybeSingle();
+    const { data: own } = await db.from("business_messages").select("id").eq("ext_id", String(vo)).eq("business_id", OUR).maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: pg?.user_id });
+    if (!pg || !own) return json({ error: "not ours" });
+    const f = await fetch(`https://graph.facebook.com/v25.0/${encodeURIComponent(String(vo))}?fields=attachments`, { headers: { Authorization: `Bearer ${pg.token}` } }).then((x) => x.json()).catch(() => null), att = audioOf(f);
+    return json({ voices: att.length, kinds: (f?.attachments?.data || []).map((a: any) => [a.mime_type, Object.keys(a)]), heard: await hearVoice(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), OUR_WORDS) });
   }
   if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
   // 🔒 Dec 29 2026 18:55: a test never spends our paid key, also while its switch is ON (owner, Dec 27): only the owner's own free key
