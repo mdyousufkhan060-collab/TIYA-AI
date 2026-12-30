@@ -236,7 +236,7 @@
 # done Dec 30 16:23: chat-learn --no-verify-jwt
 # 2026-12-30 17:40 three owners, Gemini voice + Groq writing in shops; the shop name in the greeting
 # done Dec 30 17:21: rose-chat, store-image-search --no-verify-jwt
-shop-talk --no-verify-jwt
+# done Dec 30 17:33: shop-talk --no-verify-jwt
 # 17:35 shorter answers
 # 17:45 orders on Gemini first
 # 17:55 size rule

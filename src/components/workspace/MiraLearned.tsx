@@ -33,9 +33,9 @@ export const MiraLearned: React.FC<{ rows: Taught[]; onDone: () => void }> = ({ 
   };
   return (
     <div className={`border ${line} bg-white text-slate-900 dark:bg-[#0b0f17] dark:text-slate-100`} data-testid="mira-learned">
-      <p className={`px-3 py-3 font-['Hind_Siliguri'] text-[13px] leading-relaxed ${sub}`}>আপনি চ্যাটে যে উত্তর দিয়েছেন, MIRA এখান থেকে পরের কাস্টমারকে বলে। ভুল হলে DELETE চাপুন।</p>
+      <p className={`px-3 py-3 text-[13px] leading-relaxed ${sub}`}>আপনি চ্যাটে যে উত্তর দিয়েছেন, MIRA এখান থেকে পরের কাস্টমারকে বলে। ভুল হলে DELETE চাপুন।</p>
       {bad && <p className="px-3 pb-2 text-[12px] font-bold text-red-600 dark:text-red-400">Could not delete. Try again.</p>}
-      {!rows.length && <p className={`border-t px-3 py-4 font-['Hind_Siliguri'] text-[13px] ${line} ${sub}`}>এখনো কিছু শেখেনি। MIRA না জানলে আপনাকে জিজ্ঞেস করবে, আপনি উত্তর দিলে এখানে দেখাবে।</p>}
+      {!rows.length && <p className={`border-t px-3 py-4 text-[13px] ${line} ${sub}`}>এখনো কিছু শেখেনি। MIRA না জানলে আপনাকে জিজ্ঞেস করবে, আপনি উত্তর দিলে এখানে দেখাবে।</p>}
       {rows.map((r) => (
         <div key={r.id} className={`flex items-start gap-3 border-t px-3 py-3 ${line}`}>
           <span className="min-w-0 flex-1 font-['Hind_Siliguri']">

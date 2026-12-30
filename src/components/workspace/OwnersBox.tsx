@@ -55,7 +55,7 @@ export const OwnersBox: React.FC<{ storeId: string; box: string; input: string; 
         );
       })}
       {msg && <p className="text-[12.5px] text-teal-200">{msg}</p>}
-      <p className="font-['Hind_Siliguri'] text-[13px] leading-relaxed text-slate-300">প্রত্যেক মালিক নিজের ফোনে নিজের Gmail দিয়ে ROSE খুলে Settings › CONNECTIONS-এ নিজের key দেবেন। একজনের key শেষ হলে MIRA নিজে থেকেই পরের জনেরটা দিয়ে চলবে। key কেউ দেখতে পায় না।</p>
+      <p className="text-[13px] leading-relaxed text-slate-300">প্রত্যেক মালিক নিজের ফোনে নিজের Gmail দিয়ে ROSE খুলে Settings › CONNECTIONS-এ নিজের key দেবেন। একজনের key শেষ হলে MIRA নিজে থেকেই পরের জনেরটা দিয়ে চলবে। key কেউ দেখতে পায় না।</p>
     </div>
   );
 };

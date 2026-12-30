@@ -57,4 +57,4 @@ Updated Dec 28 2026.
 
 - [x] Dec 30: learns how he answers in Messenger (night study)
 - [ ] first owner lesson seen in chat_insights
-- [ ] GET FREE KEY card: mockup sent Dec 30, waits for his OK
+- [x] GET FREE KEY card: he does NOT want it in the shops (Dec 30 17:14)

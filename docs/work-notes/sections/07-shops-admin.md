@@ -21,3 +21,6 @@ Updated Dec 28 2026.
 
 - [x] Dec 30: every SILKZO admin page opened by hand on PC (light), broken pictures, Back name, MIRA LEARNED
 - [ ] SILKZO: photo search + stock alert (other shops have both), mockup sent Dec 30
+
+- [x] Dec 30: three owners (OWNERS in STAFF), Groq writing + Gemini voice, SILKZO photo search + stock alert
+- [ ] third owner: old database lock, waits for his word

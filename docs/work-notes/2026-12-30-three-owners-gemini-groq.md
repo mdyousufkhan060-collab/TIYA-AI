@@ -1,0 +1,8 @@
+# Dec 30 2026 17:14-17:45 · three owners in every shop, Gemini = voice, Groq = writing
+**Asked:** no key button in the shops (ROSE's own advantage, later sold as Premium); every shop three owners, each puts his key into ROSE under his own Gmail, one used up → the next; both keys count (Groq writing, Gemini voice); MIRA begins with the shop's name; look at his own talk with the shop (SILKZO 15:44) and fix what was wrong; finish the other jobs.
+**His talk 15:44:** she said "গ্যাজেট আছে", then "নেই". Cause: the 20 empty categories of SILKZO were read to her as goods. Now `kinds()` in shopTalkBrain.ts gives only kinds that have a product.
+**Built:** _shared/ownerKeys.ts (order, resting key), _shared/groqTalk.ts (short book for Groq's 8,000 tokens a minute; order steps go to Gemini first), shop-talk, rose-chat, givenKey.ts; SQL 20261230_three_owners_keys.sql (_store_ai_keys, _key_rest, store_owners, store_owner_came, table store_owner_seen); OwnersBox.tsx in STAFF; SILKZO extras.js (photo search, tell me when it is back).
+**Safe:** an added owner's key serves the shop only after he opened its admin himself. Owners see ON / NO KEY, never a key. Managers, moderators, support: nothing.
+**Tested live on silkzo.com by typing:** what do you sell, gadgets, polo, shoes + Chattogram delivery, three-piece under 2500, cloth / original, saree list, 70 kg size (L), return, order form with name. Logs: "written by groq"; Groq full → Gemini answered. Voice pass is given (not spoken to). No order was placed.
+**Left:** index store_staff_one_full (see the migration file) stops the THIRD owner; voice greeting by a real voice.
+**Undo:** git revert; SQL: _store_owner_ai_keys as in 20261229.

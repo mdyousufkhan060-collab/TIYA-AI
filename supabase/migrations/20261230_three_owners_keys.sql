@@ -40,3 +40,5 @@ begin
 end $$;
 revoke all on function public.store_owners(uuid) from public, anon; grant execute on function public.store_owners(uuid) to authenticated;
 -- add_store_staff / set_store_staff: 'full' (owner) for two people instead of one, and an owner takes no staff place of the plan. Applied as migration three_owners_limit; the full text stands in the database.
+-- PENDING (Dec 30 2026 17:42): the old index store_staff_one_full still lets only ONE more owner in. The confirmation for taking it out could not be shown to the owner and was cancelled by itself. Only after he writes again:
+-- drop index if exists public.store_staff_one_full;

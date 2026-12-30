@@ -44,11 +44,11 @@ export const AdminConnectors: React.FC = () => {
     <div key={k} className={`flex items-center gap-3 border-t px-3 py-2.5 ${line}`} data-testid={`conn-${k}`}>
       <span className={`w-6 text-[11.5px] font-bold ${sub}`}>{String(n).padStart(2, '0')}</span>
       <span className={`grid h-10 w-10 shrink-0 place-items-center border bg-white ${line}`}>{icon}</span>
-      <span className="min-w-0 flex-1"><b className="block text-[13.5px]">{t}</b><span className={`block font-['Hind_Siliguri'] text-[12.5px] ${sub}`}>{s}</span></span>
+      <span className="min-w-0 flex-1"><b className="block text-[13.5px]">{t}</b><span className={`block text-[12.5px] ${sub}`}>{s}</span></span>
       {right}
     </div>
   );
-  const head = (a: string, b: string) => <p className="flex items-baseline gap-2 px-3 py-2.5"><b className="text-[12.5px] tracking-[0.08em] text-rose-600 dark:text-rose-400">{a}</b><span className={`ml-auto font-['Hind_Siliguri'] text-[12.5px] ${sub}`}>{b}</span></p>;
+  const head = (a: string, b: string) => <p className="flex items-baseline gap-2 px-3 py-2.5"><b className="text-[12.5px] tracking-[0.08em] text-rose-600 dark:text-rose-400">{a}</b><span className={`ml-auto text-[12.5px] ${sub}`}>{b}</span></p>;
   const yes = <span className="text-[11.5px] font-extrabold text-emerald-700 dark:text-emerald-400">CONNECTED</span>, no = <span className={`text-[11.5px] font-extrabold ${sub}`}>NOT YET</span>, later = <span className={`text-[11.5px] font-extrabold ${sub}`}>LATER</span>;
   const on = d.sources.filter((x) => x.on).length;
   return (
@@ -73,7 +73,7 @@ export const AdminConnectors: React.FC = () => {
           {row(7, T('N'), 'NOTION', 'নোট পড়া, নোট রাখা', later, 'notion')}
         </div>
       </div>
-      <p className={`border-t px-3 py-3 font-['Hind_Siliguri'] text-[12.5px] leading-relaxed ${line} ${sub}`}>সুইচ বন্ধ করলে ROSE আর ওখানে খুঁজবে না। LATER মানে Google বা Notion আগে অনুমতি দেবে, তারপর CONNECT বাটন আসবে।</p>
+      <p className={`border-t px-3 py-3 text-[12.5px] leading-relaxed ${line} ${sub}`}>সুইচ বন্ধ করলে ROSE আর ওখানে খুঁজবে না। LATER মানে Google বা Notion আগে অনুমতি দেবে, তারপর CONNECT বাটন আসবে।</p>
     </div>
   );
 };
