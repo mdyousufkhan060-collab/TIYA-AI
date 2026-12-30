@@ -32,7 +32,7 @@ Updated Dec 28 2026.
 - [ ] One real test order by him, then see it in the dashboard
 - [ ] Real products in, the 36 samples out (his word), then take noindex out and tell Google
 - [ ] Picture storage: count the cost before thousands of photos go up
-- [ ] Over 1,000 products: ADD ORDER, landing pages, coupons and the dashboard's product counts still read only the first 1,000
+- [x] Dec 30 done, over 1,000 products: ADD ORDER, landing pages, coupons and the dashboard's product counts still read only the first 1,000
 - [x] SELL OUR PRODUCTS button + MY PROFIT, network dashboard (all shops in one place)
 - [ ] Final name, logo, own domain
 - [x] First screen like the big sites (Dec 28 17:06): search on the banner, five podium banners, own category icons, no header on the phone home

@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { productsOf } from '../../lib/allProducts';
 
 export const CouponProducts: React.FC<{
   storeId: string;
@@ -17,7 +18,7 @@ export const CouponProducts: React.FC<{
   const [prods, setProds] = useState<Array<{ id: string; name: string }>>([]);
   const [q, setQ] = useState('');
   useEffect(() => {
-    void supabase.from('store_products').select('id,name').eq('store_id', storeId).order('sort').limit(1000)
+    void productsOf(storeId, 'id,name')
       .then(({ data }) => setProds((data as Array<{ id: string; name: string }>) || []));
   }, [storeId]);
   const list = prods.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()));

@@ -17,6 +17,7 @@ import { agoBn, AreaChart, bn, DAY, dayStart, Donut, Mate, num, Pic, Ring, taka,
 import './shopDash.css';
 import { MixHome } from './MixHome'; // 🔒 Dec 24 2026 21:43: the new first page
 import { useBackHandler } from '../../../lib/backStack';
+import { productsOf } from '../../../lib/allProducts';
 
 export type DItem = { id?: string; name: string; q?: number; price?: number; cost?: number; img?: string; opt?: string };
 export type DOrder = { id?: string; order_no: number; customer_name: string; total: number; subtotal?: number; status: string; created_at: string; phone: string; items: DItem[]; payment_method?: string; courier?: string | null; courier_sent_at?: string | null; delivery?: number; courier_cost?: number | null };
@@ -69,7 +70,7 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
     };
     const [o, p, c, h, d] = await Promise.all([
       seeOrders ? allOrders() : none,
-      supabase.from('store_products').select('id,name,price,stock,active,images,emoji,description,cost_price,created_at').eq('store_id', store.id).limit(5000),
+      productsOf(store.id, 'id,name,price,stock,active,images,emoji,description,cost_price,created_at'),
       supabase.from('store_coupons').select('id,code,active,ends_at,created_at,source').eq('store_id', store.id).limit(200),
       supabase.from('rose_chat').select('visitor,sender,body,created_at').eq('store_id', store.id).gte('created_at', new Date(Date.now() - 7 * DAY).toISOString()).order('created_at', { ascending: false }).limit(400),
       seeOrders ? supabase.from('store_checkout_drafts').select('id', { count: 'exact', head: true }).eq('store_id', store.id).gte('updated_at', new Date(Date.now() - 7 * DAY).toISOString()) : Promise.resolve({ count: 0 }),

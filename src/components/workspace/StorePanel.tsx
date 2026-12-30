@@ -1,7 +1,7 @@
 import { ClearCache } from './ClearCache'; // 🔒 Dec 29 2026 (owner OK)
 import { fillPrivate } from '../../lib/storePrivate'; // 🔒 Dec 13 2026: private shop fields
 import { useProductQuota, productLimitMsg, toBn } from '../../hooks/useProductQuota';
-import { allProducts, ROWS } from '../../lib/allProducts'; // Dec 28 2026
+import { allProducts, productsOf, ROWS } from '../../lib/allProducts'; // Dec 28 2026
 import { WholesaleBox, sellsWholesale } from './WholesaleBox'; // Dec 28 2026: MY ROSE FASHION
 import { ColourBox } from './ColourBox'; // Dec 28 2026 19:56: MY ROSE FASHION; 22:44 every shop, when a product has 2 or more pictures
 import { PasteDetails } from './PasteDetails'; // 🔒 Dec 18 2026: paste the whole product text
@@ -1737,7 +1737,7 @@ export const AdminDashboardOld: React.FC<{ store: Store; seeOrders: boolean; onO
       const since = new Date(Date.now() - 2 * 365 * 864e5).toISOString();
       const [o, p] = await Promise.all([
         seeOrders ? supabase.from('store_orders').select('order_no,customer_name,total,status,created_at,phone,items,wa_status').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).limit(5000) : Promise.resolve({ data: [], error: null }),
-        supabase.from('store_products').select('name,stock,active,created_at').eq('store_id', store.id).limit(5000),
+        productsOf(store.id, 'name,stock,active,created_at'),
       ]);
       setDbOk(!o.error && !p.error);
       setOrders(((o.data as DashOrder[]) || []));
@@ -2283,7 +2283,7 @@ const DashboardTab: React.FC<{ store: Store; seeOrders: boolean; onOpen: (t: str
       const mon0 = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
       const [{ data: o }, { data: p }] = await Promise.all([
         seeOrders ? supabase.from('store_orders').select('total,status,created_at').eq('store_id', store.id).gte('created_at', mon0).limit(5000) : Promise.resolve({ data: [] as unknown[] }),
-        supabase.from('store_products').select('name,stock,active').eq('store_id', store.id).limit(5000),
+        productsOf(store.id, 'name,stock,active'),
       ]);
       const rows = ((o as Array<{ total: number; status: string; created_at: string }>) || []).filter((x) => x.status !== 'cancelled');
       const t = rows.filter((x) => x.created_at >= day0);
@@ -2403,7 +2403,7 @@ const ReviewsTab: React.FC<{ store: Store }> = ({ store }) => {
   const load = useCallback(async () => {
     const [{ data: r, error }, { data: p }] = await Promise.all([
       supabase.from('store_reviews').select('id,product_id,name,stars,body,reply,approved,created_at,order_no,source,photos').eq('store_id', store.id).order('created_at', { ascending: false }).limit(500),
-      supabase.from('store_products').select('id,name,images').eq('store_id', store.id).limit(5000),
+      productsOf(store.id, 'id,name,images'),
     ]);
     if (error) setMsg(error.message);
     const m: Record<string, { name: string; img: string }> = {};
@@ -2515,7 +2515,7 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
   const [info, setInfo] = useState<{ prods: number; withPic: number; withText: number } | null>(null);
   const [msg, setMsg] = useState('');
   useEffect(() => {
-    void supabase.from('store_products').select('images,description,active').eq('store_id', store.id).limit(5000).then(({ data }) => {
+    void productsOf(store.id, 'images,description,active').then(({ data }) => {
       const p = ((data as Array<{ images: string[]; description: string; active: boolean }>) || []).filter((x) => x.active);
       setInfo({ prods: p.length, withPic: p.filter((x) => (x.images || []).length > 0).length, withText: p.filter((x) => (x.description || '').length >= 40).length });
       setPics(p.map((x) => (x.images || [])[0]).filter(Boolean).slice(0, 4));

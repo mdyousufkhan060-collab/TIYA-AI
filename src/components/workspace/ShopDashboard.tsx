@@ -13,6 +13,7 @@ import { ExternalLink, Loader2, Package, Plus, Receipt, ShoppingCart, Users, Cod
 import { supabase } from '../../lib/supabase';
 import { AdminDashboard, StorePanel, type Store as FullStore } from './StorePanel';
 import { ShopInsights } from './ShopInsights';
+import { productsOf } from '../../lib/allProducts';
 
 type Ord = { order_no: number; total: number; status: string; created_at: string; phone: string; items: Array<{ name: string; q: number }> };
 type Shop = { id: string; name: string; slug: string; logo?: string | null; logo_url?: string | null; custom_domain?: string | null; domain_ready?: boolean; published?: boolean };
@@ -71,7 +72,7 @@ export const ShopDashboard: React.FC<{ userId: string }> = ({ userId }) => {
     const since = new Date(Date.now() - 2 * 92 * 864e5).toISOString();
     const [{ data: o }, { data: p }] = await Promise.all([
       supabase.from('store_orders').select('order_no,total,status,created_at,phone,items').eq('store_id', (s as Shop).id).gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
-      supabase.from('store_products').select('name,stock,active').eq('store_id', (s as Shop).id).limit(5000),
+      productsOf((s as Shop).id, 'name,stock,active'),
     ]);
     setOrders(((o as Ord[]) || []).filter((x) => x.status !== 'cancelled'));
     setProds((p as Array<{ name: string; stock: number | null; active: boolean }>) || []);

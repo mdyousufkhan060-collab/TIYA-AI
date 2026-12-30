@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { AddOrderPicker, type PickP } from './AddOrderPicker';
+import { productsOf } from '../../lib/allProducts';
 
 /**
  * ADD ORDER (store admin › Orders): the owner or staff types an order that came by phone, Messenger or in the shop.
@@ -42,7 +43,7 @@ export const AddOrderForm: React.FC<{ store: StoreLite; onClose: () => void; onS
   const [check, setCheck] = useState<{ text: string; tone: string } | null>(null);
 
   useEffect(() => {
-    void supabase.from('store_products').select('id,name,price,stock,emoji,images,options,options_label,active,category_id').eq('store_id', store.id).order('sort').then(({ data }) => setProds((data as P[]) || []));
+    void productsOf(store.id, 'id,name,price,stock,emoji,images,options,options_label,active,category_id').then(({ data }) => setProds((data as P[]) || []));
   }, [store.id]);
   // filled in once from an incomplete order: customer details, and the products found by name (out of stock ones stay out)
   const filled = React.useRef(false);

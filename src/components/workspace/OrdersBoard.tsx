@@ -22,6 +22,7 @@ import { supabase } from '../../lib/supabase';
 import { INVOICE_SIZES, STICKER_SIZES } from '../../utils/storePrint';
 import { OrderRiskLine, useOrderRisk } from './OrderRiskLine';
 import { LaterBuyers, useLaterCount } from './LaterBuyers'; // 🔒 Dec 9 2026 (owner OK): ORDERS › LATER
+import { productsOf } from '../../lib/allProducts';
 
 const WA_BADGE: Record<string, [string, string]> = {
   queued: ['💬 WA waiting', 'bg-slate-200 text-slate-700'], sending: ['💬 WA sending', 'bg-slate-200 text-slate-700'],
@@ -64,7 +65,7 @@ export const imgUrl = (u?: string, w = 240) => (!u ? '' : u.startsWith('http') ?
 export function useProductPics(storeId: string): (item: { id?: string; name: string; img?: string }) => string {
   const [pics, setPics] = useState<{ byId: Record<string, string>; byName: Record<string, string> }>({ byId: {}, byName: {} });
   useEffect(() => {
-    void supabase.from('store_products').select('id,name,images').eq('store_id', storeId).limit(5000).then(({ data }) => {
+    void productsOf(storeId, 'id,name,images').then(({ data }) => {
       const byId: Record<string, string> = {};
       const byName: Record<string, string> = {};
       ((data as Array<{ id: string; name: string; images: string[] | null }>) || []).forEach((p) => {

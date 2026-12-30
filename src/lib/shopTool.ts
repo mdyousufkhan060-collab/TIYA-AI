@@ -10,6 +10,7 @@
  */
 import { shieldVerdict, type Recent } from './shieldVerdict';
 import { supabase } from './supabase';
+import { productsOf } from './allProducts';
 
 export function buildShopTool(): Record<string, unknown> {
   return {
@@ -143,7 +144,7 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
       const since = days === 1 ? new Date(new Date().setHours(0, 0, 0, 0)) : new Date(Date.now() - days * 864e5);
       const [{ data: o }, { data: p }, { count: fresh }] = await Promise.all([
         supabase.from('store_orders').select('total,status').eq('store_id', shop.id).gte('created_at', since.toISOString()).limit(5000),
-        supabase.from('store_products').select('name,stock,active').eq('store_id', shop.id).limit(5000),
+        productsOf(shop.id, 'name,stock,active'),
         supabase.from('store_orders').select('id', { count: 'exact', head: true }).eq('store_id', shop.id).eq('status', 'new'),
       ]);
       const rows = ((o as Array<{ total: number; status: string }>) || []).filter((x) => x.status !== 'cancelled');
@@ -160,7 +161,7 @@ export async function runShopTool(args: any): Promise<Record<string, unknown>> {
     if (act === 'products') {
       const since = new Date(Date.now() - 30 * 864e5).toISOString();
       const [{ data: p }, { data: o }] = await Promise.all([
-        supabase.from('store_products').select('name,stock,active').eq('store_id', shop.id).limit(5000),
+        productsOf(shop.id, 'name,stock,active'),
         supabase.from('store_orders').select('items,status').eq('store_id', shop.id).gte('created_at', since).limit(5000),
       ]);
       const prods = (p as Array<{ name: string; stock: number | null; active: boolean }>) || [];

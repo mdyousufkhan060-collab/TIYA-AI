@@ -9,6 +9,7 @@ import { fixProductPhoto } from '../../lib/productPhoto';
 import { productLimitMsg, toBn } from '../../hooks/useProductQuota';
 import { bringPhoto, findFromLink, WHY, type FoundProduct } from '../../lib/productImport';
 import { readProductFile } from '../../lib/productSheet';
+import { clearLeft, keepLeft, leftOff } from '../../lib/importLeft';
 
 type Cat = { id: string; name: string };
 type Props = {
@@ -47,6 +48,12 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; stop.current = true; }; }, []);
 
+  // Dec 30 2026: some are still OFF from last time → this page opens on DONE again, with TURN ALL ON
+  const [before, setBefore] = useState(0);
+  const begun = useRef(false);
+  useEffect(() => { void leftOff(storeId).then((l) => { if (!l.length || begun.current || !alive.current) return; setIds(l); setDone(l.length); setBefore(l.length); setStep(3); }); }, [storeId]);
+  const again = () => { clearLeft(storeId); setBefore(0); setIds([]); setDone(0); setAllOn(false); setNoPhoto(0); setMsg(''); setStep(1); };
+
   const working = step === 3 && busy;
   const back = () => { if (working) { stop.current = true; return; } setMsg(''); if (step === 2) setStep(1); else onClose(); };
   useBackHandler(true, back, 60);
@@ -66,7 +73,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
     if (busy) return;
     if (!url.trim()) return setMsg(WHY.link);
     if (!mine) return setMsg(WHY.mine);
-    setBusy(true); setMsg('');
+    begun.current = true; setBusy(true); setMsg('');
     const r = await findFromLink(storeId, url.trim());
     if (!alive.current) return;
     setBusy(false);
@@ -86,7 +93,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
   const file = async (f?: File) => {
     if (!f || busy) return;
     if (!mine) return setMsg(WHY.mine);
-    setBusy(true); setMsg('');
+    begun.current = true; setBusy(true); setMsg('');
     try { const l = await readProductFile(f); setBusy(false); if (l.length) show(l.slice(0, 1000)); else setMsg(WHY.file); }
     catch (e) { setBusy(false); setMsg(WHY[(e as Error).message] || WHY.file); }
   };
@@ -96,7 +103,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
     if (!todo.length) return setMsg('অন্তত একটা পণ্যে টিক দিন।');
     if (foreign && !(Number(rate) > 0)) return setMsg(`এই ওয়েবসাইটের দাম ${money}-তে। ১ ${money} = কত টাকা, লিখুন।`);
     if (todo.length > room) return setMsg(`আর ${toBn(room)}টা পণ্য রাখার জায়গা আছে। কিছু টিক তুলে দিন।`);
-    stop.current = false; setMsg(''); setDone(0); setIds([]); setNoPhoto(0); setAllOn(false); setBusy(true); setStep(3);
+    stop.current = false; setMsg(''); setDone(0); setIds([]); setNoPhoto(0); setAllOn(false); setBefore(0); setBusy(true); setStep(3);
     const catId = new Map(cats.map((c) => [same(c.name), c.id])), got: string[] = []; let bad = '', at = 0, bare = 0, saved = 0;
     if (withCats && canCats) {
       const fresh = [...new Map(todo.filter((p) => p.cat && !catId.has(same(p.cat))).map((p) => [same(p.cat), p.cat])).values()].slice(0, 40);
@@ -117,7 +124,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
           option_prices: Object.fromEntries(Object.entries(p.optPrices).map(([k, v]) => [k, price(v)])), specs: p.specs, sku: p.sku || autoSku(p.name), seo: { slug: slugify(p.name) }, active: false, sort: have.length + n,
         }).select('id').single();
         if (error) { bad = productLimitMsg(error.message) || error.message; break; }
-        got.push((data as { id: string }).id); saved += 1; if (!pics.length) bare += 1;
+        got.push((data as { id: string }).id); keepLeft(storeId, (data as { id: string }).id); saved += 1; if (!pics.length) bare += 1;
         if (alive.current) { setDone(saved); setNoPhoto(bare); }
       }
     };
@@ -129,11 +136,11 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
   const turnOn = async () => {
     setBusy(true); setMsg('');
     for (let i = 0; i < ids.length; i += 50) { const { error } = await supabase.from('store_products').update({ active: true, updated_at: new Date().toISOString() }).in('id', ids.slice(i, i + 50)); if (error) { setBusy(false); return setMsg(error.message); } }
-    setBusy(false); setAllOn(true); onSaved();
+    setBusy(false); setAllOn(true); clearLeft(storeId); onSaved();
   };
 
   const free = list.map((p, i) => i).filter((i) => !inShop(list[i]));
-  const total = pick.size;
+  const total = before || pick.size;
   return (
     <div className="space-y-2" data-testid="import-page">
       <div className="flex items-center gap-2">
@@ -237,6 +244,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
               <div className="flex flex-col gap-2 lg:flex-row">
                 {done > 0 && !allOn && <button type="button" disabled={busy} onClick={() => void turnOn()} className={main} data-testid="import-on">TURN ALL ON</button>}
                 <button type="button" disabled={busy} onClick={onClose} className={allOn || !done ? main : side} data-testid="import-view">VIEW PRODUCTS</button>
+                {before > 0 && <button type="button" disabled={busy} onClick={again} className={side} data-testid="import-again">IMPORT MORE</button>}
               </div>
             </>
           )}

@@ -15,6 +15,7 @@ import { Loader2, Minus, Phone, Plus, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PickP, PickLine } from './AddOrderPicker';
 import { ShieldLookup } from './ShieldLookup';
+import { productsOf } from '../../lib/allProducts';
 
 export type EItem = { id?: string; name: string; q: number; price: number; old?: number; opt?: string; img?: string; kg?: number; cost?: number };
 type ShopP = PickP & { old_price?: number | null; option_prices?: Record<string, number> | null; cost_price?: number | null; weight_kg?: number | null };
@@ -33,7 +34,7 @@ export const EditQty: React.FC<{ q: number; canRemove: boolean; onChange: (q: nu
 export function useShopProducts(storeId: string): ShopP[] {
   const [prods, setProds] = useState<ShopP[]>([]);
   useEffect(() => {
-    void supabase.from('store_products').select('id,name,price,old_price,option_prices,cost_price,weight_kg,stock,emoji,images,options,options_label,active,category_id').eq('store_id', storeId).order('sort')
+    void productsOf(storeId, 'id,name,price,old_price,option_prices,cost_price,weight_kg,stock,emoji,images,options,options_label,active,category_id')
       .then(({ data }) => setProds((data as ShopP[]) || []));
   }, [storeId]);
   return prods;

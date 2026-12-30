@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase';
 import { ShopInsights } from './ShopInsights';
 import { ShopMoney, useLight, type Range } from './ShopMoney';
+import { productsOf } from '../../lib/allProducts';
 
 type Rep = { orders: number; sales: number; discounts?: number; delivery_collected: number; cogs: number; courier_cost: number; return_loss: number; expenses: Record<string, number>; expenses_total: number; missing_cost: number };
 type Item = { id?: string; name: string; q?: number; price?: number; cost?: number };
@@ -72,7 +73,7 @@ export const ShopAccounts: React.FC<Props> = ({ storeId, payNumbers, setup, kind
       if (error) break; got.push(...((data as unknown as Ord[]) || [])); if ((data || []).length < 1000) break;
     }
     setOrders([...new Map(got.map((o) => [o.id, o])).values()]);
-    const p = await supabase.from('store_products').select('id,name,price,cost_price,stock,active').eq('store_id', storeId).limit(5000); setProds((p.data as unknown as Prod[]) || []);
+    const p = await productsOf(storeId, 'id,name,price,cost_price,stock,active'); setProds((p.data as unknown as Prod[]) || []);
   }, [storeId]);
   useEffect(() => { void load(); }, [load]);
 

@@ -6,7 +6,7 @@ Updated Dec 28 2026.
 - [x] Typed ads and research on the PC (Dec 28)
 
 ## Left
-- [ ] Put live: tasks question inside a row of jobs (commit 41623d7, upload limit Dec 28)
+- [x] Live (checked Dec 30): tasks question inside a row of jobs (commit 41623d7, upload limit Dec 28)
 - [ ] Real test: three jobs in one sentence
 - [ ] Real test: "আজ আমার কয়টা কাজ বাকি"
 - [ ] Real test: "পিসির সব অ্যাপ বন্ধ করো" (he saves open work first)

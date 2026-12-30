@@ -9,6 +9,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage, slugify, type Store } from './StorePanel';
+import { productsOf } from '../../lib/allProducts';
 
 type Ban = { img?: string; title?: string; sub?: string; btn?: string; btn2?: string; label?: string };
 type Feat = { ic: string; t: string };
@@ -64,7 +65,7 @@ export const LandingPagesPanel: React.FC<{ store: Store; demo?: boolean }> = ({ 
   const load = async () => {
     const [a, b] = await Promise.all([
       supabase.from('store_landing_pages').select('*').eq('store_id', store.id).order('updated_at', { ascending: false }),
-      supabase.from('store_products').select('id,name,price,old_price,images,description,short_description,stock,active').eq('store_id', store.id).order('sort').limit(500),
+      productsOf(store.id, 'id,name,price,old_price,images,description,short_description,stock,active'),
     ]);
     setRows(((a.data as Row[]) || []));
     setProds(((b.data as Prod[]) || []).filter((p) => p.active));
