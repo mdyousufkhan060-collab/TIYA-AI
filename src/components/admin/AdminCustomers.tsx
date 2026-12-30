@@ -22,6 +22,8 @@ import { SignInChips, signInText } from './SignInWith'; // 🔒 Dec 20 2026 (own
 import { CustSection, CustomerTabs, inTab, savedTab, usedRose, type CustTab } from './CustomerTabs'; // 🔒 Dec 20 2026 (owner OK)
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
 import { useBackHandler } from '../../lib/backStack';
+import { PeopleRow, PeopleTop } from './AdminPeople'; // 🔒 Dec 30 2026 (owner OK): long rows + what he uses
+import type { BoardPart } from './AdminBoard';
 import { ChannelMini, ConnectionsBody, channelsOn, useCustomerChannels } from './CustomerConnections'; // 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup)
 import { CustomerSummary, MadeWithRose, PaymentsBody, useCustomerMoney } from './CustomerMoney'; // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup) // 🔒 Dec 17 2026: contact + message + stage (own file)
 
@@ -202,7 +204,7 @@ const Line: React.FC<{ k: string; v: React.ReactNode; to?: React.ReactNode; righ
   <div className="flex min-h-[40px] items-center gap-3 border-b border-[#E3E3E8] pb-2 last:border-0 last:pb-0 dark:border-[#2A2A2F]">
     <span className="w-28 shrink-0 text-[12px] text-slate-500 dark:text-slate-400">{k}</span>
     <span className="min-w-0 flex-1 font-semibold text-slate-900 dark:text-slate-100">
-      {to != null ? <><span className="text-slate-400 line-through">{v}</span> <span className="text-slate-400">→</span> <b className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700">{to}</b></> : <span className="truncate">{v}</span>}
+      {to != null ? <><span className="text-slate-400 line-through">{v}</span> <span className="text-slate-400">→</span> <b className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-700">{to}</b></> : <span className="[overflow-wrap:anywhere]">{v}</span>}
     </span>
     {right && <span className="flex shrink-0 items-center self-stretch border-l border-[#E3E3E8] pl-3 dark:border-[#2A2A2F]">{right}</span>}
   </div>
@@ -319,8 +321,8 @@ const MODES = ['personal', 'student', 'business'] as const;
 const CustomerCard: React.FC<{
   c: Cust; plans: Plan[]; isAdmin: boolean; open: boolean; onToggle: () => void; busy: string; hi?: boolean; wide?: boolean;
   flip: (c: Cust, part: 'login' | 'credits' | 'website' | 'yearly', on: boolean) => Promise<void>; flipKey: (c: Cust, col: 'ai_gemini' | 'ai_groq', on: boolean) => Promise<void>; giveYear: (c: Cust) => Promise<void>; reload: () => void; flipBiz: (c: Cust, on: boolean) => Promise<void>;
-  onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void;
-}> = ({ c, plans, isAdmin, open, onToggle, hi, wide, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
+  onOpenStore: (id: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; onDeleted: (msg: string) => void; people?: boolean;
+}> = ({ people, c, plans, isAdmin, open, onToggle, hi, wide, busy, flip, flipKey, flipBiz, giveYear, reload, onOpenStore, onOpenRose, onOpenWebsitePlans, onDeleted }) => {
   void onOpenStore; // Dec 20 2026 (owner): shop admin opens only through the Support ID bar, not from this list
   const [menu, setMenu] = useState(false);
   const [delBusy, setDelBusy] = useState(false);
@@ -432,7 +434,7 @@ const CustomerCard: React.FC<{
     <div>
       <CustomerPageTop c={c} place={place} onBack={onToggle} onOpenRose={() => onOpenRose(c.email)} menu={menuEl} wide={wide}
         mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes
-        summary={<CustomerSummary money={money} tiles={[
+        summary={people ? <PeopleTop c={c} paid={money ? money.total : null} aiWord={aiWord} aiOn={aiRuns && serverAiOn()} premium={rosePrem} channels={showWeb ? (chans ? [chans.pages.length ? 'Facebook Page' : '', chans.last.messenger ? 'Messenger' : '', chans.last.whatsapp ? 'WhatsApp' : '', chans.last.instagram ? 'Instagram' : '', chans.last.email ? 'Email' : ''].filter(Boolean) : []) : null} /> : <CustomerSummary money={money} tiles={[
           { k: 'ROSE', color: '#db2777', v: `${(c.mode || 'not chosen').toUpperCase()} · ${rosePrem ? 'PREMIUM' : yTrial ? 'FREE TRIAL' : 'FREE'}`,
             sub: yTrial ? `ROSE Business ফ্রি মাস · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : year ? (c.yearly?.source === 'lifetime' ? `ROSE Business ১ বছর ফ্রি (লাইফটাইম গিফট) · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : `ROSE Business · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি`) : rosePrem ? 'টোকেন / সার্ভার কী নেওয়া' : 'ফ্রি চালান' },
           { k: 'SHOP', color: '#2563eb', v: c.stores.length ? `${(c.stores[0].name || 'SHOP').toUpperCase()} · ${c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS`) : 'NO PLAN'}` : 'NO SHOP',
@@ -544,7 +546,7 @@ const CustomerCard: React.FC<{
   );
 };
 
-export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void }> = ({ onOpenStore, onOpenRose, onOpenWebsitePlans }) => {
+export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; onOpenRose: (email: string) => void; onOpenWebsitePlans: () => void; /** Dec 30 2026: opened from the admin's first page — only this part, long rows */ part?: BoardPart }> = ({ onOpenStore, onOpenRose, onOpenWebsitePlans, part }) => {
   const [q, setQ] = useState('');
   const [rows, setRows] = useState<Cust[]>([]);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -569,7 +571,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     return () => ro.disconnect();
   }, []);
   const back = useCallback(() => { setOpen((o) => { if (o) setLast(o); return ''; }); }, []);
-  useBackHandler(open !== '', back, 5);
+  useBackHandler(open !== '', back, part ? 7 : 5);
   useEffect(() => {
     if (open) { if (!wide) requestAnimationFrame(() => document.querySelector('[data-testid="customer-page"]')?.scrollIntoView({ block: 'start' })); return undefined; }
     if (!last) return undefined;
@@ -638,7 +640,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
 
   // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup): PC (wide admin page) = Gmail list on the left, ONLY the tapped
   // Gmail's page on the right; phone = list, tap → its own page, back → the same Gmail lit up (as before)
-  const list = [...rows].filter((r) => inTab(r, tab) && (stage === 'all' || stageOf(r).key === stage)).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase())));
+  const list = [...rows].filter((r) => (part ? part === 'all' || inTab(r, part) : inTab(r, tab)) && (stage === 'all' || stageOf(r).key === stage)).sort((a, b) => Number(admins.includes(b.email.toLowerCase())) - Number(admins.includes(a.email.toLowerCase())));
   const card = (c: Cust, isOpen: boolean, w: boolean) => (
     <CustomerCard
       key={c.id + (isOpen ? ':page' : '')}
@@ -655,6 +657,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
       flipBiz={flipBiz}
       giveYear={giveYear}
       reload={() => void load(q)}
+      people={Boolean(part)}
       onOpenStore={onOpenStore}
       onOpenRose={onOpenRose}
       onOpenWebsitePlans={onOpenWebsitePlans}
@@ -663,13 +666,13 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   );
   const head = (
     <>
-      <CustomerTabs rows={rows} value={tab} onChange={setTab} />
+      {!part && <CustomerTabs rows={rows} value={tab} onChange={setTab} />}
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: Gmail · name · phone · order no · support ID" data-testid="customers-search"
           className="h-12 w-full rounded-2xl border border-slate-300 bg-white pr-3 pl-9 text-[13px] text-slate-900 focus:border-blue-500 focus:outline-none" />
       </div>
-      <StageFilter rows={rows} value={stage} onChange={setStage} />
+      <StageFilter rows={part && part !== 'all' ? rows.filter((r) => inTab(r, part)) : rows} value={stage} onChange={setStage} />
     </>
   );
   const status = (
@@ -681,6 +684,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   );
   // Personal / Student: who uses ROSE, then who only signed up
   const listEl = (w: boolean) => {
+    if (part) return <div className="abp">{list.map((c) => <PeopleRow key={c.id} c={c} on={w ? open === c.id : last === c.id} onClick={() => (open === c.id ? back() : setOpen(c.id))} admin={admins.includes(c.email.toLowerCase())} />)}</div>;
     if (tab !== 'personal' && tab !== 'student') return list.map((c) => card(c, false, w));
     const used = list.filter(usedRose), not = list.filter((c) => !usedRose(c));
     return (

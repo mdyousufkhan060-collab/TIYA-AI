@@ -1,4 +1,5 @@
 import { AccountCard } from '../ui/AccountCard';
+import '../../styles/admin-clear.css'; // 🔒 Dec 30 2026: every word readable in ☀ and 🌙
 import { BusinessInbox } from '../workspace/BusinessInbox';
 import { AdminInboxHub } from './AdminInboxHub'; // 🔒 Dec 22 2026 (owner OK): 2.4 INBOX channels → people → chat // Dec 18 2026: MY ROSE BD's own INBOX + CONNECT in main admin › INBOX
 import AdminBills from './AdminBills';
@@ -69,6 +70,7 @@ import { AdminSupportOpen, StorePanel } from '../workspace/StorePanel';
 import { StopAllSwitch } from './StopAllSwitch';
 import { AdminHome } from './AdminHome';
 import { AdminDashboard } from './AdminDashboard';
+import { AdminBoard, type BoardPart } from './AdminBoard'; // 🔒 Dec 30 2026 (owner OK): the admin's first page
 import { AdminEditorBanners } from './AdminEditorBanners';
 import { AdminMerged, AdminNav, adminGroups } from './AdminNav';
 import { AdminTeamPage } from './AdminTeamPage';
@@ -79,6 +81,7 @@ import { UserAiAccess } from './UserAiAccess';
 type AdminView =
   | 'hub'
   | 'dashboard'
+  | 'visit_board' // Dec 30 2026: the visits page that was 'dashboard' before AdminBoard
   | 'users'
   | 'customers'
   | 'user_detail'
@@ -317,7 +320,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
   // Load initial view data once on entering a view (never auto-refreshes afterwards)
   useEffect(() => {
-    if (view === 'dashboard' && !stats && !statsLoading) {
+    if (view === 'visit_board' && !stats && !statsLoading) {
       loadStats();
     } else if (view === 'users' && !usersLoaded && !usersLoading) {
       loadUsers();
@@ -325,7 +328,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   }, [view, stats, statsLoading, usersLoaded, usersLoading, loadStats, loadUsers]);
 
   const handleManualRefresh = useCallback(async () => {
-    if (view === 'dashboard') {
+    window.dispatchEvent(new Event('rose-admin-refresh')); // Dec 30 2026: AdminBoard loads again
+    if (view === 'visit_board') {
       await loadStats();
     } else if (view === 'users' || view === 'user_detail') {
       await loadUsers();
@@ -761,7 +765,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         ? selectedUser?.full_name || selectedUser?.email || 'User Detail'
         : (
             {
-              dashboard: 'Admin dashboard', // Dec 12 2026: not a menu bar, so no number (1.1 is Income)
+              dashboard: 'Admin', visit_board: 'Visitors in detail', // Dec 12 2026: not a menu bar, so no number (1.1 is Income)
               users: '02 Users',
               customers: '02 Customers',
               give_premium: '02 Give Premium',
@@ -836,7 +840,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         active={activeView ?? (view !== 'hub' ? view : null)}
         light={light /* Dec 18 2026 (owner): the PC menu's admin bars follow ☀️ / 🌙 too (was always dark) */}
         onGo={(v) => go(v as AdminView)}
-        top={<>{/* 🔒 Dec 22 2026 (owner OK): EMERGENCY STOP ALL, very top (StopAllSwitch.tsx) */}<StopAllSwitch light={light} />{!barsOnly && <div className="mt-2.5"><AdminHome compact light={light} onOpen={(v) => go(v as AdminView)} /></div>}</>}
+        top={<>{/* 🔒 Dec 22 2026 (owner OK): EMERGENCY STOP ALL, very top (StopAllSwitch.tsx) */}<StopAllSwitch light={light} />{navOnly && <div className="mt-2.5"><AdminHome compact light={light} onOpen={(v) => go(v as AdminView)} /></div>}</>}
       />
       {/* LOCKED (owner, Nov 30 7:36 PM): Gmail account card under all the bars (AccountCard.tsx) */}
       {!barsOnly && <AccountCard admin />}
@@ -858,15 +862,18 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   }
 
   // Dec 13 2026 (owner OK): pages used both as their own view and as a tab of the 18-bar menu
-  const customersEl = custStore ? (
+  const customersOf = (part?: BoardPart) => custStore ? (
     <StorePanel userId="" forceStoreId={custStore} onExit={() => setCustStore('')} />
   ) : (
     <AdminCustomers
       onOpenStore={(id) => setCustStore(id)}
       onOpenRose={(email) => { setSearchQuery(email); setView('users'); }}
       onOpenWebsitePlans={() => setView('website_access')}
+      part={part}
     />
   );
+  const customersEl = customersOf();
+  const boardOf = (rest?: React.ReactNode) => <AdminBoard onOpen={(v) => go(v as AdminView)} people={(p) => customersOf(p)} rest={rest} />;
   const notifyEl = (
           <form
             onSubmit={handleNotifyAll}
@@ -912,7 +919,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
 
   if (view === 'developer_tools') {
     return (
-      <DeveloperToolsPage
+      <div className={`madm contents ${light ? 'adm-light' : ''}`}><DeveloperToolsPage
         settings={settings}
         voiceState={voiceState}
         errorLog={errorLog}
@@ -923,12 +930,12 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
           setDevSubpage(null);
           handleHeaderBack(); // Dec 12 2026: back to the admin page it was opened from
         }}
-      />
+      /></div>
     );
   }
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`} style={{ background: light ? '#f4f1ea' : '#121826' }}>
+    <div className={`madm flex min-h-0 flex-1 flex-col ${light ? 'adm-light bg-[#05070B]' : ''}`} style={{ background: light ? '#f4f6f9' : '#0b0d12' }}>
       {/* Admin Top Header — Dec 4 2026 11:28 (owner OK): soft navy / warm paper, no grid lines */}
       <header className="flex shrink-0 pt-[env(safe-area-inset-top)] [min-height:calc(3.25rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-200 px-2 dark:border-white/[0.08]">
         <button
@@ -986,8 +993,9 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         onTouchEnd={handleTouchEnd}
         className={`one-layer tiya-scroll flex-1 overflow-y-auto px-4 py-4 ${view === 'hub' ? '' : 'rose-grid-bg'}`}
       >
-        {view === 'hub' && hubBars}
-        {view !== 'hub' && <BarInfo id={`adm.${view}`} help={helpForAdmin(view)} />}
+        {view === 'hub' && boardOf(hubBars)}
+        {view === 'dashboard' && boardOf()}
+        {view !== 'hub' && view !== 'dashboard' && <BarInfo id={`adm.${view}`} help={helpForAdmin(view)} />}
 
         {view === 'payments' && <AdminPaymentsPage onCountChange={setPendingPayments} />}
         {view === 'plans' && <AdminPlansPage />}
@@ -1073,7 +1081,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'site_reviews' && <AdminSiteReviews />}
         {view === 'guide' && <AdminGuidePage onOpen={(v) => setView(v as AdminView)} />}
 
-        {view === 'dashboard' && (
+        {view === 'visit_board' && (
           <div className="space-y-4">
             {/* 🔒 Dec 17 2026 (owner OK, Dashboard-demo): the NEW dashboard (AdminDashboard.tsx); the old AdminHome now lives inside its "ব্যবসা" card */}
             <AdminDashboard onOpen={(v) => go(v as AdminView)} />

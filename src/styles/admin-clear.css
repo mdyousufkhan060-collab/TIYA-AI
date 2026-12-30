@@ -1,0 +1,125 @@
+/*
+ * 🔒 Dec 30 2026 09:33 (owner: "কালোর ভিতরে কালো, সাদার ভিতরে সাদা … প্রত্যেকটা লেখা স্পষ্ট"): MAIN ADMIN, both looks. Own file, only inside .madm (AdminScreen.tsx),
+ * so ROSE, the shop admins (@scope stops at .rose-adm) and the websites are not touched. Pages that carry their own dark: colours keep them; everything written only for a white page gets its dark twin here.
+ * Checked by pressing every button of every admin page in both looks (docs/work-notes/2026-12-30-main-admin-clear.md).
+ */
+@scope (.madm) to (.rose-adm) {
+:scope.adm-light { color: #1f2433; }
+:scope:not(.adm-light) { color: #e5e7eb; }
+
+/* ---------- 🌙 dark: white cards and pale chips → dark, dark words → light */
+:scope:not(.adm-light) :is(.bg-white, .bg-slate-50):not([class*="dark:bg-"], .keep-white, .keep-white *, [class*="h-[1"], [class*="h-3"], [class*="h-4"], [class*="h-5"], [class*="h-6"]) { background-color: #15181f !important; }
+:scope:not(.adm-light) :is(.bg-slate-100, .bg-slate-200, .bg-gray-100):not([class*="dark:bg-"], .keep-white, .keep-white *) { background-color: #232833 !important; }
+:scope:not(.adm-light) :is(.bg-rose-50, .bg-red-50, .bg-pink-50, .bg-rose-100, .bg-red-100, .bg-pink-100):not([class*="dark:bg-"], .keep-white *) { background-color: #33141f !important; }
+:scope:not(.adm-light) :is(.bg-emerald-50, .bg-green-50, .bg-teal-50, .bg-emerald-100, .bg-green-100):not([class*="dark:bg-"], .keep-white *) { background-color: #0d2a20 !important; }
+:scope:not(.adm-light) :is(.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-amber-200, .bg-orange-50):not([class*="dark:bg-"], .keep-white *) { background-color: #33260c !important; }
+:scope:not(.adm-light) :is(.bg-sky-50, .bg-blue-50, .bg-sky-100, .bg-blue-100, .bg-indigo-50, .bg-violet-50):not([class*="dark:bg-"], .keep-white *) { background-color: #20232c !important; }
+:scope:not(.adm-light) :is(.text-slate-900, .text-slate-800, .text-black, .text-gray-900):not([class*="dark:text-"], .keep-white, .keep-white *, [class*="bg-amber-4"], [class*="bg-amber-3"], [class*="bg-yellow-"], [class*="bg-teal-4"], [class*="bg-emerald-4"]) { color: #f3f4f6 !important; }
+:scope:not(.adm-light) :is(.text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600):not([class*="dark:text-"], .keep-white, .keep-white *) { color: #cbd5e1 !important; }
+:scope:not(.adm-light) :is(.text-slate-500, .text-slate-600):not(.keep-white *) { color: #a3aec0 !important; }
+:scope:not(.adm-light) :is(.text-rose-700, .text-rose-600, .text-red-700, .text-red-600, .text-rose-800, .text-pink-700, .text-pink-600):not([class*="dark:text-"], .keep-white *) { color: #fda4af !important; }
+:scope:not(.adm-light) :is(.text-emerald-700, .text-emerald-600, .text-emerald-800, .text-green-700, .text-green-600, .text-teal-700, .text-teal-600):not([class*="dark:text-"], .keep-white *) { color: #6ee7b7 !important; }
+:scope:not(.adm-light) :is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-600, .text-orange-700):not([class*="dark:text-"], .keep-white *) { color: #fcd34d !important; }
+:scope:not(.adm-light) :is(.text-blue-700, .text-blue-600, .text-sky-700, .text-sky-600, .text-indigo-700, .text-violet-700, .text-violet-600):not([class*="dark:text-"], .keep-white *) { color: #93c5fd !important; }
+:scope:not(.adm-light) :is(.border-slate-100, .border-slate-200, .border-slate-300, .border-gray-200):not([class*="dark:border-"], .keep-white *) { border-color: #2c3340 !important; }
+:scope:not(.adm-light) :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea):not(.keep-white *) { background-color: #0f1218 !important; color: #f3f4f6 !important; border-color: #39414f !important; }
+:scope:not(.adm-light) :is(input, textarea)::placeholder { color: #97a3b6 !important; }
+
+/* ---------- ☀ light: grey words that were too pale on white */
+:scope.adm-light .text-slate-600 { color: #475569 !important; }
+:scope.adm-light :is(.text-slate-400, .text-slate-500) { color: #5b6779 !important; }
+:scope.adm-light :is(.text-\[\#e8ecf3\], .text-\[\#F4F5F7\]) { color: #1f2433 !important; }
+:scope.adm-light :is(.text-green-400, .text-green-300, .text-green-500, .text-emerald-500) { color: #047857 !important; }
+:scope.adm-light :is(.text-red-400, .text-red-500, .text-rose-400, .text-rose-500) { color: #be123c !important; }
+:scope.adm-light :is(.text-teal-500, .text-teal-600) { color: #0f766e !important; }
+:scope.adm-light :is(.text-amber-400, .text-amber-500, .text-amber-600, .text-amber-100\/80) { color: #a24a07 !important; }
+:scope.adm-light :is(.text-sky-400, .text-sky-500, .text-blue-400) { color: #0369a1 !important; }
+:scope.adm-light :is(.text-violet-400, .text-purple-400, .text-indigo-400) { color: #6d28d9 !important; }
+:scope.adm-light :is(.text-pink-400, .text-pink-500, .text-fuchsia-400) { color: #be185d !important; }
+:scope.adm-light :is(input, textarea)::placeholder { color: #64748b !important; }
+:scope.adm-light .bg-\[\#0d0f14\] { background-color: #ffffff !important; }
+:scope.adm-light .bg-\[\#0d0f14\] .text-white { color: #0f172a !important; }
+
+/* ---------- the chosen button of a row: one clear colour in both looks */
+:scope .money-dash button.bg-white.text-slate-900 { background-color: #0e7490 !important; color: #ffffff !important; }
+:scope .bg-\[\#3a9fc4\] { background-color: #0e7490 !important; }
+
+/* ---------- DASHBOARD (AdminDashboard.tsx has its own colours) */
+:scope .adash :is(.rng button, .live, .hero, .k, .k .ic, .card, .bub, .fun button, .fi .em, .vt div, .rb button, .sl button, .sh, .sh .x, .bars button) { border-radius: 0; }
+:scope .adash :is(.k p, .tip, .card h2 em, .xl span, .fi small, .vt p, .sl small) { color: #566275; }
+:scope .adash .k span.up, :scope .adash .live { color: #047857; }
+:scope .adash .dn { color: #be123c; }
+:scope .adash .rng button.on { background: #0e7490; border-color: #0e7490; color: #fff; }
+:scope .adash .hero :is(p, small) { opacity: 1; }
+:scope .adash .rose .tip { color: #ffe4e6 !important; }
+:scope:not(.adm-light) .adash { color: #f3f4f6; }
+:scope:not(.adm-light) .adash .rng button:not(.on) { background: #15181f; border-color: #2c3340; color: #e5e7eb; }
+:scope:not(.adm-light) .adash .live { background: #0d2a20; color: #6ee7b7; }
+:scope:not(.adm-light) .adash :is(.k, .card:not(.rose), .vt div, .sh) { background: #15181f; border-color: #2c3340; color: #f3f4f6; }
+:scope:not(.adm-light) .adash .k .ic { background: #232833 !important; }
+:scope:not(.adm-light) .adash :is(.k p, .card:not(.rose) .tip, .card h2 em, .xl span, .fi small, .vt p, .sl small, .sh p) { color: #b3bdcc; }
+:scope:not(.adm-light) .adash .up { color: #6ee7b7 !important; }
+:scope:not(.adm-light) .adash .dn { color: #fda4af; }
+:scope:not(.adm-light) .adash :is(.fi .em, .row s) { background: #232833; }
+:scope:not(.adm-light) .adash .fi { border-color: #2c3340; }
+:scope:not(.adm-light) .adash .bub { background: #33141f; color: #fecdd3; }
+:scope:not(.adm-light) .adash .donut text { fill: #f3f4f6; }
+:scope:not(.adm-light) .adash .donut circle[stroke="#f1f5f9"] { stroke: #232833; }
+:scope:not(.adm-light) .adash .donut circle[stroke="#111827"] { stroke: #cbd5e1; }
+:scope:not(.adm-light) .adash .sl i[style*="17, 24, 39"], :scope:not(.adm-light) .adash .sl i[style*="#111827"] { background: #cbd5e1 !important; }
+:scope:not(.adm-light) .adash .sh .x { background: #0e7490; }
+
+/* ---------- second round: seen by pressing every button */
+:scope:not(.adm-light) .rose-grid-bg { background: #0b0d12 !important; }
+:scope:not(.adm-light) > header { background: #15181f; }
+:scope:not(.adm-light) :is(span, i).bg-slate-900 { background-color: #3b4454 !important; }
+:scope button.bg-slate-900 { background-color: #0e7490 !important; color: #ffffff !important; border-color: #0e7490 !important; }
+:scope .bg-teal-500.text-black { background-color: #0f766e !important; color: #ffffff !important; }
+:scope :is(.bg-\[\#E11D48\], .bg-rose-600) { background-color: #be123c !important; border-color: #be123c !important; }
+:scope .text-white:is(.bg-blue-500, .bg-sky-500, .bg-emerald-500, .bg-green-500, .bg-amber-500, .bg-violet-500, .bg-pink-500, .bg-blue-600) { filter: brightness(.82); }
+:scope:not(.adm-light) :is(.text-violet-800, .text-violet-900, .text-indigo-800):not(.keep-white *) { color: #c4b5fd !important; }
+:scope:not(.adm-light) :is(.text-blue-800, .text-sky-800, .text-sky-900):not(.keep-white *) { color: #93c5fd !important; }
+:scope:not(.adm-light) :is(.text-slate-400, .text-slate-500) { color: #b0bac9 !important; }
+:scope:not(.adm-light) :is(.text-rose-500, .text-red-500, .text-rose-600):not([class*="bg-"]) { color: #fda4af !important; }
+/* names in their own colour (MIRA, ARIN, ROSE PREMIUM …): the same colour, deeper on white, lighter on black */
+:scope.adm-light :is(p, span, b, small)[style*="color: rgb"]:not([style*="background"], .adash *, [style*="255, 255, 255"]) { filter: brightness(.52) saturate(1.5); }
+:scope.adm-light .text-white[style*="background"]:is(span, p) { filter: brightness(.72); }
+:scope:not(.adm-light) .text-white[style*="background"]:is(span, p) { filter: brightness(.76); }
+:scope.adm-light .text-emerald-600 { color: #047857 !important; }
+:scope.adm-light :is(.text-green-600, .text-teal-600) { color: #0f766e !important; }
+:scope.adm-light .bg-\[\#0B0F16\] { background-color: #ffffff !important; }
+:scope.adm-light .bg-\[\#0B0F16\] span { color: #1f2433; }
+:scope .adm-light.bg-\[\#05070B\] { background-color: #f4f6f9 !important; }
+:scope.adm-light .rb-v { color: #be185d; }
+/* a month opened in Income sits outside .money-dash */
+:scope.adm-light .bg-\[\#0f141d\] { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
+:scope.adm-light .bg-\[\#0f141d\] :is(.text-white, .text-slate-100, .text-slate-200) { color: #0f172a !important; }
+:scope.adm-light .bg-\[\#0f141d\] :is(.text-slate-300, .text-slate-400, .text-slate-500) { color: #536074 !important; }
+:scope.adm-light .bg-\[\#0f141d\] .text-teal-300 { color: #0f766e !important; }
+:scope .adash .sh .x { background: #0e7490; color: #fff; }
+
+/* the Contact page looks the same as on the website; here it only follows the look of the admin */
+:scope [data-testid="rose-support-view"] small { color: #566275 !important; }
+:scope:not(.adm-light) [data-testid="rose-support-view"] { background: #0b0d12 !important; color: #f3f4f6 !important; }
+:scope:not(.adm-light) [data-testid="rose-support-view"] div[style*="background: rgb(255, 255, 255)"] { background: #15181f !important; box-shadow: none !important; }
+:scope:not(.adm-light) [data-testid="rose-support-view"] :is(h2, h3, p, a:not([style*="gradient"]), b) { color: #f3f4f6 !important; }
+:scope:not(.adm-light) [data-testid="rose-support-view"] a:not([style*="gradient"]) { border-color: #2c3340 !important; }
+:scope:not(.adm-light) [data-testid="rose-support-view"] small { color: #b3bdcc !important; }
+:scope:not(.adm-light) [data-testid="rose-support-view"] span[style*="rgb(252, 231, 243)"] { background: #33141f !important; color: #fecdd3 !important; }
+/* white words on a coloured button stay white (the #z only makes this rule stronger than the older one) */
+:scope.adm-light :is(.text-white, #z):not([class*="bg-white/"]):is(.bg-\[\#3a9fc4\], .bg-\[\#E11D48\], .bg-rose-600, .bg-teal-600, .bg-emerald-600, .bg-slate-900, [style*="background"]) { color: #ffffff !important; }
+:scope.adm-light :is([style*="gradient"], #z) :is(p, span, b, small):not(.ab *) { color: #ffffff !important; }
+:scope:not(.adm-light) .from-pink-50 { background: #15181f !important; border-color: #2c3340 !important; }
+:scope:not(.adm-light) :is(.border-pink-200, .border-emerald-200, .border-violet-200, .border-blue-200) { border-color: #2c3340 !important; }
+:scope:not(.adm-light) :is(.bg-slate-800, .bg-\[\#0f141d\], .bg-\[\#0d0f14\]) { background-color: #1d2129 !important; }
+:scope:not(.adm-light) [style*="rgb(15, 23, 42)"]:not([style*="background"], .ab *) { color: #f3f4f6 !important; }
+:scope:not(.adm-light) :is(span, p, b, small)[style*="color: rgb"]:not([style*="background"], .ab *, .adash *) { filter: brightness(1.35) saturate(.85); }
+:scope.adm-light .text-\[\#8b7be8\] { color: #5b3fd1 !important; }
+:scope.adm-light .text-\[\#9aa7bb\] { color: #5b6779 !important; }
+:scope.adm-light button[class*="border-sky-500/40"] { color: #0369a1 !important; }
+:scope.adm-light .tabular-nums { color: #5b6779 !important; }
+:scope:not(.adm-light) .tabular-nums { color: #a9b3c2 !important; }
+}
+
+/* the shop admin's menu search: typed words were white on white in ☀ (every shop admin) */
+.rose-adm.adm-light input.menu-search-in { color: #0f172a !important; }

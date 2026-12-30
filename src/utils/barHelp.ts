@@ -102,6 +102,7 @@ const BY_TITLE: Record<string, BarHelp> = {
 const ADMIN: Record<string, BarHelp> = {
   guide: ['কোন বার কোথায় আর কী কাজ করে — অ্যাডমিনের গাইড।'],
   dashboard: ['ROSE-এর মোট ব্যবহারকারী, Premium, আজ নতুন আর সক্রিয় কতজন।'],
+  visit_board: ['কে কোথা থেকে এসেছে, এসে কী করল, এখন কী হচ্ছে।'],
   income: ['ROSE থেকে আয়ের হিসাব — দিন আর মাস অনুযায়ী।'],
   users: ['সব ব্যবহারকারী: Gmail দিয়ে খুঁজুন, Premium দিন, বন্ধ বা লগআউট করুন।', 'Gmail-এ চাপলে বিস্তারিত খোলে'],
   ai_key: ['Premium-এর Gemini আর Groq key, আর খরচের হিসাব।'],

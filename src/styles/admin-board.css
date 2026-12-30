@@ -1,0 +1,65 @@
+/* 🔒 Dec 30 2026 (owner OK): the main admin's first page (AdminBoard.tsx) and a Gmail's list / top (AdminPeople.tsx). White in ☀, black in 🌙, square boxes, round logos. */
+.ab, .abp { --ab-box: #15181f; --ab-line: #2c3340; --ab-text: #f5f6f7; --ab-sub: #b4bdca; --ab-red: #fb7185; --ab-ok: #6ee7b7; --ab-warn: #fcd34d; --ab-hold: #262b35; color: var(--ab-text); }
+.adm-light .ab, .adm-light .abp { --ab-box: #fff; --ab-line: #dfe3e8; --ab-text: #14171d; --ab-sub: #535e6e; --ab-red: #be123c; --ab-ok: #047857; --ab-warn: #a24a07; --ab-hold: #eceff3; }
+.ab { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
+.ab-k, .ab-more, .ab-pend { text-align: left; cursor: pointer; }
+.ab-tabs button:focus-visible, .ab-per button:focus-visible, .ab-c:focus-visible, .ab-c button:focus-visible, .ab-more:focus-visible, .abp-row:focus-visible, .abp-from button:focus-visible { outline: 2px solid var(--ab-red); outline-offset: 1px; }
+.ab-tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ab-box); border: 1px solid var(--ab-line); border-width: 1px 0 0 1px; }
+.ab .ab-tabs button { padding: 12px 4px; min-height: 44px; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; text-align: center; color: var(--ab-sub); border: 1px solid var(--ab-line); border-width: 0 1px 1px 0; white-space: nowrap; }
+.ab .ab-tabs button.on { background: #be123c; color: #fff; }
+.ab-tabs i { font-style: normal; font-size: 11px; margin-left: 5px; padding: 1px 6px; background: var(--ab-hold); color: var(--ab-text); }
+.ab-per { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ab .ab-per button { border: 1px solid var(--ab-line); background: var(--ab-box); padding: 7px 11px; font-size: 12.5px; font-weight: 700; }
+.ab .ab-per button.on { background: #0e7490; border-color: #0e7490; color: #fff; }
+.ab-live { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--ab-ok); }
+.ab-c { background: var(--ab-box); border: 1px solid var(--ab-line); padding: 14px; min-width: 0; }
+.ab-c h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 700; margin: 0 0 10px; }
+.ab-c h3 span { font-size: 12.5px; font-weight: 500; color: var(--ab-sub); }
+.ab .ab-c h3 button { font-size: 12.5px; font-weight: 700; color: var(--ab-red); }
+.ab-kp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ab-k { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.ab-tl { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; flex: none; }
+.ab-kt { min-width: 0; }
+.ab-kt small, .ab-kt em { display: block; font-size: 12.5px; color: var(--ab-sub); }
+.ab-kt b { display: block; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
+.ab-kt em { font-style: normal; font-weight: 600; color: var(--ab-ok); }
+.ab-sp { position: absolute; right: 12px; top: 16px; width: 74px; height: 30px; }
+.ab .ab-pend { display: flex; justify-content: space-between; border: 1px solid #d97706; background: var(--ab-box); color: var(--ab-warn); padding: 12px 14px; font-weight: 700; font-size: 13.5px; }
+.ab-g3, .ab-g2 { display: grid; gap: 12px; }
+.ab-ch { position: relative; height: 200px; }
+.ab-tip b { display: block; color: var(--ab-warn); }
+.ab-ch svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ab-hit { position: absolute; inset: 0; display: flex; }
+.ab-hit span { flex: 1; } .ab-hit span.on { background: color-mix(in srgb, var(--ab-red) 14%, transparent); border-left: 1px solid var(--ab-red); }
+.ab-ax { display: flex; justify-content: space-between; font-size: 12px; color: var(--ab-sub); margin-top: 6px; }
+.ab-one { font-size: 34px; font-weight: 700; padding: 34px 0; text-align: center; } .ab-one small { display: block; font-size: 13px; font-weight: 500; color: var(--ab-sub); }
+.ab-sos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 4px; padding-top: 4px; }
+.ab-s4 { grid-template-columns: repeat(4, 1fr); }
+.ab .ab-so { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; } .ab .ab-so:disabled { cursor: default; opacity: 1; }
+.ab-ring { width: 72px; height: 72px; border-radius: 50%; padding: 5px; margin-bottom: 7px; } .ab-ring > span { width: 100%; height: 100%; border-radius: 50%; background: var(--ab-box); display: grid; place-items: center; }
+.ab-dt { border-radius: 50%; background: var(--ab-hold); display: grid; place-items: center; flex: none; font-weight: 700; }
+.ab-so b { font-size: 13px; font-weight: 600; } .ab-so strong { font-size: 16.5px; } .ab-so small { font-size: 12px; color: var(--ab-sub); }
+.ab-row { display: flex; gap: 11px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ab-line); }
+.ab-row > strong { font-size: 14.5px; color: var(--ab-ok); white-space: nowrap; }
+.ab-rt { flex: 1; min-width: 0; } .ab-rt b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ab-rt small { display: block; font-size: 12.5px; color: var(--ab-sub); }
+.ab-pa { position: relative; width: 40px; height: 40px; flex: none; } .ab-pa > img, .ab-pa > i { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #be123c; color: #fff; font-style: normal; font-weight: 700; font-size: 17px; }
+.ab-mini { position: absolute; right: -5px; bottom: -4px; border: 2px solid var(--ab-box); border-radius: 50%; background: var(--ab-box); }
+.ab-tip { font-family: 'Hind Siliguri', sans-serif; font-size: 13px; line-height: 1.5; color: var(--ab-sub); margin-top: 12px; }
+.ab-err { color: var(--ab-red); font-size: 13px; } .ab-wait { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 50px 0; font-size: 13px; color: var(--ab-sub); }
+.ab .ab-more { display: flex; justify-content: space-between; border: 1px solid var(--ab-line); background: var(--ab-box); padding: 14px; font-size: 13.5px; font-weight: 700; } .ab-more span { font-size: 18px; line-height: 1; }
+@container (min-width: 760px) {
+  .ab-tabs { display: flex; border-width: 0 0 1px; background: none; } .ab .ab-tabs button { border: 0; border-bottom: 3px solid transparent; padding: 12px 15px; }
+  .ab .ab-tabs button.on { background: none; color: var(--ab-text); border-bottom-color: var(--ab-red); }
+  .ab-kp { grid-template-columns: repeat(4, 1fr); gap: 12px; } .ab-g2 { grid-template-columns: 1fr 1fr; } .ab-g3 { grid-template-columns: 1fr 1fr; } .ab-wide { grid-column: 1 / -1; }
+}
+@container (min-width: 1080px) { .ab-g3 { grid-template-columns: 1.35fr 1fr 1fr; } .ab-wide { grid-column: auto; } .ab-k { flex-direction: row; align-items: center; gap: 13px; } .ab-wide { display: flex; flex-direction: column; } .ab-ch { flex: 1; min-height: 235px; } }
+
+/* a Gmail in the list, and the top of its own page */
+.abp-row { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; padding: 12px 13px; background: var(--ab-box); border: 1px solid var(--ab-line); margin-bottom: -1px; cursor: pointer; }
+.abp-row:hover { background: color-mix(in srgb, var(--ab-hold) 55%, var(--ab-box)); } .abp-row.on { background: var(--ab-hold); box-shadow: inset 4px 0 var(--ab-red); }
+.abp-row > span:nth-child(2) { flex: 1; min-width: 0; } .abp-row b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abp-row small { display: block; font-size: 12.5px; color: var(--ab-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .abp-row em { display: block; font-style: normal; font-size: 12px; font-weight: 700; margin-top: 2px; }
+.abp .ok { color: var(--ab-ok); } .abp .wa { color: var(--ab-warn); } .abp .no { color: var(--ab-red); } .abp .mu { color: var(--ab-sub); }
+.abp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; } .abp-2 small { font-size: 12.5px; color: var(--ab-sub); } .abp-2 b { display: block; font-size: 21px; font-weight: 700; }
+.abp-u { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ab-line); } .abp-u > span { flex: 1; min-width: 0; } .abp-u b { display: block; font-size: 13.5px; } .abp-u small { display: block; font-size: 12.5px; color: var(--ab-sub); overflow-wrap: anywhere; } .abp-u strong { font-size: 13px; white-space: nowrap; }
+.abp-from { display: flex; gap: 6px; flex-wrap: wrap; } .abp-from button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 62px; padding: 7px 4px; border: 1px solid var(--ab-line); font-size: 11.5px; font-weight: 600; } .abp-from button.on { border: 2px solid var(--ab-red); background: var(--ab-hold); }

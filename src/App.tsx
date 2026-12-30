@@ -719,6 +719,8 @@ export default function App() {
   const ownKeyFastRef = useRef(false);
   const fastWantedRef = useRef(false);
   const fastGetToken = useCallback(async () => (await getLiveToken()).token, []);
+  // 🔒 Dec 30 2026 (owner OK): once a day, where this Gmail first came from (Facebook, Google …) for the admin's first page
+  useEffect(() => { if (!session?.user?.id) return undefined; const t = window.setTimeout(() => { void import('./lib/cameFrom').then((m) => m.tellCameFrom()).catch(() => undefined); }, 7000); return () => window.clearTimeout(t); }, [session?.user?.id]);
   // Dec 5 2026 18:25 (owner): wake the voice server as soon as he is signed in and whenever the app comes back
   useEffect(() => {
     if (!session?.user) return;
