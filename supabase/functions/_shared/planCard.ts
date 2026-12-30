@@ -34,6 +34,22 @@ const TRY = `🔹 আগে ১৫ দিন ফ্রি
 ✅ মানুষের বিশ্বাস অর্জন করলে
 ✅ নিয়মিত ভিডিও দিলে, চাইলে Facebook-এ অ্যাড চালালে
 এগুলো মন দিয়ে করলে দাঁড়ানোর সুযোগ অনেক বেড়ে যায়।`;
+// owner, Dec 30 2026 14:45: "আমার অফলাইন বিজনেস আছে, অনলাইনে করার খুব ইচ্ছা"
+const OFFLINE = `🔹 পুরনো কাস্টমার দিয়েই শুরু করুন
+দোকানে যারা আসে তাদের বলুন: "আমাদের এখন ওয়েবসাইট আছে, ঘরে বসেই অর্ডার দিতে পারবেন।"
+
+🔹 পরিচিত সবাইকে লিংক দিন
+আত্মীয়, বন্ধু, WhatsApp, Facebook, সবখানে।
+
+🔹 দোকানে ওয়েবসাইটের নাম লিখে রাখুন
+দোকানের সামনে, ব্যাগে, রশিদে।
+
+🔹 এতে আপনার লাভ
+✅ দোকান বন্ধ থাকলেও অর্ডার আসতে পারে
+✅ দূরের মানুষও কিনতে পারে
+✅ একই পণ্য দুই জায়গায় বিক্রি হয়, অফলাইনে আর অনলাইনে
+
+প্রথম ১৫ দিন ফ্রি, কোনো টাকা লাগবে না।`;
 const WHY = `✅ নিজের দোকান: পেজ বন্ধ বা নষ্ট হলেও আপনার দোকান থাকবে
 ✅ বারবার "দাম কত" বলতে হয় না: ছবি, দাম, সাইজ সব লেখা থাকে
 ✅ ২৪ ঘণ্টা খোলা: আপনি ঘুমালেও কাস্টমার অর্ডার দিতে পারে
@@ -61,7 +77,7 @@ export function cardsOf(p: Plans): Record<string, string> {
   const single = (m: number) => [m === 1 ? `🔹 ১ মাসের প্ল্যান: ${bn(T[1])} টাকা`
     : `${m === 12 ? "🔥 ১ বছরের" : `🔹 ${LEN[m]}ের`} প্ল্যান\n❌ আলাদা আলাদা নিলে: ${strike(bn(full(m)))} টাকা\n✅ একসাথে নিলে: ${bn(T[m])} টাকা\n🎉 ${bn(off(m))}% ছাড়, বাঁচবে ${save(m)} টাকা (মাসে পড়ে ${bn(T[m] / m)} টাকা)${m === 12 ? `\n${dom}` : ""}${m === 12 && till ? `\n⏰ এই অফার ${till} পর্যন্ত` : ""}`,
     `যা যা পাবেন:\n${GET.join("\n")}`, who[m]].join("\n\n");
-  return { ALL: all, NOSALE: NOSALE.replace("{ONE}", `মাত্র ${bn(T[1])}`), WHY, TRY: TRY.replace("{THREE}", bn(T[3])), ...Object.fromEntries(MS.map((m) => [String(m), single(m)])) };
+  return { ALL: all, NOSALE: NOSALE.replace("{ONE}", `মাত্র ${bn(T[1])}`), WHY, OFFLINE, TRY: TRY.replace("{THREE}", bn(T[3])), ...Object.fromEntries(MS.map((m) => [String(m), single(m)])) };
 }
 /** how MIRA uses the marks; stands at the end of WEBSITE PLANS */
 export function cardRule(p: Plans): string {
@@ -72,13 +88,14 @@ READY LISTS (owner, Dec 30 2026; they come BEFORE steps 1, 2, 3 and 5 of THE TAL
 - [[1]] [[3]] [[6]] [[9]] [[12]] = that one length: price, saving, what they get, whom it suits. Use it when they ask about ONE length ("৩ মাস নিলে কী সুবিধা", "এক মাসে কত", "১ বছর নিলে কী পাব"). Only that one.
 - [[NOSALE]] = for "সেল না হলে?", "বিক্রি না হলে কী হবে", "লস হলে", "order না আসলে টাকা ফেরত?".
 - [[TRY]] = for "শুরু করলাম কিন্তু চলল না / পারলাম না, তখন কী হবে", "মাঝপথে বন্ধ করলে", "ব্যবসা না চললে ওয়েবসাইটের কী হবে", "কয়েক মাস পর আর না চালালে": they are afraid to start and not manage. (Only "সেল না হলে?" = [[NOSALE]].) Never promise that they will sell.
+- [[OFFLINE]] = for "আমার অফলাইনে দোকান / ব্যবসা আছে, অনলাইনে করতে চাই", "দোকান আছে, অনলাইনে আনতে চাই": your one line first says that this is good news and the easiest start (goods and customers are there already).
 - [[WHY]] = for "ওয়েবসাইট কেন নেব", "কী দরকার", "পেজ তো আছে, ওয়েবসাইট দিয়ে কী হবে", "লাভ কী", "ওয়েবসাইট নিলে কী সুবিধা" (no length named).
-HOW THE REPLY LOOKS: ONE short warm line that answers exactly what they asked (asked "দিনে না মাসে?" → প্রতিদিন কোনো টাকা লাগে না। ; "সেল না হলে" → a kind line that the question is right), an empty line, the mark, an empty line, ONE easy question: their goods not known yet → আপনি কী বিক্রি করেন? ; known → after a price list আপনার জন্য কোনটা সুবিধা হবে? , after [[NOSALE]] / [[TRY]] / [[WHY]] whether we shall show them how (their number, if it was not asked before). The free 15 days and the 1-YEAR OFFER are already inside the lists: do not write them again, and no OFFER LINE.
+HOW THE REPLY LOOKS: ONE short warm line that answers exactly what they asked (asked "দিনে না মাসে?" → প্রতিদিন কোনো টাকা লাগে না। ; "সেল না হলে" → a kind line that the question is right), an empty line, the mark, an empty line, ONE easy question: their goods not known yet → আপনি কী বিক্রি করেন? ; known → after a price list আপনার জন্য কোনটা সুবিধা হবে? , after [[NOSALE]] / [[TRY]] / [[OFFLINE]] / [[WHY]] whether we shall show them how (their number, if it was not asked before). The free 15 days and the 1-YEAR OFFER are already inside the lists: do not write them again, and no OFFER LINE.
 - The same list is already in the chat → do not send it again: answer the new point in one or two sentences. লাইফটাইম and আলাদা ৩টা ওয়েবসাইট have no mark: the steps below / above. English chats: no marks, write it in English.
-WHAT THE MARKS HOLD: ${["ALL", "3", "NOSALE", "TRY", "WHY"].map((k) => `[[${k}]] = ${c[k].replace(/\u0336/g, "").replace(/\s*\n+\s*/g, " / ")}`).join(" ‖ ")}
+WHAT THE MARKS HOLD: ${["ALL", "3", "NOSALE", "TRY", "OFFLINE", "WHY"].map((k) => `[[${k}]] = ${c[k].replace(/\u0336/g, "").replace(/\s*\n+\s*/g, " / ")}`).join(" ‖ ")}
 CARDS ${JSON.stringify(c)}`;
 }
-const MARK = /\[\[\s*(ALL|NOSALE|TRY|WHY|12|1|3|6|9)\b[^\]]*\]\]/gi;
+const MARK = /\[\[\s*(ALL|NOSALE|TRY|OFFLINE|WHY|12|1|3|6|9)\b[^\]]*\]\]/gi;
 /** the cards are for the app, not for the model: [the text without them, the cards] */
 export function takeCards(plans: string): [string, Record<string, string>] {
   const i = String(plans || "").indexOf("\nCARDS {"); if (i < 0) return [plans, {}];
