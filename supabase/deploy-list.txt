@@ -253,5 +253,5 @@
 # 2026-12-30 20:10 IMPORT reads our own shops
 # done Dec 30 20:06: product-import --no-verify-jwt
 # 2026-12-30 20:20 an ad for orders on the website; links in the signals
-ads-care --no-verify-jwt
-fb-ad-create --no-verify-jwt
+# done Dec 30 20:20: ads-care --no-verify-jwt
+# done Dec 30 20:20: fb-ad-create --no-verify-jwt
