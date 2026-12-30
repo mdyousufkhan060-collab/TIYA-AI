@@ -14,6 +14,7 @@ import { wrongMoney } from "../_shared/priceGuard.ts";
 import { looksLikeInjection, replyProblem, safeLine, STRICT_LINE } from "../_shared/promptGuard.ts";
 import { onlyShop } from "../_shared/shopMira.ts";
 import { keep, kept } from "../_shared/keptAnswers.ts"; // 🔒 Dec 30 2026
+import { noThanks } from "../_shared/shortTalk.ts"; // 🔒 Dec 30 2026 10:59
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
 import { shopFacts, talkBrain, talkSetup, talkWords, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
 
@@ -183,7 +184,7 @@ Deno.serve(async (req) => {
       console.log("second look: rewritten");
     }
   }
-  let reply = onlyShop(a.t || "একটু আবার বলবেন?", ask, facts).slice(0, 1200);
+  let reply = noThanks(onlyShop(a.t || "একটু আবার বলবেন?", ask, facts).slice(0, 1200), ask, /"name":"place_order","response":\{"ok":true/.test(JSON.stringify(turn)));
   if (replyProblem(reply)) reply = safeLine(/[ঀ-৿]/.test(ask + reply));
   if (general && text && !turn.length && !looksLikeInjection(ask) && reply === (a.t || "").slice(0, 1200)) await keep(db, s.id, text, facts, reply).catch(() => {}); // 🔒 Dec 30 2026
   const { data: row } = await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "rose", body: reply }).select("id,body,created_at").single();
