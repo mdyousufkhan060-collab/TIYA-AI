@@ -333,7 +333,9 @@ async function onMessage1(page: any, ev: any, again: any = null) { // again = a 
   if (!text && Array.isArray(ev.message?.attachments) && ev.message.attachments.some((x: any) => x?.type === "audio")) {
     await loadKeys();
     await openFor(page.user_id); // 🔒 Dec 27 2026: listening too only on a given key or his own
-    const heard = await hearVoice(ev.message.attachments, myKeys().gemini || [], isOurs(String(page.name || "")) ? OUR_WORDS : shopWords(page.name, "", [])).catch(() => null);
+    const why: string[] = []; // Dec 30 2026 22:30: the log says why
+    const heard = await hearVoice(ev.message.attachments, myKeys().gemini || [], isOurs(String(page.name || "")) ? OUR_WORDS : shopWords(page.name, "", []), why).catch(() => null);
+    if (!heard) console.log("voice not heard", why.join(" · "));
     if (heard) { text = heard; isVoice = true; }
   }
   const ad = ev.message?.referral?.ad_id || ev.referral?.ad_id || ev.postback?.referral?.ad_id || "";

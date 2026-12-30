@@ -17,7 +17,7 @@ function b64(bytes: Uint8Array): string {
 
 /** The first audio attachment of a Messenger message → its words, or null. */
 // 🔒 Dec 30 2026 08:33 (owner): Google's own listening model first, with the names it may hear (hearWords.ts); it says nothing or refuses → the models used before
-export async function hearVoice(attachments: unknown, geminiKeys: string[], words: string[] = []): Promise<string | null> {
+export async function hearVoice(attachments: unknown, geminiKeys: string[], words: string[] = [], why: string[] = []): Promise<string | null> { // why: Dec 30 2026, what each try said (for the log)
   const list = Array.isArray(attachments) ? attachments : [];
   const a = list.find((x: any) => x?.type === "audio" && x?.payload?.url);
   if (!a || !geminiKeys?.length) return null;
@@ -25,6 +25,7 @@ export async function hearVoice(attachments: unknown, geminiKeys: string[], word
   if (!res?.ok) return null;
   const buf = new Uint8Array(await res.arrayBuffer());
   if (!buf.length || buf.length > MAX_BYTES) return null;
+  why.push(`${buf.length} bytes ${res.headers.get("content-type") || ""}`);
   let mime = String(res.headers.get("content-type") || "").split(";")[0].trim();
   if (!/^audio\/|^video\/mp4/.test(mime)) mime = "audio/mp4"; // Messenger voice notes are AAC in MP4
   const prompt = "This is a customer's voice message to a shop in Bangladesh. Write down exactly what the customer says, " +
@@ -38,10 +39,11 @@ export async function hearVoice(attachments: unknown, geminiKeys: string[], word
         body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: mime, data: b64(buf) } }, { text: prompt }] }], generationConfig: { temperature: 0, ...(/transcribe/.test(model) ? { audioTranscriptionConfig: { languageCodes: ["bn-BD", "en-US"], ...(words.length ? { customVocabulary: words } : {}) } } : {}) } }),
         signal: AbortSignal.timeout(/transcribe/.test(model) ? 15000 : 40000),
       }).catch(() => null);
-      if (!r) continue;
+      if (!r) { why.push(`${model} no answer`); continue; }
       if (r.status === 400 || r.status === 401 || r.status === 403) { if (r.status === 400) break; continue; }
       const d = await r.json().catch(() => null);
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();
+      why.push(`${model} ${r.status} ${r.ok ? (t ? t.slice(0, 12) : String(d?.candidates?.[0]?.finishReason || "no words")) : String(d?.error?.status || "")}`);
       if (r.ok && t) return /^EMPTY\.?$/i.test(t) ? null : t.slice(0, 1500);
     }
   }

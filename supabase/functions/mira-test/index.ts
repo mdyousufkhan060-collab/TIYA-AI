@@ -111,8 +111,8 @@ Deno.serve(async (req) => {
     const { data: own } = await db.from("business_messages").select("id").eq("ext_id", String(vo)).eq("business_id", OUR).maybeSingle();
     const { data: r } = await db.rpc("_user_agent_keys", { p_user: pg?.user_id });
     if (!pg || !own) return json({ error: "not ours" });
-    const f = await fetch(`https://graph.facebook.com/v25.0/${encodeURIComponent(String(vo))}?fields=attachments`, { headers: { Authorization: `Bearer ${pg.token}` } }).then((x) => x.json()).catch(() => null), att = audioOf(f);
-    return json({ voices: att.length, kinds: (f?.attachments?.data || []).map((a: any) => [a.mime_type, Object.keys(a)]), heard: await hearVoice(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), OUR_WORDS) });
+    const f = await fetch(`https://graph.facebook.com/v25.0/${encodeURIComponent(String(vo))}?fields=attachments`, { headers: { Authorization: `Bearer ${pg.token}` } }).then((x) => x.json()).catch(() => null), att = audioOf(f), why: string[] = [];
+    return json({ why, voices: att.length, kinds: (f?.attachments?.data || []).map((a: any) => [a.mime_type, Object.keys(a)]), heard: await hearVoice(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), OUR_WORDS, why) });
   }
   if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
   // 🔒 Dec 29 2026 18:55: a test never spends our paid key, also while its switch is ON (owner, Dec 27): only the owner's own free key
