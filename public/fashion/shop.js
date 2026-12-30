@@ -14,7 +14,7 @@
   var toastT = 0;
   function toast(t) { var e = $('toast'); e.textContent = t; e.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { e.className = 'toast'; }, 2600); }
   function shop() { return S.name_bn && !/[A-Z]/.test(S.name || '') ? S.name_bn : S.name; }
-  var search = function () { return '<form class="se" data-find role="search"><input name="q" type="search" autocomplete="off" aria-label="পণ্য খুঁজুন" placeholder="' + hint() + '"><button aria-label="খুঁজুন">' + ico('find') + '<span class="m">খুঁজুন</span></button></form>'; };
+  var search = function () { return '<form class="se" data-find role="search"><input name="q" type="search" autocomplete="off" aria-label="পণ্য খুঁজুন" placeholder="' + hint() + '">' + (window.MRF_X ? window.MRF_X.cam(ico('cam')) : '') + '<button aria-label="খুঁজুন">' + ico('find') + '<span class="m">খুঁজুন</span></button></form>'; };
   var HINT = ['পোলো শার্ট', 'পাঞ্জাবি', 'জামদানি শাড়ি', 'হুডি'], hintN = 0, hint = function () { return (/^#\/p\//.test(location.hash) ? '' : 'কী খুঁজছেন? যেমন: ') + HINT[hintN]; };
 
   var title = function (h) { var n = D.cart.reduce(function (a, c) { return a + c.q; }, 0); return h === '#/cart' ? 'কার্ট (' + bn(n) + ')' : /^#\/checkout/.test(h) ? 'ঠিকানা দিন' : /^#\/done/.test(h) ? 'অর্ডার হয়ে গেছে' : /^#\/orders/.test(h) ? 'আমার অর্ডার' : h === '#/love' ? 'পছন্দের পণ্য' : h === '#/seen' ? 'আগে দেখা পণ্য' : h === '#/addr' ? 'আমার ঠিকানা' : h === '#/info' ? 'ডেলিভারি ও ফেরত' : h === '#/set' ? 'সেটিংস' : h === '#/login' ? 'লগইন' : ''; };
