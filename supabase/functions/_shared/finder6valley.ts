@@ -35,7 +35,7 @@ export function sixValleyProduct(html: string, url: string, plain: Plain): Found
   const at = html.search(/id=["']overview["']/), rest = at > 0 ? html.slice(at) : "", stop = rest.search(/<div[^>]*id=["']reviews?["']/i);
   const long = at > 0 ? plain(rest.slice(rest.indexOf(">") + 1, stop > 0 ? stop : 15000)) : "", few = plain(top.match(/short-description[^>]*>([\s\S]*?)<\/div>/i)?.[1] || "", 600).replace(/^Key Features\s*/i, "");
   const form = html.slice(end, end + 30000).split(/<\/form>/i)[0], size = [...form.matchAll(/<input[^>]+type=["']radio["'][^>]*>/gi)].map((m) => ({ n: m[0].match(/name=["'](choice_[^"']+)/)?.[1], v: one(plain(m[0].match(/value=["']([^"']*)/)?.[1] || "", 40)) })).filter((x) => x.n && x.v);
-  const desc = long || few;
+  const desc = (long || few).replace(/&bull;/gi, "•").replace(/&(deg|hellip|times);/gi, (_, e) => ({ deg: "°", hellip: "…", times: "×" } as Record<string, string>)[e.toLowerCase()]).replace(/•\s*(?=[✅✔])/g, "").replace(/\n\n(?=[•✅✔])/g, "\n");
   return { name, price, old: old > price ? old : null, stock: null, sku: one(plain(top.match(/Product Code:?\s*<\/strong>\s*([^<]+)/i)?.[1] || "", 60)), short: one((few || desc.split("\n").find((x) => x.trim().length > 12) || desc)).slice(0, 160), desc, cat: crumbs[0] || "",
     images: [...new Set(pics.filter(Boolean))].slice(0, 6), label: size.length ? "Size" : "", options: [...new Set(size.filter((x) => x.n === size[0].n).map((x) => x.v))].slice(0, 60), optPrices: {}, specs: {}, url };
 }
