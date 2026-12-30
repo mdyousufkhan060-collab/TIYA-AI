@@ -10,3 +10,4 @@ test("each trouble and whose it is", () => {
   expect(codes({ last_view: now, last_fired: now - 60 * H, views_since: 20 })).toEqual(["silent:owner"]); expect(codes({ last_view: now, last_fired: null, views_since: 20, got: {} })).toEqual(["silent:owner"]);
   expect(codes({ got: { PageView: 9, ViewContent: 3 } })).toEqual(["no_orders:us"]); expect(codes({ readable: false, got: {} })).toEqual([]); expect(codes({ terms: "https://x" })).toEqual(["terms:owner"]);
 });
+test("a token that may only send is fine; a dead one is not", () => { expect(codes({ token_ok: null })).toEqual([]); expect(codes({ token_ok: null, readable: false, got: {}, send_error: "Error validating access token" })).toEqual(["token_bad:owner"]); expect(codes({ readable: false, got: {}, send_error: "Invalid parameter" })).toEqual(["send_fail:us"]); });

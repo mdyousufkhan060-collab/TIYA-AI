@@ -1,5 +1,6 @@
 // 🔒 Dec 30 2026 19:51 (owner). READS, for signalRules.ts, what the shop had and what Meta got (used by ads-care; the free Supabase plan holds no more functions).
-//  · Meta is asked with the person's own connected Facebook, or, when he has not connected (before Meta's permission for others), with the token he put in his own shop. No token leaves the server.
+//  · Meta is asked with the person's own connected Facebook. A shop without CONNECT ADS (before Meta's permission for others) is judged by what our server knows: is all set up, and what Meta answered to
+//    the last orders sent; its own token is tried too, but most such tokens may only send. No token leaves the server.
 //  · only shops he owns, runs as FULL, or our admin; the timer tells a shop's owner once per trouble, again after 7 days. Nothing is changed by the timer.
 //  · two small things can be done after his yes to the exact question (ask → do, once, within 15 minutes): Server-side tracking ON, and his account's only Pixel into a shop that has none.
 import { type Signal, signalLine, signalTroubles, type Trouble } from "./signalRules.ts";
@@ -26,7 +27,7 @@ async function oneShop(db: any, s: any, f: any, mine: Array<{ id: string; name: 
     db.from("store_visits").select("ev,created_at").eq("store_id", s.id).gte("created_at", week).order("created_at", { ascending: false }).limit(5000), db.from("store_orders").select("id", { count: "exact", head: true }).eq("store_id", s.id).gte("created_at", week),
     db.from("store_tracking_log").select("platform,ok,detail").eq("store_id", s.id).gte("created_at", new Date(now - 14 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(40), db.from("ad_lists").select("problem,account_id").eq("store_id", s.id).not("problem", "is", null).limit(5)]);
   let tokenOk: boolean | null = null, info: any = null; const T = (mine?.some((p) => p.id === pixel) && f?.user_token) || "";
-  if (pixel && sec?.meta_token) { const r = await get(sec.meta_token, pixel, { fields: "id,name,last_fired_time,is_unavailable" }); if (r.ok || (r.code > 0 && ![1, 2, 4, 17, 32, 341, 613].includes(r.code))) { tokenOk = r.ok; await db.from("store_tracking_secrets").update({ meta_ok: r.ok, meta_checked_at: new Date().toISOString() }).eq("store_id", s.id); } if (r.ok) info = r.d; }
+  if (pixel && sec?.meta_token) { const r = await get(sec.meta_token, pixel, { fields: "id,name,last_fired_time,is_unavailable" }); tokenOk = r.ok ? true : r.code === 190 ? false : null; /* a Conversions API token may send but not read ("Missing Permission"): that is no fault (IYABD, Dec 30) */ if (r.ok || r.code) await db.from("store_tracking_secrets").update({ meta_ok: tokenOk, meta_checked_at: new Date().toISOString() }).eq("store_id", s.id); if (r.ok) info = r.d; }
   if (pixel && T) { const r = await get(T, pixel, { fields: "id,name,last_fired_time,is_unavailable" }); if (r.ok) info = r.d; }
   const got: Record<string, number> = {}; let readable = false;
   if (info) for (const k of [T, tokenOk ? sec?.meta_token : ""].filter(Boolean)) {
