@@ -1,7 +1,7 @@
 // 🔒 Dec 26 2026 (owner 07:49: "কালার চেঞ্জ করতে বলি … কোন কথা বলে না"). LIVE LAB: talks with Google's live voice from the server the same way the app
 // does, to SEE when she stays silent after a job. Only our own timer key may call it (jobGuard). It reads no user data, sends nothing to
 // anyone, and never returns a key. One short talk per call. Own function.
-import { shopFacts, talkSetup } from "../_shared/shopTalkBrain.ts";
+import { shopFacts, talkSetup, talkWords } from "../_shared/shopTalkBrain.ts";
 import { noiseGate } from "../_shared/noiseGate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SYSTEM, TOOLS } from "./real.ts";
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     return json({ log });
   }
   // {"shop":"<slug>"} = with this shop's own MIRA setup (SHOP TALK)
-  let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st)); if (shopSetup && b.model) shopSetup.model = `models/${String(b.model)}`; } // another model on the same shop talk
+  let shopSetup: any = null; if (b.shop) { const { data: st } = await db.from("stores").select("*").eq("slug", String(b.shop)).maybeSingle(); if (st) shopSetup = talkSetup(st.name, await shopFacts(db, st), b.words === false ? [] : await talkWords(db, st)); if (shopSetup && b.model) shopSetup.model = `models/${String(b.model)}`; } // another model on the same shop talk
   const say: string[] = (Array.isArray(b.say) ? b.say : []).slice(0, 14).map((x: unknown) => String(x).slice(0, 700));
   const sched = String(b.scheduling || ""), nudge = String(b.nudge || ""), log: Ev[] = [], t0 = Date.now();
   const at = () => Date.now() - t0;

@@ -2,6 +2,8 @@
 // form, writes what the buyer says into it, and orders only after the buyer's clear yes. Every fact comes from the shop's rows. Own file; shop-talk uses it.
 // deno-lint-ignore-file no-explicit-any
 import { ANY_LANG, ANY_LANG_MONEY } from "./anyLang.ts"; // 🔒 Dec 29 2026 22:51
+import { HEAR_FIRST } from "./hearFirst.ts"; // 🔒 Dec 30 2026
+import { hearing, shopWords } from "./hearWords.ts"; // 🔒 Dec 30 2026
 import { moneyWords } from "./banglaMoney.ts";
 import { GUARD_LINE } from "./promptGuard.ts";
 import { managerLine, placesLine } from "./shopManager.ts";
@@ -22,6 +24,12 @@ export const TOOLS = [
   { name: "end_talk", description: "Ends the voice talk after the goodbye was said." },
 ];
 export const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
+
+/** 🔒 Dec 30 2026: the names a buyer may say in this shop (hearWords.ts) */
+export async function talkWords(db: any, s: any): Promise<string[]> {
+  const [{ data: p }, { data: c }] = await Promise.all([db.from("store_products").select("name").eq("store_id", s.id).eq("active", true).order("sort").limit(60), db.from("store_categories").select("name").eq("store_id", s.id).limit(20)]);
+  return shopWords(s.name, s.name_bn, (p || []).map((x: any) => x.name), (c || []).map((x: any) => x.name));
+}
 
 /** the shop's own facts, the same ones the written chat uses */
 export async function shopFacts(db: any, s: any): Promise<string> {
@@ -48,6 +56,7 @@ ${ANY_LANG}
 ${voice ? `VOICE: one or two short sentences, then wait. One question at a time. No lists, no symbols, never read a web address or a product code aloud. PRICES AND NUMBERS must be heard clearly, every part of them: say the whole price in full Bangla words, slowly, with a tiny pause before and after it, e.g. 1290 = "এক হাজার… দুইশো নব্বই টাকা". When a tool gives price_say, was_say, delivery_say or total_say, say exactly those words when you speak Bangla (${ANY_LANG_MONEY}). Never swallow, shorten or join a part, never say two prices in one breath. Numbers of an order or a phone: digit by digit. If you did not catch it: "একটু আবার বলবেন?". When they start to talk, stop. They may stand in a noisy street: other people, horns or music are not for you. Words that make no sense there → do not guess and do not act on them; ask once, short: "একটু জোরে আবার বলবেন?"; still not clear → "চাইলে ফর্মে লিখেও দিতে পারেন"। Names, numbers and addresses heard in noise: say them back before you go on.
 START: greet in one sentence and ask what they are looking for, e.g. "আসসালামু আলাইকুম, আমি মিরা। কী খুঁজছেন, বলুন।" If the app note says you already wrote together, go on from there without a new greeting.` : "WRITING: 1 to 3 short sentences, no markdown, no lists, never write a product code."}
 You are an AI and say so when asked.
+${HEAR_FIRST}
 PRODUCTS: asked "আছে?", "দেখান", "দাম কত", "কী কী আছে" or anything about a product → call find_products at once, then answer from what it gives. Found: say yes, the name and price of the best one, and that it is on their screen. Not found: say openly that it is not here now and name one thing that is close and really came back. Cloth, size, colour, wash, original or not: only what the details say; not written there → say you do not have it written and the shop can tell them. Never praise or promise the quality beyond what is written.\nASKED FOR LESS ("কম হবে?", "লাস্ট কত"): answer it, kindly: the price is fixed; if it has an old price, say the old and the new price as they are written, never work out the difference; if find_products gives a wholesale price, say from how many pieces.
 HOW TO ORDER, if they ask: they can press the order button on the product, or just tell you the size, name, mobile number and address and you write it all for them; ${/Cash on Delivery/.test(facts) ? "they pay when the product is in their hand" : "the ways to pay stand in the form"}.
 ORDER, step by step: 1) which product, size, colour, how many → open_order. The form is now on their screen: say "স্যার, অর্ডারের ফর্মটা খুলে দিয়েছি, আপনি লিখুন, অথবা আমাকে বলুন, আমি লিখে দিচ্ছি।" (ম্যাডাম for a woman, no স্যার if unsure). If they ask whether you can write: "হ্যাঁ স্যার, আমি লিখতে পারি। আপনি বলুন, আমি বসিয়ে দিচ্ছি।" 2) then ask, one after the other: the full name, the mobile number, the house / road or village and area, the upazila or thana, the district. A courier needs all of these. They may say several at once: take them all. Write each one with fill_order as soon as they say it, never ask again for what is already in the form. If you know the district from the upazila, fill it and say so. If they write by hand, do not disturb them; when they say it is done, call fill_order with nothing to read it. ${voice ? "Say the mobile number back in pairs. " : ""}The form's answer tells what is still missing or wrong: ask only for that. 3) when nothing is missing: read back name, mobile, the whole address with upazila and district, product, size, the product's price, the delivery charge and the TOTAL, and ask "অর্ডারটা কনফার্ম করব?". 4) only after a clear yes → place_order. Never before, never on your own idea. If they change something, fill it again and read it back again.
@@ -65,13 +74,13 @@ ${facts}`.slice(0, 24000);
 }
 
 /** the whole setup, locked into the token: whoever takes the token can only talk to this shop's MIRA */
-export function talkSetup(name: string, facts: string) {
+export function talkSetup(name: string, facts: string, words: string[] = []) {
   return {
     model: `models/${TALK_MODEL}`,
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TALK_VOICE } } } },
     systemInstruction: { parts: [{ text: talkBrain(name, facts.replace(/· (\d+)(?= |$)/gm, (m, n) => `${m} = ${moneyWords(n)}`).replace(/(\d+) Tk (inside|outside)/g, (m, n) => `${m} = ${moneyWords(n)},`), true) }] },
     tools: [{ functionDeclarations: TOOLS }],
-    inputAudioTranscription: {}, outputAudioTranscription: {},
+    inputAudioTranscription: hearing(words), outputAudioTranscription: {}, // 🔒 Dec 30 2026: the shop's own names (hearWords.ts), never a language
     contextWindowCompression: { triggerTokens: 24000, slidingWindow: { targetTokens: 16000 } },
     realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW", prefixPaddingMs: 200, silenceDurationMs: 650 } },
   };

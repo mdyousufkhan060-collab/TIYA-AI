@@ -7,6 +7,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { AsyncLocalStorage } from "node:async_hooks"; // 🔒 Dec 27 2026: asked with {"rooms":true}: do two jobs at once keep their own things?
 import { hearLab } from "../_shared/hearLab.ts";
+import { secondLook } from "../_shared/secondLook.ts"; // Dec 30 2026
+import { shopFacts } from "../_shared/shopTalkBrain.ts";
 import { ourMira } from "../_shared/ourMira.ts";
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
@@ -86,6 +88,18 @@ Deno.serve(async (req) => {
     const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
     const key = String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/)[0].trim();
     return json(key ? await hearLab(key, hear) : { error: "no own key" });
+  }
+  // Dec 30 2026: {"second":[{ask,reply,before?}],"shop":"slug"} = what does the SECOND LOOK say about these answers? Own free key, nothing sent.
+  const sec = cases.find((c: any) => c?.second);
+  if (sec) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", OUR).maybeSingle();
+    const { data: r } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id });
+    const key = String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/)[0].trim(), out: unknown[] = [];
+    const { data: st } = await db.from("stores").select("*").eq("slug", String(sec.shop || "")).maybeSingle();
+    if (!key || !st) return json({ error: "no own key or shop" });
+    const facts = await shopFacts(db, st);
+    for (const q of sec.second.slice(0, 12)) { const t = Date.now(); out.push({ ask: q.ask, reply: q.reply, look: await secondLook(key, { facts, before: String(q.before || ""), ask: String(q.ask), reply: String(q.reply) }, 9000), ms: Date.now() - t }); }
+    return json({ facts: facts.slice(0, 1500), second: out });
   }
   if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
   // 🔒 Dec 29 2026 18:55: a test never spends our paid key, also while its switch is ON (owner, Dec 27): only the owner's own free key
