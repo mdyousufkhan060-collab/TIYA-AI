@@ -50,3 +50,4 @@ Updated Dec 28 2026.
 - [x] Dec 30 12:47: signed in with Gmail → MIRA never asks for it again
 - [x] Dec 30 12:58 VOICE LIMIT live (note 2026-12-30-voice-limit.md): 3 talks a day without an order, UNBLOCK in INBOX › Website chat › the customer · [ ] first real one
 - [x] Dec 30 13:20 live: MIRA in the shops thinks like a shopkeeper, sees product photos, order status, asks the owner, budget (note 2026-12-30-mira-thinks.md) · [ ] his test by voice · [ ] waits for his choice: buyer sends a photo, tell me when it is back in stock, size chart by itself, answers the owner gave are kept
+- [x] Dec 30 14:1x live: the owner answers a question MIRA sent him → kept for the next buyer (note 2026-12-30-mira-owner-taught.md) · [ ] MIRA LEARNED list with DELETE waits for his OK (mockup sent) · [ ] first real one
