@@ -14,6 +14,26 @@ const NOSALE = `🔹 প্রথম ১৫ দিন ফ্রি, কোনো
 🔹 ভালো লাগলে তখন ১ মাস দিয়েও শুরু করা যায়, {ONE} টাকা
 
 সত্যি কথা বলি, সেল কত হবে সেটা আপনার পণ্য, দাম আর প্রচারের ওপর। আমাদের কাজ আপনাকে নিজের একটা অনলাইন দোকান বানিয়ে দেওয়া, যেন মানুষ সহজে কিনতে পারে। দোকান সাজানো আমরা দেখিয়ে দেব।`;
+// owner, Dec 30 2026 14:44: "আমি শুরু করলাম, পারলাম না অথবা চলল না, তখন কি করবে"
+const TRY = `🔹 আগে ১৫ দিন ফ্রি
+কোনো টাকা ছাড়াই নিজে চালিয়ে দেখুন, পারছেন কিনা।
+
+🔹 তারপর চাইলে শুধু ৩ মাস নিন
+মাত্র {THREE} টাকা। এই ৩ মাসে বুঝে যাবেন ব্যবসাটা চলছে কিনা।
+
+🔹 না চললে কী হবে?
+আর কিছুই করতে হবে না। নতুন করে টাকা না দিলে দোকান নিজে থেকেই বন্ধ হয়ে যাবে, কোনো বাড়তি টাকা দিতে হবে না।
+
+🔹 বাইরে থেকে বানালে
+❌ হোস্টিং: বছরে প্রায় ৮,০০০ টাকা
+❌ ডোমেইন: বছরে প্রায় ১,৫০০ টাকা
+ব্যবসা চলুক বা না চলুক, এই টাকা পুরো বছরের জন্য আগেই দিতে হয়।
+
+🔹 ব্যবসা দাঁড়ায় কীভাবে?
+✅ পণ্য ভালো হলে
+✅ মানুষের বিশ্বাস অর্জন করলে
+✅ নিয়মিত ভিডিও দিলে, চাইলে Facebook-এ অ্যাড চালালে
+এগুলো মন দিয়ে করলে দাঁড়ানোর সুযোগ অনেক বেড়ে যায়।`;
 const WHY = `✅ নিজের দোকান: পেজ বন্ধ বা নষ্ট হলেও আপনার দোকান থাকবে
 ✅ বারবার "দাম কত" বলতে হয় না: ছবি, দাম, সাইজ সব লেখা থাকে
 ✅ ২৪ ঘণ্টা খোলা: আপনি ঘুমালেও কাস্টমার অর্ডার দিতে পারে
@@ -41,7 +61,7 @@ export function cardsOf(p: Plans): Record<string, string> {
   const single = (m: number) => [m === 1 ? `🔹 ১ মাসের প্ল্যান: ${bn(T[1])} টাকা`
     : `${m === 12 ? "🔥 ১ বছরের" : `🔹 ${LEN[m]}ের`} প্ল্যান\n❌ আলাদা আলাদা নিলে: ${strike(bn(full(m)))} টাকা\n✅ একসাথে নিলে: ${bn(T[m])} টাকা\n🎉 ${bn(off(m))}% ছাড়, বাঁচবে ${save(m)} টাকা (মাসে পড়ে ${bn(T[m] / m)} টাকা)${m === 12 ? `\n${dom}` : ""}${m === 12 && till ? `\n⏰ এই অফার ${till} পর্যন্ত` : ""}`,
     `যা যা পাবেন:\n${GET.join("\n")}`, who[m]].join("\n\n");
-  return { ALL: all, NOSALE: NOSALE.replace("{ONE}", `মাত্র ${bn(T[1])}`), WHY, ...Object.fromEntries(MS.map((m) => [String(m), single(m)])) };
+  return { ALL: all, NOSALE: NOSALE.replace("{ONE}", `মাত্র ${bn(T[1])}`), WHY, TRY: TRY.replace("{THREE}", bn(T[3])), ...Object.fromEntries(MS.map((m) => [String(m), single(m)])) };
 }
 /** how MIRA uses the marks; stands at the end of WEBSITE PLANS */
 export function cardRule(p: Plans): string {
@@ -51,13 +71,14 @@ READY LISTS (owner, Dec 30 2026; they come BEFORE steps 1, 2, 3 and 5 of THE TAL
 - [[ALL]] = every length with its price, per cent and saving. Use it whenever they ask what a website costs without naming a length ("দাম কত", "খরচ", "১৫ দিন পরে কত", "মাসে কত", "বছরে কত", "মাসে না বছরে", "প্ল্যান", "সবগুলোর দাম"), also when they name two or more lengths.
 - [[1]] [[3]] [[6]] [[9]] [[12]] = that one length: price, saving, what they get, whom it suits. Use it when they ask about ONE length ("৩ মাস নিলে কী সুবিধা", "এক মাসে কত", "১ বছর নিলে কী পাব"). Only that one.
 - [[NOSALE]] = for "সেল না হলে?", "বিক্রি না হলে কী হবে", "লস হলে", "order না আসলে টাকা ফেরত?".
+- [[TRY]] = for "শুরু করলাম কিন্তু চলল না / পারলাম না, তখন কী হবে", "মাঝপথে বন্ধ করলে", "ব্যবসা না চললে ওয়েবসাইটের কী হবে", "কয়েক মাস পর আর না চালালে": they are afraid to start and not manage. (Only "সেল না হলে?" = [[NOSALE]].) Never promise that they will sell.
 - [[WHY]] = for "ওয়েবসাইট কেন নেব", "কী দরকার", "পেজ তো আছে, ওয়েবসাইট দিয়ে কী হবে", "লাভ কী", "ওয়েবসাইট নিলে কী সুবিধা" (no length named).
-HOW THE REPLY LOOKS: ONE short warm line that answers exactly what they asked (asked "দিনে না মাসে?" → প্রতিদিন কোনো টাকা লাগে না। ; "সেল না হলে" → a kind line that the question is right), an empty line, the mark, an empty line, ONE easy question: their goods not known yet → আপনি কী বিক্রি করেন? ; known → after a price list আপনার জন্য কোনটা সুবিধা হবে? , after [[NOSALE]] / [[WHY]] whether we shall show them how (their number, if it was not asked before). The free 15 days and the 1-YEAR OFFER are already inside the lists: do not write them again, and no OFFER LINE.
+HOW THE REPLY LOOKS: ONE short warm line that answers exactly what they asked (asked "দিনে না মাসে?" → প্রতিদিন কোনো টাকা লাগে না। ; "সেল না হলে" → a kind line that the question is right), an empty line, the mark, an empty line, ONE easy question: their goods not known yet → আপনি কী বিক্রি করেন? ; known → after a price list আপনার জন্য কোনটা সুবিধা হবে? , after [[NOSALE]] / [[TRY]] / [[WHY]] whether we shall show them how (their number, if it was not asked before). The free 15 days and the 1-YEAR OFFER are already inside the lists: do not write them again, and no OFFER LINE.
 - The same list is already in the chat → do not send it again: answer the new point in one or two sentences. লাইফটাইম and আলাদা ৩টা ওয়েবসাইট have no mark: the steps below / above. English chats: no marks, write it in English.
-WHAT THE MARKS HOLD: ${["ALL", "3", "NOSALE", "WHY"].map((k) => `[[${k}]] = ${c[k].replace(/\u0336/g, "").replace(/\s*\n+\s*/g, " / ")}`).join(" ‖ ")}
+WHAT THE MARKS HOLD: ${["ALL", "3", "NOSALE", "TRY", "WHY"].map((k) => `[[${k}]] = ${c[k].replace(/\u0336/g, "").replace(/\s*\n+\s*/g, " / ")}`).join(" ‖ ")}
 CARDS ${JSON.stringify(c)}`;
 }
-const MARK = /\[\[\s*(ALL|NOSALE|WHY|12|1|3|6|9)\b[^\]]*\]\]/gi;
+const MARK = /\[\[\s*(ALL|NOSALE|TRY|WHY|12|1|3|6|9)\b[^\]]*\]\]/gi;
 /** the cards are for the app, not for the model: [the text without them, the cards] */
 export function takeCards(plans: string): [string, Record<string, string>] {
   const i = String(plans || "").indexOf("\nCARDS {"); if (i < 0) return [plans, {}];
@@ -77,4 +98,4 @@ export function sureList(r: string, asked: string, past: Array<{ me: boolean; bo
   return [/[০-৯]{3}|ফ্রি/.test(first) ? "" : first, "[[ALL]]", q].filter(Boolean).join("\n\n");
 }
 /** the same words for the ear: no old struck price, no signs */
-export const forEar = (r: string): string => String(r || "").split("\n").filter((l) => !/^❌/.test(l)).join("\n").replace(/(?:[০-৯,]\u0336)+\s*→\s*/g, "").replace(/[\u0336🔹🔥✅✔🎉🎁👉⏰️]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^\s+/gm, "").trim();
+export const forEar = (r: string): string => String(r || "").split("\n").filter((l) => !/^❌ আলাদা/.test(l)).join("\n").replace(/(?:[০-৯,]\u0336)+\s*→\s*/g, "").replace(/[\u0336❌🔹🔥✅✔🎉🎁👉⏰️]/gu, "").replace(/[ \t]{2,}/g, " ").replace(/^\s+/gm, "").trim();
