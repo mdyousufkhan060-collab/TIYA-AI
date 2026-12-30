@@ -14,3 +14,4 @@ Updated Dec 28 2026.
 - [ ] his test on his phone of both; AI Lab microphone and Gemini way on a real phone
 - [ ] AI video from words: costs money for each film, waits for his word
 - [ ] After New Year (about Jan 5): `hot` away, AI Lab title changed
+- [x] Dec 30 14:2x: Resize (Crop) page written again after his recording · [ ] his test on his phone
