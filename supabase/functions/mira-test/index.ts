@@ -139,7 +139,7 @@ Deno.serve(async (req) => {
   
   const data = String(body.system || "").split("BUSINESS DATA:\n").slice(1).join("BUSINESS DATA:\n");
   const [les, ins, talk] = await Promise.all([lessonsFor(db, OUR).catch(() => ""), insightsFor(db, OUR).catch(() => ""), salesTalk(db)]);
-  const plans = planTalk(await loadPlans(db).catch(() => null));
+  const plans = planTalk(await loadPlans(db).catch(() => null), true);
   const lessons = [les, ins].filter(Boolean).join("\n");
   const run = async (c: { k?: string; user?: string; info?: string; now?: string; nocheck?: boolean; draft?: string; voice?: boolean }) => {
     if (c.info) {

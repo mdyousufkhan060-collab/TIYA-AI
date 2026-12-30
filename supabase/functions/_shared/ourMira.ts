@@ -20,6 +20,7 @@ import { HUMAN_LINE } from "./freshReply.ts";
 import { SURE_LINE } from "./sureGate.ts";
 import { gaveNumber, VOICE_LINE, withVoiceAsk } from "./leaveVoice.ts"; // 🔒 Dec 25 2026
 import { withOffer } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the running offer is never left out of the first price answer
+import { nameMarks, putCards, sureList, takeCards } from "./planCard.ts"; // 🔒 Dec 30 2026 14:38: prices as a neat list
 import { free15 } from "./planTalk.ts"; // 🔒 Dec 25 2026
 import { noFreeSite, PLAIN_LINE } from "./plainWords.ts"; // 🔒 Dec 25 2026
 import { dropAsked, noSpeedPromise, STEADY, steadyNow } from "./steadyAnswers.ts"; // 🔒 Dec 25 2026 21:10: true answers under pressure
@@ -101,7 +102,8 @@ const cutOff = (r: unknown) => typeof r === "string" && r.trim().length > 0 && /
 /** null = no AI answered (the caller uses the ready answers) */
 export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut | null> { // check: 🔒 Dec 27 2026 22:50, NAIRA reads the reply before it goes (nairaReads.ts)
   const past = (i.past || []).slice(-16);
-  i = { ...i, text: meaning(i.text, past) };
+  const [plans, cards] = takeCards(i.plans || "");
+  i = { ...i, plans, text: meaning(i.text, past) };
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
   const system = ourSystem(i, lang);
   const user = `${i.card || ""}${past.length ? `CHAT SO FAR:\n${past.map((p) => `${p.me ? "MIRA" : "CUSTOMER"}: ${String(p.body).slice(0, 500)}`).join("\n")}\n` : "This is their first message.\n"}CUSTOMER ${i.who || "Customer"} WROTE NOW: ${i.text}`;
@@ -118,8 +120,9 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   let read = "";
   if (check && j.action === "reply") {
     const n = await nairaReads(String(j.reply || ""), i.text, past, `${FACTS}\n${i.plans || ""}`, lang === "bn", check).catch(() => null);
-    if (n && !strayScript(n.reply)) { read = n.why || "better"; j.reply = n.reply; }
+    if (n && !strayScript(n.reply) && !(/\[\[/.test(String(j.reply)) && !/\[\[/.test(n.reply))) { read = n.why || "better"; j.reply = n.reply; }
   }
+  if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(sureList(String(j.reply || ""), i.text, past));
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
   if (j.action !== "ignore") j.reply = free15Once(cleanSlips(String(j.reply || "")), i.text, past);
@@ -135,6 +138,6 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   }
   const nm = designKinds().find((d) => d.key === designs[0])?.name; // 🔒 Dec 27 2026: a sample shop never goes without its name
   if (nm && lang === "bn" && j.action === "reply" && !new RegExp(nm, "i").test(rightShopName(String(j.reply), designs[0], nm))) j.reply = String(j.reply).replace(/^([\s\S]*?)(\n*[^।!.\n]*\?\s*)?$/, (_: string, x: string, q = "") => `${x.trim()} আপনার জন্য আমাদের ${nm} দোকানটা মানাবে।${q ? `\n\n${q.trim()}` : ""}`);
-  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), designs, lang,
+  return { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: putCards(sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), cards), designs, lang,
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read };
 }

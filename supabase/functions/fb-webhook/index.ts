@@ -20,6 +20,7 @@ import { giveBack, readGiven } from "../_shared/givenKey.ts"; // 🔒 Dec 27 202
 import { whoPays } from "../_shared/whoPays.ts"; // 🔒 Dec 18 2026: admin page = our key · premium = his tokens · free = his own key
 import { withVideo } from "../_shared/giveVideo.ts";
 import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
+import { forEar } from "../_shared/planCard.ts"; // 🔒 Dec 30 2026 14:38
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
 import { laterLine, laterNumber } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
@@ -571,7 +572,7 @@ async function askOwner(page: any, biz: any, data: any, msg: any, text: string, 
 async function answerOurs(page: any, biz: any, data: any, msg: any, text: string, who: string, person: any, psid: string, ad: boolean, isVoice: boolean): Promise<boolean> {
   await loadKeys();
   if (!(await openFor(page.user_id)).ok) return false; // 🔒 Dec 27 2026: the owner's own free key, or our key only while his Gmail is ON
-  const plans = planTalk(await loadPlans(db).catch(() => null)); // 🔒 Dec 25 2026 21:22: live website prices, step by step
+  const plans = planTalk(await loadPlans(db).catch(() => null), true); // 🔒 Dec 25 2026 21:22: live website prices, step by step
   const { data: hist } = await db.from("business_messages").select("id,direction,body,created_at").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(24);
   const from = new Date(msg.created_at).getTime() - 20000; // the messages being answered now are not "earlier"
   const past = ((hist || []) as any[]).filter((h) => h.id !== msg.id && !(h.direction === "in" && new Date(h.created_at).getTime() >= from)).reverse().map((h) => ({ me: h.direction === "out", body: String(h.body || "") }));
@@ -608,7 +609,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const link = kind ? `\n👉 ${designUrl(kind.key)}` : "";
   const r = rc.ok ? rc : await sendDm(page, psid, dc ? link.trim() : reply, taps); // the intro already went out; only the cards failed → the link
   await db.from("business_messages").insert({ business_id: biz.id, channel: "messenger", direction: "out", body: reply + link, ai_generated: true, customer_name: who, page_id: String(page.page_id), sender_id: psid, status: r.ok ? "sent" : "failed", handled: true });
-  if (r.ok && isVoice) await sendVoiceDm(page, psid, reply, myKeys().gemini || []).catch(() => false);
+  if (r.ok && isVoice) await sendVoiceDm(page, psid, forEar(reply), myKeys().gemini || []).catch(() => false);
   if (num0) { await voiceForOwner(db, page.user_id, msg.id, who, num0, text); return true; }
   if (action === "reply") { await db.from("business_messages").update({ status: "auto_replied", handled: true }).eq("id", msg.id); return true; }
   await askOwner(page, biz, data, msg, text, who, j, "Messenger", "https://business.facebook.com/latest/inbox");

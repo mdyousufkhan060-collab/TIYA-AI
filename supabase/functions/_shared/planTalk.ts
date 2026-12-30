@@ -3,6 +3,7 @@
 // Every amount comes from the live tables (store_plan_totals, store_plan_prices, site_settings), never from memory: change a price there and
 // MIRA says the new one. Only the website's price: ROSE's own plans are never mixed in (owner, Dec 25 2026 09:28).
 import { offerTalk, readOffer, totalsNow, type Offer } from "./yearOffer.ts"; // 🔒 Dec 27 2026: the 1-YEAR OFFER while it runs
+import { cardRule } from "./planCard.ts"; // 🔒 Dec 30 2026 14:38: the neat lists
 const BN = "০১২৩৪৫৬৭৮৯";
 export const bnNum = (n: number) => Math.round(n).toLocaleString("en-US").replace(/\d/g, (d) => BN[+d]);
 const tk = (n: number) => `${bnNum(n)} টাকা`;
@@ -26,7 +27,7 @@ const row = (T: Record<number, number>, m: number) => {
   return `${bnNum(m)} মাস = ${tk(T[m])}${m > 1 ? ` (মাসে পড়ে ${tk(T[m] / m)}, ${bnNum(m)} মাস আলাদা আলাদা নিলে ${tk(T[1] * m)}, তাই বাঁচে ${tk(save)})` : ""}`;
 };
 /** the facts and the order of the talk; "" when the prices could not be read (then only the pricing link is given) */
-export function planTalk(p: Plans | null): string {
+export function planTalk(p: Plans | null, lists = false): string { // lists: only for ourMira.ts, which puts the lists in place of the marks
   if (!p) return "";
   return `WEBSITE PLANS (live prices; the ONLY amounts you may write; copy them exactly, never work out another one):
 একটা ওয়েবসাইট: ${[1, 3, 6, 9, 12].map((m) => row(p.one, m)).join(" · ")}
@@ -51,7 +52,7 @@ LIFETIME QUESTIONS (owner, Dec 25 2026 21:39; explain warmly, one step per reply
 - They already have or want more than one shop → the আলাদা ৩টা ওয়েবসাইট prices; otherwise always one shop, and do not mention the other.
 - "বেশি / কমান / ছাড়": the saving with more months${p.offer ? " and the 1-YEAR OFFER above are the discounts" : " is the discount"}; nothing else without the owner (ask_owner).
 - In English chats write the same amounts with English digits (${Math.round(p.one[1]).toLocaleString("en-US")} Tk).
-- ROSE Basic / Pro / Premium are not website plans: never mix them in.`;
+- ROSE Basic / Pro / Premium are not website plans: never mix them in.${lists ? cardRule(p) : ""}`;
 }
 /** did they ask for money, a plan or name a plan length? (used to keep other questions out of the price talk) */
 export const PLAN_ASK = /দাম|খরচ|কত টাকা|প্ল্যান|প্লান|প্যাকেজ|লাইফ ?টাইম|(এক|১|তিন|৩|ছয়|ছয়|৬|নয়|নয়|৯|বারো|১২|\d+)\s*মাস|price|cost|plan|package|life ?time|month|\bdam\b|\bkoto\b/i;

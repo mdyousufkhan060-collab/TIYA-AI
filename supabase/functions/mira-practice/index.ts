@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
   const data = [`BUSINESS: ${b?.name}`, line("ABOUT", b?.description), line("WEBSITE", b?.website), line("PHONE", b?.phone), line("WHATSAPP", b?.whatsapp), line("DELIVERY", b?.delivery_info), line("PAYMENT", b?.payment_methods), line("RETURN", b?.return_policy), line("RULES", b?.business_rules), line("SUPPORT", b?.support_info),
     `PRODUCTS:\n${(ps || []).map((p: any) => `- ${p.name} (${p.category || ""}): ৳${p.price}`).join("\n") || "(none saved)"}`].filter(Boolean).join("\n").slice(0, 9000);
   const [les, ins, talk] = await Promise.all([lessonsFor(db, OUR).catch(() => ""), insightsFor(db, OUR).catch(() => ""), salesTalk(db)]);
-  const plans = planTalk(await loadPlans(db).catch(() => null));
+  const plans = planTalk(await loadPlans(db).catch(() => null), true);
   const lessons = [les, ins].filter(Boolean).join("\n");
   const one = async (p: Person) => {
     const past: Array<{ me: boolean; body: string }> = []; let say = p.first, action = "";
