@@ -4,3 +4,4 @@
 - iyabd.com itself: TXT record added in Hostinger DNS at 21:00 (added only, nothing replaced).
 - SILKZO has its own front page: its code goes into DNS by us.
 - Undo: git revert, ads-care in deploy-list.
+- 21:02 (owner: where does the DNS go, can they do it): the DNS way for websites that are not ours is in metaSetup.ts step 6 too.
