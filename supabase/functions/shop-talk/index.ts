@@ -169,7 +169,7 @@ Deno.serve(async (req) => {
     const see = { facts: know, before: (hist || []).map((m: any) => `${m.sender === "customer" ? "BUYER" : "SHOP"}: ${m.body}`).join("\n"), ask }, look = await secondLook(keys[keys.length - 1], { ...see, reply: a.t });
     if (look && !look.ok) {
       const again = await go(`\nSECOND LOOK: your last draft was «${a.t.slice(0, 500)}». A checker found: ${look.why || "it does not answer the question"} Answer the buyer's question again, right this time, in their language, only with what stands above. Do not mention the check.`);
-      a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: /[ঀ-৿]/.test(ask) ? "এটা নিশ্চিত না হয়ে বলছি না। দোকান থেকে সঠিকটা জেনে আপনাকে জানানো হবে।" : "I do not want to tell you this without being sure. Please ask the shop on WhatsApp for the exact answer." };
+      a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: /[ঀ-৿]/.test(ask) ? "এটা নিশ্চিত না হয়ে বলছি না। দোকানের WhatsApp-এ জিজ্ঞেস করলে সঠিকটা জানতে পারবেন।" : "I do not want to tell you this without being sure. Please ask the shop on WhatsApp for the exact answer." };
       console.log("second look: rewritten");
     }
   }
