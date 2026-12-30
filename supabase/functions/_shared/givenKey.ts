@@ -5,6 +5,7 @@
 //   view ai_server_keys = our own use (team jobs, checks, tests): MAIN switch ON *and* the owner's own Gmail switched ON in CUSTOMERS.
 // Nobody is let in for being an admin. Not given → his own free key; none → nothing. Never a key in a log. Own file.
 // deno-lint-ignore-file no-explicit-any
+import { shopKeys } from "./ownerKeys.ts";
 export type Keys = { gemini: string[]; groq: string[] };
 const split = (v?: string) => String(v || "").split(/[,\s]+/).map((k) => k.trim()).filter(Boolean);
 const one = (o: any) => (Array.isArray(o) ? o[0] : o) || {};
@@ -46,8 +47,8 @@ export async function chargeStore(db: any, storeId: string): Promise<Keys | null
 export async function keysForStore(db: any, storeId: string): Promise<Keys> {
   const g = await chargeStore(db, storeId);
   if (g) return g;
-  const o = one((await db.rpc("_store_owner_ai_keys", { p_store: storeId })).data);
-  return { gemini: split(o.gem), groq: split(o.groq) };
+  const o = await shopKeys(db, storeId); // 🔒 Dec 30 2026 17:14: all three owners' keys, one after the other
+  return { gemini: o.gem.map((k) => k.key), groq: o.groq.map((k) => k.key) };
 }
 
 /** the AI gave no answer: what premium_consume took goes back to him, and the watcher looks at the key now */

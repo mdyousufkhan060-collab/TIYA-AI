@@ -1914,7 +1914,7 @@ function start(S, P, liveId) {
   try {
     window.__miraHook = { P: P, S: S, st: st, LANG: LANG, add: addCart, tk: tk, cm: cm, say: say, open: openChat, close: function () { chat.classList.remove('on'); },
       x: { pass: freshTok, google: function () { location.href = SB_URL + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(authTo()); }, lang: function () { return LANG; }, url: SB_URL, key: SB_KEY, vis: vis, keepCode: keepCode, optX: optX, upr: upr, del: delFor, kg: cartKg, valid: valid, BD: BD, cs: coState, save: save, route: route, specs: function () { try { var pk = prodKind(p); return (window.ROSE_ALL_SPECS ? window.ROSE_ALL_SPECS(pk) : pk.specs) || []; } catch (e) { return []; } } } };
-    var sc = document.createElement('script'); sc.src = '/shopchat/door-store.js?v=15'; sc.defer = true; document.body.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = '/shopchat/door-store.js?v=16'; sc.defer = true; document.body.appendChild(sc);
   } catch (e) {}
   counts(); route();
 }

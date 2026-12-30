@@ -18,6 +18,8 @@ import { keep, kept } from "../_shared/keptAnswers.ts"; // 🔒 Dec 30 2026
 import { lookAt } from "../_shared/productEyes.ts"; // 🔒 Dec 30 2026 12:49
 import { remembered, REVIEW_TOOLS, whoAmI } from "../_shared/shopMemory.ts"; // 🔒 Dec 30 2026 11:57
 import { noThanks } from "../_shared/shortTalk.ts"; // 🔒 Dec 30 2026 10:59
+import { type OwnKey, rest, shopKeys } from "../_shared/ownerKeys.ts"; // 🔒 Dec 30 2026 17:14: three owners, each his own keys
+import { asChat, groqSay, shortBook } from "../_shared/groqTalk.ts"; // 🔒 Dec 30 2026 17:15: writing on Groq, voice on Gemini
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
 import { shopFacts, talkBrain, talkSetup, talkWords, TOOL_NAMES, TOOLS } from "../_shared/shopTalkBrain.ts";
 
@@ -25,7 +27,6 @@ const ORIGIN = /^https:\/\/[a-z0-9.-]+$/;
 const cors = (o: string) => ({ "Access-Control-Allow-Origin": ORIGIN.test(o) ? o : "https://www.myrosebd.com", "Access-Control-Allow-Headers": "apikey, content-type", "Vary": "Origin" });
 const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 const hex = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
-const first = (v: unknown) => String(v || "").split(/[,\s]+/)[0];
 const one = (o: any) => (Array.isArray(o) ? o[0] : o) || {};
 
 /** is this page really the shop's own address? */
@@ -36,7 +37,7 @@ function here(o: string, s: any): boolean {
 // 🔒 Dec 29 2026 17:19 (owner: "যার যার জিমেইলে কী না দেওয়া পর্যন্ত কাজ করবে না … তুমি কোনো কানেক্ট করবা না"): only a key that THIS shop's owner put in under his own Gmail.
 // Never another person's key as a stand-in, not even the main owner's for his own second shop, and never a manager's or moderator's.
 // 17:23: a shop with two owners (the original one and FULL ACCESS): each puts in his own; the original owner's is asked first, the other's when that one gives nothing.
-async function ownKeys(db: any, s: any): Promise<string[]> { const { data } = await db.rpc("_store_owner_ai_keys", { p_store: s.id }); return [...new Set((data || []).map((x: any) => first(x.gem)).filter(Boolean))] as string[]; }
+async function ownKeys(db: any, s: any): Promise<string[]> { return (await shopKeys(db, s.id)).gem.map((k) => k.key); }
 /** was this shop's OWNER given AI (never "because it is one of ours")? */
 async function givenTo(db: any, s: any): Promise<boolean> {
   const { data: a } = await db.rpc("server_ai_ok_store", { p_store: s.id }); if (a !== true) return false;
@@ -81,9 +82,9 @@ Deno.serve(async (req) => {
   // 🔒 Dec 30 2026 11:57 (owner): who comes back is greeted with what he left or bought; he can have it forgotten. Only his own things: his browser's id or his own Google pass
   if (b.action === "forget") { await db.rpc("_shop_forget", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass) }); return json({ ok: true }); }
   if (b.action === "info") {
-    const [m, ks, me] = await Promise.all([remembered(db, s.id, visitor, b.pass, true), givenNow ? ["x"] : ownKeys(db, s), whoAmI(db, b.pass)]), { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: me, p_start: true });
+    const [m, own, me] = await Promise.all([remembered(db, s.id, visitor, b.pass, true), shopKeys(db, s.id), whoAmI(db, b.pass)]), ks = own.gem.map((k) => k.key), { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: me, p_start: true });
     if (!off && !givenNow && ks[0]) (globalThis as any).EdgeRuntime?.waitUntil(learn(db, s, ks[0]).catch((e: any) => console.error("taught", String(e?.message || e).slice(0, 120)))); // what the owner answered since; the buyer does not wait
-    return json({ ok: true, ai: !off && ks.length > 0, hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed, voice });
+    return json({ ok: true, ai: !off && (givenNow || ks.length > 0 || own.groq.length > 0), mic: !off && (givenNow || ks.length > 0), hello: m.hello, helloEn: m.helloEn, items: m.items, reviews: m.reviews, signed: m.signed, voice });
   }
   if (off) return json({ ok: false, reason: "closed" });
   // 🔒 Dec 30 2026 12:49 (owner): MIRA looks at a product's photo (kept, so the AI looks once), and sends a question she cannot answer to the shop's owner
@@ -105,7 +106,7 @@ Deno.serve(async (req) => {
     const { data: voice } = await db.rpc("_shop_voice", { p_store: s.id, p_visitor: visitor, p_user: await whoAmI(db, b.pass), p_start: true }); if (voice?.off) return json({ ok: false, reason: "limit", voice }); // before anything is spent
     let given = givenNow, key = "", paid: any = null;
     if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "voice" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c, "voice"); given = false; paid = null; } }
-    const all = given ? [] : await ownKeys(db, s), skip = Math.max(0, Math.min(5, Math.round(Number(b.skip)) || 0)); // skip = owners' keys that already gave no line in this try
+    const mine: OwnKey[] = given ? [] : (await shopKeys(db, s.id)).gem, all = mine.map((k) => k.key), skip = Math.max(0, Math.min(5, Math.round(Number(b.skip)) || 0)); // skip = owners' keys that already gave no line in this try
     if (!given) key = all[skip] || "";
     if (!key) return json({ ok: false, reason: all.length ? "full" : "nokey" });
     // talks on our key that never said goodbye are counted now
@@ -119,7 +120,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ uses: 1, expireTime: new Date(now + life * 60000).toISOString(), newSessionExpireTime: new Date(now + 60000).toISOString(), bidiGenerateContentSetup: setup }), signal: AbortSignal.timeout(12000) }).catch(() => null);
     let r = await pass(key), used = skip;
     if (r?.status === 400) { setup.inputAudioTranscription = {}; r = await pass(key); } // 🔒 Dec 30 2026: the word list refused → the talk starts as before
-    while (!r?.ok && !given && all[used + 1]) r = await pass(all[++used]); // the other owner's key
+    while (!r?.ok && !given && all[used + 1]) { if (r?.status === 429) await rest(db, mine[used], "gem", 30); r = await pass(all[++used]); } // the other owner's key
     const d = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !d?.name) {
       console.error("shop-talk token", r?.status || "timeout", String(d?.error?.message || "").replace(/(AIza|AQ\.)[\w.-]+/g, "[KEY]").slice(0, 200));
@@ -137,7 +138,7 @@ Deno.serve(async (req) => {
   for (let i = 0; i < steps.length; i++) {
     const p = (Array.isArray(steps[i]?.parts) ? steps[i].parts : []).slice(0, 4), me = i % 2 === 0;
     const l = p.map((x: any) => { const f = me ? x?.functionCall : x?.functionResponse; return f && TOOL_NAMES.has(f.name) ? (me ? { functionCall: { name: f.name, args: f.args || {} }, ...(typeof x.thoughtSignature === "string" ? { thoughtSignature: x.thoughtSignature.slice(0, 20000) } : {}) } : { functionResponse: { name: f.name, response: f.response || {} } }) : null; }).filter(Boolean);
-    if (!l.length) return json({ ok: false, reason: "bad" }, 400); turn.push({ role: me ? "model" : "user", parts: l });
+    if (!l.length) return json({ ok: false, reason: "bad" }, 400); if (me && !l.some((x: any) => x.thoughtSignature)) l[0].thoughtSignature = "skip_thought_signature_validator"; /* Dec 30 2026: a step made on Groq has none, Gemini wants one */ turn.push({ role: me ? "model" : "user", parts: l });
   }
   if (turn.length % 2) return json({ ok: false, reason: "bad" }, 400);
   const ago = (m: number) => new Date(Date.now() - m * 60000).toISOString(), n = (q: any) => q.then((r: any) => r.count || 0);
@@ -148,8 +149,8 @@ Deno.serve(async (req) => {
     const [mine, all] = await Promise.all([n(rows().eq("visitor", visitor).eq("sender", "customer").gt("created_at", ago(10))), n(rows().eq("sender", "rose").gt("created_at", ago(1440)))]);
     if (mine >= 30) return json({ ok: false, reason: "you" }, 429); if (all >= 600) return json({ ok: false, reason: "full" });
   }
-  const all = givenNow ? [] : await ownKeys(db, s);
-  if (!givenNow && !all.length) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
+  const own = await shopKeys(db, s.id), all = own.gem.map((k) => k.key), quick = givenNow ? [] : own.groq;
+  if (!givenNow && !all.length && !quick.length) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
   // 🔒 the shop's own AUTO REPLIES come first (as in rose-chat), and a shop with DISCOUNT RULES answers an asked discount there
   if (text) {
     const { data: au } = await db.rpc("store_auto_answer", { p_store: s.id, p_text: text });
@@ -166,8 +167,8 @@ Deno.serve(async (req) => {
   }
   let given = givenNow, key = "", paid: any = null;
   if (given) { const { data: c } = await db.rpc("premium_consume", { p_user: s.owner_id, p_kind: "text" }); paid = c; key = c?.ok ? (await readGiven(db)).gemini[0] || "" : ""; if (!key) { await giveBack(db, s.owner_id, c); given = false; paid = null; } }
-  const keys = given ? [key] : all.length ? all : await ownKeys(db, s); key = keys[0] || "";
-  if (!key) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
+  const keys = given ? [key] : all; key = keys[0] || "";
+  if (!key && !quick.length) return json({ ok: false, reason: "nokey" }); // the page then uses the normal written chat
   const [{ data: hist }, facts, mem] = await read;
   const said = (hist || []).reverse().map((m: any) => ({ role: m.sender === "customer" ? "user" : "model", parts: [{ text: String(m.body) }] }));
   const ask = text || clean(b.asked, 1000);
@@ -193,20 +194,24 @@ Deno.serve(async (req) => {
     const fire = () => { clearTimeout(timer); if (over || next >= plan.length) return; const [m] = plan[next], k = keys[next % keys.length]; next++; open++; if (next < plan.length) timer = setTimeout(fire, plan[next][1] - plan[next - 1][1]); once(k, m, extra, stop.signal).then((v) => { open--; if (v) return end(v); if (next < plan.length) fire(); else if (!open) end(null); }); };
     const late = setTimeout(() => end(null), 20000); fire();
   });
-  let a = await go(), general = false;
+  // 🔒 Dec 30 2026 17:15 (owner): the owners' Groq key writes first; nothing in time → Gemini, all owners' keys in turn
+  const memo = mem.text, groq = async (extra = "") => (quick.length && !given ? await groqSay(db, quick, shortBook({ shop: s.name, facts, memo, screen: `${seen || "nothing chosen yet"}. Order form ${b.form === true ? "open" : "closed"}`, ask, greeted: said.length > 0 || b.greeted === true, extra }), asChat(said, ask, turn)) : null);
+  const again = async (extra: string) => (key ? await go(extra) : await groq(extra));
+  let a = await groq(), general = false; const by = a ? "groq" : "gemini"; if (!a && key) a = await go();
   if (!a) { if (paid) await giveBack(db, s.owner_id, paid); return json({ ok: false, reason: "quota" }); }
   if (text) await db.from("rose_chat").insert({ store_id: s.id, visitor, sender: "customer", body: text }); // written down once the AI took it; else the normal chat writes it
   if (text && !said.length && s.owner_id) await db.from("notifications").insert({ user_id: s.owner_id, title: `New chat · ${s.name}`, body: text.slice(0, 140) });
+  console.log("written by", by);
   if (a.calls.length && turn.length < 8) return json({ ok: true, calls: a.calls });
   const know = facts + "\n" + mem.text + seen + "\n" + JSON.stringify(turn), bad = wrongMoney(a.t, know);
-  if (bad.length) { const again = await go(`\nPRICE CHECK: your last draft said ${bad.join(", ")} Tk, which is not in the shop information. Use only prices written above.`); a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: "দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।" }; }
+  if (bad.length) { const redo = await again(`\nPRICE CHECK: your last draft said ${bad.join(", ")} Tk, which is not in the shop information. Use only prices written above.`); a = redo?.t && !redo.calls.length && !wrongMoney(redo.t, know).length ? redo : { calls: [], t: "দামটা দোকান থেকে নিশ্চিত হয়ে জানাচ্ছি, একটু অপেক্ষা করুন।" }; }
   // 🔒 Dec 30 2026 (owner: "ভুল করলে আটকে দেয়"): the second look (secondLook.ts). Wrong → once more with the reason; no better answer → an honest line
-  else if (a.t && worthLook(ask, a.t)) {
+  else if (a.t && keys.length && worthLook(ask, a.t)) {
     const see = { facts: know, before: (hist || []).map((m: any) => `${m.sender === "customer" ? "BUYER" : "SHOP"}: ${m.body}`).join("\n"), ask }, look = await secondLook(keys[keys.length - 1], { ...see, reply: a.t });
     if (look?.ok && look.general) general = true;
     if (look && !look.ok) {
-      const again = await go(`\nSECOND LOOK: your last draft was «${a.t.slice(0, 500)}». A checker found: ${look.why || "it does not answer the question"} Answer the buyer's question again, right this time, in their language, only with what stands above. Do not mention the check.`);
-      a = again?.t && !again.calls.length && !wrongMoney(again.t, know).length ? again : { calls: [], t: /[ঀ-৿]/.test(ask) ? "এটা নিশ্চিত না হয়ে বলছি না। দোকানের WhatsApp-এ জিজ্ঞেস করলে সঠিকটা জানতে পারবেন।" : "I do not want to tell you this without being sure. Please ask the shop on WhatsApp for the exact answer." };
+      const redo = await again(`\nSECOND LOOK: your last draft was «${a.t.slice(0, 500)}». A checker found: ${look.why || "it does not answer the question"} Answer the buyer's question again, right this time, in their language, only with what stands above. Do not mention the check.`);
+      a = redo?.t && !redo.calls.length && !wrongMoney(redo.t, know).length ? redo : { calls: [], t: /[ঀ-৿]/.test(ask) ? "এটা নিশ্চিত না হয়ে বলছি না। দোকানের WhatsApp-এ জিজ্ঞেস করলে সঠিকটা জানতে পারবেন।" : "I do not want to tell you this without being sure. Please ask the shop on WhatsApp for the exact answer." };
       console.log("second look: rewritten");
     }
   }

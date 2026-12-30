@@ -59,7 +59,8 @@ import { ShopPlanBar } from './ShopPlanBar';
 import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026 plan end
 import { ClosedShopOrders } from './ClosedShopOrders'; // 🔒 Dec 14 2026 plan end
 import { supabase } from '../../lib/supabase';
-import { OwnerLockRow, StaffPremiumSwitch, roleLabel } from './StaffExtras'; // Dec 13 2026: FULL ACCESS + SHARE ROSE PREMIUM
+import { OwnersBox, ownerCame } from './OwnersBox'; // 🔒 Dec 30 2026 17:14 (owner): three owners in every shop
+import { StaffPremiumSwitch, roleLabel } from './StaffExtras'; // Dec 13 2026: FULL ACCESS + SHARE ROSE PREMIUM
 import { CourierTabs } from './CourierTabs';
 import { CourierModeBox } from './CourierModeBox'; // 🔒 Dec 13 2026: ARIN · WHICH COURIER
 import { loadSettings } from '../../utils/storage';
@@ -358,6 +359,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       staffStores = ((ss as Store[]) || []).filter((x) => x.owner_id !== userId).sort((a, b) => staffRows.findIndex((x) => x.store_id === a.id) - staffRows.findIndex((x) => x.store_id === b.id)); // his own shop first, FASHION NETWORK shops after
     }
     setRoles(r);
+    Object.keys(r).forEach((id) => { if (r[id] === 'full') ownerCame(id); }); // 🔒 Dec 30 2026: he came himself, his key may serve his shop
     if (staffRows.length) {
       // a MANAGER may also have MONEY ACCESS (the owner turns it on)
       const { data: me } = await supabase.auth.getUser();
@@ -3055,7 +3057,6 @@ const ROLES: Array<[string, string]> = [
   ['manager', 'Manager · runs the shop: orders, products, design, chat'],
   ['moderator', 'Moderator · adds and edits products, checks reviews'],
   ['support', 'Support · chats with customers, sees order status'],
-  ['full', 'Full access · everything except staff and plan (only 1 person)'],
 ];
 type StaffRow = { email: string; role: string; suspended: boolean; money_access: boolean; isRole?: boolean; added_at?: string; name?: string; pic?: string; joined?: boolean; staff_name?: string | null; phone?: string | null };
 const StaffFace: React.FC<{ s: StaffRow; size?: number }> = ({ s, size = 36 }) =>
@@ -3079,7 +3080,7 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
   const load = useCallback(async () => {
     const { data, error } = await supabase.rpc('store_staff_list', { p_store: store.id });
     if (error) return setMsg(error.message);
-    setList((data as StaffRow[]) || []);
+    setList(((data as StaffRow[]) || []).filter((x) => x.role !== 'full')); // the owners stand in OWNERS above
   }, [store.id]);
   useEffect(() => {
     void load();
@@ -3111,9 +3112,9 @@ const StaffTab: React.FC<{ store: Store; limit: number; barsOf?: (role: string, 
   };
   return (
     <div className="space-y-2">
+      <OwnersBox storeId={store.id} box={box} input={input} btn={btn} />
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">STAFF · {list.length} / {limit}</p>
-        <OwnerLockRow ownerId={store.owner_id || ""} />
         {list.length === 0 && <p className="text-[12px] text-slate-400">No staff yet.</p>}
         {list.map((s) => (
           <div key={s.email} className={'space-y-2 rounded-lg p-2 ' + (s.suspended ? 'bg-rose-950/40' : 'bg-black/30')}>

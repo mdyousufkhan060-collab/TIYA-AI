@@ -1,0 +1,7 @@
+import { expect, it } from 'vitest';
+import { asChat, lessFacts, shortBook, weight } from './groqTalk';
+import { inOrder } from './ownerKeys';
+const goods = Array.from({ length: 60 }, (_, i) => `- পণ্য নম্বর ${i} সুতি কাপড় · ${100 + i}`), facts = ['SHOP: S', 'DELIVERY: 60 Tk inside Dhaka', ...goods, '- কালো পোলো শার্ট · 699'].join('\n');
+it('the short book fits Groq and has the asked product', () => { const b = shortBook({ shop: 'S', facts, memo: '', screen: 'nothing', ask: 'পোলো আছে?', greeted: false }); expect(weight(b)).toBeLessThan(4600); expect(b).toContain('কালো পোলো শার্ট'); expect(b).toContain('DELIVERY'); expect(lessFacts(facts, 'পোলো', 300)).toContain('পোলো'); });
+it('steps go over', () => { const m = asChat([{ role: 'user', parts: [{ text: 'হাই' }] }], 'পোলো', [{ role: 'model', parts: [{ functionCall: { name: 'find_products', args: { bangla: 'পোলো' } } }] }, { role: 'user', parts: [{ functionResponse: { name: 'find_products', response: { ok: true } } }] }]); expect(m.map((x) => x.role)).toEqual(['user', 'user', 'assistant', 'tool']); expect(m[2].tool_calls[0].id).toBe(m[3].tool_call_id); });
+it('main owner first, the used up one last', () => { const k = inOrder([{ gem: 'a', groq: 'x', who: '1', gem_tired: true }, { gem: 'b', groq: null, who: '2' }, { gem: 'b', groq: 'y', who: '3' }]); expect(k.gem.map((x) => x.key)).toEqual(['b', 'a']); expect(k.groq.map((x) => x.key)).toEqual(['x', 'y']); });

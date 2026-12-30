@@ -9,7 +9,7 @@ import { supabase } from '../../lib/supabase';
  *    owner's ROSE Premium tokens (server: premium_consume → _premium_sharer); OFF, or no Premium on the owner = their own
  *    free key. Only the owner can switch it (rpc set_staff_premium, owner-only).
  */
-export const roleLabel = (r: string) => (r === 'full' ? 'FULL ACCESS' : String(r || '').toUpperCase());
+export const roleLabel = (r: string) => (r === 'full' ? 'OWNER' : String(r || '').toUpperCase());
 
 export const OwnerLockRow: React.FC<{ ownerId: string }> = ({ ownerId }) => {
   const [email, setEmail] = useState('');

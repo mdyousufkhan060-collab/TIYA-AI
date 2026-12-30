@@ -19,6 +19,7 @@ import { laterReminderLine } from '../_shared/laterBuyer.ts'; // 🔒 Dec 9 2026
 import { wrongMoney } from '../_shared/priceGuard.ts'; // 🔒 Dec 13 2026: price check before sending
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from '../_shared/promptGuard.ts'; // 🔒 Dec 15 2026: prompt-injection / secret-leak guards
 import { moodLine, chatAlerts } from '../_shared/moodAlert.ts'; // 🔒 Dec 18 2026: upset customer + waiting customer → owner
+import { shopKeys } from '../_shared/ownerKeys.ts';
 import { ownerStyleLine } from '../_shared/ownerStyle.ts'; // 🔒 Dec 14 2026: MIRA learns the owner's own way of replying
 import { chatLang } from '../_shared/replyLang.ts';
 
@@ -32,7 +33,7 @@ const isBn = (t: string) => /[ঀ-৿]/.test(t);
 const clean = (t: unknown, n: number) => String(t ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
 
 const DEMO_IDS = new Set('foodbazaar fashionhub sotadari shopshotoi homenest medicare printpack thalabati electrohaat glowbeauty gadgetzone noorislamic boighor cakehouse tour dapperclub bytebuild powertech food fashion grocery market furniture pharmacy packaging beauty electronics islamic books cake'.split(' '));
-type Src = { free?: FreeShop; kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null; given?: boolean; spare?: { gem: string; groq: string } };
+type Src = { free?: FreeShop; kind: 'store' | 'business' | 'demo'; id: string | null; name: string; ai: boolean; owner: string | null; info: string; welcome: string; contact: string; autopilot?: boolean; prods?: Prod[]; own?: { gem: string; groq: string } | null; more?: { gem: string; groq: string }[]; given?: boolean; spare?: { gem: string; groq: string } };
 // 🔒 Dec 14 2026 21:10 (owner): why the shop owner's OWN key gave no answer this time: 'quota' (today's free limit used up) or 'bad'
 let ownFail: '' | 'quota' | 'bad' = '';
 
@@ -151,8 +152,8 @@ Deno.serve(async (req) => {
     // 🔒 Dec 14 2026 21:10 (owner: "যারা কি দিবে… অটোমেটিক… ওইটা দিয়েই কাজগুলো করে"): the owner's own free key (sent by
     // the ROSE app by itself, kept in Vault) answers this shop's chat. Our server key only when SERVER AI is ON and the shop is paid.
     const serverOn = await loadAiSwitch(db);
-    const { data: ok } = await db.rpc('_store_owner_ai_keys', { p_store: s.id });
-    const ownRow = Array.isArray(ok) ? ok[0] : ok;
+    const all = await shopKeys(db, s.id), more = Array.from({ length: Math.max(all.gem.length, all.groq.length) }, (_, i) => ({ gem: all.gem[i]?.key || '', groq: all.groq[i]?.key || '' })); // 🔒 Dec 30 2026 17:14: all three owners, one after the other
+    const ownRow = more[0];
     const useServer = serverOn && Boolean(biz); // 🔒 Dec 27 2026 (owner): only a shop whose owner was GIVEN AI; the plan alone is not enough
     const own = !useServer && (ownRow?.gem || ownRow?.groq) ? { gem: String(ownRow.gem || ''), groq: String(ownRow.groq || '') } : null;
     let ai = s.chat_ai !== false;
@@ -180,7 +181,7 @@ Deno.serve(async (req) => {
       cod: Array.isArray(s.pay_methods) ? s.pay_methods.includes('cod') : true,
       pay: (['bkash', 'nagad', 'rocket'] as const).filter((k) => pn[k] && (!Array.isArray(s.pay_methods) || s.pay_methods.includes(k))).map((k) => `${k === 'bkash' ? 'bKash' : k === 'nagad' ? 'Nagad' : 'Rocket'} ${pn[k]}`),
       returnText: retTxt, prods: (prods || []).map((p: any) => ({ name: p.name, price: Number(p.price) || 0, stock: p.stock })) };
-    src = { free, kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, given: useServer, spare: { gem: String(ownRow?.gem || ''), groq: String(ownRow?.groq || '') }, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
+    src = { free, kind: 'store', id: s.id, name: s.name, ai, owner: s.owner_id, info, welcome, contact: s.whatsapp || s.phone || '', autopilot, own, more: more.slice(1), given: useServer, spare: { gem: String(ownRow?.gem || ''), groq: String(ownRow?.groq || '') }, prods: (prods || []).map((p: any) => ({ id: p.id, name: p.name, price: Number(p.price) || 0 })) };
   } else if (key) {
     const { data: b } = await db.from('businesses').select('*').eq('chat_key', key).maybeSingle();
     if (!b) return json({ error: 'Chat not found' }, 404);
@@ -330,6 +331,7 @@ Deno.serve(async (req) => {
     await giveBack(db, src.owner, took);
     if (src.spare?.gem || src.spare?.groq) { src.given = false; src.own = src.spare; reply = await gemini(db, system, history, src.own); }
   }
+  if (!src.given && src.own) for (const k of src.more || []) { if (reply) break; reply = await gemini(db, system, history, k); if (reply) src.own = k; } // the next owner's key
   if (!reply && src.own && (src.own.gem || src.own.groq) && src.id) await ownKeyFailed(db, src.id, src.name, ownFail || 'quota');
   let discountDone = false;
   if (src.autopilot && src.id && /"discount"/.test(reply)) {

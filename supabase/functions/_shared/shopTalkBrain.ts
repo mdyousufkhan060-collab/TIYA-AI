@@ -36,10 +36,18 @@ export async function talkWords(db: any, s: any): Promise<string[]> {
   return shopWords(s.name, s.name_bn, (p || []).map((x: any) => x.name), (c || []).map((x: any) => x.name));
 }
 
+/** 🔒 Dec 30 2026 17:20 (owner's own talk on silkzo.com 15:44: she said there are gadgets, a moment later there are none): only the kinds that really have a product now; SILKZO has 20 empty ones */
+export async function kinds(db: any, store: string): Promise<string[]> {
+  const [{ data: c }, { data: p }] = await Promise.all([db.from("store_categories").select("id,name,parent_id").eq("store_id", store).limit(400), db.from("store_products").select("category_id").eq("store_id", store).eq("active", true).limit(1000)]);
+  const has = new Set((p || []).map((x: any) => x.category_id)), up = new Map((c || []).map((x: any) => [x.id, x.parent_id]));
+  for (const id of [...has]) { let u = up.get(id), n = 0; while (u && n++ < 5) { has.add(u); u = up.get(u); } }
+  return (c || []).filter((x: any) => !x.parent_id && has.has(x.id)).map((x: any) => cut(String(x.name).split("|")[0], 40)).slice(0, 40);
+}
+
 /** the shop's own facts, the same ones the written chat uses */
 export async function shopFacts(db: any, s: any): Promise<string> {
   const { data: rows, count } = await db.from("store_products").select("name,price,old_price,stock", { count: "exact" }).eq("store_id", s.id).eq("active", true).order("sort").limit(60);
-  const [taught, { data: cats }, manager] = await Promise.all([taughtLines(db, s.id), db.from("store_categories").select("name").eq("store_id", s.id).is("parent_id", null).limit(40), managerLine(db, s.id)]);
+  const [taught, cats, manager] = await Promise.all([taughtLines(db, s.id), kinds(db, s.id), managerLine(db, s.id)]);
   const pn = (s.pay_numbers || {}) as Record<string, string>, po = (s.policies || {}) as Record<string, any>, rd = po.return_days;
   const pay = (Array.isArray(s.pay_methods) && !s.pay_methods.includes("cod") ? [] : ["Cash on Delivery"]).concat(["bkash", "nagad", "rocket"].filter((k) => pn[k] && pn["off_" + k] !== "1"));
   return [
@@ -48,7 +56,7 @@ export async function shopFacts(db: any, s: any): Promise<string> {
     `DELIVERY: ${s.delivery_inside} Tk inside Dhaka, ${s.delivery_outside} Tk outside; heavy parcels a little more, the form shows the exact charge. PAYMENT: ${pay.join(", ") || "ask the shop"}.`,
     `RETURNS: ${cut(po.return, 500) || (rd != null && rd !== "" ? (Number(rd) > 0 ? `within ${Number(rd)} days after receiving` : "no returns; look at the product in front of the delivery person before taking it") : "not written; say the shop will tell them")}.`,
     s.note ? `SHOP NOTE: ${cut(s.note, 500)}` : "",
-    `KINDS OF PRODUCTS: ${(cats || []).map((c: any) => cut(String(c.name).split("|")[0], 40)).join(", ") || "see the list"}.`,
+    `KINDS OF PRODUCTS IN THE SHOP NOW: ${cats.join(", ") || "see the list"}. Any other kind is NOT here now: never name it as something you have.`,
     `THE SHOP HAS ${count ?? (rows || []).length} PRODUCTS. ${(count || 0) > 60 ? "Some of them" : "All of them"} (name · price Tk · in stock or not; sizes and details come from find_products):`,
     ...(rows || []).map((p: any) => `- ${cut(p.name, 70)} · ${p.price}${Number(p.old_price) > Number(p.price) ? ` (was ${p.old_price})` : ""}${p.stock != null && p.stock <= 0 ? " · OUT OF STOCK" : ""}`),
     manager,
@@ -56,12 +64,14 @@ export async function shopFacts(db: any, s: any): Promise<string> {
   ].filter(Boolean).join("\n");
 }
 
+/** 🔒 Dec 30 2026 17:14 (owner: "দোকানের নাম বলে কথা বলবে"): the name as it is spoken, the Bangla one when the shop wrote it */
+export const shopSays = (name: string, facts: string): string => { const m = facts.match(/^SHOP: [^\n(]*\(([^)\n]*[ঀ-৿][^)\n]*)\)/); return cut(m?.[1] || name, 60); };
 /** memo = what the shop knows about this one buyer (shopMemory.ts), "" when he is new */
 export function talkBrain(name: string, facts: string, voice: boolean, memo = "", ask = ""): string {
   return `You are MIRA (মিরা), the AI shop assistant of "${cut(name, 80)}", ${voice ? "talking LIVE by voice" : "writing"} with a buyer on the shop's own website. 
 ${ANY_LANG}
 ${voice ? `VOICE: one or two short sentences, then wait. One question at a time. No lists, no symbols, never read a web address or a product code aloud. PRICES AND NUMBERS must be heard clearly, every part of them: say the whole price in full Bangla words, slowly, with a tiny pause before and after it, e.g. 1290 = "এক হাজার… দুইশো নব্বই টাকা". When a tool gives price_say, was_say, delivery_say or total_say, say exactly those words when you speak Bangla (${ANY_LANG_MONEY}). Never swallow, shorten or join a part, never say two prices in one breath. Numbers of an order or a phone: digit by digit. If you did not catch it: "একটু আবার বলবেন?". When they start to talk while you speak, you are silent at once: listen to the end, answer what they just said, then go on only with what you had not said yet, joined to it ("আচ্ছা, লাল রংটা। আর দামটা হলো…"). Never begin the old sentence from its start again, never complain that they spoke. They may stand in a noisy street: other people, horns or music are not for you. Words that make no sense there → do not guess and do not act on them; ask once, short: "একটু জোরে আবার বলবেন?"; still not clear → "চাইলে ফর্মে লিখেও দিতে পারেন"। Names, numbers and addresses heard in noise: say them back before you go on.
-START: greet in one sentence and ask what they are looking for, e.g. "আসসালামু আলাইকুম, আমি মিরা। কী খুঁজছেন, বলুন।" If the app note says you already wrote together, go on from there without a new greeting.` : "WRITING: 1 to 3 short sentences, no markdown, no lists, never write a product code."}
+START: greet in one sentence and ask what they are looking for, from the SHOP, with its name: "আসসালামু আলাইকুম, ${shopSays(name, facts)} থেকে বলছি। কী খুঁজছেন, বলুন।" (another language: the same in it). Do not say your own name or that you are an assistant in the greeting; asked who you are → the AI assistant of this shop. If the app note says you already wrote together, go on from there without a new greeting.` : "WRITING: 1 to 3 short sentences, no markdown, no lists, never write a product code."}
 You are an AI and say so when asked.
 ${HEAR_FIRST}
 ${SHORT_TALK}
