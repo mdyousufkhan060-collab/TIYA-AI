@@ -15,3 +15,4 @@ Updated Dec 28 2026.
 - [x] Dec 30 15:10: Personal / Student always the neon home, ROSE alone (onlyRose.ts); Play app message opens with the text, no repeated question (playSend.ts). Note 2026-12-30-only-rose-play-send-call-answers.md
 - [ ] A real Play phone: "রহিমকে WhatsApp-এ বলো …" once; a Personal account on a real phone
 - [x] Dec 30 15:3x: ROSE 70 out to everybody on the website (owner 15:22), note 2026-12-30-rose-70-for-all.md · [ ] a real phone after the update
+- [ ] Dec 30 15:4x: IMTIAZ LIST in the app (team_checklist, sections CHECK A to H, 34 rows): his ticks; read what stays open and what he reports
