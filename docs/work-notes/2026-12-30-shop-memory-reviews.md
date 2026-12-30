@@ -6,3 +6,4 @@
 **Seen live** · silkzo.com 12:23: greeting with the date, product card, "হ্যাঁ" → asked the size, forget button empties the row (one chat line "(পরীক্ষা)" stays in SILKZO's INBOX).
 **Left** · a real sign-in with Google for a review and back; the first real buyer who comes back.
 **Undo** · revert the commit, deploy shop-talk; the two tables may stay.
+**Dec 30 12:47 live (owner 12:44)** · a buyer already signed in with Gmail is never asked for Gmail or login (line SIGNED in shopMemory.ts, in every talk and written chat, also when he has no order). Checked with 4 made-up buyers; not with a real sign-in.

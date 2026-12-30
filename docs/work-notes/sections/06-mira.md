@@ -47,3 +47,5 @@ Updated Dec 28 2026.
 - [x] Dec 30 12:3x: she is quiet when the buyer speaks in the middle, goes on from there · [ ] his test on his phone · [x] the same for CALL MIRA and ROSE (12:28)
 - [x] Dec 30: MIRA button opens with one press (slip, glide, slow net) · [ ] his test on his phone
 - [ ] Dec 30 12:22: people who talk by voice again and again without ordering: advice given, nothing built; waits for his "ঠিক আছে", then a mockup of the unblock list
+- [x] Dec 30 12:47: signed in with Gmail → MIRA never asks for it again
+- [ ] VOICE LIMIT: he agreed 12:44 to the rules (3 voice talks a day without an order → 24 h off for that browser + Gmail; 3 such days in a week → off until UNBLOCK; buyers who ordered are free of it; writing and the order button stay). Mockup MIRA-Voice-Limit-Design.png sent; the UNBLOCK sits in INBOX › WEBSITE CHAT › customer card (no new bar). Build after his OK on the picture

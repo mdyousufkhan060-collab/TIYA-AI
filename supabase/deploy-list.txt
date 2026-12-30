@@ -211,5 +211,5 @@
 # 2026-12-30 12:35 live, on the owner word of 12:20 ("হ্যাঁ সব জায়গায় বসাও এটা"): CALL MIRA quiet when the caller speaks
 # done Dec 30 12:28: mira-call --no-verify-jwt
 # 2026-12-30 12:50 live, on the owner word of 12:44: a buyer already signed in with Gmail is never asked for it
-shop-talk --no-verify-jwt
-live-lab --no-verify-jwt
+# shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:47)
+# live-lab --no-verify-jwt  (deployed Dec 30 2026, 12:47)
