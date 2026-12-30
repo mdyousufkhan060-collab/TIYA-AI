@@ -22,7 +22,7 @@
     }
     var me = { out: out, close: close, on: false }; me.ready = go().catch(close); return me;
   };
-  // one piece = 0.1 s. p = how loud the microphone is, talks = is she speaking now. Gives back the pieces that may go to her
+  // (CALL MIRA) one piece = 0.1 s. p = how loud the microphone is, talks = is she speaking now. Gives back the pieces that may go to her
   window.SHOPCHAT_GUARD = function () {
     var echo = 0, spoke = 0, hits = 0, open = false, tail = 0, peak = 0, wait = [];
     var still = function (buf) { return new ArrayBuffer(buf.byteLength); };
@@ -36,5 +36,25 @@
       wait.push(buf); peak = Math.max(peak, p); if (++hits < 3) return []; // 0.3 s in one go = the buyer, not a syllable of hers
       open = true; l = wait; wait = []; return l; // his first letters go along too
     };
+  };
+  // one piece = 0.1 s. p = how loud the microphone is, talks = is she speaking now, out = how loud she came out of the speaker in the last half second.
+  // 🔒 Dec 30 2026 12:08 (owner: "মাঝখানে আবার কাস্টমার কথা বললে যেন চুপ হয়ে যায়"): before, three loud pieces in ONE row were needed and every failed try was learned as her own echo, so a buyer
+  // who spoke normally was never heard. Now the echo is measured against what she is really saying at that moment: in her small pauses the buyer is heard at once, and 3 loud pieces of 5 are enough.
+  window.SHOPCHAT_BARGE = function () {
+    var ratio = 0, floor = 0.004, spoke = 0, seen = 0, open = false, tail = 0, wait = [], marks = [], me;
+    var still = function (buf) { return new ArrayBuffer(buf.byteLength); };
+    me = function (buf, p, talks, out) {
+      if (talks) tail = 4; else if (tail) tail--;
+      if (!talks && !tail) { floor = Math.min(0.02, floor * 0.9 + p * 0.1); spoke = 0; open = me.open = false; marks = []; var l = wait; wait = []; l.push(buf); return l; }
+      if (open) return [buf];
+      if (talks) spoke++;
+      var o = Math.max(out || 0, 0.004), echo = ratio * o, loud = spoke > 3 && p > Math.max(0.011, floor * 2.2, echo * 1.7 + floor); // her first 0.3 s teaches how loud her echo is
+      if (!loud && o > 0.03) { var now = Math.max(0, p - floor) / o; ratio = now > ratio ? Math.min(now, seen++ < 7 ? 3 : ratio * 1.12 + 0.01) : ratio + (now - ratio) * 0.02; } // learned only while she is really heard, slowly downwards
+      marks.push(loud); if (marks.length > 5) marks.shift(); var n = marks.filter(Boolean).length;
+      if (!n) { l = wait.concat([buf]); wait = []; return l.map(still); }
+      wait.push(buf); if (n < 3) return wait.length > 5 ? [still(wait.shift())] : [];
+      open = me.open = true; l = wait; wait = []; return l; // his first letters go along too
+    };
+    me.open = false; return me;
   };
 })();

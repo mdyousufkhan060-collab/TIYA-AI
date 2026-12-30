@@ -155,10 +155,27 @@
   function play(c, data) {
     var s = atob(data), n = s.length >> 1; if (!n) return; var a = c.ac.createBuffer(1, n, 24000), f = a.getChannelData(0), sum = 0;
     for (var k = 0; k < n; k++) { var v = s.charCodeAt(2 * k) | (s.charCodeAt(2 * k + 1) << 8); if (v > 32767) v -= 65536; f[k] = v / 32768; sum += Math.abs(f[k]); }
-    var q = c.ac.createBufferSource(), now = c.ac.currentTime; q.buffer = a; q.connect(c.loop ? c.loop.out : c.ac.destination); if (c.next < now + 0.02) c.next = now + 0.22; q.start(c.next); c.next += a.duration; c.src.push(q);
-    q.onended = function () { c.src = c.src.filter(function (x) { return x !== q; }); if (!c.src.length) state(); }; state(); var p = sum / n; setTimeout(function () { if (call === c) wave(p); }, Math.max(0, (c.next - a.duration - now) * 1000));
+    if (c.held) c.held.push({ a: a, off: 0 }); else put(c, a, 0);
   }
-  function hush(c) { c.src.forEach(function (q) { try { q.stop(); } catch (e) { /* over */ } }); c.src = []; c.next = 0; }
+  function put(c, a, off) {
+    var q = c.ac.createBufferSource(), now = c.ac.currentTime, len = a.duration - off, f = a.getChannelData(0), sum = 0; if (len <= 0) return; q.buffer = a; q.connect(c.loop ? c.loop.out : c.ac.destination); if (c.next < now + 0.02) c.next = now + 0.22; q.at = c.next; q.off = off; q.start(c.next, off);
+    for (var k = Math.round(off * 24000), t = c.next; k < f.length; k += 1200, t += 0.05) { var s = 0, e = Math.min(f.length, k + 1200); for (var i = k; i < e; i += 4) s += Math.abs(f[i]); s = s * 4 / (e - k); sum += s * (e - k); c.env.push([t, s]); } if (c.env.length > 2400) c.env = c.env.filter(function (x) { return x[0] > now - 2; });
+    c.next += len; c.src.push(q); q.onended = function () { c.src = c.src.filter(function (x) { return x !== q; }); if (!c.src.length) state(); }; state(); var p = sum / f.length; setTimeout(function () { if (call === c && !c.held) wave(p); }, Math.max(0, (c.next - len - now) * 1000));
+  }
+  function hush(c) { c.held = null; c.env = []; c.src.forEach(function (q) { try { q.stop(); } catch (e) { /* over */ } }); c.src = []; c.next = 0; }
+  // 🔒 Dec 30 2026 12:08 (owner: "মাঝখানে কাস্টমার কথা বললে চুপ হয়ে যাবে, অতটুকু থেকে আবার শুরু করবে"): the buyer speaks while she speaks → she is quiet at that very moment, here on the phone, without
+  // waiting for Google. Google heard words → what she had left is dropped, she answers him. It was only a noise → she goes on from the same place.
+  function hold(c) {
+    var now = c.ac.currentTime, l = c.src, rest = []; l.forEach(function (q) { var gone = Math.max(0, now - q.at); q.onended = null; if (gone < q.buffer.duration - q.off) rest.push({ a: q.buffer, off: q.off + (gone ? Math.max(0, gone - 0.25) : 0) }); try { q.stop(); } catch (e) { /* over */ } });
+    c.src = []; c.env = []; c.next = 0; c.held = rest; c.heldAt = Date.now(); c.quiet = 0; state();
+  }
+  function goOn(c) { var l = c.held; c.held = null; if (l) l.forEach(function (x) { put(c, x.a, x.off); }); }
+  function loudNow(c) { var n = c.ac.currentTime; return c.env.reduce(function (m, x) { return x[0] > n - 0.6 && x[0] < n + 0.06 && x[1] > m ? x[1] : m; }, 0); }
+  function listen(c, buf, p) { // one piece of 0.1 s from the mic → the pieces that go to her
+    var o = c.guard ? c.guard(buf, p, !!c.src.length, loudNow(c)) : [buf];
+    if (c.held) { c.quiet = p > 0.012 ? 0 : c.quiet + 1; if (c.quiet > 12 || Date.now() - c.heldAt > 4500) goOn(c); } else if (c.guard && c.guard.open && c.src.length) hold(c);
+    return o;
+  }
   function word(c, me, t, whole) { // me = MIRA. A bubble grows while she (or the buyer) speaks
     var l = c.talk[c.talk.length - 1]; if (!l || l.m !== me || l.end || whole) { if (l) l.end = true; l = { m: me, t: '', e: say(!me, '') }; c.talk.push(l); if (whole) l.end = true; } l.t += t; l.e.textContent = (me || whole ? '' : '🎤 ') + l.t.trim(); down();
   }
@@ -188,16 +205,16 @@
   async function talk(e, skip) {
     clearTimeout(redoT); if (e) redos = 0;
     if (H.demo) return void (el.ms.lastElementChild && el.ms.lastElementChild.textContent === DEMO || say(false, DEMO)); if (call) return hang(); if (busy) return; if (ai === false) return dictate();
-    var AC = window.AudioContext || window.webkitAudioContext, c = call = { talk: [], sent: 0, src: [], next: 0, mute: false, ac: new AC() }; c.ac.resume(); bar();
+    var AC = window.AudioContext || window.webkitAudioContext, c = call = { talk: [], sent: 0, src: [], env: [], held: null, next: 0, mute: false, ac: new AC() }; c.ac.resume(); bar();
     var drop = function (f) { if (call === c) call = null; if (c.mic) c.mic.getTracks().forEach(function (x) { x.stop(); }); c.ac.close().catch(function () { /* closed */ }); bar(); f(); };
     try { c.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true, channelCount: 1 } }); } catch (e) { return drop(function () { micBad(e); }); }
     var r; try { r = await ask({ action: 'start', skip: skip || 0 }); } catch (e) { return drop(function () { note(T('ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।', 'No internet. Please try again.')); }); }
     if (!r.ok) return drop(function () { if (r.reason === 'nokey' || r.reason === 'closed') { ai = false; dictate(); } else note(WHY[r.reason] || WHY.busy); });
     c.id = r.id; c.secret = r.secret; var again = function () { hang(); return r.more ? talk(null, r.used + 1) : note(WHY.busy); }; // no line on this owner's key: the other owner's if (call !== c) { save(c, true); return drop(function () {}); }
-    try { await c.ac.audioWorklet.addModule('/call/mic.js?v=1'); c.node = new AudioWorkletNode(c.ac, 'mira-mic'); var hp = c.ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; c.ac.createMediaStreamSource(c.mic).connect(hp).connect(c.node); if (window.SHOPCHAT_LOOP) { c.loop = window.SHOPCHAT_LOOP(c.ac); c.guard = window.SHOPCHAT_GUARD(); } /* 🔒 Dec 30 2026: she does not hear herself (echo.js) */ c.gate = window.SHOPCHAT_NOISE ? window.SHOPCHAT_NOISE() : function (b) { return b; }; var q0 = c.ac.createGain(); q0.gain.value = 0; c.node.connect(q0).connect(c.ac.destination); } catch (e) { return hang(T('এই ব্রাউজারে মুখে কথা চলছে না। Chrome-এ খুলুন, অথবা লিখে বলুন।', 'Voice does not work in this browser. Open Chrome, or write.')); }
+    try { await c.ac.audioWorklet.addModule('/call/mic.js?v=1'); c.node = new AudioWorkletNode(c.ac, 'mira-mic'); var hp = c.ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; c.ac.createMediaStreamSource(c.mic).connect(hp).connect(c.node); if (window.SHOPCHAT_LOOP) { c.loop = window.SHOPCHAT_LOOP(c.ac); c.guard = window.SHOPCHAT_BARGE(); } /* 🔒 Dec 30 2026: she does not hear herself (echo.js) */ c.gate = window.SHOPCHAT_NOISE ? window.SHOPCHAT_NOISE() : function (b) { return b; }; var q0 = c.ac.createGain(); q0.gain.value = 0; c.node.connect(q0).connect(c.ac.destination); } catch (e) { return hang(T('এই ব্রাউজারে মুখে কথা চলছে না। Chrome-এ খুলুন, অথবা লিখে বলুন।', 'Voice does not work in this browser. Open Chrome, or write.')); }
     var here = await H.now().catch(function () { return null; }); if (call !== c) return;
     var ws = c.ws = new WebSocket(WS + encodeURIComponent(r.token)), late = setTimeout(function () { if (call === c && !c.t0) again(); }, 12000);
-    c.node.port.onmessage = function (e) { if (call !== c || !c.t0 || ws.readyState !== 1) return; if (!c.src.length) wave(c.mute ? 0 : e.data.p); var out = c.gate(c.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b, !!c.src.length); if (out) (c.guard ? c.guard(out, c.mute ? 0 : e.data.p, !!c.src.length) : [out]).forEach(function (o) { ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(o), mimeType: 'audio/pcm;rate=16000' } } })); }); };
+    c.node.port.onmessage = function (e) { if (call !== c || !c.t0 || ws.readyState !== 1) return; if (!c.src.length) wave(c.mute ? 0 : e.data.p); var out = c.gate(c.mute ? new ArrayBuffer(e.data.b.byteLength) : e.data.b, !!c.src.length); if (out) listen(c, out, c.mute ? 0 : e.data.p).forEach(function (o) { ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(o), mimeType: 'audio/pcm;rate=16000' } } })); }); };
     ws.onopen = function () { ws.send(JSON.stringify({ setup: { model: 'models/gemini-3.8-live', generationConfig: { responseModalities: ['AUDIO'] } } })); }; // the pass's own locked setup counts, not this one
     ws.onclose = function () { clearTimeout(late); if (call === c) { if (c.t0 && (c.talk.length || Date.now() - c.t0 > 8000)) lost(c, r.used || 0, r.more); else again(); } };
     ws.onmessage = async function (e) {
@@ -210,7 +227,7 @@
         c.tick = setInterval(function () { var s = Math.floor((Date.now() - c.t0) / 1000); el.ck.textContent = ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); if (s >= r.seconds - 40 && !c.warned) { c.warned = true; tell('Time is nearly over. Finish kindly within 30 seconds.'); } if (s && s % 15 === 0 && c.last !== s) { c.last = s; c.beat = s % 30 === 0; save(c); } if (ws.bufferedAmount > 330000) return lost(c, r.used || 0, r.more); if (s >= r.seconds) hang(); }, 250);
       }
       var k = m.serverContent || {}; if (k.interrupted) { hush(c); state(); }
-      if (k.inputTranscription && k.inputTranscription.text) { heard += k.inputTranscription.text; word(c, false, k.inputTranscription.text); }
+      if (k.inputTranscription && k.inputTranscription.text) { if (c.held && k.inputTranscription.text.trim()) hush(c); heard += k.inputTranscription.text; word(c, false, k.inputTranscription.text); }
       if (k.outputTranscription && k.outputTranscription.text) word(c, true, k.outputTranscription.text);
       ((k.modelTurn && k.modelTurn.parts) || []).forEach(function (p) { if (p.inlineData && p.inlineData.data) play(c, p.inlineData.data); });
       if (k.turnComplete || k.interrupted) { var l = c.talk[c.talk.length - 1]; if (l && l.m) l.end = true; }

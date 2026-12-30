@@ -43,5 +43,6 @@ Updated Dec 28 2026.
 - [x] Dec 30 08:40: shops: the same general question is answered from what was kept (shop_answers)
 - [ ] Boy / girl voice with picture change + GET FREE KEY button (11 of 13 shops have no key): mockup first, waits for who the boy is
 - [x] Dec 30 11:02: no spare words, "ধন্যবাদ" once (shortTalk.ts), every shop · [ ] his test on silkzo.com
-- [ ] RETURNING BUYER + REVIEWS WITH GMAIL (owner Dec 30 11:57-11:58): code ready on the local branch shop-memory, waits for his word to run the database step; then test, deploy shop-talk, push
+- [x] Dec 30 12:3x: a buyer who comes back is known (browser or Gmail); reviews by voice with Gmail, only real buyers · [ ] his test with Gmail
+- [x] Dec 30 12:3x: she is quiet when the buyer speaks in the middle, goes on from there · [ ] his test on his phone · [ ] the same for CALL MIRA, on his word
 - [x] Dec 30: MIRA button opens with one press (slip, glide, slow net) · [ ] his test on his phone

@@ -1,0 +1,5 @@
+# MIRA is quiet when the buyer speaks in the middle (owner Dec 30 12:08)
+**Why** · the wall against her own echo (echo.js, Dec 30 08:32) wanted three loud pieces in one row and learned every failed try as echo: in a test with real voices a normal speaker was heard in 39 of 60 tries; and she only stopped when Google said so.
+**Changed** · echo.js SHOPCHAT_BARGE (shops; CALL MIRA keeps the old SHOPCHAT_GUARD): the echo is measured against what she is really saying at that moment, 3 loud pieces of 5: 59 of 60, no false stop. chat.js hold / goOn / listen: she stops on the phone itself after 0.3 s; Google heard words → the rest is dropped and she answers; only a noise → she goes on 0.25 s before where she stopped. shopTalkBrain.ts: goes on only with what was not said yet, joined to his words.
+**Test** · /home/claude/doortest: sim2.js, b.py (Chrome, fake mic). With the phone's echo filter off and a very loud speaker it is weaker. Not tested on a real phone.
+**Undo** · chat.js back to SHOPCHAT_GUARD and the old play().
