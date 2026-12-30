@@ -18,6 +18,7 @@ import { CHECK, WAYS } from "../_shared/thinkWays.ts";
 import { pickWays } from "../_shared/brainPick.ts"; // 🔒 Dec 28 2026
 import { audioOf } from "../_shared/hearLater.ts"; // Dec 30 2026
 import { hearVoice } from "../_shared/miraVoice.ts";
+import { aacFromMp4, lookIn } from "../_shared/mp4Sound.ts";
 import { OUR_WORDS } from "../_shared/hearWords.ts";
 import { nairaReads } from "../_shared/nairaReads.ts";
 import { seePhoto } from "../_shared/miraEyes.ts";
@@ -112,6 +113,16 @@ Deno.serve(async (req) => {
     const { data: r } = await db.rpc("_user_agent_keys", { p_user: pg?.user_id });
     if (!pg || !own) return json({ error: "not ours" });
     const f = await fetch(`https://graph.facebook.com/v25.0/${encodeURIComponent(String(vo))}?fields=attachments`, { headers: { Authorization: `Bearer ${pg.token}` } }).then((x) => x.json()).catch(() => null), att = audioOf(f), why: string[] = [];
+    if (cases.some((c: any) => c?.matrix)) { // which name and which bytes does Google take?
+      const raw = new Uint8Array(await (await fetch(att[0].payload.url)).arrayBuffer()), plain = aacFromMp4(raw), key = String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/)[0], tries: unknown[] = [];
+      const e = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+      for (const [n, u, m] of [["raw", raw, "audio/mp4"], ["raw", raw, "video/mp4"], ["raw", raw, "audio/m4a"], ["raw", raw, "audio/x-m4a"], ["raw", raw, "audio/aac"], ["raw", raw, "audio/mpeg"], ["adts", plain, "audio/aac"], ["adts", plain, "audio/x-aac"], ["adts", plain, "audio/mpeg"], ["adts", plain, "audio/mp4"]] as Array<[string, Uint8Array | null, string]>) {
+        if (!u) continue;
+        const x = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: m, data: e(u) } }, { text: "Write down the Bangla words you hear. No clear speech: EMPTY" }] }] }) }), d = await x.json().catch(() => null);
+        tries.push([n, m, x.status, String(d?.candidates?.[0]?.content?.parts?.map((q: any) => q.text || "").join("") || d?.error?.message || "").slice(0, 120)]);
+      }
+      return json({ look: lookIn(raw), adts: plain ? [plain.length, [...plain.subarray(0, 24)].map((v) => v.toString(16).padStart(2, "0")).join("")] : null, tries });
+    }
     return json({ why, voices: att.length, kinds: (f?.attachments?.data || []).map((a: any) => [a.mime_type, Object.keys(a)]), heard: await hearVoice(att, String((Array.isArray(r) ? r[0] : r)?.gem || "").split(/[,\s]+/).filter(Boolean), OUR_WORDS, why) });
   }
   if (!body.try) body.try = cases.find((c: any) => c?.try)?.try; // _mira_test() only passes cases
