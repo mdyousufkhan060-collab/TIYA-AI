@@ -108,12 +108,12 @@
 :scope:not(.adm-light) [data-testid="rose-support-view"] span[style*="rgb(252, 231, 243)"] { background: #33141f !important; color: #fecdd3 !important; }
 /* white words on a coloured button stay white (the #z only makes this rule stronger than the older one) */
 :scope.adm-light :is(.text-white, #z):not([class*="bg-white/"]):is(.bg-\[\#3a9fc4\], .bg-\[\#E11D48\], .bg-rose-600, .bg-teal-600, .bg-emerald-600, .bg-slate-900, [style*="background"]) { color: #ffffff !important; }
-:scope.adm-light :is([style*="gradient"], #z) :is(p, span, b, small):not(.ab *) { color: #ffffff !important; }
+:scope.adm-light :is([style*="gradient"], #z) :is(p, span, b, small):not(.ab-ring *, .ab-k *) { color: #ffffff !important; }
 :scope:not(.adm-light) .from-pink-50 { background: #15181f !important; border-color: #2c3340 !important; }
 :scope:not(.adm-light) :is(.border-pink-200, .border-emerald-200, .border-violet-200, .border-blue-200) { border-color: #2c3340 !important; }
 :scope:not(.adm-light) :is(.bg-slate-800, .bg-\[\#0f141d\], .bg-\[\#0d0f14\]) { background-color: #1d2129 !important; }
-:scope:not(.adm-light) [style*="rgb(15, 23, 42)"]:not([style*="background"], .ab *) { color: #f3f4f6 !important; }
-:scope:not(.adm-light) :is(span, p, b, small)[style*="color: rgb"]:not([style*="background"], .ab *, .adash *) { filter: brightness(1.35) saturate(.85); }
+:scope:not(.adm-light) [style*="rgb(15, 23, 42)"]:not([style*="background"], .ab-ring *, .ab-k *) { color: #f3f4f6 !important; }
+:scope:not(.adm-light) :is(span, p, b, small)[style*="color: rgb"]:not([style*="background"], .ab-ring *, .ab-k *, .adash *) { filter: brightness(1.35) saturate(.85); }
 :scope.adm-light .text-\[\#8b7be8\] { color: #5b3fd1 !important; }
 :scope.adm-light .text-\[\#9aa7bb\] { color: #5b6779 !important; }
 :scope.adm-light button[class*="border-sky-500/40"] { color: #0369a1 !important; }

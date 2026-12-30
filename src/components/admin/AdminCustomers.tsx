@@ -22,7 +22,7 @@ import { SignInChips, signInText } from './SignInWith'; // 🔒 Dec 20 2026 (own
 import { CustSection, CustomerTabs, inTab, savedTab, usedRose, type CustTab } from './CustomerTabs'; // 🔒 Dec 20 2026 (owner OK)
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
 import { useBackHandler } from '../../lib/backStack';
-import { PeopleRow, PeopleTop } from './AdminPeople'; // 🔒 Dec 30 2026 (owner OK): long rows + what he uses
+import { PeopleHead, PeopleRow, PeopleSignIn, PeopleTop } from './AdminPeople'; // 🔒 Dec 30 2026 (owner OK): long rows + what he uses
 import type { BoardPart } from './AdminBoard';
 import { ChannelMini, ConnectionsBody, channelsOn, useCustomerChannels } from './CustomerConnections'; // 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup)
 import { CustomerSummary, MadeWithRose, PaymentsBody, useCustomerMoney } from './CustomerMoney'; // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup) // 🔒 Dec 17 2026: contact + message + stage (own file)
@@ -684,7 +684,7 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
   );
   // Personal / Student: who uses ROSE, then who only signed up
   const listEl = (w: boolean) => {
-    if (part) return <div className="abp">{list.map((c) => <PeopleRow key={c.id} c={c} on={w ? open === c.id : last === c.id} onClick={() => (open === c.id ? back() : setOpen(c.id))} admin={admins.includes(c.email.toLowerCase())} />)}</div>;
+    if (part) return <div className="abp abp-list"><PeopleHead />{list.map((c) => <PeopleRow key={c.id} c={c} on={w ? open === c.id : last === c.id} onClick={() => (open === c.id ? back() : setOpen(c.id))} rose={(live(c.paid_until) && (c.tokens ?? 0) > 0) || Boolean(c.ai_gemini) || Boolean(c.ai_groq) ? 'PREMIUM' : c.yearly && live(c.yearly.ends_at) && c.yearly.status !== 'off' ? (c.yearly.status === 'trial' ? 'TRIAL' : 'BUSINESS') : 'FREE'} admin={admins.includes(c.email.toLowerCase())} />)}</div>;
     if (tab !== 'personal' && tab !== 'student') return list.map((c) => card(c, false, w));
     const used = list.filter(usedRose), not = list.filter((c) => !usedRose(c));
     return (
@@ -697,6 +697,17 @@ export const AdminCustomers: React.FC<{ onOpenStore: (storeId: string) => void; 
     );
   };
   const sel = rows.find((r) => r.id === open);
+  // 🔒 Dec 30 2026 10:32 (owner): opened from the bars = the list over the full width; a Gmail = its own page, Back = the same list
+  if (part)
+    return (
+      <div ref={boxRef} className="space-y-3">
+        <AskHost />
+        {!open && <PeopleSignIn rows={part === 'all' ? rows : rows.filter((r) => inTab(r, part))} />}
+        {!open && head}
+        {status}
+        {open ? (sel ? <div data-testid="people-page">{wide && <button type="button" onClick={back} className="abp-back">← BACK TO THE LIST</button>}{card(sel, true, wide)}</div> : null) : listEl(false)}
+      </div>
+    );
   if (wide)
     return (
       <div ref={boxRef} className="grid grid-cols-[minmax(300px,360px)_minmax(0,1fr)] items-start gap-4" data-testid="customers-wide">

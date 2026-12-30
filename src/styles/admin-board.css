@@ -1,6 +1,6 @@
 /* 🔒 Dec 30 2026 (owner OK): the main admin's first page (AdminBoard.tsx) and a Gmail's list / top (AdminPeople.tsx). White in ☀, black in 🌙, square boxes, round logos. */
-.ab, .abp { --ab-box: #15181f; --ab-line: #2c3340; --ab-text: #f5f6f7; --ab-sub: #b4bdca; --ab-red: #fb7185; --ab-ok: #6ee7b7; --ab-warn: #fcd34d; --ab-hold: #262b35; color: var(--ab-text); }
-.adm-light .ab, .adm-light .abp { --ab-box: #fff; --ab-line: #dfe3e8; --ab-text: #14171d; --ab-sub: #535e6e; --ab-red: #be123c; --ab-ok: #047857; --ab-warn: #a24a07; --ab-hold: #eceff3; }
+.ab, .abb, .abp { --ab-box: #15181f; --ab-line: #2c3340; --ab-text: #f5f6f7; --ab-sub: #b4bdca; --ab-red: #fb7185; --ab-ok: #6ee7b7; --ab-warn: #fcd34d; --ab-hold: #262b35; color: var(--ab-text); }
+.adm-light :is(.ab, .abb, .abp) { --ab-box: #fff; --ab-line: #dfe3e8; --ab-text: #14171d; --ab-sub: #535e6e; --ab-red: #be123c; --ab-ok: #047857; --ab-warn: #a24a07; --ab-hold: #eceff3; }
 .ab { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
 .ab-k, .ab-more, .ab-pend { text-align: left; cursor: pointer; }
 .ab-tabs button:focus-visible, .ab-per button:focus-visible, .ab-c:focus-visible, .ab-c button:focus-visible, .ab-more:focus-visible, .abp-row:focus-visible, .abp-from button:focus-visible { outline: 2px solid var(--ab-red); outline-offset: 1px; }
@@ -57,9 +57,40 @@
 /* a Gmail in the list, and the top of its own page */
 .abp-row { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; padding: 12px 13px; background: var(--ab-box); border: 1px solid var(--ab-line); margin-bottom: -1px; cursor: pointer; }
 .abp-row:hover { background: color-mix(in srgb, var(--ab-hold) 55%, var(--ab-box)); } .abp-row.on { background: var(--ab-hold); box-shadow: inset 4px 0 var(--ab-red); }
-.abp-row > span:nth-child(2) { flex: 1; min-width: 0; } .abp-row b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abp-row b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .abp-row small { display: block; font-size: 12.5px; color: var(--ab-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .abp-row em { display: block; font-style: normal; font-size: 12px; font-weight: 700; margin-top: 2px; }
 .abp .ok { color: var(--ab-ok); } .abp .wa { color: var(--ab-warn); } .abp .no { color: var(--ab-red); } .abp .mu { color: var(--ab-sub); }
 .abp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; } .abp-2 small { font-size: 12.5px; color: var(--ab-sub); } .abp-2 b { display: block; font-size: 21px; font-weight: 700; }
 .abp-u { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ab-line); } .abp-u > span { flex: 1; min-width: 0; } .abp-u b { display: block; font-size: 13.5px; } .abp-u small { display: block; font-size: 12.5px; color: var(--ab-sub); overflow-wrap: anywhere; } .abp-u strong { font-size: 13px; white-space: nowrap; }
 .abp-from { display: flex; gap: 6px; flex-wrap: wrap; } .abp-from button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 62px; padding: 7px 4px; border: 1px solid var(--ab-line); font-size: 11.5px; font-weight: 600; } .abp-from button.on { border: 2px solid var(--ab-red); background: var(--ab-hold); }
+
+/* 🔒 Dec 30 2026 10:32: bars in one row on top of a page (AdminBars.tsx) */
+.abb { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; }
+.abb-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--ab-box); border: 1px solid var(--ab-line); border-width: 1px 0 0 1px; }
+.abb-row button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 74px; padding: 10px 4px; border: 1px solid var(--ab-line); border-width: 0 1px 1px 0; color: var(--ab-sub); cursor: pointer; }
+.abb-row button:hover { color: var(--ab-text); background: color-mix(in srgb, var(--ab-hold) 60%, var(--ab-box)); }
+.abb-row button.on { background: #be123c; color: #fff; }
+.abb-row button:focus-visible { outline: 2px solid var(--ab-red); outline-offset: -3px; }
+.abb-ic { height: 26px; display: grid; place-items: center; }
+.abb-t { font-size: 11.5px; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.abb-row i { position: absolute; top: 6px; right: 6px; font-style: normal; font-size: 11.5px; font-weight: 700; line-height: 1; padding: 4px 6px; background: var(--ab-hold); color: var(--ab-text); }
+.abb-row i.hot { background: #d97706; color: #fff; } .abb-row button.on i { background: #fff; color: #be123c; }
+.abb-note { font-size: 13px; color: var(--ab-sub); padding: 0 2px; }
+.abb-body { min-width: 0; }
+@container (min-width: 760px) { .abb-row { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } .abb-row button { min-height: 84px; } .abb-t { font-size: 12.5px; } }
+@container (min-width: 1080px) { .abb-row:not(:has(button:nth-child(8))) button { flex-direction: row; min-height: 60px; gap: 9px; padding: 8px 10px; } .abb-row:not(:has(button:nth-child(8))) i { position: static; } }
+/* a Gmail's own page is a page of its own: the bars step aside, Back brings them again */
+:is(.ab, .abb):has([data-testid="people-page"]) > :is(.abb-row, .ab-tabs, .abb-note) { display: none; }
+
+.abp-in { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; background: var(--ab-box); border: 1px solid var(--ab-line); padding: 12px 14px; }
+.abp-in span { display: flex; align-items: center; gap: 7px; } .abp-in span > span { display: grid; } .abp-in b { font-size: 18px; } .abp-in small { font-size: 12.5px; color: var(--ab-sub); }
+.abp-back { margin-bottom: 10px; min-height: 40px; padding: 0 14px; font-size: 13px; font-weight: 700; border: 1px solid #cbd5e1; cursor: pointer; }
+.abp-list { container-type: inline-size; } .abp-head, .abp-x { display: none; } .abp-row .abp-m { flex: 1; min-width: 0; } .abp-row small .abp-n { display: inline; }
+@container (min-width: 900px) {
+  .abp-head, .abp-list .abp-row { display: grid; grid-template-columns: 42px minmax(0, 2.1fr) minmax(0, 1.7fr) .8fr 1.25fr .8fr .8fr .9fr 20px; gap: 14px; align-items: center; }
+  .abp-head { padding: 9px 13px; font-size: 11.5px; font-weight: 700; color: var(--ab-sub); border: 1px solid var(--ab-line); margin-bottom: -1px; } .abp-head span:first-child { grid-column: 1 / 3; }
+  .abp-list .abp-row .abp-x { display: block; min-width: 0; } .abp-list .abp-row .abp-x.abp-lg { display: flex; gap: 5px; } .abp-list .abp-row :is(small .abp-n, em.abp-n) { display: none; }
+  .abp-list .abp-x b { font-size: 13px; font-weight: 600; }
+}
+@container (max-width: 560px) { .abp-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px; } .abp-in > span { flex-direction: column; gap: 2px; text-align: center; justify-content: flex-end; } }
+.abb-sm > .abb-row { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } .abb .abb-sm > .abb-row button { min-height: 44px; flex-direction: row; gap: 7px; padding: 6px 8px; } .abb-sm > .abb-row button.on { background: #0e7490; } .abb-sm > .abb-row button.on i { color: #0e7490; } .abb-sm > .abb-row i { position: static; } .abb-sm .abb-ic { height: 20px; }

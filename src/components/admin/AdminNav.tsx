@@ -8,6 +8,7 @@
  * (they open as tabs in one page, AdminMerged in AdminScreen.tsx). Own file.
  */
 import { NavCard, NavRow } from '../nav/SettingsRow';
+import { AdminBars } from './AdminBars';
 import React, { useEffect, useState } from 'react';
 import { Bot, Crown, CreditCard, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, MessageCircle, Package, Rocket, Search, ShieldCheck, Star, Tag, Truck, Users, BookOpen, Brush, ChevronDown, ChevronRight, ChevronUp, ClipboardList, Eye, HeartPulse, Inbox, KeyRound, Megaphone, Palette, ReceiptText, SlidersHorizontal, Store, Target, TrendingUp, User, Wallet, Wrench } from 'lucide-react';
 
@@ -134,16 +135,7 @@ export const AdminNav: React.FC<{
 };
 
 /** one button, 2–3 old pages of the same job: small tabs on top, the page under it */
-export const AdminMerged: React.FC<{ tabs: Array<[string, React.ReactNode]>; start?: number }> = ({ tabs, start = 0 }) => {
-  const [i, setI] = useState(start);
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-1.5">
-        {tabs.map(([t], k) => (
-          <button key={t} type="button" onClick={() => setI(k)} className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ${i === k ? 'bg-[#3a9fc4] text-white' : 'border border-slate-300 text-slate-600 dark:border-white/15 dark:text-slate-300'}`}>{t}</button>
-        ))}
-      </div>
-      <div key={i}>{tabs[i]?.[1]}</div>
-    </div>
-  );
-};
+export const AdminMerged: React.FC<{ tabs: Array<[string, React.ReactNode]>; start?: number }> = ({ tabs, start }) => (
+  // 🔒 Dec 30 2026 (owner): the tabs are bars in one row on top (AdminBars.tsx); "To approve · 2" shows its number as a badge
+  <AdminBars id={tabs[0]?.[0] || ''} start={start} bars={tabs.map(([t, el]) => { const m = t.match(/^(.*?) · (\d+)$/); return { t: m ? m[1] : t, n: m ? m[2] : undefined, hot: Boolean(m), el }; })} />
+);

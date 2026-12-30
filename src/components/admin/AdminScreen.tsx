@@ -75,6 +75,7 @@ import { AdminEditorBanners } from './AdminEditorBanners';
 import { AdminMerged, AdminNav, adminGroups } from './AdminNav';
 import { AdminTeamPage } from './AdminTeamPage';
 import { AdminStacked } from './AdminStacked';
+import { AdminCustomersHome } from './AdminCustomersHome'; // 🔒 Dec 30 2026 (owner)
 import { AdminCustomers } from './AdminCustomers';
 import { UserAiAccess } from './UserAiAccess';
 
@@ -1050,7 +1051,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'm_other' && <AdminMerged tabs={[['Connected sites', <AdminExtSites key="s" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />], ['Pixel & analytics', <AdminExtSites key="p" mode="pixel" />]]} />}
         {/* Dec 13 2026 22:35 (owner OK, admin_menu_45_to_18_mockup): the 18-bar menu — old pages as tabs */}
         {/* 🔒 Dec 18 2026 (owner OK, Admin-menu-merge-mockup): Money in = INCOME · TO APPROVE · BILLS (g_pay opens TO APPROVE) */}
-        {(view === 'g_income' || view === 'g_pay') && <AdminMerged key={view} start={view === 'g_pay' ? 1 : 0} tabs={[
+        {(view === 'g_income' || view === 'g_pay') && <AdminMerged key={view} start={view === 'g_pay' ? 1 : undefined} tabs={[
           ['Income', <MoneyDashboard key="i" onPending={() => goMoneyPending()} />],
           [`To approve${pendingPayments + yearlyPending ? ' · ' + (pendingPayments + yearlyPending) : ''}`, <AdminStack key="p" parts={[
             ['SHOPS · WEBSITE PLANS', '#3b82f6', <AdminWebsiteBuilderDemo key="w" startPage="payments" />],
@@ -1058,13 +1059,13 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
             ['ROSE BUSINESS · 1 YEAR', '#ec4899', <AdminAppYearly key="y" mode="yearly" onPendingChange={setYearlyPending} />],
           ]} />],
           ['Bills', <AdminBills key="b" />]]} />}
-        {view === 'g_prices' && <AdminMerged tabs={[['AI credit packages', <AdminPlansPage key="p" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Gifts', <AdminStack key="g" parts={[['GIFT CODES', '#14b8a6', <AdminGiftCodesPage key="g" />], ['LIFETIME GIFT', '#ec4899', <AdminAppYearly key="l" mode="gifts" />]]} />]]} />}
-        {view === 'g_customers' && <AdminMerged tabs={[['All customers', <React.Fragment key="c">{customersEl}</React.Fragment>], ['Website plans', <AdminWebsiteAccessPage key="a" />], ['Logins', <AdminLoginGrouped key="l" />], ['Delete requests', <AdminDeletionRequestsPage key="d" />]]} />}
+        {view === 'g_prices' && <AdminMerged tabs={[['Credit packages', <AdminPlansPage key="p" only="packs" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Payment numbers', <AdminPlansPage key="n" only="pay" />], ['AI models', <AdminPlansPage key="m" only="models" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}
+        {view === 'g_customers' && <AdminCustomersHome people={(p) => customersOf(p)} more={[{ t: 'Website plans', el: <AdminWebsiteAccessPage /> }, { t: 'Logins', el: <AdminLoginGrouped /> }, { t: 'Delete requests', el: <AdminDeletionRequestsPage /> }]} />}
         {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />], ['All shop reviews', <AdminShopReviews key="r" onOpenShop={(id) => { setCustStore(id); setView('customers'); }} />]]} />}
         {view === 'g_messages' && <AdminMerged tabs={[['INBOX', <AdminInboxHub key="h" />], ['MY ROSE BD · CONNECT', <BusinessInbox key="m" />], ["Shops' inboxes", <AdminInbox key="i" />], ['myrosebd.com chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
         {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />]]} />}
         {view === 'g_ads' && <AdminMerged tabs={[['Campaigns', <AdsCampaigns key="c" />], ['Leads', <AdsLeads key="d" />]]} />}
-        {view === 'g_track' && <AdminMerged tabs={[['myrosebd.com', <AdsTracking key="t" />], ['Other sites', <AdminExtSites key="p" mode="pixel" />]]} />}
+        {view === 'g_track' && <AdminMerged tabs={[['Facebook', <AdsPlatform key="f" p="meta" />], ['TikTok', <AdsPlatform key="t" p="tiktok" />], ['Google', <AdsPlatform key="o" p="google" />], ['Other sites', <AdminExtSites key="p" mode="pixel" />]]} />}
         {view === 'g_site' && <AdminMerged tabs={[['Switches', <AdminSiteSwitchesPage key="s" />], ['Business info', <AdsBusinessInfo key="i" />], ['Contact page', <AdminBrandPage key="b" />], ['Shops banner', <AdminShopBanners key="n" />], ['Reviews', <AdminSiteReviews key="r" />], ['Developers', <AdminDeveloperProfilePage key="d" />], ['Other sites', <AdminExtSites key="o" mode="sites" />], ['Setup code', <AdminExtSites key="c" mode="code" />]]} />}
         {/* 🔒 Dec 19 2026 (owner OK, team mockups): all parts open, one under another (AdminStacked.tsx) */}
         {view === 'g_team' && <AdminTeamPage />}

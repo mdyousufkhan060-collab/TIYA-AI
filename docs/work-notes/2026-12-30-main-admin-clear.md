@@ -15,3 +15,8 @@ Asked 09:33, 09:41 (every button, every word readable), 09:44 (dashboard first, 
 
 ## Undo
 Remove the import of admin-clear.css; in AdminScreen render `hubBars` for hub and AdminDashboard for dashboard.
+
+## Bars on top of every admin page (asked 10:32)
+- `AdminBars.tsx`: the parts of a page are bars in one row, only the chosen one is shown; the chosen bar is remembered. AdminMerged (all tab pages) and AdminStacked (5.2, 5.3) now draw it; 5.1 Team, 1.2 Prices (6 bars), 3.3 Tracking (Facebook, TikTok, Google, Other sites) and Website plans (second thin row) were split.
+- 2.1 Customers = `AdminCustomersHome.tsx`: ALL, BUSINESS, PERSONAL, STUDENT, SHOPS with numbers; full width list; a Gmail opens its own page (bars step aside), Back = the same list. Tested with the header Back and the phone's back.
+- Shown to the owner before going live.

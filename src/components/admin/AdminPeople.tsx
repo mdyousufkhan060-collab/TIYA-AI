@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { PLACES, PlaceLogo } from './AdminBoard';
+import { BrandLogo } from '../brand/BrandLogo';
 import { GmailPic, shopHost } from './CustomerPageTop';
 import '../../styles/admin-board.css';
 
@@ -30,16 +31,38 @@ const site = (c: P): [string, string] => {
   return /trial/i.test(w.plan) ? [`FREE TRIAL · ${left(w.ends_at)} days left`, 'wa'] : [`WEBSITE · ${left(w.ends_at)} days left`, left(w.ends_at) <= 7 ? 'wa' : 'ok'];
 };
 
-export const PeopleRow: React.FC<{ c: P; on: boolean; onClick: () => void; admin?: boolean }> = ({ c, on, onClick, admin }) => {
-  const s = c.stores[0], [st, cl] = site(c);
+/** the names of the columns (only where the list is wide) */
+export const PeopleHead: React.FC = () => <div className="abp-head"><span>GMAIL</span><span>SHOP</span><span>TYPE</span><span>WEBSITE</span><span>ROSE</span><span>SIGNED IN WITH</span><span>LAST SEEN</span></div>;
+
+const WAY: Array<[string, string]> = [['google', 'Google'], ['facebook', 'Facebook'], ['email', 'Email']];
+const waysOf = (c: { providers?: string[] | null }) => (c.providers?.length ? c.providers : ['email']);
+/** who signs in from where, in one line */
+export const PeopleSignIn: React.FC<{ rows: Array<{ providers?: string[] | null; last_sign_in_at?: string | null; last_seen_at: string | null }> }> = ({ rows }) => {
+  const since = (d: number) => rows.filter((r) => r.last_seen_at && Date.now() - new Date(r.last_seen_at).getTime() < d * 864e5).length;
+  return (
+    <div className="abp abp-in" data-testid="people-signin">
+      {WAY.map(([k, t]) => <span key={k}><BrandLogo k={k} size={30} /><b>{rows.filter((r) => waysOf(r).includes(k)).length}</b><small>{t}</small></span>)}
+      <span className="r"><b>{since(1)}</b><small>seen today</small></span><span><b>{since(7)}</b><small>in 7 days</small></span><span><b>{since(30)}</b><small>in 30 days</small></span>
+    </div>
+  );
+};
+
+export const PeopleRow: React.FC<{ c: P & { providers?: string[] | null }; on: boolean; onClick: () => void; admin?: boolean; rose: string }> = ({ c, on, onClick, admin, rose }) => {
+  const s = c.stores[0], [st, cl] = site(c), shop = s ? `${s.name}${c.stores.length > 1 ? ` +${c.stores.length - 1}` : ''}` : '', type = (c.mode || 'personal').toUpperCase();
   return (
     <button type="button" id={`cust-row-${c.id}`} className={`abp-row ${on ? 'on' : ''}`} onClick={onClick} data-testid={`people-${c.email}`}>
       <GmailPic src={c.avatar || ''} letter={(c.email[0] || '?').toUpperCase()} size={42} />
-      <span>
+      <span className="abp-m">
         <b>{c.email}</b>
-        <small>{[c.name, s && `${s.name} · ${shopHost(s as never)}${c.stores.length > 1 ? ` +${c.stores.length - 1}` : ''}`].filter(Boolean).join(' · ') || '—'}</small>
-        <em className={cl}>{admin ? 'ADMIN · ' : ''}{(c.mode || 'personal').toUpperCase()} · {st}{c.blocked ? ' · BLOCKED' : ''}</em>
+        <small>{c.name || '—'}<span className="abp-n">{s ? ` · ${shop} · ${shopHost(s as never)}` : ''}</span></small>
+        <em className={`abp-n ${cl}`}>{admin ? 'ADMIN · ' : ''}{type} · {st}{c.blocked ? ' · BLOCKED' : ''}</em>
       </span>
+      <span className="abp-x">{s ? <><b>{shop}</b><small>{shopHost(s as never)}</small></> : <small>—</small>}</span>
+      <span className="abp-x"><b>{admin ? 'ADMIN' : type}</b>{admin && <small>{type}</small>}{c.blocked && <small className="no">BLOCKED</small>}</span>
+      <span className={`abp-x ${cl}`}><b>{st.replace('WEBSITE · ', '')}</b></span>
+      <span className={`abp-x ${rose === 'FREE' ? 'mu' : rose === 'TRIAL' ? 'wa' : 'ok'}`}><b>{rose}</b></span>
+      <span className="abp-x abp-lg">{waysOf(c).map((w) => <BrandLogo key={w} k={w} size={24} />)}</span>
+      <span className="abp-x"><b>{seen(c.last_seen_at)}</b></span>
       <ChevronRight size={20} />
     </button>
   );

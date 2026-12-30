@@ -1,3 +1,4 @@
+import { AdminBars } from './AdminBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -380,9 +381,9 @@ export const AdminWebsiteAccessPage: React.FC = () => {
   const withAccess = rows.filter((r) => new Date(r.ends_at) > new Date()).length;
 
   return (
-    <div className="space-y-3 pb-4">
-      <StorePayments onDone={() => void load()} />
-
+    // 🔒 Dec 30 2026 10:32 (owner): the five parts are bars, only the chosen one is shown
+    <AdminBars small id="website-plans" bars={[
+      { t: 'All Gmail', n: people.length, el: (
       <div className={box + ' space-y-2'}>
         <p className="text-[11px] font-bold tracking-wider text-teal-300">ALL GMAIL · {people.length} · {withAccess} WITH WEBSITE</p>
         <p className="text-[10.5px] text-slate-400">Everyone who signed in, newest first. Tap a Gmail to see everything and give or extend a plan. To give a Gmail that has not signed in yet, type it in the search.</p>
@@ -414,10 +415,11 @@ export const AdminWebsiteAccessPage: React.FC = () => {
         )}
         {!loading && !list.length && !newEmail && <p className="text-[12px] text-slate-400">No Gmail found.</p>}
       </div>
-
-      <PaymentSms />
-      <YearOfferSwitch />{/* 🔒 Dec 27 2026 */}
-      <PlanPrices />
-    </div>
+      ) },
+      { t: 'Payments to check', el: <StorePayments onDone={() => void load()} /> },
+      { t: 'Plan prices', el: <PlanPrices /> },
+      { t: '1-year offer', el: <YearOfferSwitch /> /* 🔒 Dec 27 2026 */ },
+      { t: 'Auto payment', el: <PaymentSms /> },
+    ]} />
   );
 };

@@ -163,7 +163,8 @@ interface Plan {
   sort: number;
 }
 
-export const AdminPlansPage: React.FC = () => {
+/** `only` (Dec 30 2026, owner): one part of this page, for the bars of 1.2 Prices & gifts */
+export const AdminPlansPage: React.FC<{ only?: 'pay' | 'models' | 'packs' }> = ({ only }) => {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [pay, setPay] = useState({ bkash_number: '', nagad_number: '', rocket_number: '', payment_note: '', free_daily_limit: 20 });
   const [ai, setAi] = useState({ text_engine: 'gemini', text_model: 'gemini-3.5-flash-lite', voice_model: 'gemini-3.5-flash-lite', tts_model: 'gemini-3.8-flash-lite-tts', rate_text_bdt: 0.06, rate_voice_bdt: 0.55 });
@@ -248,6 +249,7 @@ export const AdminPlansPage: React.FC = () => {
     <div className="space-y-3">
       <Status text={msg} error={/error|violat|denied/i.test(msg)} />
 
+      {(!only || only === 'pay') && <>
       <p className="px-1 text-[10px] font-semibold tracking-wider text-slate-400">PAYMENT NUMBERS</p>
       <div className={`${card} space-y-2`}>
         {(
@@ -275,6 +277,8 @@ export const AdminPlansPage: React.FC = () => {
         </button>
       </div>
 
+      </>}
+      {(!only || only === 'models') && <>
       <p className="px-1 pt-1 text-[10px] font-semibold tracking-wider text-slate-400">AI MODELS & COST PER REPLY</p>
       <div className={`${card} space-y-2`}>
         <div className="grid grid-cols-2 gap-2">
@@ -314,6 +318,8 @@ export const AdminPlansPage: React.FC = () => {
         </button>
       </div>
 
+      </>}
+      {(!only || only === 'packs') && <>
       <p className="px-1 pt-1 text-[10px] font-semibold tracking-wider text-slate-400">PACKAGES</p>
       {plans.map((pl) => (
         <div key={pl.id} className={`${card} space-y-2`}>
@@ -374,6 +380,7 @@ export const AdminPlansPage: React.FC = () => {
       <button type="button" onClick={addPlan} className={`${btn} w-full border border-dashed border-teal-500/50 bg-transparent text-teal-300`}>
         <Plus className="h-4 w-4" /> ADD PACKAGE
       </button>
+      </>}
     </div>
   );
 };

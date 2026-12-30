@@ -1,12 +1,13 @@
 /**
  * 🔒 Dec 19 2026 21:55 (owner OK on mockup team_51_mockup.png): Admin › 05 Team & app › 5.1 Team.
- * One page, nothing to open: 4 number tiles on top (Jobs today · Ideas waiting · Study brain new · Imtiaz list left),
+ * (Dec 30 2026: bars on top, see below.) One page, nothing to open: 4 number tiles on top (Jobs today · Ideas waiting · Study brain new · Imtiaz list left),
  * then A Activity · B Ideas · C Study brain · D Imtiaz list as square cards with thin rows, buttons and switches on the right.
  * Same data and the same actions as the old parts (AdminTeamActivityPage, TeamIdeas, AdminStudyBrain, TeamChecklist),
  * which stay untouched for their own old pages. Light/dark through `dark:`. Own file.
  */
 import { MiraCheck } from './MiraCheck'; // 🔒 Dec 29 2026 (owner OK)
 import { MiraNumbers } from './MiraNumbers'; // Dec 29 2026 (owner 22:14)
+import { AdminBars } from './AdminBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, ExternalLink, Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -39,16 +40,6 @@ const Switch: React.FC<{ on: boolean; onClick: () => void; disabled?: boolean }>
   </button>
 );
 
-const Section: React.FC<{ letter: string; title: string; note: string; children: React.ReactNode; testid: string }> = ({ letter, title, note, children, testid }) => (
-  <section data-testid={testid}>
-    <div className="mb-1.5 flex items-baseline gap-2 px-0.5">
-      <span className="text-[11px] font-semibold text-slate-400">{letter}</span>
-      <b className="text-[13px] font-bold tracking-[0.08em] text-slate-900 dark:text-slate-100">{title}</b>
-      <span className="truncate text-[12px] text-slate-500 dark:text-slate-400">{note}</span>
-    </div>
-    <div className={card}>{children}</div>
-  </section>
-);
 
 const dhakaDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
 const hm = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka' });
@@ -384,23 +375,21 @@ export const AdminTeamPage: React.FC = () => {
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => { const u = data.user?.id || null; setUid(u); void count(u); });
   }, [count]);
+  const [nums, setNums] = useState<number | null>(null); // numbers still to write to
+  useEffect(() => { void supabase.rpc('mira_numbers', { p_days: 30 }).then(({ data }) => { if (Array.isArray(data)) setNums((data as Array<{ done: string | null }>).filter((x) => !x.done).length); }); }, []);
   const recount = () => void count(uid);
-  const tiles: Array<[string, string]> = [['Jobs today', 'text-slate-900 dark:text-slate-100'], ['Ideas waiting', 'text-amber-600 dark:text-amber-400'], ['Study brain · new', 'text-slate-900 dark:text-slate-100'], ['Imtiaz list left', 'text-rose-600 dark:text-rose-400']];
+  const box = (el: React.ReactNode) => <div className={card}>{el}</div>;
+  // 🔒 Dec 30 2026 10:32 (owner): bars in one row on top, only the chosen part under them (was A · B · C … one under another)
   return (
-    <div className="space-y-5" data-testid="admin-team-page">
-      <div className="grid grid-cols-4 gap-2">
-        {tiles.map(([l, c], i) => (
-          <div key={l} className={`${card} px-3 py-2.5`} data-testid={`team-tile-${i}`}>
-            <p className={`text-[20px] font-bold leading-tight ${c}`}>{n ? n[i] : '–'}</p>
-            <p className="text-[11.5px] leading-snug text-slate-500 dark:text-slate-400">{l}</p>
-          </div>
-        ))}
-      </div>
-      <Section letter="A" title="ACTIVITY" note="what the team did" testid="team-a"><Activity /></Section>
-      <Section letter="B" title="IDEAS" note="from your own data · 2–3 times a day" testid="team-b">{uid ? <Ideas uid={uid} onChange={recount} /> : <Spin />}</Section>
-      <Section letter="C" title="STUDY BRAIN" note="what ROSE learned for students" testid="team-c"><StudyBrain onChange={recount} /></Section>
-      <Section letter="D" title="IMTIAZ LIST" note="laptop jobs for MD IMTIAZ KHAN" testid="team-d"><ImtiazList onChange={recount} /></Section>
-      <Section letter="E" title="MIRA CHECK" note="what went wrong in our Messenger, and what the customer did after" testid="team-e"><MiraNumbers /><MiraCheck /></Section>
+    <div data-testid="admin-team-page">
+      <AdminBars id="team" bars={[
+        { t: 'Activity', n: n?.[0], s: 'what the team did · number = jobs today', el: box(<Activity />) },
+        { t: 'WhatsApp', logo: 'whatsapp', n: nums, hot: true, s: 'people who gave their number in our Messenger · you send, nothing goes by itself', el: box(<MiraNumbers />) },
+        { t: 'MIRA check', s: 'what went wrong in our Messenger, and what the customer did after', el: box(<MiraCheck />) },
+        { t: 'Ideas', n: n?.[1], hot: true, s: 'from your own data · 2–3 times a day', el: box(uid ? <Ideas uid={uid} onChange={recount} /> : <Spin />) },
+        { t: 'Study brain', n: n?.[2], s: 'what ROSE learned for students · number = new', el: box(<StudyBrain onChange={recount} />) },
+        { t: 'Imtiaz list', n: n?.[3], s: 'laptop jobs for MD IMTIAZ KHAN · number = left', el: box(<ImtiazList onChange={recount} />) },
+      ]} />
     </div>
   );
 };
