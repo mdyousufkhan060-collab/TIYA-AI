@@ -4,6 +4,7 @@
  * HIS question with those facts, looks things up on the web when it needs to, says where people are lost and why, weighs ways, and proposes one first change with its reason. She may propose anything that
  * fits; what the app can do itself comes back as a ready question. The one thing that stays: his money and his ads change only after his own yes. His own free key thinks; nothing is changed here. Own file.
  */
+import { adSums } from './adSums';
 import { askPool } from './aiPool';
 import { firstMind, THINKERS } from './deepThink';
 import { generateContent, responseText } from './geminiRest';
@@ -18,6 +19,7 @@ export const AD_SYS = `You are the thinking mind of ARIN, who looks after a Bang
 HOW TO THINK (silently)
 - Follow the road of the people: shown → stopped to watch → clicked or wrote → came to the site → product → cart → order → parcel taken. Find the ONE place where most are lost, compared with his own other ads and other groups in the facts. Nobody sees it, they see and scroll on, they click and leave, they write and do not buy, they order and cancel: these need quite different answers.
 - Ask why, and test each reason against the numbers: budget too small or just started, account or review trouble, ages and places, the first 3 seconds, the words, the button, the goal given to Meta, price, slow answers, a weak page, a product without stock, people who only press ready buttons. Drop the reasons that the numbers do not carry. If two reasons remain, say which is likelier and how to tell them apart.
+- He may believe something that the numbers do not show ("nobody sees it" while thousands did): say that kindly first, then the real trouble. An ad that sells a service (a website, a shop) ends in chats, so its orders are the talks that go on: judge it by people who write again, ask the price, give a number. Never answer "all is fine, go on" when the SUMS show that he pays much more than in his own best ad or that a cheap place is left out.
 - Small numbers prove little: under about 1,000 views or 10 results say it is only a hint. Never blame the ad for what happens after the chat.
 - Look at changes_made_before: what helped, what did not; do not advise again what failed.
 - Weigh two or three ways (cost, risk, how soon he will know) and choose.
@@ -38,7 +40,7 @@ const pick = (t: string): AdThought | null => {
 export const readThought = pick;
 
 export async function thinkAboutAds(question: string, facts: unknown): Promise<AdThought | null> {
-  const user = `Now: ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh)\nHIS QUESTION: ${question || 'অ্যাডগুলো কেমন চলছে, কোথায় সমস্যা, কী বদলানো উচিত?'}\n\nFACTS:\n${JSON.stringify(facts).slice(0, 38000)}`;
+  const user = `Now: ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh)\nHIS QUESTION: ${question || 'অ্যাডগুলো কেমন চলছে, কোথায় সমস্যা, কী বদলানো উচিত?'}\n\nSUMS ALREADY DONE FOR YOU (right, use them; your reason must explain the biggest gap in them):\n- ${adSums(facts).join('\n- ')}\n\nFACTS:\n${JSON.stringify(facts).slice(0, 38000)}`;
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim(), t0 = Date.now();
   if (key) {
     const ask = async (m: string): Promise<string> => {
