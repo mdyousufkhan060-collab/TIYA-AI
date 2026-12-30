@@ -3,6 +3,8 @@ import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
 import { vtrace } from '../lib/voiceTrace';
 import { CaptionPacer } from '../lib/captionPacer';
+import { herSound, herStop } from '../lib/bargeIn'; // 🔒 Dec 30 2026: he speaks → she is quiet
+import { SameStart } from '../lib/sameStart'; // 🔒 Dec 30 2026 12:20: one sentence is not begun twice
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { startMicTap, type MicTap } from '../lib/micTap';
 import { guardMic } from '../lib/micGuard';
@@ -237,6 +239,7 @@ export function useTiyaLiveVoice({
       wsRef.current = null;
     }
 
+    sameStartRef.current?.drop(); sameStartRef.current = null;
     pacerRef.current?.flush();
     currentUserTurnRef.current = '';
     currentAssistantTurnRef.current = '';
@@ -253,13 +256,12 @@ export function useTiyaLiveVoice({
     setActiveModel('');
   }, [cleanupResources]);
 
-  const playPcmChunk = useCallback((base64Data: string) => {
+  const playPcm = useCallback((float32: Float32Array) => {
     const ctx = outputCtxRef.current;
     const gainNode = gainNodeRef.current;
     if (!ctx || !gainNode) return;
     if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined); // 🔒 Dec 22 2026: phone paused the speaker → wake it
 
-    const float32 = base64Pcm16ToFloat32(base64Data);
     if (float32.length === 0) return;
 
     // Dec 5 2026 (owner): the orb moves only with HIS voice, not with ROSE's
@@ -285,6 +287,7 @@ export function useTiyaLiveVoice({
     const startAt = dry ? now + (/Android/i.test(navigator.userAgent) ? 0.22 : 0.08) : nextStartTimeRef.current;
     source.start(startAt);
     pacerRef.current?.audio(startAt);
+    herSound(Date.now() + (startAt - now) * 1000, float32);
     nextStartTimeRef.current = startAt + buffer.duration / source.playbackRate.value;
     // Dec 9 2026 (owner, PC: his words broke into pieces + ROSE stopped after one word): while ROSE's own voice plays,
     // the mic needs a clearly louder voice to count as him (echoGuard in clientApi.gateNoise)
@@ -303,6 +306,9 @@ export function useTiyaLiveVoice({
       }
     };
   }, []);
+  const sameStartRef = useRef<SameStart | null>(null);
+  const sameStart = useCallback(() => (sameStartRef.current ||= new SameStart(playPcm)), [playPcm]);
+  const playPcmChunk = useCallback((base64Data: string) => sameStart().sound(base64Pcm16ToFloat32(base64Data)), [sameStart]);
 
   const startVoice = useCallback(async () => {
     vtrace('start', voiceStateRef.current); // Dec 23 2026: timing check
@@ -648,6 +654,7 @@ export function useTiyaLiveVoice({
           hasStartedUserBubbleRef.current = false;
           currentUserTurnRef.current = '';
           currentAssistantTurnRef.current += msg.text;
+          sameStart().words(msg.text);
           if (!pacerRef.current) {
             pacerRef.current = new CaptionPacer(
               () => outputCtxRef.current?.currentTime ?? null,
@@ -655,7 +662,7 @@ export function useTiyaLiveVoice({
               () => activeSourcesRef.current.size > 0,
               () => getReplyMode() === 'text',
               (text, first) => {
-                if (first) callbacksRef.current.onAppendVoiceMessage('assistant', text);
+                if (first && !sameStartRef.current?.joined) callbacksRef.current.onAppendVoiceMessage('assistant', text);
                 else callbacksRef.current.onUpdateLastVoiceMessage('assistant', text);
               },
               () => (nextStartTimeRef.current > 0 ? nextStartTimeRef.current : null), // 🔒 Dec 21 2026: real voice pace
@@ -670,11 +677,14 @@ export function useTiyaLiveVoice({
             playPcmChunk(msg.data);
           }
         } else if (msg.type === 'interrupted') {
+          herStop();
+          sameStart().cut(); // before the queue is emptied: how much he has heard
           pacerRef.current?.flush();
           stopPlaybackQueue();
           try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = 0; } catch { /* ignore */ } // 🔒 Dec 10 2026: she is quiet now
           setVoiceState('listening');
         } else if (msg.type === 'turn_complete') {
+          sameStart().end();
           pacerRef.current?.finish();
           hasStartedUserBubbleRef.current = false;
           hasStartedAssistantBubbleRef.current = false;

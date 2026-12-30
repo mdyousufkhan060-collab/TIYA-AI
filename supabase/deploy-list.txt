@@ -208,3 +208,5 @@
 # 2026-12-30 12:30 live, on the owner word of 12:08 ("ঠিক আছে বসাও তুমি"): who comes back, reviews with Gmail, quiet when the buyer speaks
 # shop-talk --no-verify-jwt  (deployed Dec 30 2026, 12:13)
 # live-lab --no-verify-jwt  (deployed Dec 30 2026, 12:13)
+# 2026-12-30 12:35 live, on the owner word of 12:20 ("হ্যাঁ সব জায়গায় বসাও এটা"): CALL MIRA quiet when the caller speaks
+mira-call --no-verify-jwt

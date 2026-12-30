@@ -1,6 +1,7 @@
 import { chatErrorLine } from './lib/chatErrorLine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
+import { hereInstead, noteStep, plainReport, STAY_NOTE, stayAfterReplies } from './lib/stayThere'; // 🔒 Dec 30 2026 12:20: she stays on that screen
 import { replyChainNext, isCommentJob, commentJobStart, commentJobEnd, noteOwnOpen, shouldRetryAsMine, openFirstIfNeeded, autoCommentAction, lastCommentJobAt } from './lib/replyChain';
 import { afterOpen } from './lib/phoneEyes'; // 🔒 Dec 26 2026
 import { asksCommentReplies } from './lib/replyRequest';
@@ -1706,7 +1707,9 @@ export default function App() {
       }
       // 🔒 Dec 12 2026 20:19: one comment job at a time (replyChain.ts)
       // 🔒 Dec 12 2026 22:50: a lone "reply all" with no comments open → open them first (the reply follows by itself)
-      action = openFirstIfNeeded(action, lastSaidRef.current || '');
+      const asked0 = action, here = hereInstead(action, lastSaidRef.current || '');
+      action = here || openFirstIfNeeded(action, lastSaidRef.current || '');
+      noteStep(action);
       const commentJob = isCommentJob(action);
       if (commentJob && !commentJobStart(action)) {
         updateMessages((prev) => prev.filter((m) => m.id !== msgId));
@@ -1742,6 +1745,12 @@ export default function App() {
           if (/^https?:\/\//.test(url)) { if (isPcApp()) { if (!pcJobBusy()) void openInChrome(url); } else openTracked(url); }
         },
       );
+      // the list on that screen could not be opened (he moved away) → the normal way, once
+      if (here && !result.success && !/USER_BACK|NO_COMMENTS|কোনো কমেন্ট নেই/.test(String(result.messageBn || ''))) {
+        action = openFirstIfNeeded(asked0, lastSaidRef.current || '');
+        const r2 = await executePhoneAction(action, typeof window !== 'undefined' ? window.TiyaNative : undefined, () => undefined);
+        result.success = r2.success; result.messageBn = r2.messageBn;
+      }
       if (commentJob) {
         noteOwnOpen(action, result.success);
         // 🔒 Dec 12 2026 20:49: his own post called "someone else's" → "post is mine", then the replies once more
@@ -1799,14 +1808,11 @@ export default function App() {
         if (w) wx = `\nREAL WEATHER NOW (say this in short Bangla): ${w}`;
       }
       const endNote = commentJob && /reply (to )?all comments/i.test(String((action as { app?: string }).app || '')) ? replyEndNote(result.messageBn || '', result.success) : '';
-      // 🔒 Dec 12 2026 21:34 (owner: "রিপ্লাই শেষ হলে প্রোফাইল থেকে বের হতে পারে না"): replies done → ROSE leaves Facebook
-      // and comes back to her own screen, then says it is finished and asks what next (not when he stopped her)
-      if (endNote && !/USER_BACK|he came back/i.test(String(result.messageBn || ''))) {
-        try { await executePhoneAction({ action: 'close_opened' } as PhoneAction, typeof window !== 'undefined' ? window.TiyaNative : undefined, () => undefined); } catch { /* stays where it is */ }
-      }
+      // 🔒 Dec 30 2026 12:20 (owner; before, Dec 12 21:34, she left Facebook by herself): replies done → she STAYS on that screen, says it once and asks what next (stayThere.ts)
+      if (endNote) { stayAfterReplies(); result.messageBn = plainReport(result.messageBn || ''); }
       const eye = action.action === 'open_app' && !endNote ? await afterOpen(String((action as { app?: string }).app || ''), result.success) : ''; // 🔒 Dec 26 2026 20:27: she looks whose video it is (phoneEyes.ts)
       sendActionFeedback(
-        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}${eye}`,
+        `Action result: ${result.success ? 'SUCCESS' : 'FAILED'} — ${result.messageBn}${wx}${endNote}${endNote ? STAY_NOTE : ''}${eye}`,
       );
     },
     [sendActionFeedback, updateMessages],

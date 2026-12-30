@@ -1,3 +1,4 @@
+import { BargeIn, herLoud } from './bargeIn'; // 🔒 Dec 30 2026
 import { voiceJob } from './jobDone'; // 🔒 Dec 27 2026
 import { sameJobAgain } from './sameJob'; // 🔒 Dec 27 2026
 import { playVoiceRule } from './playVoiceRule'; // 🔒 Dec 21 2026: Play app never claims to comment/post
@@ -978,6 +979,7 @@ export class LocalLiveSocket {
     this.turnSpeech = false;
     this.emit({ type: 'interrupted' });
   }
+  private barge = new BargeIn(!/Android|iPhone|iPad/i.test(typeof navigator === 'undefined' ? '' : navigator.userAgent));
   private apiKey = '';
   private voiceName = 'Zephyr';
   private language = 'Bengali';
@@ -1165,7 +1167,9 @@ export class LocalLiveSocket {
         this.echoLvl += (rms - this.echoLvl) * (loud ? 0.03 : rms > this.echoLvl ? 0.3 : 0.02);
         this.echoLvl = Math.min(0.2, Math.max(0.01, this.echoLvl));
         const learning = now - this.herAt < 500 && rms < 0.15; // her first half second: learn, let only a shout through
-        if (loud && !learning) {
+        const overHer = this.barge.hear(rms, true, herLoud(now)); // 🔒 Dec 30 2026 12:20 (bargeIn.ts): he speaks in a normal voice over her
+        if (overHer) this.loudRun = 9;
+        if ((loud && !learning) || overHer) {
           this.loudRun += n / 16000; // seconds of loud voice (16 kHz frames)
           if (this.loudRun >= (pc ? 0.45 : 0.25)) {
             this.gateOpenUntil = now + 900;
@@ -1177,6 +1181,7 @@ export class LocalLiveSocket {
       } else {
         this.loudRun = 0;
         this.herOn = false;
+        this.barge.hear(rms, false, 0);
         // 🔒 Dec 11 2026 (owner: TV / other people's talk taken as his): with his saved voice print, a loud sound that is
         // clearly NOT him is treated as background (voicePrint.ts; no print / not sure = passes as before)
         const notHim = rms > threshold && voiceCheck(bin) === 'block';
