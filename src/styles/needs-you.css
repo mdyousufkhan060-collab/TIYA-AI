@@ -1,6 +1,6 @@
 /* 🔒 Dec 30 2026 (owner OK): Team › NEEDS YOU · SCORES. Square, white in ☀, black in 🌙. */
 .ny { --bg: #fff; --tx: #14171d; --mu: #535e6e; --ln: #dfe3e8; --sf: #f3f4f6; --rose: #be1650; --mira: #0f766e; --arin: #1d4ed8; --zayan: #8a5a05; --naira: #6d28d9; color: var(--tx); font-family: 'Hind Siliguri', system-ui, sans-serif; container-type: inline-size; }
-.dark .ny { --bg: #141416; --tx: #f4f4f5; --mu: #b1b4bb; --ln: #2c2c31; --sf: #1e1e21; --rose: #ff86b2; --mira: #2dd4bf; --arin: #85b7fb; --zayan: #fbbf24; --naira: #bda7fb; }
+.dark .ny:not(.light-zone *, .adm-light *) { --bg: #141416; --tx: #f4f4f5; --mu: #b1b4bb; --ln: #2c2c31; --sf: #1e1e21; --rose: #ff86b2; --mira: #2dd4bf; --arin: #85b7fb; --zayan: #fbbf24; --naira: #bda7fb; }
 .ny-list { display: grid; gap: 12px; align-items: start; }
 @container (min-width: 760px) { .ny-list { grid-template-columns: 1fr 1fr; } }
 .ny-c { background: var(--bg); border: 1px solid var(--ln); border-left: 5px solid var(--c); padding: 13px 14px; min-width: 0; }
