@@ -7,7 +7,7 @@
 import { supabase } from './supabase';
 
 const OFF = 'rose_hear_words_off';
-const BASE = ['ROSE', 'রোজ', 'MIRA', 'মিরা', 'ARIN', 'আরিন', 'ZAYAN', 'জায়ান', 'NAIRA', 'নাইরা', 'MY ROSE BD', 'মাই রোজ বিডি', 'Facebook', 'Messenger', 'WhatsApp', 'YouTube', 'TikTok', 'Gmail', 'Gemini', 'Steadfast', 'Pathao', 'RedX', 'বিকাশ', 'নগদ', 'রকেট', 'ক্যাশ অন ডেলিভারি', 'স্ক্রিনশট', 'কমেন্ট', 'রিপ্লাই'];
+const BASE = ['ROSE', 'রোজ', 'MIRA', 'মিরা', 'ARIN', 'আরিন', 'ZAYAN', 'জায়ান', 'NAIRA', 'নাইরা', 'MY ROSE BD', 'মাই রোজ বিডি', 'Facebook', 'Messenger', 'WhatsApp', 'YouTube', 'TikTok', 'Gmail', 'Gemini', 'Steadfast', 'Pathao', 'RedX', 'বিকাশ', 'নগদ', 'রকেট', 'ক্যাশ অন ডেলিভারি']; // 21:12: names only; plain words (স্ক্রিনশট, কমেন্ট) were heard where nobody spoke
 
 let who = '';
 let mine: string[] = [];

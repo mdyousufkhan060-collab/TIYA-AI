@@ -168,6 +168,7 @@ import { SmartCarePage } from './components/settings/SmartCarePage';
 import { ScanLearnPage } from './components/settings/ScanLearnPage';
 import { DailyRouter, DAILY_PAGES } from './components/daily/DailyRouter';
 import { mayLeave, STAY_HERE, toTheLast } from './lib/replyMore'; // 🔒 Dec 30 2026
+import { noNewLine, orderOf } from './lib/jobWords'; // 🔒 Dec 30 2026 21:12: a stray word never ends a reply job
 import { AGAIN_MS, AGAIN_NOTE, heSends, heSendsResult } from './lib/playSend';
 import { setUserMode } from './lib/userMode';
 import { ourPage, setOnlyRose } from './lib/onlyRose'; // 🔒 Dec 30 2026: Personal / Student have ROSE alone
@@ -1717,8 +1718,8 @@ export default function App() {
       }
       // 🔒 Dec 12 2026 20:19: one comment job at a time (replyChain.ts)
       // 🔒 Dec 12 2026 22:50: a lone "reply all" with no comments open → open them first (the reply follows by itself)
-      const asked0 = action, here = hereInstead(action, lastSaidRef.current || '');
-      action = here || openFirstIfNeeded(action, lastSaidRef.current || '');
+      const asked0 = action, here = hereInstead(action, orderOf(lastSaidRef.current || ''));
+      action = here || openFirstIfNeeded(action, orderOf(lastSaidRef.current || ''));
       noteStep(action);
       const commentJob = isCommentJob(action);
       if (commentJob && !commentJobStart(action)) {
@@ -1820,7 +1821,7 @@ export default function App() {
       );
 
       // 🔒 Dec 12 2026 (owner): comments opened for a REPLY job → "reply all comments" runs next by itself (replyChain.ts)
-      const chain = replyChainNext(action, result.success, result.messageBn || '', lastSaidRef.current || '');
+      const chain = replyChainNext(action, result.success, result.messageBn || '', orderOf(lastSaidRef.current || ''));
       if (chain) {
         updateMessages((prev) => [
           ...prev,
@@ -1834,7 +1835,7 @@ export default function App() {
         const w = await weatherNow();
         if (w) wx = `\nREAL WEATHER NOW (say this in short Bangla): ${w}`;
       }
-      const endNote = commentJob && /reply (to )?all comments/i.test(String((action as { app?: string }).app || '')) ? replyEndNote(result.messageBn || '', result.success) : '';
+      const endNote = commentJob && /reply (to )?all comments/i.test(String((action as { app?: string }).app || '')) ? noNewLine(result.messageBn || '') || replyEndNote(result.messageBn || '', result.success) : '';
       // 🔒 Dec 30 2026 12:20 (owner; before, Dec 12 21:34, she left Facebook by herself): replies done → she STAYS on that screen, says it once and asks what next (stayThere.ts)
       if (endNote) { stayAfterReplies(); result.messageBn = plainReport(result.messageBn || ''); }
       const eye = action.action === 'open_app' && !endNote ? await afterOpen(String((action as { app?: string }).app || ''), result.success) : ''; // 🔒 Dec 26 2026 20:27: she looks whose video it is (phoneEyes.ts)

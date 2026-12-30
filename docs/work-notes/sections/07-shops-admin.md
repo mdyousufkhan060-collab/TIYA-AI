@@ -23,4 +23,4 @@ Updated Dec 28 2026.
 - [ ] SILKZO: photo search + stock alert (other shops have both), mockup sent Dec 30
 
 - [x] Dec 30: three owners (OWNERS in STAFF), Groq writing + Gemini voice, SILKZO photo search + stock alert
-- [ ] third owner: old database lock, waits for his word
+- [x] third owner: old database lock out Dec 30 21:11

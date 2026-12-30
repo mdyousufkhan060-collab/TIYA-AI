@@ -18,6 +18,7 @@ import { boardLine, buildBoardTool, chartToo, drawIfMissed, runBoard, watchBoard
 import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote';
 import { buildResearchTool, researchIfAsked, runResearch } from './roseResearch'; // 🔒 Dec 28 2026 14:53: real sources
 import { heardNames, wordsRefused } from './hearWords'; // 🔒 Dec 30 2026: the names he may say
+import { strayInJob } from './jobWords'; // 🔒 Dec 30 2026 21:12
 import { buildDeepThinkTool, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
 import { shortForLive } from './liveShort'; // 🔒 Dec 28 2026 13:57
 import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
@@ -1953,7 +1954,7 @@ export class LocalLiveSocket {
         if (wakeOk(this.turnHeard)) wakeFilter(this.turnHeard); // pauses the video so she is heard
         else this.turnMuted = true;
       }
-      if (strayWhileBusy(this.turnHeard)) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs
+      if (strayWhileBusy(this.turnHeard) || (!this.jobStopNoted && strayInJob(this.turnHeard))) this.turnMuted = true; // Dec 6 2026: noise while a PC job runs // 🔒 Dec 30 2026 21:12: or a phone reply job (jobWords.ts)
       if (!this.turnMuted && isFragment(this.turnHeard, this.lastReply)) this.turnMuted = true; // 🔒 Dec 22 2026: a lone sound / half word is not a question (voiceFragment.ts)
       if (!this.turnMuted && !needsName() && roomTalk(this.turnHeard, this.convoAt)) {
         this.turnMuted = true;
@@ -2244,7 +2245,7 @@ export class LocalLiveSocket {
         this.jobAnswer(id, 'shop_control', runShopTool(call.args));
       } else if (call.name === 'take_screenshot') {
         const id = call.id;
-        this.jobAnswer(id, 'take_screenshot', runShotTool(call.args), (r) => { const show = shotChatLine(r); if (show) this.emit({ type: 'notice', text: show }); });
+        this.jobAnswer(id, 'take_screenshot', strayInJob(this.turnHeard) ? Promise.resolve({ ok: false, message: 'NOT DONE: that was not his voice. Say nothing, the comment job goes on.' } as Awaited<ReturnType<typeof runShotTool>>) : runShotTool(call.args), (r) => { const show = shotChatLine(r); if (show) this.emit({ type: 'notice', text: show }); });
       } else if (call.name === 'customer_inbox') {
         const id = call.id;
         this.jobAnswer(id, 'customer_inbox', runCustomerInbox(call.args), (r) => { const show = inboxChatLine(r); if (show) this.emit({ type: 'notice', text: show }); }); // the exact message is also written in the chat
