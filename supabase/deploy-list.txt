@@ -232,3 +232,5 @@
 # 2026-12-30 15:30 CALL MIRA and INBOX drafts know the website worries (_shared/planWhy.ts)
 # done Dec 30 15:18: mira-call --no-verify-jwt
 # done Dec 30 15:18: mira-draft
+# 2026-12-30 16:40 the nightly study reads the owner's own Messenger answers (_shared/ownerWords.ts)
+chat-learn --no-verify-jwt
