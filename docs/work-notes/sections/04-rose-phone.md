@@ -18,4 +18,5 @@ Updated Dec 28 2026.
 - [ ] Dec 30 15:4x: IMTIAZ LIST in the app (team_checklist, sections CHECK A to H, 34 rows): his ticks; read what stays open and what he reports
 
 - [x] Dec 30: comment replies to the last one (web part, works with ROSE 70)
-- [ ] ROSE 71: build in Android Studio, his phone first, everybody only when he names 71
+- [x] ROSE 71 built Dec 30 18:05 (E:\ROSE Studio\ROSE-71.apk, versionCode 71, same certificate)
+- [ ] ROSE 71: his phone first, everybody only when he names 71
