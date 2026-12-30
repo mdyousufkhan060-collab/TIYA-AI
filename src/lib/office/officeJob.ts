@@ -5,6 +5,7 @@
  */
 import { writeLong } from './writer';
 import { lastReply } from '../lastReply';
+import { marked } from '../teamMark'; // 🔒 Dec 30 2026
 import { brainContext } from '../brain';
 import { DOC_SYS } from './docRules';
 import { SHEET_SYS } from './sheetRules';
@@ -65,7 +66,9 @@ export function sheetFaults(b: Book | null): string {
   return out.join('; ');
 }
 
-export async function makeWord(task: string): Promise<Out> {
+export const makeWord = (task: string): Promise<Out> => marked('mira', 'Word কাগজ বানানো', wordFile(task)); // 🔒 Dec 30 2026: Team › SCORES
+export const makeExcel = (task: string): Promise<Out> => marked('naira', 'Excel হিসাব বানানো', excelFile(task));
+async function wordFile(task: string): Promise<Out> {
   const old = CHANGE.test(n(task)) ? fresh('doc') : null, own = await notes(task), lr = old ? '' : lastReply().slice(0, 2500);
   const raw = await writeLong(DOC_SYS, `TODAY: ${today()}\nREQUEST: ${task}\n${old ? `OLD DOCUMENT (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${own ? `HIS NOTES (facts about him; use only what belongs in this paper):\n${own}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the content he means):\n${lr}` : ''}`, (t) => Array.isArray(parseJson(t)?.blocks) && parseJson(t).blocks.length > 0, (t) => docFaults(task, parseJson(t), old as DocSpec | null));
   const j = parseJson(raw) as (DocSpec & { file?: string; blanks?: string[]; say?: string }) | null;
@@ -76,7 +79,7 @@ export async function makeWord(task: string): Promise<Out> {
   last = { kind: 'doc', spec: { title: j.title, style: j.style, blocks: j.blocks }, at: Date.now() };
   return { ok: true, result: `${j.say || 'Word ফাইলটা তৈরি করে খুলে দিয়েছি।'}${blanksLine(j.blanks)} Downloads-এর ROSE ফোল্ডারে আছে।` };
 }
-export async function makeExcel(task: string): Promise<Out> {
+async function excelFile(task: string): Promise<Out> {
   const old = fresh('sheet') && CHANGE.test(n(task)) ? fresh('sheet') : null, lr = old ? '' : lastReply().slice(0, 3500);
   const good = (t: string) => { const x = parseJson(t); return Array.isArray(x?.sheets) && Array.isArray(x.sheets[0]?.cols) && x.sheets[0].cols.length > 0; };
   const raw = await writeLong(SHEET_SYS, `TODAY: ${new Date().toLocaleDateString('en-CA')}\nREQUEST: ${task}\n${old ? `OLD SHEET (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the numbers he means):\n${lr}` : ''}`, good, (t) => sheetFaults(parseJson(t)));

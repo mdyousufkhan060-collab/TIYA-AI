@@ -8,6 +8,8 @@
 import { AdminConnectors } from './AdminConnectors'; // 🔒 Dec 30 2026 (owner OK)
 import { MiraCheck } from './MiraCheck'; // 🔒 Dec 29 2026 (owner OK)
 import { MiraNumbers } from './MiraNumbers'; // Dec 29 2026 (owner 22:14)
+import { NeedsYou } from '../team/NeedsYou'; // 🔒 Dec 30 2026 (owner OK 21:20)
+import { TeamScores } from '../team/TeamScores';
 import { AdminBars } from './AdminBars';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Copy, ExternalLink, Loader2, Plus } from 'lucide-react';
@@ -378,6 +380,9 @@ export const AdminTeamPage: React.FC = () => {
   }, [count]);
   const [nums, setNums] = useState<number | null>(null); // numbers still to write to
   useEffect(() => { void supabase.rpc('mira_numbers', { p_days: 30 }).then(({ data }) => { if (Array.isArray(data)) setNums((data as Array<{ done: string | null }>).filter((x) => !x.done).length); }); }, []);
+  const [wait, setWait] = useState<number | null>(null); // people who wait for him
+  const countWait = useCallback(() => { void supabase.rpc('needs_you').then(({ data }) => { if (Array.isArray(data)) setWait(data.length); }); }, []);
+  useEffect(() => { countWait(); }, [countWait]);
   const recount = () => void count(uid);
   const box = (el: React.ReactNode) => <div className={card}>{el}</div>;
   // 🔒 Dec 30 2026 10:32 (owner): bars in one row on top, only the chosen part under them (was A · B · C … one under another)
@@ -385,6 +390,8 @@ export const AdminTeamPage: React.FC = () => {
     <div data-testid="admin-team-page">
       <AdminBars id="team" bars={[
         { t: 'Activity', n: n?.[0], s: 'what the team did · number = jobs today', el: box(<Activity />) },
+        { t: 'Needs you', n: wait, hot: true, s: 'people who want a call, MIRA’s questions, ARIN’s ads · number = waiting', el: <NeedsYou onChange={countWait} /> },
+        { t: 'Scores', s: 'who worked how well in the last 7 days', el: <TeamScores /> },
         { t: 'WhatsApp', logo: 'whatsapp', n: nums, hot: true, s: 'people who gave their number in our Messenger · you send, nothing goes by itself', el: box(<MiraNumbers />) },
         { t: 'MIRA check', s: 'what went wrong in our Messenger, and what the customer did after', el: box(<MiraCheck />) },
         { t: 'Ideas', n: n?.[1], hot: true, s: 'from your own data · 2–3 times a day', el: box(uid ? <Ideas uid={uid} onChange={recount} /> : <Spin />) },

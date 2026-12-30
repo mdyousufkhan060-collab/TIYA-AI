@@ -5,6 +5,7 @@
  * No money is ever spent by one call alone: every change needs a question that was really asked before. Own file.
  */
 import { supabase } from './supabase';
+import { teamMark } from './teamMark'; // 🔒 Dec 30 2026
 import type { Step } from './adThink'; // 🔒 Dec 30 2026 18:50
 
 type Rec = Record<string, unknown>;
@@ -187,6 +188,7 @@ async function yes(heard?: Heard): Promise<Rec> {
   asked = null;
   if (a.kind === 'change') {
     const r = await call('ads-care', { action: 'do', id: a.id, confirm: 'YES' });
+    teamMark('arin', Boolean(r?.ok), 'অ্যাড বদলানো'); // 🔒 Dec 30 2026: Team › SCORES
     if (r?.ok && r.clear_store) await freshPages(String(r.clear_store)); // the saved pages go, so Meta sees the new one
     return r?.ok ? { ok: true, result: r.message, budget_now: r.budget, state: r.status, instruction: 'Say in one short Bengali line that it is done and checked on Facebook.' } : bad(r);
   }
@@ -210,6 +212,7 @@ async function yes(heard?: Heard): Promise<Rec> {
     return { ok: true, needs_yes: true, question: `অ্যাডটা তৈরি, এখনো বন্ধ আছে। NAIRA মিলিয়ে দেখেছে। চালু করব? দিনে ${a.data.budget}, ${a.data.days} দিন, মোট ${a.data.total} ${a.data.currency === 'BDT' ? 'টাকা' : a.data.currency === 'USD' ? 'ডলার' : a.data.currency}।`.replace(/\d/g, (x) => '০১২৩৪৫৬৭৮৯'[Number(x)]), instruction: 'Ask him exactly this and wait. Call action "yes" only after his clear yes.' };
   }
   const r = await call('fb-ad-create', { action: 'ad_start', job_id: a.id, confirm: 'YES' });
+  teamMark('arin', Boolean(r?.ok), 'অ্যাড চালু করা');
   return r?.ok ? { ok: true, result: 'অ্যাড চালু করা হয়েছে। Facebook আগে রিভিউ করবে, তারপর মানুষ দেখবে।', instruction: `${line} Add that you will look at it twice a day and tell him if something must be changed.` } : bad(r);
 }
 

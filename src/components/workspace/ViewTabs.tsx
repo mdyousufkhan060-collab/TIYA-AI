@@ -6,12 +6,15 @@
 import React from 'react';
 
 export const TAB_LABEL: Record<string, string> = {
-  biz_inbox: 'INBOX', page_inbox: 'PAGE INBOX', team: 'TEAM LIVE', team_ideas: 'TEAM IDEAS',
+  biz_inbox: 'INBOX', page_inbox: 'PAGE INBOX', team: 'TEAM LIVE', team_ideas: 'TEAM IDEAS', needs_you: 'NEEDS YOU', team_scores: 'SCORES',
   rose_info: 'ROSE SUMMARY', biz_profile: 'BUSINESS PROFILE', products: 'PRODUCTS', faqs: 'FAQ', couriers: 'COURIERS',
   discounts: 'DISCOUNTS', channels: 'WHATSAPP · MESSENGER', ext_site: 'WEBSITE', store_admin: 'STORE KEY',
   orders: 'ORDERS', customers: 'CUSTOMERS', customer_check: 'CUSTOMER CHECK', approvals: 'YES / NO',
   biz_dashboard: 'SALES', expenses: 'EXPENSES', fb_ads: 'FACEBOOK · ADS',
 };
+
+/** 🔒 Dec 30 2026: the team's four pages, also from the TEAM box of the home page */
+export const TEAM_TABS = 'tabs:TEAM|team,team_ideas,needs_you,team_scores';
 
 /** "tabs:MESSAGES|biz_inbox,page_inbox" → { title, views } */
 export function parseTabs(sub: string | null | undefined): { title: string; views: string[] } | null {

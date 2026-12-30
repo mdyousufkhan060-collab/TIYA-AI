@@ -16,7 +16,7 @@ export type NavItem = { v: string; ic?: string; t: string; s?: string; badge?: n
 /** go: a bar that opens a page by itself (no bars inside); s: small line under its name */
 export type NavGroup = { k: string; t: string; ic: string; c: string; items: NavItem[]; go?: string; s?: string };
 
-export function adminGroups(b: { pay: number; yearly: number; reports: number; health?: string }): NavGroup[] {
+export function adminGroups(b: { pay: number; yearly: number; reports: number; health?: string; wait?: number }): NavGroup[] {
   // Dec 13 2026 22:35 (owner OK, mockup admin_menu_45_to_18_mockup): 45 bars → 18. Every old page is still here, as a
   // tab inside one of these bars (AdminMerged in AdminScreen.tsx); old view names still open (AdminHome links, ROSE).
   return [
@@ -43,7 +43,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · info · banner · reviews · developers · other sites' },
     ] },
     { k: 'team', t: 'Team & app', ic: '🛠', c: '#9b86e8', items: [
-      { v: 'g_team', ic: '📋', t: 'Team', s: 'activity · WhatsApp numbers · MIRA check · ideas · study brain · Imtiaz list' },
+      { v: 'g_team', ic: '📋', t: 'Team', s: 'needs you · scores · activity · WhatsApp numbers · MIRA check · ideas · Imtiaz list', badge: b.wait },
       { v: 'g_send', ic: '📣', t: 'Send to users', s: 'notify all · SMS · motivation · videos' },
       { v: 'g_health', ic: '❤️', t: 'Health & releases', s: b.health ? `AI ${b.health} · reports · developer tools · beta · store readiness` : 'AI health · reports · developer tools · beta · store readiness', badge: b.reports },
       { v: 'guide', ic: '📘', t: 'Admin guide', s: 'what is where' },

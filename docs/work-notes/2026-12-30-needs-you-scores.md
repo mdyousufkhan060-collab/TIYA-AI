@@ -1,0 +1,9 @@
+# Team › NEEDS YOU and SCORES (owner OK Dec 30 21:20, mockup yes-no-scores-mockup.png)
+**Why** · 51 questions of MIRA had piled up since Dec 11; the main admin's INBOX never showed them (InboxAsks is hidden for the admin). Most were people who want a call. The old YES would have written "আপনার অনুরোধ মেনে নেওয়া হয়েছে" to them.
+**Where** · main admin › Team & app › Team › Needs you, Scores (red number on Team). Shop owners: MY ROSE SHOP › Team, and the TEAM box of the home page. No new bar.
+**Files** · src/lib/needsYou.ts (+test), teamMark.ts, components/team/NeedsYou.tsx, TeamScores.tsx, styles/needs-you.css; wired in AdminTeamPage, AdminNav, AdminScreen, AdminBars, WorkspacePage, ViewTabs, bizMenu, PcMenu, onlyRose, manageAds, office/officeJob. SQL 20261230_needs_you.sql: needs_you, needs_you_set, team_scores, team_mark, table team_marks, _my_biz (closed to everybody).
+**Rules** · one card for one person. DONE writes to nobody (answered_at is set in the same step, so fb-webhook followup passes it by) and also ticks him in WhatsApp numbers; people ticked there do not come again unless they write later. YES / NO goes the old way: MIRA tells the customer. ARIN's ad: YES → the exact question from ads-care "ask" → CONFIRM → "do". An order is never closed by DONE.
+**Scores** · last 7 days, real checks only: MIRA = NAIRA's check of a shop's answers (our Page: her test questions), others = jobs done / failed. Under 5 no number.
+**Checked** · SQL with rollback: admin 12 cards, done 3 rows, undo 3; another shop's owner 0 and cannot touch ours; anon refused; direct write refused. _walls_check {} and _new_shop_check ok. Screen in Chrome with made-up data, phone light / dark and PC. NOT opened in his own login; a real ad not changed.
+**Left** · ZAYAN has no job that writes a mark yet. TEAM IDEAS keeps its own YES / LATER / NO.
+**Undo** · git revert; SQL: drop the five functions (table only with his word).

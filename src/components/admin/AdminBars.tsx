@@ -21,7 +21,7 @@ const IC: Record<string, React.ComponentType<{ size?: number }>> = {
   'SHOPS · WEBSITE PLANS': Store, 'ROSE PREMIUM · AI CREDITS': Star, 'ROSE BUSINESS · 1 YEAR': Wallet, KEYS: KeyRound, 'COST & PROFIT': BarChart3, 'ROSE LIVE FILES': FileText,
   'WHERE IT CAME FROM': Target, 'TOP CUSTOMERS': Users, 'EVERY YEAR': BarChart3, 'EVERY PAYMENT': ClipboardList,
   PLAN: CreditCard, INVOICES: FileText, 'GIVE PLAN': Gift, // a shop's own page (2.2)
-  ACTIVITY: Activity, IDEAS: Star, 'MIRA CHECK': SquareCheck, 'STUDY BRAIN': Brain, 'IMTIAZ LIST': ListChecks, 'NOTIFY ALL': Bell, 'ADMIN SMS': MessageSquare, MOTIVATION: Quote, 'TUTORIAL VIDEOS': Clapperboard,
+  ACTIVITY: Activity, 'NEEDS YOU': Bell, SCORES: BarChart3, IDEAS: Star, 'MIRA CHECK': SquareCheck, 'STUDY BRAIN': Brain, 'IMTIAZ LIST': ListChecks, 'NOTIFY ALL': Bell, 'ADMIN SMS': MessageSquare, MOTIVATION: Quote, 'TUTORIAL VIDEOS': Clapperboard,
   'AI HEALTH': HeartPulse, REPORTS: ClipboardList, 'DEVELOPER TOOLS': Wrench, 'BETA & UPDATE': Rocket, 'STORE READINESS': ListChecks, ANALYSIS: BarChart3, PIXEL: Target,
 };
 const LOGO: Record<string, string> = { FACEBOOK: 'facebook', TIKTOK: 'tiktok', GOOGLE: 'google' };

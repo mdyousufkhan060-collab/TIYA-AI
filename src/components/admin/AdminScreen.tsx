@@ -193,9 +193,11 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [light, flipLight] = usePanelLight();
   const [pendingPayments, setPendingPayments] = useState(0);
   const [yearlyPending, setYearlyPending] = useState(0);
+  const [teamWaits, setTeamWaits] = useState(0); // 🔒 Dec 30 2026: Team › NEEDS YOU
   const [openReports, setOpenReports] = useState(0);
   // Nov 30: ROSE PREMIUM · YEARLY payments waiting (shown on 05 PREMIUM & PLANS)
   useEffect(() => {
+    void supabase.rpc('needs_you').then(({ data }) => setTeamWaits(Array.isArray(data) ? data.length : 0));
     void supabase.rpc('admin_app_yearly_data').then(({ data }) => setYearlyPending(Number((data as { counts?: { pending?: number } } | null)?.counts?.pending) || 0));
   }, []);
   useEffect(() => {
@@ -828,7 +830,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   };
   // 🔒 LOCKED (owner OK, Dec 4 2026 11:28, admin_design_demo): the admin menu = dashboard on top (phone) + 6 parts (AdminNav.tsx).
   // The old 13 big bars / 5 groups are replaced; every page is still reachable from here.
-  const navGroups = adminGroups({ pay: pendingPayments, yearly: yearlyPending, reports: openReports, health: aiHealthBadge || undefined }).map((g) => ({
+  const navGroups = adminGroups({ pay: pendingPayments, yearly: yearlyPending, reports: openReports, health: aiHealthBadge || undefined, wait: teamWaits }).map((g) => ({
     ...g,
     items: g.items
       .filter((i) => i.v !== 'motivation' || Boolean(onOpenMotivation))

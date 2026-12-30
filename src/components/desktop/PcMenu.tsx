@@ -209,7 +209,7 @@ export function buildMenuTree({ isAdmin, showBusiness, adminBars, onPc, onSettin
           ...(shopOwner ? [] : [{ key: 'ws:store', title: 'OPEN MY SHOP', icon: ic(Store), color: '#0d9488', onPick: onWebsite } as PcNode]),
           know,
           tb('msg', 'MESSAGES', Inbox, '#0f766e', 'inbox · page inbox', ['biz_inbox', 'page_inbox']),
-          tb('team', 'TEAM', Bot, '#7c3aed', 'live · ideas', ['team', 'team_ideas']),
+          tb('team', 'TEAM', Bot, '#7c3aed', 'live · ideas · needs you · scores', ['team', 'team_ideas', 'needs_you', 'team_scores']),
           ...(shopOwner ? [] : [ws('fb_ads', 'FACEBOOK · ADS', Megaphone, '#1877f2')]),
         ],
       });

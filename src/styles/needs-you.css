@@ -1,0 +1,29 @@
+/* 🔒 Dec 30 2026 (owner OK): Team › NEEDS YOU · SCORES. Square, white in ☀, black in 🌙. */
+.ny { --bg: #fff; --tx: #14171d; --mu: #535e6e; --ln: #dfe3e8; --sf: #f3f4f6; --rose: #be1650; --mira: #0f766e; --arin: #1d4ed8; --zayan: #8a5a05; --naira: #6d28d9; color: var(--tx); font-family: 'Hind Siliguri', system-ui, sans-serif; container-type: inline-size; }
+.dark .ny { --bg: #141416; --tx: #f4f4f5; --mu: #b1b4bb; --ln: #2c2c31; --sf: #1e1e21; --rose: #ff86b2; --mira: #2dd4bf; --arin: #85b7fb; --zayan: #fbbf24; --naira: #bda7fb; }
+.ny-list { display: grid; gap: 12px; align-items: start; }
+@container (min-width: 760px) { .ny-list { grid-template-columns: 1fr 1fr; } }
+.ny-c { background: var(--bg); border: 1px solid var(--ln); border-left: 5px solid var(--c); padding: 13px 14px; min-width: 0; }
+.ny-h { display: flex; gap: 10px; align-items: center; }
+.ny-h img, .ny-s > img { width: 40px; height: 40px; object-fit: cover; object-position: top; border: 2px solid var(--c); flex: none; }
+.ny-h div { flex: 1; min-width: 0; }
+.ny-h b { display: block; font-size: 15px; line-height: 1.2; color: var(--t); }
+.ny-h small { font-size: 13px; color: var(--mu); }
+.ny-tag { font-size: 11.5px; font-weight: 700; border: 1px solid var(--ln); padding: 3px 7px; color: var(--mu); }
+.ny-q { font-size: 17px; font-weight: 700; line-height: 1.4; margin: 9px 0 2px; overflow-wrap: anywhere; }
+.ny-w { font-size: 15px; line-height: 1.45; color: var(--mu); overflow-wrap: anywhere; }
+.ny-n { font-size: 16px; font-weight: 700; letter-spacing: .03em; margin-top: 4px; }
+.ny-b { display: grid; grid-auto-flow: column; grid-template-columns: 1.6fr; grid-auto-columns: 1fr; gap: 8px; margin-top: 11px; }
+.ny .ny-b :is(button, a) { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--ln); background: var(--sf); color: var(--tx); font: 700 13.5px system-ui, sans-serif; padding: 0 6px; }
+.ny .ny-b .y { background: #15803d; border-color: #15803d; color: #fff; }
+.ny .ny-b :disabled { opacity: .55; }
+.ny :is(button, a):focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
+.ny-note { font-size: 15px; line-height: 1.45; padding: 11px 13px; border: 1px solid var(--ln); background: var(--sf); margin-bottom: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.ny-note button { font: 700 13.5px system-ui, sans-serif; text-decoration: underline; min-height: 32px; flex: none; }
+.ny-s { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--ln); background: var(--bg); min-width: 0; }
+.ny-s > div { flex: 1; min-width: 0; }
+.ny-s p { font-size: 15px; line-height: 1.4; }
+.ny-s .w { color: var(--mu); overflow-wrap: anywhere; }
+.ny-r { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: 700; }
+.ny-r em { font-style: normal; font-size: 23px; } .ny-r small { font-size: 13px; font-weight: 500; color: var(--mu); }
+.ny-bar { height: 7px; background: var(--ln); margin: 4px 0 7px; } .ny-bar i { display: block; height: 100%; background: var(--c); }

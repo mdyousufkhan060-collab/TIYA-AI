@@ -23,7 +23,9 @@ import { TutorialStrip } from '../TutorialVideos';
 import { SiteProfile, StorePanel } from './StorePanel';
 import { AdminBrandPage } from '../admin/AdminBrandPage';
 import { DomainAccess } from './DomainAccess';
-import { ViewTabs, parseTabs } from './ViewTabs'; // Dec 18 2026 (owner OK): one bar → its pages as tabs
+import { NeedsYou } from '../team/NeedsYou'; // 🔒 Dec 30 2026 (owner OK)
+import { TeamScores } from '../team/TeamScores';
+import { TEAM_TABS, ViewTabs, parseTabs } from './ViewTabs'; // Dec 18 2026 (owner OK): one bar → its pages as tabs
 
 type Mode = 'personal' | 'student' | 'business';
 
@@ -449,6 +451,8 @@ type View =
   | 'ext_site'
   | 'store_admin'
   | 'team_ideas'
+  | 'needs_you'
+  | 'team_scores'
   | 'grp_personal'
   | 'grp_student'
   | 'grp_business'
@@ -479,6 +483,8 @@ const TITLES: Record<View, string> = {
   ext_site: 'CONNECT MY WEBSITE',
   store_admin: 'CONNECT STORE ADMIN',
   team_ideas: 'TEAM IDEAS',
+  needs_you: 'NEEDS YOU',
+  team_scores: 'SCORES',
   grp_personal: 'PERSONAL',
   grp_student: 'STUDENT',
   grp_business: 'BUSINESS',
@@ -869,7 +875,7 @@ const BusinessDashboard: React.FC = () => {
 
 export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMinor, onBack, onModeChanged, subpage = null, allModes = false, onOpenRoseSettings, pcSplit = false }) => {
   // Dec 18 2026 (owner OK, Business-menu-mockup): "tabs:TITLE|a,b,c" = one menu bar, its pages as tabs on top
-  const tabs = (() => { const t = parseTabs(subpage); return t ? { title: t.title, views: t.views.filter((v) => v in TITLES) as View[] } : null; })();
+  const tabs = (() => { const t = parseTabs(subpage === 'team' ? TEAM_TABS : subpage); return t ? { title: t.title, views: t.views.filter((v) => v in TITLES) as View[] } : null; })();
   const [view, setView] = useState<View>(() => (tabs && tabs.views.length ? tabs.views[0] : subpage && subpage in TITLES ? (subpage as View) : 'hub'));
   // Dec 2 2026 (PC left menu): "multi:a,b,c" = one business sub-bar that shows several pages one under another
   const multi = subpage && subpage.startsWith('multi:') ? (subpage.slice(6).split(',').filter((v) => v in TITLES) as View[]) : null;
@@ -1118,7 +1124,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
         { key: 'rules', title: 'REPLY RULES', value: 'AI REPLY CONTROL', views: ['biz_ai'] },
         { key: 'needs', title: 'NEEDS YOU', value: 'YES / NO', views: ['approvals'] },
         { key: 'inbox', title: 'PAGE INBOX', value: 'COMMENTS · POST CHECK', views: ['page_inbox'] },
-        { key: 'team', title: 'TEAM & IDEAS', value: 'MIRA · ZAYAN · ARIN · NAIRA', views: ['team', 'team_ideas'], labels: ['TEAM LIVE', 'TEAM IDEAS'] },
+        { key: 'team', title: 'TEAM & IDEAS', value: 'MIRA · ZAYAN · ARIN · NAIRA', views: ['team', 'team_ideas', 'needs_you', 'team_scores'], labels: ['TEAM LIVE', 'TEAM IDEAS', 'NEEDS YOU', 'SCORES'] },
       ],
     },
     {
@@ -1315,6 +1321,8 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ userId, mode, isMi
   else if (view === 'store_admin') body = <StoreAdminLink />; // Dec 7 2026 (owner OK): own file
   // LOCKED (Nov 30): TEAM IDEAS (approved mockup) — the team's ideas 2–3 times a day, YES / LATER / NO (TeamIdeas.tsx)
   else if (view === 'team_ideas') body = <TeamIdeas userId={userId} />;
+  else if (view === 'needs_you') body = <NeedsYou />;
+  else if (view === 'team_scores') body = <TeamScores />;
   else if (view === 'store') body = <StorePanel userId={userId} />;
   else if (view === 'rose_support') body = <AdminBrandPage />;
   else if (view === 'profile') body = <SiteProfile userId={userId} />;

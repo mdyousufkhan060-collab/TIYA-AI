@@ -23,7 +23,7 @@ const OUR_TOOLS = new Set(['shop_control', 'make_bill', 'customer_inbox', 'switc
 /** the tools she gets: for Personal / Student without the business ones */
 export function myTools<T extends { name?: unknown }>(list: T[]): T[] { return onlyRose() ? list.filter((t) => !OUR_TOOLS.has(String(t?.name || ''))) : list; }
 /** pages of a business that never open for them, also not by voice */
-const OUR_PAGES = new Set(['team', 'team_ideas', 'page_inbox', 'biz_inbox', 'biz_ai', 'biz_dashboard', 'fb_ads', 'shop_analytics', 'visitors', 'customer_check', 'couriers', 'channels', 'orders', 'customers', 'products', 'expenses', 'faqs', 'discounts', 'approvals', 'biz_profile', 'grp_biz', 'grp_business', 'rose_info', 'biz_guide']);
+const OUR_PAGES = new Set(['team', 'team_ideas', 'needs_you', 'team_scores', 'page_inbox', 'biz_inbox', 'biz_ai', 'biz_dashboard', 'fb_ads', 'shop_analytics', 'visitors', 'customer_check', 'couriers', 'channels', 'orders', 'customers', 'products', 'expenses', 'faqs', 'discounts', 'approvals', 'biz_profile', 'grp_biz', 'grp_business', 'rose_info', 'biz_guide']);
 export const ourPage = (sub: string | null | undefined): boolean => onlyRose() && OUR_PAGES.has(String(sub || ''));
 /** last words of her instructions for them */
 export const ONLY_ROSE_RULE = `\n\nTHIS USER HAS ROSE ALONE (beats everything above about a team): you are the one and only helper here. There is no MIRA, ARIN, ZAYAN, NAIRA or any other member for this user: never name them, never offer to call or send anybody, never say "আমার টিম". No shop, customers' inbox, orders, ads or bills here. Asked about a business: say in one line that ROSE Business is a separate plan. Asked to change your colour or look: say kindly that this look stays.\n`;
