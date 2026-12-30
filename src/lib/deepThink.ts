@@ -15,7 +15,7 @@ import { modelFailed, modelsNow, refuseThinking, thinkingRefused } from './ownKe
 import { loadSettings } from '../utils/storage';
 import { vtrace } from './voiceTrace';
 
-export const THINKERS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
+export const THINKERS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 
 export function buildDeepThinkTool(): Record<string, unknown> {
   return {

@@ -58,3 +58,5 @@ Updated Dec 28 2026.
 - [x] Dec 30: learns how he answers in Messenger (night study)
 - [ ] first owner lesson seen in chat_insights
 - [x] GET FREE KEY card: he does NOT want it in the shops (Dec 30 17:14)
+- [ ] Dec 30 22:25: next step by code, voices of phones Google refused, Helium for hard questions: ready in the test copy, fb-webhook waits for his word (note 2026-12-30-mira-next-step-voices-helium.md)
+- [ ] Idea: sample shops as an image grid in Messenger (needs his OK)
