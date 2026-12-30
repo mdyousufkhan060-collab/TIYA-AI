@@ -6,6 +6,7 @@
  * products and buttons. Reviews come from Products › Reviews (one place for the whole shop). Live preview on phone/PC.
  * Same in the demo admin, customers' own admin and the admin inside ROSE (StorePanel). Page: shop address /lp/<name>.
  */
+import { photoSrc } from '../../lib/photoSrc';
 import React, { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadImage, slugify, type Store } from './StorePanel';
@@ -205,7 +206,7 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
       {(d[k] || []).map((b, i) => (
         <div key={i} className="space-y-1.5 rounded-lg border border-white/10 p-2">
           <div className="flex items-center gap-2">
-            {b.img ? <img src={b.img} alt="" className="h-12 w-24 rounded object-cover" /> : <div className="grid h-12 w-24 place-items-center rounded bg-white/5 text-[10px] text-slate-400">ছবি নেই</div>}
+            {b.img ? <img src={photoSrc(b.img, 300)} alt="" className="h-12 w-24 rounded object-cover" /> : <div className="grid h-12 w-24 place-items-center rounded bg-white/5 text-[10px] text-slate-400">ছবি নেই</div>}
             <label className={ghost + ' cursor-pointer'}>ছবি দিন<input type="file" accept="image/*" hidden onChange={async (e) => {
               const f = e.target.files?.[0]; if (!f) return; setBusy('img');
               try { const u = await uploadImage(store.id, f, 1600); set(k, (d[k] || []).map((x, j) => (j === i ? { ...x, img: u } : x))); } catch (er) { setMsg((er as Error).message); }
@@ -269,7 +270,7 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
                 return (
                   <label key={p.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 ${on ? 'border-fuchsia-500 bg-fuchsia-500/10' : 'border-white/10'}`}>
                     <input type="checkbox" checked={on} onChange={() => set('products', on ? chosen.filter((x) => x !== p.id) : [...chosen, p.id])} />
-                    {p.images?.[0] ? <img src={p.images[0]} alt="" className="h-8 w-8 rounded object-cover" /> : <span className="h-8 w-8 rounded bg-white/5" />}
+                    {p.images?.[0] ? <img src={photoSrc(p.images[0], 120)} alt="" className="h-8 w-8 rounded object-cover" /> : <span className="h-8 w-8 rounded bg-white/5" />}
                     <span className="flex-1 truncate text-[12px] text-white">{p.name}</span><span className="text-[11px] text-slate-300">৳{p.price}</span>
                   </label>
                 );

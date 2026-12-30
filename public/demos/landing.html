@@ -175,7 +175,7 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
     if (!list.length) return '';
     return '<div class="slider" id="' + id + '"><div class="slides">' + list.map(function (b) {
       var hasTx = b.title || b.sub;
-      return '<div class="sl">' + (b.img ? '<img src="' + esc(b.img) + '" alt="' + esc(b.title || '') + '" loading="lazy">' : '<div class="noimg"></div>') +
+      return '<div class="sl">' + (b.img ? '<img src="' + esc(im(b.img)) + '" alt="' + esc(b.title || '') + '" loading="lazy">' : '<div class="noimg"></div>') +
         '<div class="tx' + (hasTx ? '' : ' none') + '"><div class="box">' + (b.label ? '<span class="lbl" style="text-align:left;margin:0 0 6px">' + esc(b.label) + '</span>' : '') + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') +
         (b.btn !== '' ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button>' + (b.btn2 ? '<button class="hb alt" data-go="co">' + esc(b.btn2) + '</button>' : '') + '</div>' : '') + '</div></div></div>';
     }).join('') + '</div>' + (list.length > 1 ? '<div class="dots">' + list.map(function (_, i) { return '<i data-i="' + i + '"' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '</div>';
@@ -187,7 +187,9 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
     sls.forEach(function (s) { s.el.querySelectorAll('.dots i').forEach(function (d) { d.onclick = function () { go(s, +d.dataset.i); }; }); });
     timer = setInterval(function () { sls.forEach(function (s) { if (s.n > 1) go(s, s.i + 1); }); }, 4500);
   }
-  function pic(p) { return (p.images || [])[0] || ''; }
+  // Dec 30 2026: some photos are kept only as a photo id; the page showed an empty place for them
+  function im(u) { return !u ? '' : /^photo-/.test(u) ? 'https://images.unsplash.com/' + u + '?w=800&q=65&auto=format&fit=crop' : u; }
+  function pic(p) { return im((p.images || [])[0]); }
   function card(p) {
     return '<div class="card" data-p="' + p.id + '">' + (pct(p) ? '<i class="rib">-' + pct(p) + '%</i>' : '') + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' : '<div class="ph"></div>') +
       '<b>' + esc(p.name) + '</b><div class="d">' + esc((p.short_description || '').slice(0, 40)) + '</div>' +
@@ -223,7 +225,7 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
     list = (list || []).filter(function (b) { return b && (b.img || b.title); }).slice(0, 2);
     if (!list.length) return '';
     return '<div class="pair"' + (list.length === 1 ? ' style="grid-template-columns:1fr"' : '') + '>' + list.map(function (b, i) {
-      return '<div class="pb' + (i ? ' small' : '') + '">' + (b.img ? '<img src="' + esc(b.img) + '" alt="" loading="lazy">' : '') + '<div class="pt">' + (b.label ? '<small>' + esc(b.label) + '</small>' : '') + (b.title ? '<h4>' + esc(b.title) + '</h4>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') + (b.btn !== '' ? '<button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button>' : '') + '</div></div>';
+      return '<div class="pb' + (i ? ' small' : '') + '">' + (b.img ? '<img src="' + esc(im(b.img)) + '" alt="" loading="lazy">' : '') + '<div class="pt">' + (b.label ? '<small>' + esc(b.label) + '</small>' : '') + (b.title ? '<h4>' + esc(b.title) + '</h4>' : '') + (b.sub ? '<p>' + esc(b.sub) + '</p>' : '') + (b.btn !== '' ? '<button class="hb" data-go="co">' + esc(b.btn || 'অর্ডার করুন →') + '</button>' : '') + '</div></div>';
     }).join('') + '</div>';
   }
   function strip() { return P.length > 1 ? '<div class="pstrip">' + P.slice(0, 5).map(function (p) { return '<div class="ps" data-p="' + p.id + '">' + (pic(p) ? '<img src="' + esc(pic(p)) + '" alt="' + esc(p.name) + '" loading="lazy">' : '') + (pct(p) ? '<i>-' + pct(p) + '%</i>' : '') + '</div>'; }).join('') + '</div>' : ''; }
@@ -266,7 +268,7 @@ nav.pill{display:none;gap:4px;background:#fff;border:1px solid #0001;border-radi
       (S.whatsapp ? '<a class="wa" href="https://wa.me/88' + esc(String(S.whatsapp).replace(/\D/g, '').replace(/^88/, '')) + '" target="_blank" rel="noopener">✆</a>' : '');
   }
   function view(p) {
-    var imgs = (p.images || []).filter(Boolean);
+    var imgs = (p.images || []).filter(Boolean).map(im);
     return '<header><div class="w"><button class="back" data-back="1">←</button><div class="nm">' + esc(L.brand_name || S.name) + '</div><div class="sp"></div></div></header>' +
       '<div class="view" style="display:block"><div class="w wrap"><div>' + (imgs[0] ? '<img class="main" id="vMain" src="' + esc(imgs[0]) + '" alt="' + esc(p.name) + '">' : '<div class="main ph"></div>') +
       (imgs.length > 1 ? '<div class="thumbs">' + imgs.map(function (u, i) { return '<img src="' + esc(u) + '" data-th="' + esc(u) + '"' + (i ? '' : ' class="on"') + ' alt="">'; }).join('') + '</div>' : '') + '</div>' +

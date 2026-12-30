@@ -1,3 +1,4 @@
+import { photoSrc } from '../../lib/photoSrc';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import type { Draft } from './IncompleteOrders';
@@ -65,7 +66,7 @@ export const IncompleteWide: React.FC<{
                   <td className="px-3 py-3">{d.name ? <b className="text-[14px] text-white">{d.name}</b> : <i className="text-[13px] text-slate-400">No name given</i>}<span className="block text-[12.5px] text-slate-400">{phoneText(d.phone)}</span></td>
                   <td className="px-3 py-3"><span className="flex gap-1.5">{(d.items || []).slice(0, 3).map((i, n) => {
                     const p = pics[i.name];
-                    return p?.img ? <img key={n} src={p.img} alt={i.name} title={i.name} loading="lazy" className="h-10 w-10 border border-white/[0.12] object-cover" /> : <span key={n} title={i.name} className="grid h-10 w-10 place-items-center border border-white/[0.12] text-[18px] text-white">{p?.emoji || i.name.charAt(0)}</span>;
+                    return p?.img ? <img key={n} src={photoSrc(p.img, 120)} alt={i.name} title={i.name} loading="lazy" className="h-10 w-10 border border-white/[0.12] object-cover" /> : <span key={n} title={i.name} className="grid h-10 w-10 place-items-center border border-white/[0.12] text-[18px] text-white">{p?.emoji || i.name.charAt(0)}</span>;
                   })}{(d.items || []).length > 3 && <span className="self-center text-[12px] text-slate-400">+{(d.items || []).length - 3}</span>}</span></td>
                   <td className="whitespace-nowrap px-3 py-3 text-[14px] font-bold text-white">{tk(Number(d.total || 0))}</td>
                   <td className="whitespace-nowrap px-3 py-3 text-[12.5px] text-slate-400">{ago(d.updated_at)}</td>

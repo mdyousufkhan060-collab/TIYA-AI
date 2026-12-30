@@ -1,6 +1,7 @@
 // LOCKED (owner OK, Dec 2 2026 17:35): OFFER BANNERS inside HOMEPAGE, BANNERS & DESIGN — the same banners as
 // OFFERS & COUPONS (stores.offer_banners), so there is one list, not two. Big banners (1600 px wide) at the top of the
 // shop's Offers page, full width on phones and computers. Own file.
+import { photoSrc } from '../../lib/photoSrc';
 import React, { useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -23,7 +24,7 @@ export const OfferBannersBox: React.FC<{ storeId: string; value?: OB[] | null; u
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {list.map((b, i) => (
           <div key={b.img + i} className="relative">
-            <img src={b.img} alt="" className="aspect-[8/3] w-full bg-black/30 object-cover" />
+            <img src={photoSrc(b.img, 700)} alt="" className="aspect-[8/3] w-full bg-black/30 object-cover" />
             <button type="button" aria-label="Delete banner" onClick={() => void save(list.filter((_, j) => j !== i))} className="absolute right-1 top-1 h-6 w-6 bg-black/70 text-[11px] font-bold text-white">✕</button>
           </div>
         ))}

@@ -580,7 +580,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         ) : null
       ) : (
         <button type="button" onClick={goBackTab} className="px-1 text-[11px] font-bold tracking-wider text-teal-400" data-testid="admin-back">
-          ‹ {(() => { const pv = tabHist.current[tabHist.current.length - 1]; const t2 = pv && pv !== 'home' ? barsFor('owner').find((b) => b[1] === pv)?.[2] : ''; return String(t2 || store.name).toUpperCase(); })()}
+          ‹ {(() => { const pv = prevTab.current !== tab && prevTab.current && !goingBack.current ? prevTab.current /* Dec 30 2026: this page was just opened from there; the list is written a moment later */ : tabHist.current[tabHist.current.length - 1]; const t2 = pv && pv !== 'home' ? barsFor('owner').find((b) => b[1] === pv)?.[2] : ''; return String(t2 || store.name).toUpperCase(); })()}
         </button>
       )
     );
@@ -3303,7 +3303,7 @@ const CategoriesTab: React.FC<{ store: Store }> = ({ store }) => {
   const row = (c: Cat, sub: boolean) => (
     <div key={c.id} className={sub ? 'ml-6 flex items-center gap-2 border-l-2 border-teal-500/60 py-1.5 pl-2.5' : 'flex items-center gap-2'}>
       <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg border border-white/10 ${sub ? 'h-9 w-9 text-lg' : 'h-12 w-12 text-2xl'}`}>
-        {c.logo_url ? <img src={c.logo_url} alt="" className="h-full w-full object-cover" /> : c.icon || '🏷️'}
+        {c.logo_url ? <img src={imgUrl(c.logo_url, 120) /* Dec 30 2026: some hold only the photo's id */} alt="" className="h-full w-full object-cover" /> : c.icon || '🏷️'}
       </span>
       <div className="min-w-0 flex-1">
         <p className={`truncate text-white ${sub ? 'text-[12.5px]' : 'text-[13.5px] font-bold'}`}>{c.name}</p>

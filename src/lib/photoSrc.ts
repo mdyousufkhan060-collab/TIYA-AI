@@ -1,0 +1,2 @@
+/** Dec 30 2026 (broken small pictures in SILKZO's admin): a photo in the database is a full address, a file of ours or only a photo id; one place turns all three into an address. Own file. */
+export const photoSrc = (u?: string | null, w = 240): string => (!u ? '' : /^(https?:|data:|blob:|\/)/.test(u) ? u : /^photo-/.test(u) ? `https://images.unsplash.com/${u}?w=${w}&q=60&auto=format&fit=crop` : u);

@@ -3,6 +3,7 @@
  * (search, category tabs, picture, price, stock). Tap a product → choose how many (and size / colour) → ADD.
  * Out of stock cannot be chosen. Own file; AddOrderForm only opens it.
  */
+import { photoSrc } from '../../lib/photoSrc';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Minus, Plus, Search } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -62,7 +63,7 @@ export const AddOrderPicker: React.FC<{ storeId: string; prods: PickP[]; onBack:
         return (
           <div key={p.id} className={`border bg-[#11151E] p-2 ${s ? 'border-emerald-500' : 'border-white/[0.08]'} ${o ? 'opacity-50' : ''}`}>
             <button type="button" disabled={o} onClick={() => tap(p)} className="flex w-full items-center gap-2 text-left">
-              {p.images?.[0]?.startsWith('http') ? <img src={p.images[0]} alt="" className="h-11 w-11 shrink-0 object-cover" /> : <span className="grid h-11 w-11 shrink-0 place-items-center bg-white/10 text-xl">{p.emoji || '📦'}</span>}
+              {p.images?.[0] ? <img src={photoSrc(p.images[0], 120)} alt="" className="h-11 w-11 shrink-0 object-cover" /> : <span className="grid h-11 w-11 shrink-0 place-items-center bg-white/10 text-xl">{p.emoji || '📦'}</span>}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-bold text-white">{p.name}</span>
                 <span className="block text-[11px] text-slate-400">{tk(p.price)}{p.stock !== null && p.stock !== undefined ? ` · stock ${p.stock}` : ''}{p.active ? '' : ' · hidden'}</span>

@@ -6,6 +6,7 @@ import { startErrorCatch } from './lib/errorCatch';
 import { startPhotoPick } from './lib/photoPick';
 import './lib/editReturn'; // 🔒 Dec 26 2026: sign in from the video editor goes back to the editor
 import './utils/saveFeel'; // 🔒 Dec 29 2026 00:19 (owner): every SAVE button shows what happened
+import { SafeScreen } from './lib/freshCode'; // 🔒 Dec 30 2026: never a black screen
 import './index.css';
 import './styles/square.css'; // 🔒 Dec 19 2026 (owner): square corners everywhere
 
@@ -85,7 +86,7 @@ if (window.location.pathname === '/' && !shouldOpenApp() && !isStartPage) {
 }
 
 createRoot(document.getElementById('root')!).render(
-  isBetaPage ? (
+  <SafeScreen>{isBetaPage ? (
     <Suspense fallback={<div style={{ background: '#05070d', height: '100dvh' }} />}>
       <BetaPage />
     </Suspense>
@@ -113,7 +114,7 @@ createRoot(document.getElementById('root')!).render(
     <Suspense fallback={<div style={{ background: '#000', height: '100dvh' }} />}>
       <Landing />
     </Suspense>
-  ),
+  )}</SafeScreen>,
 );
 
 // Dec 25 2026: gallery photos also arrive in older ROSE apps (photoPick.ts)

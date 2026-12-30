@@ -1,3 +1,4 @@
+import { photoSrc } from '../../lib/photoSrc';
 import React, { useState } from 'react';
 import { ArrowLeft, ChevronDown, ImagePlus, Loader2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -78,7 +79,7 @@ export const CategoryEditor: React.FC<Props> = ({ storeId, cats, edit, parentId,
         <p className={cap}>CATEGORY LOGO</p>
         <div className="flex items-center gap-3">
           <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-white/25 text-3xl">
-            {busy === 'logo' ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : <span>{icon}</span>}
+            {busy === 'logo' ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : logo ? <img src={photoSrc(logo, 160)} alt="" className="h-full w-full object-cover" /> : <span>{icon}</span>}
           </div>
           <div className="flex flex-col gap-1.5">
             <label className={small + ' flex cursor-pointer items-center gap-1'}>
@@ -133,7 +134,7 @@ export const CategoryEditor: React.FC<Props> = ({ storeId, cats, edit, parentId,
         <p className={cap}>CATEGORY BANNER (OPTIONAL)</p>
         {banner && (
           <div className="relative mb-2">
-            <img src={banner} alt="" className="h-20 w-full rounded-lg object-cover" />
+            <img src={photoSrc(banner, 700)} alt="" className="h-20 w-full rounded-lg object-cover" />
             <button type="button" aria-label="Remove banner" onClick={() => setBanner('')} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/70 text-white"><X className="h-3.5 w-3.5" /></button>
           </div>
         )}
