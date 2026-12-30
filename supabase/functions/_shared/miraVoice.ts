@@ -15,6 +15,18 @@ function b64(bytes: Uint8Array): string {
   return btoa(s);
 }
 
+/** what the sound really is, by its first bytes (the name Facebook gives can be wrong) */
+export function realMime(b: Uint8Array, said: string): string {
+  const s = String.fromCharCode(...b.subarray(0, 12));
+  if (s.slice(4, 8) === "ftyp") return "audio/mp4";
+  if (s.startsWith("OggS")) return "audio/ogg";
+  if (s.startsWith("RIFF")) return "audio/wav";
+  if (s.startsWith("ID3")) return "audio/mpeg";
+  if (b[0] === 0xff && (b[1] & 0xf6) === 0xf0) return "audio/aac"; // ADTS
+  if (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return "audio/mpeg";
+  return said;
+}
+
 /** The first audio attachment of a Messenger message → its words, or null. */
 // 🔒 Dec 30 2026 08:33 (owner): Google's own listening model first, with the names it may hear (hearWords.ts); it says nothing or refuses → the models used before
 export async function hearVoice(attachments: unknown, geminiKeys: string[], words: string[] = [], why: string[] = []): Promise<string | null> { // why: Dec 30 2026, what each try said (for the log)
@@ -25,9 +37,10 @@ export async function hearVoice(attachments: unknown, geminiKeys: string[], word
   if (!res?.ok) return null;
   const buf = new Uint8Array(await res.arrayBuffer());
   if (!buf.length || buf.length > MAX_BYTES) return null;
-  why.push(`${buf.length} bytes ${res.headers.get("content-type") || ""}`);
+  why.push(`${buf.length} bytes ${[...buf.subarray(0, 12)].map((x) => x.toString(16).padStart(2, "0")).join("")} ${res.headers.get("content-type") || ""}`);
   let mime = String(res.headers.get("content-type") || "").split(";")[0].trim();
   if (!/^audio\/|^video\/mp4/.test(mime)) mime = "audio/mp4"; // Messenger voice notes are AAC in MP4
+  mime = realMime(buf, mime); // 🔒 Dec 30 2026 22:35: Facebook calls an MP4 "audio/aac" and Google refuses it (400)
   const prompt = "This is a customer's voice message to a shop in Bangladesh. Write down exactly what the customer says, " +
     "word for word. Bangla or Banglish speech: write it in Bangla letters. English: write English. Only the words, nothing else. " +
     "If there is no clear speech, answer exactly: EMPTY";
@@ -40,6 +53,7 @@ export async function hearVoice(attachments: unknown, geminiKeys: string[], word
         signal: AbortSignal.timeout(/transcribe/.test(model) ? 15000 : 40000),
       }).catch(() => null);
       if (!r) { why.push(`${model} no answer`); continue; }
+      if (r.status === 400) why.push(`${model} 400 ${mime} ${(await r.clone().text().catch(() => "")).replace(/\s+/g, " ").slice(0, 160)}`);
       if (r.status === 400 || r.status === 401 || r.status === 403) { if (r.status === 400) break; continue; }
       const d = await r.json().catch(() => null);
       const t = (d?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || "").join("").trim();

@@ -26,3 +26,10 @@ test("the voice is tried again at its minutes", () => {
   assert.deepEqual([1, 3, 4, 10, 25, 55, 56].filter((m) => dueNow(at(m), now)), [3, 10, 25, 55]);
   assert.equal(audioOf({ attachments: { data: [{ mime_type: "audio/mp4", file_url: "https://x" }, { mime_type: "image/jpeg", image_data: {} }] } }).length, 1);
 });
+import { realMime } from "./miraVoice.ts";
+test("a sound is called what it is", () => {
+  const u = (h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16)));
+  assert.equal(realMime(u("0000001c667479706d703432"), "audio/aac"), "audio/mp4");
+  assert.equal(realMime(u("fff15c8001bffc2100000000"), "audio/mp4"), "audio/aac");
+  assert.equal(realMime(u("fffb90000000000000000000"), "audio/mp4"), "audio/mpeg");
+});
