@@ -9,3 +9,8 @@ Updated Dec 28 2026.
 - [ ] Sound FX, music storage
 - [ ] ACE-Step tune: only when he writes "মিউজিক বানাও"
 - [x] Dec 30 13:40: size like the first video, frame, left cut, Crop page, Reduce noise keeps his voice · [ ] his test on his phone
+- [x] Dec 30: Volume, Speed, Effects (Style, AI effects), Beats, Animations as in his pictures
+- [x] Dec 30: Templates page two columns, AI Lab page, 18 New Year templates, 8 own songs
+- [ ] his test on his phone of both; AI Lab microphone and Gemini way on a real phone
+- [ ] AI video from words: costs money for each film, waits for his word
+- [ ] After New Year (about Jan 5): `hot` away, AI Lab title changed

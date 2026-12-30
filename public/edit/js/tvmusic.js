@@ -1278,4 +1278,5 @@ export const MUSIC = {
   art_of_fugue_7: { n: "Art of Fugue 7", c: 'Classical', f: "Fugue", bpm: 129.2, s: 0 },
   art_of_fugue_5: { n: "Art of Fugue 5", c: 'Classical', f: "Fugue", bpm: 120.2, s: 0 },
 };
+import { M27 } from './tvlooks27.js'; Object.assign(MUSIC, M27); // 🔒 Dec 30 2026: our own New Year music
 export const KINDS = ['Cinema', 'Horror', 'Sad', 'Documentary', 'Action', 'Lo-Fi', 'Game', 'Intro', 'Classical', 'World', 'Dance', 'Funk', 'Hip hop', 'Reggae', 'Happy', 'Business', 'Jazz', 'Love', 'Calm', 'Strong', 'Bangla', 'Season'];

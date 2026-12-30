@@ -2,7 +2,7 @@
 // Tap one → it plays big with its music → Use template → choose photos / videos → the video is ready in the editor. All free. Own file.
 import { TPL, CATS, SERIES } from './tvdata.js';
 import { MUSIC } from './tvmusic.js';
-import { probeMedia } from './store.js';
+import { probeMedia, S as S0 } from './store.js';
 import { toast } from './tools.js';
 import { build, fontsOf, secsOf } from './tvbuild.js';
 import { pickPage } from './tvpick.js'; // 🔒 Dec 25 2026 18:52: the boxes for the photos
@@ -15,7 +15,7 @@ const el = (t, c, h) => { const e = document.createElement(t); if (c) e.classNam
 const I = (d, w = 20, f = 'none') => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="${f}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const HEART = '<path d="M12 20s-7.5-4.6-9-9.2C1.8 7 4.2 4.5 7 4.5c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.8 0 5.2 2.5 4 6.3-1.5 4.6-9 9.2-9 9.2z"/>';
 const IC = { find: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'), dn: I('<path d="M6 9l6 6 6-6"/>'), x: I('<path d="M5 5l14 14M19 5L5 19"/>', 24), cut: I('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L18 3M16 15L6 3"/>', 11), note: I('<path d="M9 18V5l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>', 14), on: I('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>', 22), off: I('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>', 22), up: I('<path d="M6 15l6-6 6 6"/>', 22), dn2: I('<path d="M6 9l6 6 6-6"/>', 22) };
-const file = (t, x) => `/edit/tv/${t.id}.${x}?v=4`, MIX = (() => { let s = 11; const mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) & 0x7fffffff; const j = s % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; return [...mix(TPL.filter(t => t.c.includes('you'))), ...mix(TPL.filter(t => !t.c.includes('you')))]; })();
+const file = (t, x) => `/edit/tv/${t.id}.${x}?v=4`, MIX = (() => { let s = 11; const mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) & 0x7fffffff; const j = s % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; return [...mix(TPL.filter(t => t.hot && t.c.includes('you'))), ...mix(TPL.filter(t => !t.hot && t.c.includes('you'))), ...mix(TPL.filter(t => !t.c.includes('you')))]; })(); // hot = the new year first (Dec 30 2026)
 const face = (k, w = 18) => `<span class="tv-f" style="width:${w}px;height:${w}px;background:${SERIES[k][2]}"><img src="/edit/img/rose-white.png" alt=""></span>`;
 function followBtn(k, after) { const b = el('button', 'tv-fo'), draw = () => { const on = has('follow', k); b.classList.toggle('on', on); b.textContent = on ? 'Following' : 'Follow'; }; b.onclick = e => { e.stopPropagation(); mark('follow', k, !has('follow', k)); draw(); if (after) after(); }; draw(); return b; }
 const label = k => (CATS.find(c => c[0] === k) || ['', ''])[1];
@@ -24,7 +24,7 @@ let cat = 'you', q = '', list = [], shown = 0, root, grid, O = {}, eye, more;
 
 const PC = matchMedia('(min-width:900px)'), colsOf = () => Math.max(2, Math.min(7, Math.floor(grid.clientWidth / (PC.matches ? 225 : 175)))), secOf = t => (SECS[t.id] ? SECS[t.id][0] : 0);
 const flt = { n: '', s: '' }, fits = t => (!flt.n || (flt.n === '7' ? t.p >= 7 : t.p >= +flt.n[0] && t.p <= +flt.n[2])) && (!flt.s || (flt.s === 'a' ? secOf(t) < 8 : flt.s === 'b' ? secOf(t) >= 8 && secOf(t) <= 12 : secOf(t) > 12));
-const listOf = () => all0().filter(fits), all0 = () => (q ? TPL.filter(t => q.toLowerCase().split(/\s+/).every(w => hay(t).includes(w))) : cat === 'you' ? MIX : cat[0] === '@' ? MIX.filter(t => t.se === cat.slice(1)) : cat === 'follow' ? MIX.filter(t => has('follow', t.se)) : cat === 'fav' ? mineOf('save').map(x => TPL.find(t => t.id === x)).filter(Boolean).reverse() : TPL.filter(t => t.c.includes(cat)));
+const listOf = () => all0().filter(fits), all0 = () => (q ? TPL.filter(t => q.toLowerCase().split(/\s+/).every(w => hay(t).includes(w))) : cat === 'you' ? MIX : cat[0] === '@' ? MIX.filter(t => t.se === cat.slice(1)) : cat === 'follow' ? MIX.filter(t => has('follow', t.se)) : cat === 'fav' ? mineOf('save').map(x => TPL.find(t => t.id === x)).filter(Boolean).reverse() : TPL.filter(t => t.c.includes(cat)).sort((a, b) => (b.hot || 0) - (a.hot || 0)));
 function heart(t, w) { const b = el('button', 'tv-h'), draw = () => { const on = has('save', t.id); b.classList.toggle('on', on); b.innerHTML = I(PC.matches ? STAR : HEART, w, on ? 'currentColor' : 'none'); }; b.setAttribute('aria-label', 'Save'); b.onclick = e => { e.stopPropagation(); const on = !has('save', t.id); mark('save', t.id, on); draw(); if (on) toast('Saved'); }; draw(); return b; }
 const STAR = '<path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.1 6.700 20l1.100-6L3.400 9.800l6-.8z"/>', CLIP = I('<path d="M3 5h18v14H3zM8 5v14M16 5v14"/>', 12), mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const nums = t => { const u = few(count(t.id, 'use')); return `${u ? `${IC.cut}${u}<u></u>` : ''}${CLIP}${t.p}${t.c.includes('ai') ? '<u></u>AI' : ''}`; };
@@ -43,7 +43,7 @@ function drawSeries() { const s = root.querySelector('.tv-se'); s.classList.togg
 // a series' own page: what it makes, how many templates, how many of them are saved here, Follow, Share
 function drawMaker() {
   const s = root.querySelector('.tv-pr'), k = cat.slice(1), on = !q && cat[0] === '@' && SERIES[k]; s.classList.toggle('hide', !on); if (!on) return; const L = TPL.filter(t => t.se === k); s.innerHTML = `<div class="t"><button class="bk" aria-label="Back">${I('<path d="M15 4l-8 8 8 8"/>', 24)}</button>${face(k, 64)}<div><b>${SERIES[k][0]}</b><small>by MY ROSE BD</small></div></div><div class="n"><span><b>${L.length}</b><small>Templates</small></span><span><b>${few(fans(k)) || 0}</b><small>Followers</small></span><span><b>${few(L.reduce((n, t) => n + count(t.id, 'like'), 0)) || 0}</b><small>Likes</small></span><span><b>${few(L.reduce((n, t) => n + count(t.id, 'use'), 0)) || 0}</b><small>Used</small></span></div><p>${SERIES[k][1]}</p><div class="r"><button class="sh" aria-label="Share">${I('<path d="M14 5l7 7-7 7v-4C8 15 5 17 3 20c0-6 4-10 11-11z"/>', 21)}</button></div>`;
-  s.querySelector('.r').prepend(followBtn(k)); s.querySelector('.bk').onclick = () => { if (!PC.matches && from === 'you') { asGrid = false; pick('you'); again(); } else pick(from); }; s.querySelector('.sh').onclick = async () => { const url = `https://www.myrosebd.com/edit/?series=${k}#templates`; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: SERIES[k][0], url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* closed */ } };
+  s.querySelector('.r').prepend(followBtn(k)); s.querySelector('.bk').onclick = () => { pick(from); }; s.querySelector('.sh').onclick = async () => { const url = `https://www.myrosebd.com/edit/?series=${k}#templates`; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: SERIES[k][0], url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch { /* closed */ } };
 }
 let from = 'you'; const maker = k => { if (cat[0] !== '@') from = cat; pick('@' + k); };
 function pick(k) { cat = k; q = ''; root.querySelector('input').value = ''; root.querySelector('.tv-all').classList.add('hide'); fill(); if (k[0] === '@') root.closest('.page').scrollTop = 0; const a = root.querySelector('.tv-k .a'), r = a && a.parentElement; if (a) r.scrollTo({ left: a.offsetLeft - r.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); }
@@ -79,7 +79,7 @@ function filterBox(e) { // Clips · Duration
 }
 
 // ---------- one template, big (tvview.js) ----------
-let big = null, asGrid = false, dockAt = 0, again = () => {};
+let big = null, asGrid = true, /* 🔒 Dec 30 2026 13:37 (his recording): the phone opens with the pictures in two columns; one tap = big */ dockAt = 0, again = () => {};
 function shut() { if (!big) return; big.kill(); big = null; list = listOf(); eye.disconnect(); grid.querySelectorAll('.tv-c').forEach(c => eye.observe(c)); }
 function show(i, dock) {
   if (big) shut0(); rest(); const L = list; big = view({ list: L, i, dock, file, face, name: k => SERIES[k][0], secs: secOf, music: t => MUSIC[t.m].n, use, autocut: () => { shut(); O.autocut(); },
@@ -88,7 +88,11 @@ function show(i, dock) {
 const shut0 = () => { big.kill(); big = null; };
 function open(i) { show(Math.max(0, i), false); history.pushState({ s: 'home', tab: 'templates', tv: 1 }, '', '/edit/#templates'); }
 /** the Liked / Saved pictures of the profile page (meprofile.js) open here too */
-export function openIds(ids, id) { list = ids.map(x => TPL.find(t => t.id === x)).filter(Boolean); show(Math.max(0, list.findIndex(t => t.id === id)), false); history.pushState({ s: 'home', tab: 'templates', tv: 1 }, '', '/edit/#me'); }
+export function openIds(ids, id, tab = 'me') { list = ids.map(x => TPL.find(t => t.id === x)).filter(Boolean); show(Math.max(0, list.findIndex(t => t.id === id)), false); history.pushState({ s: 'home', tab: tab === 'me' ? 'templates' : tab, tv: 1 }, '', '/edit/#' + tab); }
+export const posterOf = t => file(t, 'jpg');
+export const showKind = k => { asGrid = true; if (big) shut(); pick(k); };
+/** AI Lab: the words are chosen, the files are here → the finished video at once */
+export async function makeNow(t, F) { if (busy || box) return false; const id = S0.P && S0.P.id; await make(t, F); return !!(S0.P && S0.P.id !== id); }
 export const poster = id => { const t = TPL.find(x => x.id === id); return t ? { src: file(t, 'jpg'), n: t.n } : null; };
 export const seriesOf = () => Object.keys(SERIES).map(k => ({ k, n: SERIES[k][0], d: SERIES[k][1], face: face(k, 44), c: TPL.filter(t => t.se === k).length }));
 export const openSeries = k => { asGrid = true; if (big) shut(); maker(k); };
@@ -107,6 +111,6 @@ async function make(t, F) {
     let bad = 0; const ids = []; for (const [i, f] of F.entries()) { say(i / F.length * 55, `Opening ${i + 1} of ${F.length}`); try { ids.push(await open1(f)); } catch { ids.push(''); bad++; } }
     const good = ids.filter(Boolean); if (!good.length) throw new Error('These files could not be opened'); const all = ids.map((x, i) => x || good[i % good.length]);
     say(60, 'Putting it on the music'); await linkFonts(); const P = await build(t, all); say(85, 'Getting the letters ready'); const letters = X => Promise.race([Promise.all(fontsOf(X).map(f => document.fonts.load(`700 40px "${f}"`, 'Aঅ').catch(() => {}))), new Promise(r => setTimeout(r, 4000))]); await letters(P); say(100, 'Ready');
-    P.id = box.pid || (box.pid = P.id); /* Next again = the same project */ box.hide(); if (big) big.away(true); used(t.id); O.openEditor(P); openReady({ t, ids: all, build: async (a, b) => { const X = await build(a, b); await letters(X); return X; }, secs: (X, L) => secsOf(X, L.length) }); if (bad) toast(`${bad} ${bad > 1 ? 'files' : 'file'} could not be opened`, 3500);
+    if (box) { P.id = box.pid || (box.pid = P.id); /* Next again = the same project */ box.hide(); } if (big) big.away(true); used(t.id); O.openEditor(P); openReady({ t, ids: all, build: async (a, b) => { const X = await build(a, b); await letters(X); return X; }, secs: (X, L) => secsOf(X, L.length) }); if (bad) toast(`${bad} ${bad > 1 ? 'files' : 'file'} could not be opened`, 3500);
   } catch (e) { console.warn('template', e); toast(e.message === 'music' ? 'The music did not load. Check your internet' : 'Did not work: ' + String(e.message || e).slice(0, 90), 4500); } finally { busy = false; w.remove(); }
 }

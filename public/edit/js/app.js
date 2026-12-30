@@ -1,5 +1,6 @@
 // MY ROSE BD Editing — start: home page (banner, tools, projects), tabs, menu, light/dark, install, back button.
-import { templatesPage } from './tvpage.js'; // 🔒 Dec 25 2026
+import { aiLab } from './ailab.js'; // 🔒 Dec 30 2026 13:37: the AI Lab page
+import { showKind, templatesPage } from './tvpage.js'; // 🔒 Dec 25 2026
 import { homeVideo } from './homevideo.js'; // Dec 24 2026 23:49 (owner): his video in place of the picture banners (homebanners.js stays unused)
 import { S, newProject, setProject, listProjects, openProject, saveNow, uid, change, select, probeMedia, emit } from './store.js';
 import { initEditor, showProject } from './editor.js';
@@ -35,7 +36,7 @@ export const ICONS = {
   all: I('<circle cx="8" cy="8" r="2.8"/><circle cx="16" cy="8" r="2.8"/><circle cx="8" cy="16" r="2.8"/><circle cx="16" cy="16" r="2.8"/>'),
   tabEdit: I('<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8 15L18 3M16 15L6 3"/>'),
   tabTpl: I('<rect x="5" y="3" width="10" height="18"/><path d="M18 5v14"/>'),
-  tabAi: I('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3c2 3 2 15 0 18M12 3c-2 3-2 15 0 18"/><path d="M12 9v6"/>'),
+  tabAi: I('<ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3c2 3 2 15 0 18M12 3c-2 3-2 15 0 18"/><path d="M12 9v6"/>'), tabLab: '<b class="y27">20<br>27</b>',
   tabLib: I('<path d="M3 6h7l2 2h9v11H3z"/>'),
   tabMe: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
   newVideo: '<svg viewBox="0 0 24 24" width="34" height="34"><rect x="2" y="2" width="20" height="20" fill="currentColor"/><path d="M12 7v10M7 12h10" style="stroke:var(--bg)" stroke-width="2.4"/></svg>',
@@ -75,7 +76,7 @@ const HOME_TOOLS = [
 const TAGS = { free: ['free', 'FREE'], next: ['next', 'NEXT'], soon: ['soon', 'SOON'] };
 $('homeTools').innerHTML = HOME_TOOLS.map((t, i) => `<button data-i="${i}"><span class="ic">${ICONS[t[0]]}</span><b class="nm" style="font-weight:inherit">${t[1]}</b></button>`).join('');
 // bottom tabs + big buttons get the same line icons
-const TAB_IC = { edit: 'tabEdit', templates: 'tabTpl', ai: 'tabAi', library: 'tabLib', me: 'tabMe' };
+const TAB_IC = { edit: 'tabEdit', templates: 'tabTpl', ai: 'tabLab', library: 'tabLib', me: 'tabMe' };
 document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.querySelector('.ic').innerHTML = ICONS[TAB_IC[b.dataset.tab]]; });
 $('newVideo').querySelector('span').innerHTML = ICONS.newVideo; $('editPhoto').querySelector('span').innerHTML = ICONS.editPhoto;
 $('homeTools').querySelectorAll('button').forEach(b => b.onclick = () => { const t = HOME_TOOLS[+b.dataset.i]; runHomeTool(t[3], t[2]); });
@@ -140,21 +141,6 @@ function closeAllTools(silent) {
 // ---------- templates (tvpage.js) ----------
 templatesPage(document.querySelector('.page[data-page="templates"]'), { openEditor: P => openEditor(P), autocut: () => { const t = HOME_TOOLS.find(x => x[0] === 'autocut'); runHomeTool('autocut', t[2]); } });
 
-// ---------- AI list ----------
-const AI = [
-  ['✂', 'Split · Trim · Delete', 'Split, trim and join video', 'ok'], ['⇆', 'Speed · Reverse · Freeze', 'Fast, slow, reverse, freeze', 'ok'],
-  ['T', 'Text · Stickers', '700+ fonts, 21 Bangla, templates, stickers', 'ok'], ['♫', 'Music · Sound effects · Record', 'Your music, 10 free sounds, voice record', 'ok'],
-  ['❖', 'Filters · Adjust · Effects', 'Filters, effects, adjust, Color match', 'ok'], ['⋈', 'Transitions · Animations', 'Transitions and animations', 'ok'],
-  ['⌗', 'Crop · Mask · Transform · Opacity', 'Crop, ratio, rotate', 'ok'], ['◫', 'Overlay · Background · Ratio', 'Picture in picture, blurred background', 'ok'],
-  ['♪', 'Extract audio · Fade · Volume', 'Extract audio, fade in and out', 'ok'], ['⬇', 'Export 480p–4K · Photo JPG/PNG', 'MY ROSE BD ending', 'ok'],
-  ['✦', 'Auto enhance', 'Brighten photo and video in one tap', 'ok'], ['⚑', 'Auto beats', 'Finds the beat and marks it', 'ok'],
-  ['☰', 'Bangla captions', 'Turns speech into captions', 'ok'], ['∿', 'Clean sound', 'Removes background noise', 'ok'], ['◎', 'Remove background', 'Removes the background', 'ok'],
-  ['☺', 'Retouch', 'Smooth skin', 'ok'], ['文', 'Translate', 'Captions in another language (your Gemini key)', 'ok'], ['▭', 'Teleprompter', 'Read your script while recording', 'ok'], ['♪', 'Text to voice', 'Text to speech', 'ok'], ['✂', 'Auto cut', 'Cuts silent parts', 'ok'],
-  ['▶', 'AI video', '', 'soon'], ['⤢', 'AI expand', '', 'soon'], ['◡', 'Lip sync', '', 'soon'], ['◉', 'Eye contact', '', 'soon'], ['☀', 'Relight', 'A new lamp in the picture', 'ok'], ['HD', 'Enhance quality', 'Less grain, sharper lines', 'ok'], ['⌫', 'AI remove', 'Paint over a thing and it goes', 'ok'],
-  ['⌖', 'Camera tracking', 'The camera follows what you tap', 'ok'], ['☺', 'Face, makeup, body, hair', 'Real beauty tools', 'ok'], ['⇆', 'Smooth slow-mo', 'New pictures between the real ones', 'ok'],
-];
-$('aiList').innerHTML = AI.map(a => `<div class="row"><div class="ic">${a[0]}</div><div class="tx"><b>${a[1]}</b><small class="bn">${a[2]}</small></div><span class="chipst ${a[3] === 'ok' ? 'ok' : 'nx'}">${a[3] === 'ok' ? 'READY' : a[3] === 'next' ? 'NEXT' : 'SOON'}</span></div>`).join('');
-
 // ---------- projects ----------
 let libFilter = 'all';
 async function drawProjects() {
@@ -162,7 +148,7 @@ async function drawProjects() {
   const fmtD = s => { s = Math.round(s || 0); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
   const ago = t => { const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
   $('recentSec').classList.toggle('hide', !list.length); $('recent').classList.toggle('hide', !list.length);
-  $('recent').innerHTML = list.length ? list.slice(0, 10).map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"><b>${fmtD(p.dur)}</b></div><small>${esc(p.name)}</small></div>`).join('') : '<div class="empty bn">No projects yet. Tap NEW VIDEO</div>';
+  $('recent').innerHTML = list.length ? list.slice(0, 10).map(p => `<div class="pj" data-id="${p.id}"><div class="th" style="background-image:url('${p.thumb || ''}')"><b>${fmtD(p.dur)}</b></div><small>${esc(p.name)}</small></div>`).join('') + '<button class="pj-all" aria-label="All projects">›</button>' : '<div class="empty bn">No projects yet. Tap NEW VIDEO</div>';
   const shown = list.filter(p => libFilter === 'all' || (libFilter === 'photo' ? p.photo : !p.photo));
   $('allProjects').innerHTML = `<div class="chips ctl">${[['all', 'All'], ['video', 'Video'], ['photo', 'Photo']].map(([k, n]) => `<button data-lf="${k}" class="${libFilter === k ? 'a' : ''}">${n}</button>`).join('')}</div>
     <div class="ctl" style="font-weight:700">${shown.length} projects</div>` +
@@ -170,6 +156,7 @@ async function drawProjects() {
   libraryBar($('allProjects'), { toast, redraw: drawProjects, open: async id => { const P = await openProject(id); if (P) { openEditor(P, true); saveNow(); } } });
   $('allProjects').querySelectorAll('[data-lf]').forEach(b => b.onclick = () => { libFilter = b.dataset.lf; drawProjects(); });
   const open = async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); };
+  { const q = document.querySelector('#recent .pj-all'); if (q) q.onclick = () => showTab('library'); }
   document.querySelectorAll('#recent .pj').forEach(e => e.onclick = () => open(e.dataset.id));
   document.querySelectorAll('#allProjects .lrow').forEach(e => { e.querySelector('.th').onclick = () => open(e.dataset.id); e.querySelector('.open').onclick = () => open(e.dataset.id); });
   document.querySelectorAll('[data-more]').forEach(b => b.onclick = ev => { ev.stopPropagation(); projectMenu(b.dataset.more, list.find(p => p.id === b.dataset.more)); });
@@ -260,5 +247,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 
 meInit({ tab: showTab, toast, projects: listProjects, newVideo: () => $('newVideo').onclick(), open: async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); } });
 const h = location.hash.replace('#', '');
+aiLab(document.querySelector('.page[data-page="ai"]'), { photo: () => startPhoto(), autocut: () => { const t = HOME_TOOLS.find(x => x[0] === 'autocut'); runHomeTool('autocut', t[2]); }, tab: (k, kind) => { showTab(k); if (kind) showKind(kind); } }); // 🔒 Dec 30 2026 13:37
 { const k = ['templates', 'ai', 'library', 'me'].includes(h) ? h : 'edit'; history.replaceState({ s: 'home', tab: k }, '', '/edit/' + (k === 'edit' ? '' : '#' + k)); } // the page he came to is also the one Back returns to
 showTab(['templates', 'ai', 'library', 'me'].includes(h) ? h : 'edit', false);
