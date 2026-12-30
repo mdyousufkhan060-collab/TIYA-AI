@@ -20,3 +20,7 @@ Remove the import of admin-clear.css; in AdminScreen render `hubBars` for hub an
 - `AdminBars.tsx`: the parts of a page are bars in one row, only the chosen one is shown; the chosen bar is remembered. AdminMerged (all tab pages) and AdminStacked (5.2, 5.3) now draw it; 5.1 Team, 1.2 Prices (6 bars), 3.3 Tracking (Facebook, TikTok, Google, Other sites) and Website plans (second thin row) were split.
 - 2.1 Customers = `AdminCustomersHome.tsx`: ALL, BUSINESS, PERSONAL, STUDENT, SHOPS with numbers; full width list; a Gmail opens its own page (bars step aside), Back = the same list. Tested with the header Back and the phone's back.
 - Shown to the owner 10:50, OK 10:51, live. Undo: revert this commit.
+
+## A Gmail's own page in bars (asked 10:56, 10:57, 10:59 "complete it")
+- OVERVIEW · ROSE · WEBSITE · AI KEY · PAYMENTS · MESSAGE · CONNECTIONS; every part stays mounted, CSS shows the chosen one (`.cs[data-sec]`). A line of "What he uses" opens its bar. Two columns on a computer.
+- VIEW WEBSITE = the shop as a visitor sees it, new tab. Never the shop admin (that stays behind the Support ID).

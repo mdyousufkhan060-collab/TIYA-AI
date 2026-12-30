@@ -22,8 +22,9 @@ import { SignInChips, signInText } from './SignInWith'; // 🔒 Dec 20 2026 (own
 import { CustSection, CustomerTabs, inTab, savedTab, usedRose, type CustTab } from './CustomerTabs'; // 🔒 Dec 20 2026 (owner OK)
 import { CustomerPageTop, GmailPic, shopHost } from './CustomerPageTop'; // 🔒 Dec 18 2026 (owner OK, Customers-page-mockup-v2): one Gmail = its own page
 import { useBackHandler } from '../../lib/backStack';
-import { PeopleHead, PeopleRow, PeopleSignIn, PeopleTop } from './AdminPeople'; // 🔒 Dec 30 2026 (owner OK): long rows + what he uses
+import { PeopleHead, PeopleRow, PeopleSignIn, PeopleTop, ViewWebsite } from './AdminPeople'; // 🔒 Dec 30 2026 (owner OK): long rows + what he uses
 import type { BoardPart } from './AdminBoard';
+import { AdminBars } from './AdminBars';
 import { ChannelMini, ConnectionsBody, channelsOn, useCustomerChannels } from './CustomerConnections'; // 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup)
 import { CustomerSummary, MadeWithRose, PaymentsBody, useCustomerMoney } from './CustomerMoney'; // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup) // 🔒 Dec 17 2026: contact + message + stage (own file)
 
@@ -349,6 +350,8 @@ const CustomerCard: React.FC<{
   const rosePrem = aiPaid || (year && !yTrial);
   const showWeb = c.mode === 'business' || c.biz_access === true || c.stores.length > 0 || Boolean(c.website);
   const [bizNote, setBizNote] = useState(false);
+  // 🔒 Dec 30 2026 10:56 (owner): a Gmail's page is split into bars, only the chosen part is shown (admin-board.css: .cs[data-sec])
+  const [sec, setSec] = useState('Overview');
   const money = useCustomerMoney(c.id, c.email, open);
   const chans = useCustomerChannels(c.id, open && showWeb);
   const setMode = async (m: string) => {
@@ -433,8 +436,8 @@ const CustomerCard: React.FC<{
   return (
     <div>
       <CustomerPageTop c={c} place={place} onBack={onToggle} onOpenRose={() => onOpenRose(c.email)} menu={menuEl} wide={wide}
-        mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes
-        summary={people ? <PeopleTop c={c} paid={money ? money.total : null} aiWord={aiWord} aiOn={aiRuns && serverAiOn()} premium={rosePrem} channels={showWeb ? (chans ? [chans.pages.length ? 'Facebook Page' : '', chans.last.messenger ? 'Messenger' : '', chans.last.whatsapp ? 'WhatsApp' : '', chans.last.instagram ? 'Instagram' : '', chans.last.email ? 'Email' : ''].filter(Boolean) : []) : null} /> : <CustomerSummary money={money} tiles={[
+        mode={c.mode} modeBusy={modeBusy} onMode={(m) => void setMode(m)} showModes={!people || sec === 'Overview'}
+        summary={people ? <>{c.stores.length > 0 && <ViewWebsite stores={c.stores} />}<AdminBars id="gmail" value={sec} onPick={setSec} bars={[{ t: 'Overview' }, { t: 'ROSE' }, ...(showWeb ? [{ t: 'Website' }] : []), { t: 'AI key' }, { t: 'Payments', n: money?.n || undefined }, ...(!isAdmin ? [{ t: 'Message' }] : []), ...(showWeb ? [{ t: 'Connections', n: chans ? channelsOn(chans) || undefined : undefined }] : [])]} />{sec === 'Overview' && <PeopleTop onGo={setSec} c={c} paid={money ? money.total : null} aiWord={aiWord} aiOn={aiRuns && serverAiOn()} premium={rosePrem} channels={showWeb ? (chans ? [chans.pages.length ? 'Facebook Page' : '', chans.last.messenger ? 'Messenger' : '', chans.last.whatsapp ? 'WhatsApp' : '', chans.last.instagram ? 'Instagram' : '', chans.last.email ? 'Email' : ''].filter(Boolean) : []) : null} />}</> : <CustomerSummary money={money} tiles={[
           { k: 'ROSE', color: '#db2777', v: `${(c.mode || 'not chosen').toUpperCase()} · ${rosePrem ? 'PREMIUM' : yTrial ? 'FREE TRIAL' : 'FREE'}`,
             sub: yTrial ? `ROSE Business ফ্রি মাস · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : year ? (c.yearly?.source === 'lifetime' ? `ROSE Business ১ বছর ফ্রি (লাইফটাইম গিফট) · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি` : `ROSE Business · ${bnNum(daysLeft(c.yearly?.ends_at))} দিন বাকি`) : rosePrem ? 'টোকেন / সার্ভার কী নেওয়া' : 'ফ্রি চালান' },
           { k: 'SHOP', color: '#2563eb', v: c.stores.length ? `${(c.stores[0].name || 'SHOP').toUpperCase()} · ${c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS`) : 'NO PLAN'}` : 'NO SHOP',
@@ -445,7 +448,7 @@ const CustomerCard: React.FC<{
         <p className="mt-2 rounded-xl bg-amber-100 px-3 py-2 text-[12.5px] font-bold text-amber-800">✓ BUSINESS চালু — নিচে বিজনেসের বার এসে গেছে, তার ROSE-এও বিজনেস বাটন চলে গেছে</p>
       )}
       {open && (
-        <div className="mt-3 space-y-3" data-testid="customer-report">{/* 🔒 Dec 19 2026: one column, all open */}
+        <div className={`mt-3 space-y-3 ${people ? 'cs' : ''}`} data-sec={people ? sec : undefined} data-testid="customer-report">{/* 🔒 Dec 19 2026: one column, all open */}
           {/* 1 · ROSE APP: which mode they use, ROSE BUSINESS yearly plan, login */}
           <PlanBar n={++n} icon={<Crown className="h-6 w-6" />} color="#db2777" testId="cust-rose-bar" defaultOpen={wide}
             title={`ROSE · ${(c.mode || 'not chosen').toUpperCase()}`}

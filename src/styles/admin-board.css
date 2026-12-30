@@ -94,3 +94,17 @@
 }
 @container (max-width: 560px) { .abp-in { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 6px; } .abp-in > span { flex-direction: column; gap: 2px; text-align: center; justify-content: flex-end; } }
 .abb-sm > .abb-row { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } .abb .abb-sm > .abb-row button { min-height: 44px; flex-direction: row; gap: 7px; padding: 6px 8px; } .abb-sm > .abb-row button.on { background: #0e7490; } .abb-sm > .abb-row button.on i { color: #0e7490; } .abb-sm > .abb-row i { position: static; } .abb-sm .abb-ic { height: 20px; }
+
+/* 🔒 Dec 30 2026 10:56 (owner): a Gmail's own page split into bars; on a computer the lines stand in two columns */
+.cs > section { display: none; }
+.cs[data-sec="ROSE"] > [data-testid="cust-rose-bar"], .cs[data-sec="Website"] > [data-testid="cust-website-bar"], .cs[data-sec="AI key"] > [data-testid="cust-credits-bar"], .cs[data-sec="Payments"] > [data-testid="cust-pay-bar"], .cs[data-sec="Message"] > [data-testid="cust-reach-bar"], .cs[data-sec="Connections"] > [data-testid="cust-conn-bar"] { display: block; }
+.cs[data-sec="Overview"] { display: none; }
+[data-testid="people-page"] { container-type: inline-size; }
+.abp-u { width: 100%; text-align: left; cursor: pointer; } .abp-u:hover b { text-decoration: underline; } .abp-u svg { color: var(--ab-sub); flex: none; }
+.abp-uses { margin-bottom: 10px; }
+@container (min-width: 900px) {
+  .abp-top { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; align-items: start; } .abp-top > .abp-uses { grid-column: 1; grid-row: 1 / 4; margin: 0; } .abp-top > .abp-2 { margin: 0; } .abp-top > * { grid-column: 2; }
+  .abp-from { display: grid; grid-template-columns: repeat(3, 1fr); } .abp-from button { padding: 11px 4px; }
+  .cs > section > div:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; align-items: center; } .cs > section > div:nth-child(2) > * { margin: 0 !important; } .cs > section > div:nth-child(2) > :not(.min-h-\[40px\]) { grid-column: 1 / -1; }
+}
+.abp-web { display: flex; flex-wrap: wrap; gap: 10px; } .abp-web a { flex: 1 1 280px; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; background: #0e7490; color: #fff !important; text-decoration: none; } .abp-web a:hover { background: #155e75; } .abp-web span { flex: 1; min-width: 0; } .abp-web b { display: block; font-size: 14.5px; color: #fff; } .abp-web small { display: block; font-size: 12.5px; color: #e0f2fe; overflow-wrap: anywhere; }

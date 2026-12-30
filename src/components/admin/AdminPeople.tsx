@@ -3,7 +3,7 @@
  * where he came from. Used by AdminCustomers.tsx when it is opened from the admin's first page (AdminBoard.tsx). All switches stay under it.
  */
 import React, { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, ExternalLink, Globe } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { PLACES, PlaceLogo } from './AdminBoard';
 import { BrandLogo } from '../brand/BrandLogo';
@@ -68,8 +68,24 @@ export const PeopleRow: React.FC<{ c: P & { providers?: string[] | null }; on: b
   );
 };
 
+/** 🔒 Dec 30 2026 10:57 (owner): see the website he is making, as a visitor sees it. NEVER his admin panel (that opens only with his Support ID). */
+export const ViewWebsite: React.FC<{ stores: P['stores'] }> = ({ stores }) => (
+  <div className="abp abp-web" data-testid="view-website">
+    {stores.map((s) => {
+      const open = s.published !== false && !s.suspended;
+      return (
+        <a key={s.slug} href={open ? `https://${shopHost(s as never)}` : `https://myrosebd.com/shop/${s.slug}`} target="_blank" rel="noopener noreferrer">
+          <Globe size={20} /><span><b>VIEW WEBSITE{stores.length > 1 ? ` · ${s.name}` : ''}</b><small>{shopHost(s as never)} · {s.suspended ? 'closed' : open ? 'open for buyers' : 'not published yet'}</small></span><ExternalLink size={18} />
+        </a>
+      );
+    })}
+  </div>
+);
+
+/** a line of "What he uses" opens its own bar */
+const GO: Record<string, string> = { WEBSITE: 'Website', 'ROSE PREMIUM': 'ROSE', 'ROSE BUSINESS': 'ROSE', 'AI KEY': 'AI key', 'PAGE · WHATSAPP · EMAIL': 'Connections', 'ROSE APP': 'ROSE' };
 let cameMap: Record<string, string> | null = null;
-export const PeopleTop: React.FC<{ c: P; paid: number | null; aiWord: string; aiOn: boolean; premium: boolean; channels: string[] | null }> = ({ c, paid, aiWord, aiOn, premium, channels }) => {
+export const PeopleTop: React.FC<{ c: P; paid: number | null; aiWord: string; aiOn: boolean; premium: boolean; channels: string[] | null; onGo?: (bar: string) => void }> = ({ onGo, c, paid, aiWord, aiOn, premium, channels }) => {
   const [src, setSrc] = useState<string | undefined>(cameMap?.[c.id]);
   const [msg, setMsg] = useState('');
   useEffect(() => {
@@ -93,11 +109,11 @@ export const PeopleTop: React.FC<{ c: P; paid: number | null; aiWord: string; ai
     ['ROSE APP', 'last opened', seen(c.last_seen_at), c.last_seen_at ? 'ok' : 'mu'],
   ];
   return (
-    <div className="abp" data-testid="people-top">
+    <div className="abp abp-top" data-testid="people-top">
       <div className="abp-2"><div className="ab-c"><small>Total paid</small><b>{paid == null ? '…' : `৳${Math.round(paid).toLocaleString('en-IN')}`}</b></div><div className="ab-c"><small>Last seen</small><b>{seen(c.last_seen_at)}</b></div></div>
-      <div className="ab-c" style={{ marginBottom: 10 }}>
+      <div className="ab-c abp-uses">
         <h3>What he uses</h3>
-        {rows.map(([k, n, v, cls]) => <div key={k} className="abp-u"><span><b>{k}</b><small>{n}</small></span><strong className={cls}>{v}</strong></div>)}
+        {rows.map(([k, n, v, cls]) => <button type="button" key={k} className="abp-u" onClick={() => onGo?.(k === 'WEBSITE' && !channels ? 'Overview' : GO[k])}><span><b>{k}</b><small>{n}</small></span><strong className={cls}>{v}</strong><ChevronRight size={16} /></button>)}
       </div>
       <div className="ab-c">
         <h3>Came from<span>{msg || (src ? '' : 'not known · tap to choose')}</span></h3>
