@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
       const only = String(body?.ad_account_id || "");
       const pick = only ? accs.filter((a) => a.id === only) : accs.filter((a) => a.id === f.ad_account_id || Number(a.status) === 1).slice(0, 6);
       if (!pick.length) pick.push({ id: f.ad_account_id, name: "", currency: "" });
-      const act = (list: any[], k: RegExp) => (list || []).filter((a: any) => k.test(String(a.action_type))).reduce((n: number, a: any) => n + Number(a.value || 0), 0);
+      const act = (list: any[], k: RegExp) => (list || []).filter((a: any) => k.test(String(a.action_type))).reduce((n: number, a: any) => Math.max(n, Number(a.value || 0)), 0); // 🔒 Dec 31 2026 12:10: Meta names one message / purchase under many names; adding them made 31 out of 5
       const out = await Promise.all(pick.map(async (A: any) => {
         // Dec 6 2026 18:38 (owner: "আমি তো ৭ দিন অ্যাড চালাই না"): every ad's OWN numbers — since it started (maximum)
         // and today — at ad level, so each ad is told by itself with its own dates
@@ -160,14 +160,14 @@ Deno.serve(async (req) => {
           gget(`${A.id}/insights`, { level: "ad", time_range: today, fields: adF, limit: "100", access_token: f.user_token }),
         ]);
         const sumUp = (r: any) => r ? ({ spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0), ctr: Number(r.ctr || 0), cpc: Number(r.cpc || 0),
-          landing_views: act(r.actions, /landing_page_view/), messages: act(r.actions, /messaging_conversation_started|onsite_conversion\.messaging/), purchases: act(r.actions, /purchase/), link_clicks: act(r.actions, /^link_click$/) }) : null;
+          landing_views: act(r.actions, /landing_page_view/), messages: act(r.actions, /messaging_conversation_started_7d$/), purchases: act(r.actions, /purchase/), link_clicks: act(r.actions, /^link_click$/) }) : null;
         const lifeBy = new Map((adLife.d?.data || []).map((r: any) => [String(r.ad_id), sumUp(r)]));
         const todayBy = new Map((adToday.d?.data || []).map((r: any) => [String(r.ad_id), sumUp(r)]));
         if (!camp.ok && !ins.ok) return { id: A.id, name: A.name, currency: A.currency, error: err(camp.d || ins.d) };
         const results = (ins.d?.data || []).map((r: any) => ({
           campaign: r.campaign_name, spend: Number(r.spend || 0), impressions: Number(r.impressions || 0), reach: Number(r.reach || 0), clicks: Number(r.clicks || 0),
           ctr: Number(r.ctr || 0), cpc: Number(r.cpc || 0), cpm: Number(r.cpm || 0), frequency: Number(r.frequency || 0),
-          messages: act(r.actions, /messaging_conversation_started|onsite_conversion\.messaging/), purchases: act(r.actions, /purchase/), add_to_cart: act(r.actions, /add_to_cart/),
+          messages: act(r.actions, /messaging_conversation_started_7d$/), purchases: act(r.actions, /purchase/), add_to_cart: act(r.actions, /add_to_cart/),
           link_clicks: act(r.actions, /^link_click$/), landing_views: act(r.actions, /landing_page_view/), video_views: act(r.actions, /video_view/),
         }));
         const campaigns = (camp.d?.data || []).map((c: any) => ({ name: c.name, status: c.effective_status || c.status, objective: c.objective, daily_budget: c.daily_budget ? Number(c.daily_budget) / 100 : null, start: c.start_time || null, stop: c.stop_time || null }));

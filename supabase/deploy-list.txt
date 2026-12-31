@@ -283,4 +283,7 @@
 # 2026-12-31 12:00 exam room 5: people not rows, how is it going
 # done Dec 31 11:52: live-lab (exam 5)
 # 2026-12-31 12:20 exam room 6: samples are not his work, the careful colleague
+# done Dec 31 12:05: live-lab (exam 6)
+# 2026-12-31 12:20 fb-page: messages and purchases of an ad counted once (31 was 5); exam room 8: what the team can do
+fb-page --no-verify-jwt
 live-lab --no-verify-jwt
