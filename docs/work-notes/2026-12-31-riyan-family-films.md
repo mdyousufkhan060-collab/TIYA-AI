@@ -11,5 +11,6 @@ RIYAN is separate from ROSE (private repo of its own). Only the note stands here
 - Tested here end to end with a stand-in for Gemini: 37 s and 34 s films, every line heard again in the finished sound. The man's voice made from the original file is bit for bit the tested one.
 ## Left
 - [ ] put the files into the RIYAN repo (needs its GitHub account in Chrome), run "RIYAN family film test", then the daily run
-- [ ] publish the Facebook app (his yes)
+- [x] 09:20 Facebook app published with his yes; a stranger now sees the films of Dec 28, 29, 30 on the Golper Gram page
+- [ ] look at the views of the next days (app was the cause, or more?)
 Undo: in video.py take the poribar try-block out.
