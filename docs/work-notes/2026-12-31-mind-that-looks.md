@@ -33,3 +33,11 @@ Read first: playbooks that grow (ACE), workflow memory (keep the way that worked
 - Experience: which places answered a question is kept on the device (no names, no data; 40 at most), shown for a similar one, thrown away when he says it was wrong or signs out.
 - agentRead: done = 0 / false understood; per day also gives 7 days beside the 7 before; visits without grouping come per day, source, product; an empty answer says when the condition was the reason.
 Exam again after any change of the words: npx vitest run scripts/mind-lab.test.mjs, deploy live-lab, SQL as in this note's date.
+
+## 10:56 What thousands of people ask (lesson book, part 2)
+Kinds taken from real use: Bangladesh Oct 2026 (Anthropic Economic Index: writing 28 %, learning 20 %, programs 17 %, research 7 %, documents 7 %) and the ChatGPT study (NBER 34255).
+- src/lib/mindLessonsLife.ts: 21 kinds (write, better, MCQ, assignment, code, sick, law, big decision, quarrel, buy, OTP, profit fraud, true or not, religion / politics, ideas, long text, "you are wrong", ask or answer, cooking). Helplines looked up Dec 31: 999, 16263, 16430, 109, 1098, bKash 16247.
+- What he will copy or read stands between <<< and >>>: in the chat on his screen, not read aloud (splitWritten in deepThink.ts).
+- Danger (OTP / PIN asked, cannot breathe, bleeding …): answered at once, nothing looked up first (NOW in agentMind.ts).
+- Exam, 12 questions before: 5 looked into his account for nothing (law, job, quarrel, OTP, profit), MCQ with the answers read out. After: 18 questions; sums and physics checked by hand, right; the job question still looks at his tasks first (harmless).
+Left: his own voice; a real sick / law answer with the web; people on paid tokens.

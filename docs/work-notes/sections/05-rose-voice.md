@@ -26,3 +26,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 10:15: the mind reads every list of the site by itself (agentRead.ts), every business question goes to it on his account · [ ] his voice test
 - [x] Dec 31 10:35: the mind for Student, Personal, Business and admin; looks twice, checks its numbers · [ ] his voice test in each kind of account · [ ] people on paid tokens (no own key)
 - [x] Dec 31 10:50: lesson book (18 kinds of question), exam before and after, experience kept on the device · [ ] his voice test
+- [x] Dec 31 11:35: lesson book part 2 (what people really ask), posts / code / MCQ on the screen, OTP and danger at once · [ ] his voice test
