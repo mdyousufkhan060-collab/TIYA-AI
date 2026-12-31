@@ -50,7 +50,7 @@ WEBSITE PRICES (the website only):
 - The 3 SHOPS plan also gets AUTO-PILOT: ROSE replies to customers by herself and follows DISCOUNT RULES, asking the owner only above the limit (details: the AUTO-PILOT file).
 - ONLY the 3 SHOPS plan can change the website's colours, layout, buttons and festival themes (Ask ROSE in the shop admin). 1 SHOP websites keep the chosen design; it is locked and cannot be changed.
 - LIFETIME WEBSITE: ${taka(st.lifetime)} once (separate one-time choice; domain & hosting free the first year, then 8,000 Tk a year).
-- LIFETIME FREE SERVICE (on every website): no more charges unless the owner asks for a big change. After 12 months, only the yearly hosting and domain fee is paid (domain: .com ${taka(1800)}, .com.bd ${taka(1500)}, .bd ${taka(2200)} a year).
+- LIFETIME FREE SERVICE (on every website): no more charges unless the owner asks for a big change. After 12 months, only the yearly hosting and domain fee is paid (domain: .com ${taka(1500)}, .com.bd ${taka(1500)}, .bd ${taka(2200)} a year).
 - CONDITIONS (the CONDITIONS button on the plan pages; tell them when asked about domain, hosting, renewal or conditions):
 ${PLAN_CONDITIONS.map((c, i) => `  ${i + 1} ${c}`).join('\n')}
 - To buy or renew: myrosebd.com/start or the shop admin > PLAN & PAYMENT: choose the plan and months, Send Money by bKash / Nagad / Rocket, write the sender number and TrxID. It turns on by itself when the payment matches; the admin sees it with its start date and renew date.`;

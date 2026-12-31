@@ -42,7 +42,7 @@ export function storePrice(plan: StorePlanId, months: number): number {
 }
 
 export const DOMAIN_PRICES = [
-  { tld: '.com', sell: 1800, note: 'Our cost about 1,250-1,750 Tk / year' },
+  { tld: '.com', sell: 1500, note: 'Owner Jan 1 2027: 1,000 to 1,500 Tk. Our cost about 1,250-1,750 Tk / year' },
   { tld: '.com.bd', sell: 1500, note: 'BTCL: 700 Tk new, 1,020 Tk renewal' },
   { tld: '.bd', sell: 2200, note: 'BTCL: 1,280 Tk new, 1,600 Tk renewal' },
 ];

@@ -335,4 +335,6 @@
 # 01:06 links
 # done 01:07: mira-test
 # 2027-01-01 01:15 live, owner 00:37-00:48: night line, English letters, links and pictures once, own name later
+# done Jan 1 00:57: fb-webhook --no-verify-jwt
+# 2027-01-01 02:00 live, owner 01:49: both benefits in the 1-year plan, domain 1,500 Tk
 fb-webhook --no-verify-jwt

@@ -34,7 +34,7 @@ export const YearOfferCard: React.FC<{ o: YearOffer; plan: 'starter' | 'business
         {line(`অফারের বাড়তি ছাড় (${bn(o.pct - year)}%)`, <b>− {bn(p.was - p.now)} টাকা</b>, red)}
         {line('ওয়েবসাইটের দাম', <b>{bn(p.now)} টাকা</b>, ink)}
         <div className={`mt-2 border-t-[1.5px] pt-2 ${edge}`}>
-          <b className={`block pb-0.5 text-[15.5px] ${ink}`}>ডোমেইন, আলাদা</b>
+          <b className={`block pb-0.5 text-[15.5px] ${ink}`}>আরও একটা সুবিধা: নিজের নামে ডোমেইন</b>
           {line('নিজের নামে .com, ১ বছর', <><s className={mute}>{bn(DOMAIN_TK)} টাকা</s> <b className={green}>ফ্রি</b></>, ink)}
           <span className={`block text-[13px] leading-snug ${mute}`}>আপনার পছন্দের নাম, খালি থাকলে সেটাই পাবেন।</span>
         </div>

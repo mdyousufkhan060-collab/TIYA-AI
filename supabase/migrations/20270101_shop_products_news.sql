@@ -1,0 +1,3 @@
+-- Jan 1 2027 01:48 · applied as migration shop_products_news. Table shop_products_told (nobody reads it), function _shop_products_news() (server only), cron shop-products-news every 5 minutes.
+-- One notification when a shop has finished adding (5 quiet minutes, at most 30): our admins (with the shop's number) and that shop's own team (without it).
+-- Full text: select pg_get_functiondef('public._shop_products_news'::regproc);  Undo: select cron.unschedule('shop-products-news');

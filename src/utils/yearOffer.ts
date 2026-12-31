@@ -8,7 +8,7 @@ import { supabase } from '../lib/supabase';
 import { DOMAIN_PRICES } from './storePlans';
 
 /** the domain is a thing of its own (owner, Dec 27 2026 15:27): its own price, free with this offer for the first year */
-export const DOMAIN_TK = DOMAIN_PRICES.find((d) => d.tld === '.com')?.sell || 1800;
+export const DOMAIN_TK = DOMAIN_PRICES.find((d) => d.tld === '.com')?.sell || 1500;
 export type OfferPlan = { full: number; was: number; now: number };
 export type YearOffer = { on: boolean; pct: number; days: number; ends_at: string; held: boolean; plans: Record<string, OfferPlan> };
 type TotalRow = { plan: string; months: number; price: number };

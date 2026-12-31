@@ -3,7 +3,7 @@
 // Only an answer to people who write to us: nobody is written to first. Own file; planTalk.ts and callBrain.ts use it.
 // Note: docs/work-notes/2026-12-27-year-offer.md · the app's copy of the facts: src/lib/planSteps.ts.
 type P = { full: number; was: number; now: number };
-const DOMAIN = 1800; // .com, the same as DOMAIN_PRICES in src/utils/storePlans.ts
+const DOMAIN = 1500; // .com, the same as DOMAIN_PRICES in src/utils/storePlans.ts
 export type Offer = { on: boolean; pct: number; days: number; ends_at: string; plans: Record<string, P> };
 const BN = "০১২৩৪৫৬৭৮৯", bn = (n: number) => Math.round(n).toLocaleString("en-US").replace(/\d/g, (d) => BN[+d]), tk = (n: number) => `${bn(n)} টাকা`;
 const MON = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];

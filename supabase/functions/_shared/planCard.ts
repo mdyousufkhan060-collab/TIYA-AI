@@ -64,7 +64,7 @@ export function cardsOf(p: Plans): Record<string, string> {
   const till = p.offer ? lastDay(p.offer.ends_at) : "", best = T[12] < T[9];
   const line = (m: number) => m === 1 ? `🔹 ${LEN[1]}: ${bn(T[1])} টাকা`
     : `${m === 12 ? "🔥" : "🔹"} ${LEN[m]}: ${strike(bn(full(m)))} → ${m === 12 ? "মাত্র " : ""}${bn(T[m])} টাকা\n(${bn(off(m))}% ছাড়, বাঁচবে ${save(m)} টাকা)`;
-  const dom = "🎁 সাথে ১,৮০০ টাকার নিজের নামের ডোমেইন ১ বছর ফ্রি";
+  const dom = "🎁 আরও একটা সুবিধা: আপনার নিজের নামে একটা ডোমেইন (১,৫০০ টাকার) ১ বছর ফ্রি";
   const all = [`প্রথম ১৫ দিন ফ্রি, আগে কোনো টাকা লাগবে না। ভালো লাগলে তারপর যত মাসের জন্য ইচ্ছা নিতে পারেন:`, ...MS.slice(0, 4).map(line), `${line(12)}\n${dom}`,
     [best ? "👉 ১ বছর নিলে ৯ মাসের চেয়েও কম টাকা লাগে।" : "", till ? `⏰ ১ বছরের এই অফার ${till} পর্যন্ত।` : ""].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
   const who: Record<number, string> = {

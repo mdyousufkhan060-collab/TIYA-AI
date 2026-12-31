@@ -38,7 +38,11 @@ export const StartPrices: React.FC = () => {
             <b className="text-[16.5px]">১২ মাস একসাথে</b>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-3">{year.save > 0 && <s className="text-[22px] text-[#6b5160]">{bnNum(one * 12)}</s>}<b className="text-[36px] leading-none text-[#c21f66]">{bnNum(year.total)} <span className="text-[17px]">টাকা</span></b></p>
             <p className="mt-2 text-[15px]">মাসে পড়ে মাত্র <b>{bnNum(year.month)} টাকা</b></p>
-            {offer && <p className="mt-1 text-[15px]">নিজের নামে .com ঠিকানা ({bnNum(DOMAIN_TK)} টাকা) <b>১ বছর ফ্রি</b></p>}
+            {/* 🔒 Jan 1 2027 01:49 (owner): both benefits written inside the one year */}
+            <div data-testid="start-year-gift" className="mt-2.5 bg-[#e8f6ee] px-3 py-2.5 text-[15px] leading-snug text-[#0b5c31]">
+              {year.save > 0 && <p><b>১. ওয়েবসাইটে {bnNum(pct(12, year.total))}% ডিসকাউন্ট</b></p>}
+              <p className={year.save > 0 ? 'mt-1' : ''}><b>{year.save > 0 ? '২. ' : ''}আপনার নিজের নামে একটা ডোমেইন ১ বছর ফ্রি</b> <span className="whitespace-nowrap">(<s>{bnNum(DOMAIN_TK)} টাকা</s>)</span></p>
+            </div>
             {offer && <p data-testid="start-offer-end" className="mt-2.5 border-t border-[#f3b8cf] pt-2 text-[14px] font-bold text-[#b00d28]">{offer.held ? 'আপনার জন্য এই দামটা ধরা আছে' : 'এই ছাড়'} {lastDay(offer.ends_at)} পর্যন্ত, আর {bnNum(offer.days)} দিন</p>}
             {offer?.plans[plan] && <p className="mt-0.5 text-[13px] text-[#6b5160]">পরের বছর থেকে ১ বছরের দাম {bnNum(offer.plans[plan].was)} টাকা।</p>}
           </div>

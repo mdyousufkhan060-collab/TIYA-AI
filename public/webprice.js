@@ -26,7 +26,7 @@
       '<div class="ln"><span>মাসে মাসে নিলে ১২ মাসে</span><s>' + bn(o.full) + t + '</s></div><div class="ln g"><span>১ বছরের ছাড় (' + bn(y) + '%)</span><b>− ' + bn(o.full - o.was) + t + '</b></div>' +
       '<div class="ln r"><span>অফারের বাড়তি ছাড় (' + bn(offer.pct - y) + '%)</span><b>− ' + bn(o.was - o.now) + t + '</b></div>' +
       '<div class="ln"><span>ওয়েবসাইটের দাম</span><b>' + bn(o.now) + t + '</b></div>' +
-      '<div class="dx"><b class="hh">ডোমেইন, আলাদা</b><div class="ln"><span>নিজের নামে .com, ১ বছর</span><span><s>' + bn(1800) + t + '</s> <b class="fg">ফ্রি</b></span></div><small>আপনার পছন্দের নাম, খালি থাকলে সেটাই পাবেন।</small></div>' +
+      '<div class="dx"><b class="hh">আরও একটা সুবিধা: নিজের নামে ডোমেইন</b><div class="ln"><span>নিজের নামে .com, ১ বছর</span><span><s>' + bn(1500) + t + '</s> <b class="fg">ফ্রি</b></span></div><small>আপনার পছন্দের নাম, খালি থাকলে সেটাই পাবেন।</small></div>' +
       '<div class="tt"><span><b>মোট দেবেন</b><small>মাসে পড়ে ' + bn(o.now / 12) + t + '</small></span><b>' + bn(o.now) + ' <i>টাকা</i></b></div>' +
       '<a class="go" href="/start" data-go="' + p + '">এই অফারে শুরু করুন</a>' +
       '<small class="nx">আগে ১৫ দিন ফ্রি চালান, পরে টাকা। পরের বছর থেকে ১ বছরের দাম ' + bn(o.was) + t + '।</small></div></div>';
