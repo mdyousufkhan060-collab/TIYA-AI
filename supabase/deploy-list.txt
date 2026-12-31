@@ -321,7 +321,7 @@
 # 2027-01-01 00:00 live: MIRA's mistakes of tonight put right (oneThought.ts), on the owner's word of Dec 31 23:56 ("এটা সংশোধন করো, কোন ভুল রাখবে না"); test copy 8 answers right
 # done Dec 31 23:58: fb-webhook --no-verify-jwt
 # 2027-01-01 00:10 the admin links in our mails open the admin's own address (/shop-door), never inside the ROSE app
-shop-welcome-run --no-verify-jwt
-shop-steps-mail --no-verify-jwt
-plan-end-mail --no-verify-jwt
-staff-invite --no-verify-jwt
+# done Jan 1 00:07: shop-welcome-run --no-verify-jwt
+# done Jan 1 00:07: shop-steps-mail --no-verify-jwt
+# done Jan 1 00:07: plan-end-mail --no-verify-jwt
+# done Jan 1 00:07: staff-invite --no-verify-jwt
