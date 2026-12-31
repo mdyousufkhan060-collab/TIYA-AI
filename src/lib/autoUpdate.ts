@@ -5,6 +5,7 @@
  * Never while the mic / voice is on or something is typed in a box. Own file; main.tsx starts it.
  */
 import { formOpen } from './photoPick';
+import { startFreshWhileOpen } from './freshWhileOpen';
 const mine = (): string => {
   const s = [...document.scripts].map((x) => x.src).find((u) => /\/assets\/index-[\w-]+\.js/.test(u));
   return s ? s.split('/').pop() || '' : '';
@@ -32,5 +33,6 @@ export function startAutoUpdate(): void {
     window.addEventListener('focus', () => void check());
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void check(); });
     setInterval(() => { if (document.hidden) void check(); }, 10 * 60 * 1000);
+    startFreshWhileOpen(check); // 🔒 Dec 31 2026 14:05: also while it stands open and nobody touches it
   } catch { /* ignore */ }
 }

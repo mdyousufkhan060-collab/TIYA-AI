@@ -13,3 +13,5 @@ test('goodbye is not looked up, what people get from her is', () => {
   expect(saysBye('এই দামটা মনে রাখো')).toBe(false); expect(saysBye('স্টকে কয়টা রাখতে পারি?')).toBe(false);
   expect(asksFact('রোজ, তোমাকে মানুষ কেন ব্যবহার করবে?')).toBe(true); expect(asksFact('এবার বলো তুমি বিজনেসের কি কি কাজ করতে পারো?')).toBe(true);
 });
+import { mayLook } from './freshWhileOpen';
+test('an open ROSE loads the new version only when nobody uses it', () => { const s = { hidden: false, still: 95000, written: false, playing: false, editor: false }; expect(mayLook(s)).toBe(true); expect([mayLook({ ...s, still: 5000 }), mayLook({ ...s, written: true }), mayLook({ ...s, playing: true }), mayLook({ ...s, editor: true })]).toEqual([false, false, false, false]); });
