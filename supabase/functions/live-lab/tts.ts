@@ -28,5 +28,17 @@ export async function ttsLab(db: any, key: string, t: any) {
       log.push({ name: p.name, model: m, status: r?.status || "late", why: String(d?.error?.message || d?.candidates?.[0]?.finishReason || "").slice(0, 140) });
     }
   }
+  // {"join":["ilish/a","ilish/b"],"film":"all"} = one file to listen to and to keep, 1.5 s of quiet between them
+  if (Array.isArray(t.join)) {
+    const parts: Uint8Array[] = [];
+    for (const n of t.join.slice(0, 12)) {
+      if (!String(n).split("/").every(ok)) continue;
+      const { data } = await db.storage.from("guide").download(`film-voice/${n}.wav`);
+      if (data) { parts.push(new Uint8Array(await data.arrayBuffer()).slice(44), new Uint8Array(72000)); log.push({ joined: n }); }
+    }
+    const all = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; }
+    const { error } = await db.storage.from("guide").upload(`film-voice/${t.film}/listen.wav`, wav(all, 24000), { contentType: "audio/wav", upsert: true, cacheControl: "0" });
+    log.push({ all: +(all.length / 48000).toFixed(1), saved: !error });
+  }
   return { log };
 }
