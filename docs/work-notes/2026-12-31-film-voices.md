@@ -4,3 +4,5 @@
 - People: Kader Orus, Rahela Kore, Tuhin Leda, fish seller Fenrir, Dada Algenib, Arian Charon, Mehjabin Sulafat.
 - This workspace cannot reach our storage: he opens the listen file, hears it, sends the file here. Then: cut into lines (ear program), v_golper / v_islam .npy, audio2.py, render2.py (kit in /home/claude/animora-chars/kit/s1), films again.
 - Left: his word on the voices, the two films, the same voices in RIYAN's engine (its own free key).
+- **RULE (owner Dec 31 19:11): never use his own free key (ROSE's) for film voices.** Films use RIYAN's own free key (islambolche) only. The lab `tts` door is not to be called again without his word.
+- 19:11 he heard the voices: "ভয়েস ঠিক আছে". Waits for the file listen.wav from him.
