@@ -18,7 +18,7 @@ export const ShopLogin: React.FC<{ light: boolean; busy: boolean; error: string;
   const ink = light ? '#14141a' : '#ffffff', mute = light ? '#5f6270' : '#b9bac4';
   const wait = auto && busy && !error;
   return (
-    <div data-testid="shop-login" className="flex min-h-[100dvh] w-full items-center justify-center p-6 text-center" style={{ background: light ? '#ffffff' : '#111114', color: ink, fontFamily: '"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif' }}>
+    <div data-testid="shop-login" className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto p-6 text-center" style={{ background: light ? '#ffffff' : '#111114', color: ink, fontFamily: '"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif' }}>
       <div className="w-full max-w-[400px]">
         <img src="/icons/shop-admin-512.png?v=1" alt="MY ROSE BD" width={118} height={118} className="mx-auto mb-[18px] bg-white" style={{ borderRadius: 29, border: '1px solid #e4e4ea', boxShadow: '0 10px 28px rgba(0,0,0,.18)' }} />
         <h1 className="text-[27px] font-extrabold leading-tight">{name || 'আপনার দোকান'}</h1>
