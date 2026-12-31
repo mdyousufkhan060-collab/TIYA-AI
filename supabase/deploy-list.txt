@@ -317,4 +317,6 @@
 # 2026-12-31 21:07 trust answers in the live Messenger (owner 20:58)
 # done Dec 31 21:08: fb-webhook --no-verify-jwt
 # 2026-12-31 23:25 test copy: tonight's real chats (oneThought.ts: several short lines = one answer, one shop, one question)
-mira-test --no-verify-jwt
+# done Dec 31 23:21: mira-test --no-verify-jwt
+# 2027-01-01 00:00 live: MIRA's mistakes of tonight put right (oneThought.ts), on the owner's word of Dec 31 23:56 ("এটা সংশোধন করো, কোন ভুল রাখবে না"); test copy 8 answers right
+fb-webhook --no-verify-jwt
