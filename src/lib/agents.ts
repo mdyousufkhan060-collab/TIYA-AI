@@ -79,6 +79,7 @@ export function parseAgentCommand(text: string): { agent: AgentId; task: string 
   const verbRaw = /(কে|কেও|ke)\s*(দিয়ে\s*)?(বলো|বল|দাও|দিয়ে দাও|দিয়ে দাও|কাজ দাও|জানাও|প্রশ্ন কর|জিজ্ঞেস কর|জিজ্ঞাসা কর|করতে বল|বলে দাও|দিয়ে কর|bolo|dao|proshno|jiggesh)|\b(ask|tell|assign)\b/i;
   const verb = nk(verbRaw);
   if (!verb.test(t)) return null;
+  if (/(ডেকে\s*(দাও|আনো)|ডাকো|ডাক)\s*[।!.?]*$/.test(t)) return null; // 🔒 Dec 31 2026: "মিরাকে ডেকে দাও" is a call, not a job (it had become job #M16)
   for (const [id, reRaw] of NAME_RE) {
     const re = nk(reRaw);
     if (re.test(t)) {

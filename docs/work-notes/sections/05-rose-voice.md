@@ -18,3 +18,6 @@ Updated Dec 28 2026.
 - [x] Dec 30: hearing: word list + gemini-transcribe-1 (his test on his own phone is still left)
 - [x] Dec 30 12:28 live: no doubled start of a sentence, quiet at once when he speaks in the middle, says the replies are finished and waits · [ ] his own test
 - [x] Dec 30 14:4x: 'your voice was cut' once at most and only when true (micBack.ts) · [ ] his test
+
+- [x] Dec 31 09:40 "কার মেয়াদ শেষ হচ্ছে": real dates (planEndsAsk.ts) · [ ] his own voice test
+- [ ] A question with no tool: she must say she cannot, never "দেখছি" again and again

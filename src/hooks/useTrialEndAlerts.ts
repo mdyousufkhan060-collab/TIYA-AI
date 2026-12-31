@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { speakText } from '../lib/feedback';
 import { think } from '../lib/pcAgent';
 import { ROSE_BRAIN } from '../lib/agentBrains/rose';
+import { postReviewText } from '../lib/dailyReview';
 
 /**
  * 🔒 Dec 18 2026 (owner): until Meta approves the app, MY ROSE BD doesn't take money — so when a customer's free time
@@ -33,7 +34,7 @@ export function useTrialEndAlerts({ userId, voiceName, apiKey, busy }: Opts) {
       let text = '';
       try { text = (await think(`${ROSE_BRAIN}\n\nYou are ROSE speaking aloud to the owner (MD YOUSUF KHAN) in Bangla. In 1–3 short sentences tell him whose free time is ending and when, and that he can extend it. Names as given, no email addresses, no lists, no emojis.`, facts, 220)).trim(); } catch { text = ''; }
       if (!text) text = `${rows.map((r) => `${r.shop || r.name || r.email}: ${r.kind === 'website' ? 'দোকানের' : 'ROSE-এর'} ফ্রি সময় ${days(r.ends_at)} দিনে শেষ`).join('। ')}। Admin › Customers থেকে মেয়াদ বাড়াতে পারেন।`;
-      const go = () => { if (stop) return; if (ref.current.busy()) { window.setTimeout(go, 5000); return; } void speakText(text, ref.current.voiceName, undefined, ref.current.apiKey); };
+      const go = () => { if (stop) return; if (ref.current.busy()) { window.setTimeout(go, 5000); return; } postReviewText(text); /* 🔒 Dec 31 2026: in the chat too, so she still knows it when he asks later */ void speakText(text, ref.current.voiceName, undefined, ref.current.apiKey); };
       go();
     }, 20000);
     return () => { stop = true; window.clearTimeout(t); };
