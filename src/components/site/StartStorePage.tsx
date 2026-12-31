@@ -1,3 +1,4 @@
+import { StartPhones } from './StartPhones'; // 🔒 Dec 31 2026: every shop inside a phone, Google under each
 import { EasyLogin } from './EasyLogin'; // 🔒 Dec 25 2026: no form, straight into the shop
 import { openMyShop, TEMP_NAME, TEMP_NAME_BN, tempSlug } from '../../lib/easyShop';
 import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026
@@ -108,11 +109,12 @@ export default function StartStorePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, email, d, existing.length, choice]);
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
-  const google = async () => {
-    if (key) localStorage.setItem(KEY, key);
-    { const u = new URL(window.location.href); if (key) u.searchParams.set('d', key); if (openOutside(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app
+  // 🔒 Dec 31 2026: the design is handed over by the button itself (never the one chosen before)
+  const google = async (design: string = key) => {
+    if (design) localStorage.setItem(KEY, design);
+    { const u = new URL(window.location.href); if (design) u.searchParams.set('d', design); if (openOutside(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app
     try { sessionStorage.setItem('rose_start_google', '1'); } catch { /* ignore */ }
-    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(key)}`, queryParams: { prompt: 'select_account' } } });
+    await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(design)}`, queryParams: { prompt: 'select_account' } } });
   };
 
   // Dec 3 2026 5:30 PM (owner OK, mockup): from a demo's "Use this design" — no design list again; Google, or no Google:
@@ -221,6 +223,15 @@ export default function StartStorePage() {
     }
   };
 
+  const makeRef = useRef(''); // the design to make the shop with, once the page has it
+  const [makeTick, setMakeTick] = useState(0);
+  useEffect(() => {
+    if (!makeRef.current || makeRef.current !== key || !d || busy) return;
+    makeRef.current = '';
+    void create();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [makeTick, key, d]);
+
   // LOCKED (owner, Nov 28 2026 8:14 PM): pink, square-corner /start design approved from the review file
   // (public/demos/start-preview.html). Full width on every screen, no dark side edges. Do not change unless the owner asks.
   const shell = (body: React.ReactNode) => (
@@ -228,7 +239,7 @@ export default function StartStorePage() {
       <div className="w-full flex-1 bg-[linear-gradient(180deg,#fbd3e3_0,#fde8f0_260px)] px-[clamp(14px,3vw,48px)] pt-[18px]">
         <a href="/demos" onClick={(e) => { if (card && !existing.length && !done) { e.preventDefault(); toDesigns(); } }} className="inline-block py-1 text-[14px] font-bold text-[#c21f66]">‹ All designs</a>
         <h1 className="mb-0.5 mt-2 text-[clamp(24px,3vw,38px)] font-extrabold tracking-tight text-[#6d0f3f]">নিজের অনলাইন দোকান খুলুন</h1>
-        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">{card ? '১৫ দিন ফ্রি' : 'যেটা পছন্দ, সেটায় চাপ দিন · ১৫ দিন ফ্রি'}</p>
+        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">{card ? '১৫ দিন ফ্রি' : 'আপনার দোকান মোবাইলে এমন দেখাবে · পছন্দেরটায় চাপ দিন'}</p>
         <InAppBar design={key} />
         {body}
         <p className="mt-7 pb-3.5 text-center text-[12.5px] text-[#6b5160]">ROSE · myrosebd.com · Help: WhatsApp 01719188777 · <a className="underline" href="/policies.html">Policies</a></p>
@@ -251,42 +262,10 @@ export default function StartStorePage() {
     const u = p ? String(p[6]) : '';
     return !u ? '' : /^https?:/.test(u) ? u : `https://images.unsplash.com/${u}?w=600&q=65&auto=format&fit=crop`;
   };
-  const SV = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  const icon = (k: string) => {
-    const c = 'h-[26px] w-[26px] shrink-0 text-[#e5337f]';
-    if (k === 'fashionhub') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M12 7a2 2 0 1 1 2-2c0 1-2 1.5-2 3v1L2.5 16.5c-.7.6-.3 1.5.6 1.5h17.8c.9 0 1.3-.9.6-1.5L12 9" /></svg>;
-    if (k === 'sotadari') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M2 3h3l2.6 12h11L21 7H6.2" /><circle cx="9" cy="19.5" r="1.5" /><circle cx="17" cy="19.5" r="1.5" /></svg>;
-    if (k === 'shopshotoi') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" /><path d="M3 7l9 5 9-5M12 12v10" /></svg>;
-    if (k === 'homenest') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3" /><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2v-5ZM5 18v2M19 18v2" /></svg>;
-    if (k === 'medicare') return <svg viewBox="0 0 24 24" className={c} {...SV}><rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)" /><path d="M8.5 8.5l7 7" /></svg>;
-    if (k === 'glowbeauty') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M9 3h6v5H9zM8 8h8v13H8z" /><path d="M9 3l3-1 3 1" /></svg>;
-    if (k === 'gadgetzone') return <svg viewBox="0 0 24 24" className={c} {...SV}><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>;
-    if (k === 'electrohaat') return <svg viewBox="0 0 24 24" className={c} {...SV}><rect x="2.5" y="4" width="19" height="13" rx="1.5" /><path d="M8 21h8M12 17v4" /></svg>;
-    if (k === 'noorislamic') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /><path d="M17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6Z" /></svg>;
-    if (k === 'boighor') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" /></svg>;
-    if (k === 'tour') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M2 16l20-8-6 12-3-5-5 3 1-5z" /></svg>;
-    if (k === 'cakehouse') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5Z" /></svg>;
-    if (k === 'thalabati') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8ZM16 9h2a2.5 2.5 0 0 1 0 5h-2M3 21h14" /></svg>;
-    if (k === 'printpack') return <svg viewBox="0 0 24 24" className={c} {...SV}><path d="M3 12V3h9l9 9-9 9-9-9Z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>;
-    return <svg viewBox="0 0 24 24" className={c} fill="currentColor"><path d="M8 7V6a4 4 0 0 1 8 0v1h3l1 15H4L5 7h3Zm2 0h4V6a2 2 0 0 0-4 0v1Z" /></svg>;
-  };
-  // design cards: 2 a row on phones, 3 on tablets, as many as fit on computers (fills the screen)
+  // 🔒 Dec 31 2026 (owner OK): the phones; signed in already → the shop is made with the design whose button was tapped
   const designs = (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] lg:gap-3.5 min-[1800px]:grid-cols-[repeat(auto-fill,minmax(260px,1fr))]">
-      {Object.entries(demos).map(([k, x]) => (
-        <button key={k} type="button" onClick={() => pick(k)} className={`relative flex flex-col bg-[#fff6f9] text-left transition ${key === k ? 'border-[3px] border-[#e5337f] shadow-[0_8px_22px_rgba(229,51,127,0.25)]' : 'border-[1.5px] border-[#f3b8cf] hover:border-[#f472a8]'}`}>
-          {photo(x) ? <img src={photo(x)} alt={x.name} loading="lazy" className="aspect-[16/10] w-full bg-[#f9d5e3] object-cover" /> : <span className="grid aspect-[16/10] w-full place-items-center bg-[#f9d5e3] text-4xl">{x.logo}</span>}
-          {key === k && <span className="absolute right-2 top-2 bg-[#e5337f] px-2 py-1 text-[11px] font-extrabold tracking-wider text-white">CHOSEN</span>}
-          <span className="flex items-center gap-2.5 border-t-[1.5px] border-[#f3b8cf] px-3 py-2.5">
-            {icon(k)}
-            <span className="min-w-0">
-              <span className="block truncate text-[15px] font-extrabold leading-tight">{x.name}</span>
-              <span className="block truncate text-[12.5px] text-[#6b5160]">{x.type}</span>
-            </span>
-          </span>
-        </button>
-      ))}
-    </div>
+    <StartPhones demos={demos} chosen={key} narrow={card} email={email} busy={busy} photo={photo} onPrices={pick}
+      onGoogle={(k) => { if (!email) { setKey(k); void google(k); return; } makeRef.current = k; pick(k); setMakeTick((n) => n + 1); }} />
   );
   const twoCol = (left: React.ReactNode, right: React.ReactNode, showCard = true) => (
     <div className="grid gap-[22px] lg:grid-cols-[minmax(0,1fr)_clamp(360px,32vw,560px)] lg:items-start lg:gap-[clamp(20px,2.5vw,44px)]">
@@ -392,6 +371,7 @@ export default function StartStorePage() {
 
   // 🔒 Dec 25 2026 (owner OK, mockups easy-start-phone / easy-start-pc-dark): tap a design → login card with the prices → shop.
   // Replaces the Nov 30 login card, the Dec 3 no-Google form and the company-details form (name and number come later in the admin).
+  if (!card) return shell(<div id="start-designs">{designs}</div>); // 🔒 Dec 31 2026: the phones over the whole width; the login card comes with a chosen design
   return shell(
     twoCol(
       <div className={card ? 'hidden lg:block' : ''} id="start-designs">{designs}</div>,
