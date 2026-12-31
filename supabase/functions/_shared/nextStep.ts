@@ -15,14 +15,22 @@ const REFUSED = /(নম্বর|নাম্বার)[^।\n]{0,20}(দিব
 const OVER = new RegExp(n("^(ধন্যবাদ|থ্যাংক|thanks?|thank you|ok|okay|ওকে|আচ্ছা|ঠিক আছে|পরে|bye|বাই|লাগবে না|লাগবো না|দরকার না)|পরে (জানাব|বলব|কথা)|নিতে পারছি না|আগ্রহ নেই|লাগবে না|দরকার নেই|দরকার নাই|ভালো থাক"), "i");
 const LEADS = /\?|？|myrosebd\.com\/start|📌|youtu\.?be|wa\.me|\[\[/;
 
-/** goods = she knows what they sell (a sample shop goes along, or one was shown before) */
-export function nextStep(reply: string, text: string, past: Past, bn: boolean, goods: boolean): string {
+/** they ask to be shown, or say they cannot: our team needs a number to phone */
+export function showMeNumber(reply: string, text: string, past: Past, bn: boolean): string {
   const r = n(reply).trim(), t = n(text).trim();
   // 🔒 Dec 31 2026 23:17: "আমাকে দেখিয়ে দিন" / "Ami to pari na" got only the video or kind words, the number was not asked again and she waited
   if (bn && r && !ASKED.test(r) && !/\?\s*$/.test(r) && !/📌/.test(r) && SHOWME.test(t) && !OVER.test(t)) {
     const me = past.filter((p) => p.me).map((p) => n(p.body)), she = past.filter((p) => !p.me).map((p) => n(p.body)).concat(t);
     if (!she.some(hasNum) && !she.some((x) => REFUSED.test(x)) && me.filter((x) => ASKED.test(x)).length < 3) return `${r}\n\nআপনার মোবাইল নম্বরটা এখানে লিখে দিন, আমাদের টিম ফোন করে সাথে থেকে ধাপে ধাপে দেখিয়ে দেবে।`;
   }
+  return reply;
+}
+
+/** goods = she knows what they sell (a sample shop goes along, or one was shown before) */
+export function nextStep(reply: string, text: string, past: Past, bn: boolean, goods: boolean): string {
+  const r = n(reply).trim(), t = n(text).trim();
+  const shown = showMeNumber(reply, text, past, bn);
+  if (shown !== reply) return shown;
   if (!bn || !r || OVER.test(t) || OVER.test(r) || LEADS.test(r) || ASKED.test(r)) return reply;
   const mine = past.filter((p) => p.me).map((p) => n(p.body)), his = past.filter((p) => !p.me).map((p) => n(p.body)).concat(t);
   const add = (q: string) => `${r}\n\n${q}`;

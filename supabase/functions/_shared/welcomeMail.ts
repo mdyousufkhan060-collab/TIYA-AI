@@ -8,7 +8,7 @@ const IMG = `${SITE}/mail/`;
 const V = "?v=1"; // raise when a picture changes (Gmail keeps pictures)
 const WA = "01719188777";
 const MAIL = "info@myrosebd.com";
-const ADMIN = `${SITE}/app?open=store`;
+const ADMIN = `${SITE}/shop-door?open=store`;
 const GUIDE = "https://youtu.be/KksP2x77a8Q"; // the whole admin in 4 minutes (owner, Dec 19)
 const GUIDE_NO = { add: 2, ord: 4, van: 5 }; // which guide video (guideLink.ts gives the link that is open now)
 const esc = (t: string) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));

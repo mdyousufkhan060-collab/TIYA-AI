@@ -35,7 +35,7 @@ import { trustTalk } from "./trustTalk.ts"; // 🔒 Dec 31 2026 20:58: how long,
 import { newToWeb } from "./newToWeb.ts"; // 🔒 Dec 29 2026 18:14: people who never had a website
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
-import { nextStep } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
+import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
 import { cleanSlips, free15Once, numberForCall, problemNow } from "./remembers.ts"; // 🔒 Dec 28 2026 09:50: his problem first, the free days once, the number when a call is promised
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
@@ -146,6 +146,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
     kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read };
   // 🔒 Dec 30 2026 22:20: a warm talk never ends without the next step (last of all: dropAsked would take the number line out again)
   if (o.action === "reply" && lang === "bn") o.reply = wordSlips(oneAsk(o.reply, i.text, past)); // 🔒 Dec 31 2026 23:17: one question at a time
+  if (o.action === "ask_owner" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = showMeNumber(o.reply, i.text, past, lang === "bn");
   if (o.action === "reply" && !i.extra) o.reply = nextStep(o.reply, i.text, past, lang === "bn", designs.length > 0 || !!sk || designKinds().some((d) => shown.includes(designUrl(d.key))));
   return o;
 }

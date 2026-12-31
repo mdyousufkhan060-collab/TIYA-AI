@@ -3,7 +3,7 @@
 // (_shop_steps_due in the database), the ONE next thing that is missing gets its own mail with its own video. Words here, by MIRA's rules: true, short, kind.
 // Look: the same family as the new welcome mail (welcomeMail.ts). Pictures: public/mail/step-*.jpg (scripts/share-cards/make.py).
 import { videoOf } from "./guideLink.ts";
-const SITE = "https://www.myrosebd.com", IMG = `${SITE}/mail/`, V = "?v=1", WA = "01719188777", MAIL = "info@myrosebd.com", ADMIN = `${SITE}/app?open=store`;
+const SITE = "https://www.myrosebd.com", IMG = `${SITE}/mail/`, V = "?v=1", WA = "01719188777", MAIL = "info@myrosebd.com", ADMIN = `${SITE}/shop-door?open=store`;
 export type Step = "product" | "product2" | "more" | "logo" | "courier" | "pay" | "share";
 export interface ShopRow { id: string; step: Step; name: string; slug: string; domain: string | null; email: string; owner_name: string; own: number; samples: number; first_own: string; has_logo: boolean; has_courier: boolean; has_pay: boolean; orders: number }
 const esc = (t: string) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));

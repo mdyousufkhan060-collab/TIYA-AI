@@ -72,7 +72,7 @@ export function endHtml(r: EndRow): string {
   আসসালামু আলাইকুম${n ? ` ${n}` : ""},<br>${esc(w.body)}
 </td></tr>
 <tr><td align="center" style="padding:20px 24px 0;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#c21f66;"><a href="${SITE}/app?open=store" style="display:block;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:16px 10px;">${esc(w.btn)}</a></td></tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#c21f66;"><a href="${SITE}/shop-door?open=store" style="display:block;color:#ffffff;font-weight:800;font-size:17px;text-decoration:none;padding:16px 10px;">${esc(w.btn)}</a></td></tr></table>
   <div style="font-size:13px;color:#5b6270;margin-top:8px;line-height:1.7;">এই জিমেইল দিয়ে ঢুকবেন: <b style="color:#111827;">${esc(r.email)}</b></div>
 </td></tr>
 <tr><td style="padding:22px 24px 0;">
@@ -96,5 +96,5 @@ export function endHtml(r: EndRow): string {
 
 export function endText(r: EndRow): string {
   const w = endWords(r), n = String(r.owner_name || "").split(" ")[0];
-  return `আসসালামু আলাইকুম${n ? ` ${n}` : ""},\n\n${w.sub}। ${w.head}।\n${w.body}\n\nবন্ধ হলেও আপনার পণ্য, ছবি, অর্ডার অন্তত ১ মাস রাখা থাকবে।\n\n${w.btn}: ${SITE}/app?open=store\nজিমেইল: ${r.email}\n\n${w.ask}\nWhatsApp: ${WA}\n\nMY ROSE BD\n${SITE}`;
+  return `আসসালামু আলাইকুম${n ? ` ${n}` : ""},\n\n${w.sub}। ${w.head}।\n${w.body}\n\nবন্ধ হলেও আপনার পণ্য, ছবি, অর্ডার অন্তত ১ মাস রাখা থাকবে।\n\n${w.btn}: ${SITE}/shop-door?open=store\nজিমেইল: ${r.email}\n\n${w.ask}\nWhatsApp: ${WA}\n\nMY ROSE BD\n${SITE}`;
 }

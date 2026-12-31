@@ -69,6 +69,8 @@
       if (standalone) location.replace(start);
     }).catch(function () { if (standalone) location.replace(start); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+    // 🔒 Dec 31 2026 23:19 (owner): not signed in on this phone → Google's list of Gmails opens at once, no login page in between (src/components/auth/ShopLogin.tsx)
+    openA.addEventListener('click', function () { try { var in_ = false; for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token/.test(localStorage.key(i))) in_ = true; if (!in_) sessionStorage.setItem('rose_shop_google', '1'); } catch (e) {} });
     var ask = null, tried = false, card = document.body;
     var done = function () { if (card.className === 'done') return; card.className = 'done'; openA.className = 'open'; openA.textContent = 'Open'; };
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; btn.disabled = false; });

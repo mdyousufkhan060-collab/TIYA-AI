@@ -42,7 +42,7 @@ function html(name: string, shop: string, url: string, mail = "") {
     ${em ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:14px;background:#f9fafb;border-radius:12px;"><tr><td style="padding:10px 12px;text-align:left;font-size:13px;color:#6b7280;line-height:1.7;"><b style="color:#111827;">লগইন জিমেইল</b><br><span style="color:#111827;font-weight:700;">${em}</span><br>এই জিমেইল দিয়েই দোকানের অ্যাডমিনে ঢুকবেন।</td></tr></table>` : ""}
     <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin-top:16px;"><tr>
       <td style="padding:0 5px;"><a href="${url}" style="display:inline-block;background:#111827;color:#ffffff;font-weight:800;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:12px;">OPEN STORE</a></td>
-      <td style="padding:0 5px;"><a href="${SITE}/app?open=store" style="display:inline-block;background:#c21f66;color:#ffffff;border:1.5px solid #c21f66;font-weight:800;font-size:15px;text-decoration:none;padding:11px 18px;">এডমিন প্যানেলে প্রবেশ করুন</a></td>
+      <td style="padding:0 5px;"><a href="${SITE}/shop-door?open=store" style="display:inline-block;background:#c21f66;color:#ffffff;border:1.5px solid #c21f66;font-weight:800;font-size:15px;text-decoration:none;padding:11px 18px;">এডমিন প্যানেলে প্রবেশ করুন</a></td>
     </tr></table>
   </td></tr></table>
 </td></tr>

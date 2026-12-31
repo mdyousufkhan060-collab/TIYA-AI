@@ -7,6 +7,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 import { FacebookLogo, facebookSignIn, returnedSignInError, useFacebookOn } from './FacebookSignIn'; // 🔒 Dec 20 2026 (owner OK)
+import { ShopLogin } from './ShopLogin'; // 🔒 Dec 31 2026 23:19: a shop's admin has its own short login
 import { appSignInReturn } from '../../lib/signInReturn';
 
 type AuthTab = 'signin' | 'signup';
@@ -25,6 +26,7 @@ function storeIntent(): boolean {
 export const LoginScreen: React.FC = () => {
   const [tab, setTab] = useState<AuthTab>('signin');
   const [forShop] = useState(storeIntent); // 🔒 Dec 28 2026 (owner): opened from a shop's admin app → it says so
+  const [otherWay, setOtherWay] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -172,6 +174,8 @@ export const LoginScreen: React.FC = () => {
     setErrorBn('');
     setInfoBn('');
   };
+
+  if (forShop && !otherWay && !(window as any).TiyaNative) return <ShopLogin light={light} busy={googleLoading} error={errorBn} onGoogle={() => void handleGoogleSignIn()} onOther={() => setOtherWay(true)} />;
 
   // 🔒 Dec 19 2026 19:26 (owner: "লগইন সিস্টেমটা এটার মতো কর", Claude Design canvas 69c16c02): new look —
   // sharp corners, rose-red accent, ☰ + logo + ROSE header with one ☀/🌙 switch (usePanelLight, same as the panels),

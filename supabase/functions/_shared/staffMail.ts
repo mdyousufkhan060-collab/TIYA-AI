@@ -12,7 +12,7 @@ const ROLE: Record<string, [string, string]> = {
   support: ["সাপোর্ট", "কাস্টমারের চ্যাট, অর্ডার দেখা"],
 };
 export const roleBn = (r: string) => (ROLE[r] || ROLE.support)[0];
-export const adminUrl = (i: Invite) => `${SITE}/app?open=store&store=${encodeURIComponent(i.id)}`;
+export const adminUrl = (i: Invite) => `${SITE}/shop-door?open=store&store=${encodeURIComponent(i.id)}`;
 export const appUrl = (i: Invite) => `${SITE}/shop-admin.html?s=${encodeURIComponent(i.slug)}`;
 export const inviteSubject = (i: Invite) => `${i.shop}: আপনাকে ${roleBn(i.role)} করা হয়েছে`;
 export function inviteHtml(i: Invite): string {

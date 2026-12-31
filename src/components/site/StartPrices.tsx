@@ -13,10 +13,12 @@ export const StartPrices: React.FC = () => {
   const plan = three ? 'business' : 'starter', one = perMonth(live, plan, 1).total, year = perMonth(live, plan, 12);
   if (!(one > 0) || !(year.total > 0)) return null;
   const mid = [3, 6, 9].map((m) => ({ m, ...perMonth(live, plan, m) })).filter((r) => r.total > 0 && r.total < year.total);
-  const tile = (name: string, price: number, sub: React.ReactNode, wide = false) => (
+  // 🔒 Dec 31 2026 23:21 (owner): the old price struck through FIRST, then what he pays, under it only the per cent (never "৩০০ টাকা ছাড়")
+  const pct = (m: number, total: number) => Math.round((1 - total / (one * m)) * 100);
+  const tile = (name: string, price: number, sub: React.ReactNode, wide = false, was = 0) => (
     <div key={name} className={`flex flex-col border-[1.5px] border-[#f3b8cf] bg-white px-3 py-3 ${wide ? 'col-span-full' : ''}`}>
       <b className="text-[15px] text-[#3b0a24]">{name}</b>
-      <b className="mt-0.5 text-[22px] leading-tight text-[#6d0f3f]">{bnNum(price)} <span className="text-[14px]">টাকা</span></b>
+      <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2">{was > price && <s className="text-[16px] text-[#6b5160]">{bnNum(was)}</s>}<b className="text-[22px] leading-tight text-[#6d0f3f]">{bnNum(price)} <span className="text-[14px]">টাকা</span></b></span>
       <span className="mt-1 text-[13px] leading-snug text-[#6b5160]">{sub}</span>
     </div>
   );
@@ -31,10 +33,10 @@ export const StartPrices: React.FC = () => {
       <p className="mb-2 mt-5 text-[15.5px] font-bold text-[#6d0f3f]">১৫ দিন পর, {three ? 'আলাদা ৩টা ওয়েবসাইটের দাম' : 'একটা ওয়েবসাইটের দাম'}</p>
       <div className="grid gap-2.5 lg:grid-cols-2">
         <div className="border-2 border-[#c21f66] bg-white">
-          <div className="flex items-center justify-between gap-2 bg-[#c21f66] px-4 py-2 text-white"><b className="text-[15px]">মাসে সবচেয়ে কম খরচ</b>{year.save > 0 && <b className="shrink-0 text-[15px]">{bnNum(year.save)} টাকা ছাড়</b>}</div>
+          <div className="flex items-center justify-between gap-2 bg-[#c21f66] px-4 py-2 text-white"><b className="text-[15px]">মাসে সবচেয়ে কম খরচ</b>{year.save > 0 && <b className="shrink-0 text-[17px]">{bnNum(pct(12, year.total))}% ডিসকাউন্ট</b>}</div>
           <div className="px-4 py-3.5 text-[#3b0a24]">
             <b className="text-[16.5px]">১২ মাস একসাথে</b>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-3"><b className="text-[36px] leading-none text-[#c21f66]">{bnNum(year.total)} <span className="text-[17px]">টাকা</span></b>{year.save > 0 && <s className="text-[16px] text-[#6b5160]">{bnNum(one * 12)} টাকা</s>}</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3">{year.save > 0 && <s className="text-[22px] text-[#6b5160]">{bnNum(one * 12)}</s>}<b className="text-[36px] leading-none text-[#c21f66]">{bnNum(year.total)} <span className="text-[17px]">টাকা</span></b></p>
             <p className="mt-2 text-[15px]">মাসে পড়ে মাত্র <b>{bnNum(year.month)} টাকা</b></p>
             {offer && <p className="mt-1 text-[15px]">নিজের নামে .com ঠিকানা ({bnNum(DOMAIN_TK)} টাকা) <b>১ বছর ফ্রি</b></p>}
             {offer && <p data-testid="start-offer-end" className="mt-2.5 border-t border-[#f3b8cf] pt-2 text-[14px] font-bold text-[#b00d28]">{offer.held ? 'আপনার জন্য এই দামটা ধরা আছে' : 'এই ছাড়'} {lastDay(offer.ends_at)} পর্যন্ত, আর {bnNum(offer.days)} দিন</p>}
@@ -43,7 +45,7 @@ export const StartPrices: React.FC = () => {
         </div>
         <div className="grid grid-cols-2 content-start gap-2.5">
           {tile('১ মাস', one, 'মাসে মাসে দেবেন', mid.length % 2 === 0)}
-          {mid.map((r) => tile(`${bnNum(r.m)} মাস একসাথে`, r.total, <><b className="text-[#0f7a43]">{bnNum(r.save)} টাকা ছাড়</b><br />মাসে পড়ে {bnNum(r.month)} টাকা</>))}
+          {mid.map((r) => tile(`${bnNum(r.m)} মাস একসাথে`, r.total, <><b className="text-[14.5px] text-[#0f7a43]">{bnNum(pct(r.m, r.total))}% ডিসকাউন্ট</b><br />মাসে পড়ে {bnNum(r.month)} টাকা</>, false, one * r.m))}
           {!three && live.lifetime > 0 && tile('সারা জীবনের জন্য', live.lifetime, 'একবারই দেবেন। দ্বিতীয় বছর থেকে শুধু ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা'.replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]), true)}
         </div>
       </div>
