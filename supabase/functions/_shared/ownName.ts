@@ -11,3 +11,13 @@ export function ownName(text: string, past: Line[]): string {
 - Like a friend, not an advert. Example of the tone only: "আগে ১৫ দিন ফ্রি চালিয়ে দেখুন। যদি দেখেন মানুষ কথা বলছে, ভালো লাগছে, তখন যে নামে ব্যবসা করেন ওই নামে একটা ডোমেইন নিয়ে নিতে পারেন, ১,০০০ থেকে ১,৫০০ টাকার মধ্যেই হয়ে যায়। ওটা আপনারই নাম, আপনার নিজের ব্র্যান্ড। কানেক্ট করতে না পারলে আমাদের WhatsApp-এ একটা নক দেবেন, আমরা কানেক্ট করে দেব।"
 - True facts (owner): a domain costs about 1,000 to 1,500 taka; it is not needed to start; with our 1-year plan the own .com is free for the first year; if they cannot connect it, they knock us on WhatsApp (01719188777) and we connect it. Never promise sales.`;
 }
+
+// 🔒 00:48: the test copy forgot it in 3 of 3 → when she did not say it, one warm piece goes in before her closing question. Bangla only, once in a chat.
+const MONEY = new RegExp(n("দিনের জন্য|দিন (ফ্রি|চালি)|চালি(য়ে|য়ে) দেখ|নিয়ে দেখ|নিয়ে দেখ|টাকা নাই|টাকা নেই|(এত|এতো) টাকা|পরে (কী|কি|কত)|দিনের পর|দিন পর|ডোমেইন|ডোমেন|ব্র্যান্ড|ব্রান্ড") + "|\\b(15 ?dine|15 ?din (por|er|free)|taka (nai|nei)|domain|brand)\\b", "i");
+export const OWN = "আর একটা কথা, আগে ফ্রি চালিয়ে দেখুন। যদি দেখেন মানুষ কথা বলছে, ভালো লাগছে, তখন যে নামে ব্যবসা করেন ওই নামে একটা ডোমেইন নিয়ে নিতে পারেন, ১,০০০ থেকে ১,৫০০ টাকার মধ্যে। ওটা আপনারই নাম, আপনার নিজের ব্র্যান্ড। কানেক্ট করতে না পারলে আমাদের WhatsApp-এ (01719188777) একটা নক দেবেন, আমরা কানেক্ট করে দেব।";
+export function withOwnName(reply: string, text: string, past: Line[], bn: boolean): string {
+  const r = String(reply || "").trim();
+  if (!bn || !r || !MONEY.test(n(text)) || !ownName(text, past) || SAID.test(n(r).replace(/🎁[^\n]*/gu, "")) || /দুঃখিত|ক্ষমা/.test(r) || /🔹 ৩ মাস|🔹 ৩ মাস/.test(r)) return reply; // never under the long price list
+  const q = r.match(/^([\s\S]*[।!.\n])\s*([^।!.\n]*\?\s*)$/);
+  return q ? `${q[1].trim()}\n\n${OWN}\n\n${q[2].trim()}` : `${r}\n\n${OWN}`;
+}

@@ -331,4 +331,5 @@
 # done 00:44: mira-test
 # 2027-01-01 test copy: pictures and links once (onceOnly.ts), own name later (ownName.ts)
 # 00:52 the domain price
+# 00:58 own name said surely
 mira-test --no-verify-jwt

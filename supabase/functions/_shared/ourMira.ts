@@ -5,7 +5,7 @@
 // check always tests what customers really get. Written from the real chats of Dec 18-25 2026 (voice typing, half words, "হুম").
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
 import { onceLinks, oncePictures } from "./onceOnly.ts"; // 🔒 Jan 1 2027 00:41: pictures and links once in a chat
-import { ownName } from "./ownName.ts"; // 🔒 Jan 1 2027 00:45: free first, own name later
+import { ownName, withOwnName } from "./ownName.ts"; // 🔒 Jan 1 2027 00:45: free first, own name later
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
 import { nairaReads } from "./nairaReads.ts"; // 🔒 Dec 27 2026 22:50
@@ -152,6 +152,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && lang === "bn") o.reply = wordSlips(oneAsk(o.reply, i.text, past)); // 🔒 Dec 31 2026 23:17: one question at a time
   if (o.action === "ask_owner" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = showMeNumber(o.reply, i.text, past, lang === "bn");
   if (o.action === "reply" && !i.extra) o.reply = nextStep(o.reply, i.text, past, lang === "bn", designs.length > 0 || !!sk || designKinds().some((d) => shown.includes(designUrl(d.key))));
+  if (o.action === "reply" && !i.extra) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
   if (o.action !== "ignore") o.reply = onceLinks(o.reply, i.text, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   return o;

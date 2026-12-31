@@ -14,7 +14,8 @@ export function oncePictures(keys: string[], text: string, whole: Line[], url: (
   return keys.filter((k) => ask ? true : !shown.includes(k) && !photo && k === typed && shown.length < 2).slice(0, 1);
 }
 /** a line that is only a link they already have goes out again only when they ask for it */
-export function onceLinks(reply: string, text: string, whole: Line[]): string {
+export function onceLinks(reply0: string, text: string, whole: Line[]): string {
+  const reply = /myrosebd\.com\/start[\s\S]*myrosebd\.com\/start/.test(reply0) ? reply0.replace(/([^\n]*myrosebd\.com\/start[^\n]*?)\s*[:：]\s*https:\/\/www\.myrosebd\.com\/start/, "$1।") : reply0; // the same address twice in one line
   if (SEE.test(n(text)) || new RegExp(n("ভিডিও|কোথায়|পাচ্ছি না|আসছে না|হারি") + "|video|kothay|pacchi na", "i").test(n(text))) return reply;
   const had = new Set(whole.filter((p) => p.me).flatMap((p) => (n(p.body).match(LINK) || []).map(clean)));
   const lines = String(reply || "").split("\n"), out: string[] = [];
