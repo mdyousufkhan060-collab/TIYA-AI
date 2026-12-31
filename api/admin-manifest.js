@@ -38,9 +38,11 @@ export default async function handler(req, res) {
     name,
     short_name: name,
     description: `${shopName} — website admin (MY ROSE BD)`,
-    start_url: shop ? `/app?open=store&store=${shop.id}&from=adminapp` : '/app?open=store',
+    // 🔒 Dec 31 2026 23:35 (owner: Install did nothing on a phone that has another shop's admin app): Chrome installs only one app per address, and every shop had /app.
+    // Each shop's app now has its own address /shop-app/<shop id> (same page as /app; index.html keeps the app inside it).
+    start_url: shop ? `/shop-app/${shop.id}?open=store&store=${shop.id}&from=adminapp` : '/app?open=store',
     // 🔒 Dec 20 2026 (owner: typing myrosebd.com opened the app): the installed app owns only /app — the website stays the website
-    scope: '/app',
+    scope: shop ? `/shop-app/${shop.id}` : '/app',
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#ffffff',

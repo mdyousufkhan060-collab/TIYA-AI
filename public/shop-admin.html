@@ -65,7 +65,7 @@
     var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     fetch('/api/admin-manifest?s=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (m) {
       if (m && m.name) { nameEl.textContent = m.name; document.title = m.name; var t = document.createElement('meta'); t.name = 'apple-mobile-web-app-title'; t.content = m.name; document.head.appendChild(t); }
-      if (m && m.start_url) { start = m.start_url; openA.href = start.replace(/^\/app/, '/shop-door').replace('&from=adminapp', ''); /* 🔒 Dec 31 2026: stays in this browser, where he is signed in */ }
+      if (m && m.start_url) { start = m.start_url; openA.href = start.replace(/^\/app/, '/shop-door').replace('&from=adminapp', ''); /* /shop-app/<id>: a tap opens the installed app itself */ /* 🔒 Dec 31 2026: stays in this browser, where he is signed in */ }
       if (standalone) location.replace(start);
     }).catch(function () { if (standalone) location.replace(start); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
@@ -80,11 +80,11 @@
       help.style.display = 'block';
       help.innerHTML = ios
         ? '<b>iPhone:</b> Safari-তে নিচের <b>Share</b> (□↑) চাপুন → <b>Add to Home Screen</b> → <b>Add</b>।'
-        : '<b>Android:</b> Chrome-এর ওপরে ডানে <b>⋮</b> চাপুন → <b>Install app</b> বা <b>Add to Home screen</b> → <b>Install</b>।<br/>আগে থেকে ইনস্টল থাকলে হোম স্ক্রিনেই আইকনটা আছে। নামটা পুরনো থাকলে: আগে আইকনটা চেপে ধরে <b>Uninstall</b>, তারপর এখানে আবার INSTALL।';
+        : '<b>Android:</b> Chrome-এর ওপরে ডানে <b>⋮</b> চাপুন → <b>Install app</b> বা <b>Add to Home screen</b> → <b>Install</b>।<br/>আগে থেকে নামানো থাকলে ফোনের হোম স্ক্রিনেই আইকনটা আছে।';
     };
     btn.addEventListener('click', function () {
       // Chrome needs a second or two before it can install: wait for it, then ask by itself; only then the words
-      if (!ask) { if (ios || tried) { showHelp(); return; } tried = true; btn.textContent = '…'; var n = 0, w = setInterval(function () { if (ask || ++n > 20) { clearInterval(w); btn.textContent = 'Install'; if (ask) btn.click(); else showHelp(); } }, 200); return; }
+      if (!ask) { if (ios || tried) { showHelp(); return; } tried = true; btn.textContent = '…'; var n = 0, w = setInterval(function () { if (ask || ++n > 20) { clearInterval(w); btn.textContent = 'Install'; if (ask) btn.click(); else showHelp(); } }, 400); return; }
       ask.prompt();
       ask.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { document.body.className = 'wait'; setTimeout(done, 25000); } ask = null; });
     });

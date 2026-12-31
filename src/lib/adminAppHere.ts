@@ -25,15 +25,16 @@ export async function askAdminApp(storeId: string, slug: string): Promise<void> 
   const link = document.querySelector('link[rel=manifest]') as HTMLLinkElement | null;
   if (asking || !nav.getInstalledRelatedApps || !link) return;
   asking = true;
-  const old = link.href;
+  const old = link.href, here = window.location.pathname + window.location.search + window.location.hash;
   try {
     const day = localStorage.getItem(`rose_adminapp_${storeId}`) || slug; // the web name on the day of the install
     link.href = `/api/admin-manifest?s=${encodeURIComponent(day)}`;
+    window.history.replaceState(window.history.state, '', `/shop-app/${storeId}`); // 🔒 Dec 31 2026 23:35: Chrome only answers a page that stands inside the app's own address
     const list = await Promise.race([nav.getInstalledRelatedApps(), new Promise<null>((r) => { window.setTimeout(() => r(null), 5000); })]);
     if (!list) return;
     const yes = list.some((a) => a.platform === 'webapp' && String(a.url || '').includes('/api/admin-manifest?'));
     const proof = `rose_adminapp_proof_${storeId}`;
     if (yes) { localStorage.setItem(proof, '1'); localStorage.setItem(`rose_adminapp_open_${storeId}`, String(Date.now())); }
     else if (localStorage.getItem(proof)) [proof, `rose_adminapp_open_${storeId}`, `rose_adminapp_${storeId}`].forEach((k) => localStorage.removeItem(k));
-  } catch { /* this browser does not say: the 30-day rule stays */ } finally { link.href = old; asking = false; }
+  } catch { /* this browser does not say: the 30-day rule stays */ } finally { if (window.location.pathname === `/shop-app/${storeId}` && !here.startsWith('/shop-app/')) window.history.replaceState(window.history.state, '', here); link.href = old; asking = false; }
 }

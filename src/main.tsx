@@ -35,7 +35,7 @@ const BetaPage = lazy(() => import('./components/site/BetaPage').then((m) => ({ 
 function shouldOpenApp(): boolean {
   try {
     const { pathname, hash, search } = window.location;
-    if (pathname.startsWith('/app')) return true;
+    if (pathname.startsWith('/app') || pathname.startsWith('/shop-app/')) return true; // /shop-app/<id> = one shop's installed admin app (Dec 31 2026)
     // ROSE TOUR shows the website inside ROSE (Nov 29, LOCKED): never the app there
     if (/[?&]tour=1/.test(search)) return false;
     if (/access_token|refresh_token|error_description|error=/.test(hash) || /[?&](code|error)=/.test(search)) return true;
@@ -59,7 +59,7 @@ const isStartPage = (() => {
     const { pathname, hash, search } = window.location;
     if (pathname.startsWith('/start')) return true;
     // the app (/app, e.g. Store admin from a shop) is never the store sign-up page
-    if (pathname.startsWith('/app')) return false;
+    if (pathname.startsWith('/app') || pathname.startsWith('/shop-app/')) return false;
     return Boolean(localStorage.getItem('rose_start_store')) && (/access_token/.test(hash) || /[?&]code=/.test(search)) && !(window as any).TiyaNative;
   } catch {
     return false;
