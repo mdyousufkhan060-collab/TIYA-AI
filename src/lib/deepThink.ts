@@ -116,16 +116,18 @@ export async function mindFirst(tool: string, args: Record<string, unknown> | un
   return t.ok ? (t as unknown as Record<string, unknown>) : null;
 }
 
-let going: { at: number; p: Promise<Thought> } | null = null;
+let going: { at: number; q: string; p: Promise<Thought> } | null = null;
 /** 🔒 Dec 31 2026 11:10: what is to be read or copied (<<< … >>>) goes on his screen, only the rest is spoken */
 export function splitWritten(t: string): { say: string; written: string } {
   const w: string[] = [];
   const say = t.replace(/<<<+\s*\n?([\s\S]*?)(?:\n?\s*>>>+|$)/g, (_m, x: string) => { w.push(x.replace(/^```\w*\n?|\n?```$/g, '').trim()); return ' '; }).replace(/[ \t]+\n/g, '\n').trim();
   return { say, written: w.filter(Boolean).join('\n\n') };
 }
+/** two tools of one question word it a little differently; another question shares hardly a word */
+export const sameAsk = (a: string, b: string): boolean => { const w = (t: string) => new Set(t.normalize('NFC').split(/[^\u0980-\u09FFA-Za-z0-9]+/).filter((x) => x.length > 2)); const x = w(a), y = w(b); const n = Math.min(x.size, y.size); return !n || [...x].filter((i) => y.has(i)).length / n >= 0.4; };
 export function runDeepThink(args: Record<string, unknown> | undefined, talk = '', typed = false): Promise<Thought> {
-  if (mindOn() && going && Date.now() - going.at < 5000) return going.p; // 🔒 Dec 31 2026: the voice asked two tools for one question → one thought, one answer
-  const p = think(args, talk, typed); going = { at: Date.now(), p };
+  if (mindOn() && going && Date.now() - going.at < 5000 && sameAsk(going.q, String(args?.question || ''))) return going.p; // 🔒 Dec 31 2026: the voice asked two tools for one question → one thought, one answer
+  const p = think(args, talk, typed); going = { at: Date.now(), q: String(args?.question || ''), p };
   return p;
 }
 async function think(args: Record<string, unknown> | undefined, talk: string, typed: boolean): Promise<Thought> {

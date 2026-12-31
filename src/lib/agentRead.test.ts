@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dhaka, LISTS, sift } from './agentRead';
+import { dhaka, hidePrivate, LISTS, once, sift, writers } from './agentRead';
 const R = [{ shop: 'IYABD', taken_on: '2026-12-02T05:00:00+00:00', orders: 2, plan_end: '2099-12-31T00:00:00Z' }, { shop: 'তুলি ফেসন', taken_on: '2026-12-23T20:30:00+00:00', orders: 0, plan_end: '2027-01-07T15:22:00Z' }, { shop: 'RH Fashion', taken_on: '2026-12-25T05:00:00+00:00', orders: 0, plan_end: '2027-01-09T01:00:00Z' }];
 describe('reads the lists of the site', () => {
   it('who took a shop when, Dhaka time, lifetime said as a word', () => {
@@ -17,5 +17,16 @@ describe('reads the lists of the site', () => {
     const g: any = sift(t, { group_by: 'day' }, 'at', now); expect([g.today_and_6_days_before.count, g.the_7_days_before_that.count]).toEqual([1, 1]);
     expect((sift(t, { where: [{ col: 'title', is: 'has', value: 'hoodie' }] }, 'at') as any).note).toContain('other script');
   });
-  it('nothing private is in a list', () => { expect(Object.values(LISTS).filter((l) => l.who !== 'me').map((l) => l.cols).join(',')).not.toMatch(/email|phone|address|birth|customer_name|token(?!s_used)|trx|sender_number|pay_proof|pixels|\bnote\b/); });
+  it('numbers and mail addresses in a message are hidden, prices stay', () => {
+    expect(hidePrivate('আমার নাম্বার 01712345678, মেইল a.b@gmail.com, +880 1712-345678, ০১৭১২৩৪৫৬৭৮')).toBe('আমার নাম্বার [number], মেইল [mail], [number], [number]');
+    expect(hidePrivate('দাম 14400 টাকা, 31 জন')).toBe('দাম 14400 টাকা, 31 জন');
+  });
+  it('who wrote: people, not rows, no copies, never our own Page', () => {
+    const m = (sender_id: string | null, customer_name: string, direction: string, t: string, body = 'দাম কত') => ({ sender_id, customer_name, direction, body, channel: 'messenger', created_at: `2026-12-31T${t}Z` });
+    const l = once([m('1', 'Moy Na', 'in', '01:00:01'), m(null, 'Moy Na', 'in', '01:00:20'), m('1', 'Moy Na', 'in', '02:00:00'), m('2', 'Eshita', 'in', '03:00:00'), m(null, 'MY ROSE BD', 'in', '03:30:00'), m('1', 'Moy Na', 'out', '04:45:00')], 'my rose bd');
+    const w: any = writers(l, new Set(['eshita']), true);
+    expect([w.customers_who_wrote, w.new_people, w.messages_from_customers, w.first_message, w.last_message]).toEqual([2, 1, 3, '2026-12-31 07:00', '2026-12-31 09:00']);
+    expect(writers([m(null, '+880 1712-345678', 'in', '01:00:00')], new Set(), true).each).toMatchObject([{ name: '[number]' }]);
+  });
+  it('nothing private is in a list', () => { expect(Object.values(LISTS).filter((l) => l.who !== 'me' && !/^(email_logs|business_messages)$/.test(l.from || '')).map((l) => l.cols).join(',')).not.toMatch(/email|phone|address|birth|customer_name|token(?!s_used)|trx|sender_number|pay_proof|pixels|\bnote\b/); });
 });

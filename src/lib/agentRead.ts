@@ -2,8 +2,9 @@
  * 🔒 ASK THE WHOLE SITE ANYTHING (owner MD YOUSUF KHAN, Dec 31 2026 09:59: "পুরোটা সাইট ওদের কাছে … কবে আসতেছে, কয় তারিখে আসতেছে, কখন বন্ধ হচ্ছে … কোনো কিছুই বলতে পারে না").
  * 09:58 he asked "কে কবে দোকান নিয়েছে": no tool held those dates, so she could not know. Now the thinking mind (agentMind.ts) reads the site's own lists itself:
  * it chooses the list, the conditions, the order and how to count. Read only, with HIS OWN login: the database rules decide what he may see (the ROSE
- * admin all shops, a shop owner only his own). Never in here: emails, phone numbers, addresses, birth dates, buyers' names, passwords, keys, tokens, other
- * people's talks. Own file.
+ * admin all shops, a shop owner only his own). Never in here: emails, phone numbers, addresses, birth dates, order buyers' names, passwords, keys, tokens, other
+ * people's talks. Two lists of 11:34 are held tighter in the code: "messages" = only the inbox of HIS OWN business (the admin too), numbers and mail addresses in the
+ * words hidden (hidePrivate); "mails" = person and shop, the mail address itself is taken out. Own file.
  */
 import { supabase } from './supabase';
 
@@ -13,9 +14,9 @@ export type Role = 'me' | 'business' | 'admin';
 type List = { who: Role; say: string; cols: string; from?: string; time?: string; load?: (ids: string[] | null) => Promise<Row[]>; shape?: (r: Row) => Row[] };
 const S = 'store_id', U = 'user_id';
 export const LISTS: Record<string, List> = {
-  shops: { who: 'business', say: 'every shop: when it was taken / opened, owner, open or closed, domain, plan, plan start and end, products, orders', cols: 'shop,owner,taken_on,open,domain,plan,plan_start,plan_end,days_left,products,orders,last_order,online_shop,verified', time: 'taken_on', load: shops },
+  shops: { who: 'business', say: 'every shop: when it was taken / opened, owner, whether the owner signed in with Gmail, open or closed, domain, plan, plan start and end, products, orders', cols: 'shop,owner,owner_gmail,taken_on,open,domain,plan,plan_start,plan_end,days_left,products,orders,last_order,online_shop,verified', time: 'taken_on', load: shops },
   plans: { who: 'admin', say: 'website plans and free days, also of people who have not made a shop', cols: 'person,shop,plan,months,start,end,amount,given_on', time: 'start', load: plans },
-  accounts: { who: 'admin', say: 'people with a ROSE account; days_not_seen = whole days since they last used it (or since they signed up, when they never came back)', cols: 'full_name,account_mode,plan,paid_until,business_access,is_blocked,created_at,last_seen_at,tokens_used_voice,tokens_used_text', from: 'profiles', time: 'created_at' },
+  accounts: { who: 'admin', say: 'people with a ROSE account; days_not_seen = whole days since they last used it (or since they signed up, when they never came back); mail_kind = Gmail or another mail; everybody here has signed in at least once', cols: 'id,full_name,account_mode,plan,paid_until,business_access,is_blocked,created_at,last_seen_at,tokens_used_voice,tokens_used_text', from: 'profiles', time: 'created_at' },
   orders: { who: 'business', say: 'orders of the shops', cols: `${S},order_no,district,items,total,delivery,discount,status,payment_method,payment_status,paid_amount,courier,created_at,updated_at,courier_sent_at`, from: 'store_orders', time: 'created_at' },
   products: { who: 'business', say: 'products of the shops', cols: `${S},name,short_description,price,old_price,cost_price,stock,active,on_offer,created_at,updated_at`, from: 'store_products', time: 'created_at' },
   left_orders: { who: 'business', say: 'people who began an order and did not finish', cols: `${S},district,items,total,created_at,updated_at`, from: 'store_checkout_drafts', time: 'updated_at' },
@@ -27,6 +28,10 @@ export const LISTS: Record<string, List> = {
   rose_payments: { who: 'admin', say: 'money requests for ROSE itself', cols: `${U},plan_name,amount_bdt,method,status,created_at,reviewed_at`, from: 'payment_requests', time: 'created_at' },
   bills: { who: 'admin', say: 'bills of MY ROSE BD', cols: 'no,name,items,total,discount,paid,status,method,period_from,period_to,paid_at,sent_at,created_at', from: 'admin_invoices', time: 'created_at' },
   problems: { who: 'admin', say: 'problems users reported', cols: `${U},category,message,page,status,admin_reply,created_at`, from: 'user_reports', time: 'created_at' },
+  mails: { who: 'admin', say: 'every mail the site sent by itself: to whom (person, shop), which mail, sent or failed, when. welcome = after making an account; shop_welcome = the first mail after taking a shop, WITH the guide video; shop_step_* = the daily help mails (product, logo, courier, pay, share …); bill_auto = bill; staff_invite', cols: `${U},email,kind,status,error,created_at`, from: 'email_logs', time: 'created_at' },
+  logins: { who: 'admin', say: 'who came into ROSE / the site when, on phone or computer (one row a visit); a shop can only be taken by signing in, mostly with Google', cols: `${U},event,platform,created_at`, from: 'login_events', time: 'created_at' },
+  money_sms: { who: 'admin', say: 'bKash / Nagad payment messages that came in', cols: 'method,amount,received_at,used_for', from: 'payment_sms', time: 'received_at' },
+  messages: { who: 'business', say: 'the messages of HIS OWN Page, Messenger, WhatsApp and comments, one row each: who wrote, in = from the customer, out = our answer, at what time, answered by AI or waiting (needs_human). Give from_day (and to_day) WITHOUT conditions and you get who wrote, how many people, how many are new, first and last time, one line each', cols: 'sender_id,customer_name,channel,direction,body,ai_generated,needs_human,status,created_at', from: 'business_messages', time: 'created_at' },
   app_errors: { who: 'admin', say: 'errors the site or app wrote down by itself', cols: 'app,page,msg,count,first_at,last_at', from: 'app_errors', time: 'last_at' },
   expenses: { who: 'business', say: 'costs written down for the shop', cols: `${S},kind,amount,spent_on,supplier,created_at`, from: 'store_expenses', time: 'created_at' },
   team_jobs: { who: 'business', say: 'jobs given to the team (MIRA, ARIN, ZAYAN, NAIRA) and what became of them', cols: 'agent,title,status,result,check_note,created_at,updated_at', from: 'agent_tasks', time: 'created_at' },
@@ -46,11 +51,34 @@ const iso = (t: unknown) => /^\d{4}-\d\d-\d\dT/.test(String(t));
 /** 2026-12-31T03:59:00Z → "2026-12-31 09:59" (Dhaka) */
 export const dhaka = (t: unknown): string => (iso(t) ? (String(t) > '2099' ? 'lifetime' : new Date(+new Date(String(t)) + 6 * 36e5).toISOString().slice(0, 16).replace('T', ' ')) : String(t ?? ''));
 
+/** phone numbers and mail addresses inside a text are not shown to the mind (it answers aloud) */
+export const hidePrivate = (t: string): string => t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[mail]').replace(/(?:\+|00)?[0-9০-৯](?:[\s-]?[0-9০-৯]){9,14}/g, '[number]');
+/** his own business inbox only, also for the admin: other shops' talks are nobody's here */
+async function myBusiness(uid: string): Promise<{ id: string; name: string }> { const { data } = await supabase.from('businesses').select('id,name').eq('owner_id', uid).order('created_at').limit(1).maybeSingle(); const d = data as { id?: string; name?: string } | null; return { id: String(d?.id || ''), name: String(d?.name || '').trim().toLowerCase() }; }
+/** one person: the name, or the Messenger number when there is no name */
+const who = (r: Row) => String(r.customer_name || r.sender_id || 'no name').trim().toLowerCase();
+/** the inbox keeps many Messenger messages twice (once from Facebook at once, once from the later copy, without sender): the same words of the same person within a minute = one */
+export function once(rows: Row[], pageName = ''): Row[] {
+  const at = new Map<string, number>();
+  return [...rows].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at)) || String(y.sender_id || '').localeCompare(String(x.sender_id || ''))).filter((r) => {
+    if (r.direction === 'in' && pageName && who(r) === pageName) return false; // our own Page's words, filed as if a customer wrote them
+    const k = `${who(r)}|${r.direction}|${String(r.body || '').replace(/\s+/g, ' ').trim()}`, t = +new Date(String(r.created_at)), p = at.get(k);
+    at.set(k, t); return p === undefined || t - p > 60000;
+  });
+}
+/** who wrote, one line a person (rows alone were counted by eye and our own answers taken for theirs, exam Dec 31 11:43). before = who had written earlier */
+export function writers(rows: Row[], before: Set<string>, known: boolean): Row {
+  const g = new Map<string, Row[]>();
+  rows.filter((r) => r.direction === 'in').forEach((r) => g.set(who(r), [...(g.get(who(r)) || []), r]));
+  const each = [...g.entries()].map(([k, x]) => { const t = x.map((r) => String(r.created_at)).sort(); return { name: hidePrivate(String(x[0].customer_name || 'no name')), by: x[0].channel, messages: x.length, first: dhaka(t[0]), last: dhaka(t[t.length - 1]), ...(known ? { new_person: !before.has(k) } : {}) }; }).sort((a, b) => a.first.localeCompare(b.first));
+  return { customers_who_wrote: each.length, ...(known ? { new_people: each.filter((x) => x.new_person).length } : {}), messages_from_customers: each.reduce((n, x) => n + x.messages, 0), first_message: each[0]?.first || '', last_message: each.map((x) => x.last).sort().pop() || '', each: each.slice(-60), note: 'these numbers are counted: say them as they are. "[number]" = a WhatsApp customer without a name' };
+}
 async function people(): Promise<{ byId: Map<string, string>; byMail: Map<string, string> }> {
   const { data } = await supabase.from('profiles').select('id,email,full_name').limit(1000);
   const l = (data || []) as Array<{ id: string; email: string; full_name: string | null }>;
   return { byId: new Map(l.map((p) => [p.id, p.full_name || 'নাম দেয়নি'])), byMail: new Map(l.map((p) => [String(p.email).toLowerCase(), p.id])) };
 }
+const okFrom = (a: Ask) => /^\d{4}-\d\d-\d\d$/.test(a.from_day || '');
 const RANK: Role[] = ['me', 'business', 'admin'];
 export const mayRead = (role: Role, list: string): boolean => Boolean(LISTS[list]) && RANK.indexOf(LISTS[list].who) <= RANK.indexOf(role);
 /** the shops that are really his. Other shops' open pages are public in the database, so a shop owner's answer must be held to these */
@@ -72,7 +100,7 @@ async function shops(only: string[] | null): Promise<Row[]> {
   const ord = (o.data || []) as Row[], pro = (g.data || []) as Row[];
   return b.s.map((s) => {
     const w = b.plan.find((x) => x.uid === s.owner_id), mine = ord.filter((x) => x.store_id === s.id);
-    return { shop: s.name, owner: b.p.byId.get(String(s.owner_id)) || '', taken_on: s.created_at, open: Boolean(s.published && !s.suspended), domain: s.custom_domain ? `${s.custom_domain}${s.domain_ready ? '' : ' (not live yet)'}` : 'myrosebd.com address', plan: planName(w), plan_start: w?.starts_at || '', plan_end: w?.ends_at || '', days_left: w && String(w.ends_at) < '2099' ? Math.ceil((+new Date(String(w.ends_at)) - Date.now()) / 864e5) : '', products: pro.filter((x) => x.store_id === s.id).length, orders: mine.length, last_order: mine[0]?.created_at || 'none yet', online_shop: s.online_shop, verified: s.verified };
+    return { shop: s.name, owner: b.p.byId.get(String(s.owner_id)) || '', owner_gmail: [...b.p.byMail].some(([m, id]) => id === s.owner_id && /@gmail\.com$/.test(m)) ? 'yes' : 'no', taken_on: s.created_at, open: Boolean(s.published && !s.suspended), domain: s.custom_domain ? `${s.custom_domain}${s.domain_ready ? '' : ' (not live yet)'}` : 'myrosebd.com address', plan: planName(w), plan_start: w?.starts_at || '', plan_end: w?.ends_at || '', days_left: w && String(w.ends_at) < '2099' ? Math.ceil((+new Date(String(w.ends_at)) - Date.now()) / 864e5) : '', products: pro.filter((x) => x.store_id === s.id).length, orders: mine.length, last_order: mine[0]?.created_at || 'none yet', online_shop: s.online_shop, verified: s.verified };
   });
 }
 async function plans(): Promise<Row[]> {
@@ -90,7 +118,7 @@ export const askProps = (role: Role) => ({
   group_by: { type: 'STRING', description: 'count per value of a column, or per "day", "weekday", "month", "hour"' }, sum: { type: 'STRING', description: 'with or without group_by: add up this number column' }, different: { type: 'STRING', description: 'count only different values of this column, e.g. visitor' },
   limit: { type: 'NUMBER', description: 'rows to give back, at most 60' },
 });
-const ORDER: Record<string, string> = { my_money: 'spent_at', my_routine: 'updated_at', app_errors: 'last_at', my_classes: 'day_of_week' };
+const ORDER: Record<string, string> = { money_sms: 'received_at', my_money: 'spent_at', my_routine: 'updated_at', app_errors: 'last_at', my_classes: 'day_of_week' };
 const num = (v: unknown) => (typeof v === 'boolean' ? NaN : Number(v));
 /** conditions, counting and sorting, on rows already read (exported for the test) */
 export function sift(rows: Row[], a: Ask, time = '', now = Date.now()): Row {
@@ -128,7 +156,9 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
     const { data: ses } = await supabase.auth.getSession(), me = ses.session?.user;
     if (!me) return { ok: false, error: 'not signed in' };
     const own = l.who === 'me' || /^(team_jobs|page_posts)$/.test(String(a.list)); // his own rows only, also for the admin
-    const only = l.who === 'business' && role !== 'admin' && !own ? await myShops(me.id, String(me.email || '').toLowerCase()) : null;
+    const inbox = a.list === 'messages' ? await myBusiness(me.id) : null, biz = inbox?.id || '';
+    if (a.list === 'messages' && !biz) return { ok: true, count: 0, note: 'he has no business inbox' };
+    const only = l.who === 'business' && role !== 'admin' && !own && !biz ? await myShops(me.id, String(me.email || '').toLowerCase()) : null;
     if (only && !only.length) return { ok: true, count: 0, note: 'he has no shop of his own' };
     if (l.load) return sift(await l.load(only), a, l.time);
     const rows: Row[] = [];
@@ -136,6 +166,7 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
       const rpc = /^rpc:/.test(l.from!), okDay = /^\d{4}-\d\d-\d\d$/.test(a.from_day || '');
       let q = (rpc ? supabase.rpc(l.from!.slice(4), okDay ? { p_from: `${a.from_day}T00:00:00+06:00` } : {}).select(l.cols) : supabase.from(l.from!).select(l.cols)).order(ORDER[String(a.list)] || 'created_at', { ascending: false }).range(i * 1000, i * 1000 + 999);
       if (own) q = q.eq(a.list === 'my_account' ? 'id' : 'user_id', me.id);
+      if (biz) q = q.eq('business_id', biz);
       if (only && !rpc) q = q.in('store_id', only); // shop_visit_rows holds itself to his own shops
       if (okDay && l.time) q = q.gte(l.time, `${a.from_day}T00:00:00+06:00`);
       const { data, error } = await q;
@@ -145,6 +176,20 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
     }
     const st = rows.some((r) => r[S]) ? new Map(((await supabase.from('stores').select('id,name').limit(1000)).data || []).map((x) => [x.id as string, x.name as string])) : null;
     const pp = rows.some((r) => r[U]) ? (await people()).byId : null;
+    if (a.list === 'mails') { // a mail of the timer has only the address: whose it is, is looked up here and the address itself stays out
+      const [p, s] = await Promise.all([people(), supabase.from('stores').select('name,owner_id').limit(1000)]);
+      rows.forEach((r) => { const id = String(r[U] || p.byMail.get(String(r.email || '').toLowerCase()) || ''); r[U] = id || null; r.shop = ((s.data || []) as Row[]).filter((x) => x.owner_id === id).map((x) => x.name).join(', '); delete r.email; if (r.error) r.error = hidePrivate(String(r.error)); });
+    }
+    if (biz) {
+      const kept = once(rows, inbox?.name), clean = (l: Row[]) => l.map(({ sender_id: _i, ...r }): Row => ({ ...r, customer_name: hidePrivate(String(r.customer_name || 'no name')), body: hidePrivate(String(r.body || '')) }));
+      if (!a.group_by && !(a.where || []).length) {
+        const l = kept.filter((r) => !a.to_day || dhaka(r.created_at).slice(0, 10) <= a.to_day), names = [...new Set(l.filter((r) => r.direction === 'in' && r.customer_name).map((r) => String(r.customer_name)))].slice(0, 100);
+        const old = okFrom(a) && names.length ? await Promise.all(names.map((n) => supabase.from('business_messages').select('customer_name').eq('business_id', biz).eq('direction', 'in').eq('customer_name', n).lt('created_at', `${a.from_day}T00:00:00+06:00`).limit(1))) : null;
+        return { ok: true, ...writers(l, new Set((old || []).flatMap((o) => (o.data || []) as Row[]).map(who)), Boolean(old && old.every((o) => !o.error))), last_words: (sift(clean(l), { newest_first: true, limit: 25 }, 'created_at') as Row).rows };
+      }
+      rows.splice(0, rows.length, ...clean(kept));
+    }
+    if (a.list === 'accounts') { const g = new Set([...(await people()).byMail].filter(([m]) => /@gmail\.com$/.test(m)).map(([, id]) => id)); rows.forEach((r) => { r.mail_kind = g.has(String(r.id)) ? 'Gmail' : 'another mail'; delete r.id; }); }
     if (a.list === 'accounts') rows.forEach((r) => { r.days_not_seen = Math.floor((Date.now() - +new Date(String(r.last_seen_at || r.created_at))) / 864e5); r.last_seen_at = r.last_seen_at || 'never came back'; }); // an empty date was counted wrong (exam Dec 31 11:17)
     const full = rows.map((r) => { const { [S]: s, [U]: u, ...o } = r; return { ...(s ? { shop: st?.get(String(s)) || 'a shop' } : {}), ...(u ? { person: pp?.get(String(u)) || 'someone' } : {}), ...o }; });
     if (a.different === 'visitor' && !a.group_by) { // single looks say nothing: per day, and what / where from

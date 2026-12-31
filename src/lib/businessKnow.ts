@@ -6,6 +6,7 @@
  * Phone numbers never go to the AI. It only reads. Own file, database: business_facts(). LOCKED.
  */
 import { supabase } from './supabase';
+import { gaveUp } from './mindTurn'; // 🔒 Dec 31 2026 11:34: "দেখতে পাচ্ছি না" is looked up after all
 import { onlyRose } from './onlyRose';
 
 const TOLD = 'rose_told_aloud';
@@ -57,7 +58,7 @@ const ELSE_JOB = /ভিডিও|কমেন্ট|স্ক্রিন|গ�
 /** true = a promise with nothing behind it, about his work */
 export const emptyLook = (heard: string, said: string): boolean => {
   const h = heard.normalize('NFC').trim(), s = said.normalize('NFC').trim();
-  return h.length > 7 && s.length < 260 && PROMISE.test(s) && !ELSE_JOB.test(h) && !/[0-9০-৯]{2,}\s*(টা|টি|টাকা|জন)/.test(s);
+  return h.length > 7 && s.length < 260 && (PROMISE.test(s) || gaveUp(s)) && !ELSE_JOB.test(h) && !/[0-9০-৯]{2,}\s*(টা|টি|টাকা|জন)/.test(s);
 };
 /** live voice, after her turn: nothing was looked up → the facts come from the app */
 export function watchLook(heard: string, said: string, v: { alive: () => boolean; spoke: () => number; lastPut: () => number; note: (t: string) => void }): void {

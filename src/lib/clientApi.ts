@@ -86,6 +86,7 @@ import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox
 import { buildBillTool, runBillTool } from './billTool';
 import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
 import { mindOn } from './agentMind';
+import { asksFact, mindAsked, mindNote, waitNote } from './mindTurn'; // 🔒 Dec 31 2026 11:34: a question about facts goes to the mind first
 import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan, watchLook } from './businessKnow'; // 🔒 Dec 31 2026: everything real of his business
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
@@ -433,6 +434,13 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
           }
           return ok({ ok: true, text: shopAsk.action === 'summary' || shopAsk.action === 'products' || !said ? shopPlainLine(r) : said, action: null, navigate: null, needsMotivation: false, model: 'shop' });
         }
+      }
+
+      // 🔒 Dec 31 2026 11:34 (mindTurn.ts): a typed question about facts goes to the mind too, not to the quick model
+      if (mindOn() && asksFact(message)) {
+        mindAsked();
+        const th = await runDeepThink({ question: message }, history.slice(-14).map((h) => `${h.role === 'assistant' ? 'ROSE' : 'HIM'}: ${String(h.text).slice(0, 500)}`).join('\n'), true).catch(() => null);
+        if (th?.ok && th.answer) return ok({ ok: true, text: th.answer, action: null, navigate: null, needsMotivation: false, model: 'mind' });
       }
 
       // Fast path: plain talk goes to Groq (about 1 second). Anything that needs a phone action,
@@ -1350,7 +1358,7 @@ export class LocalLiveSocket {
     this.swapWanted = false;
     this.liveAttempt++; // the old line's close is not an error
     this.closeSession();
-    this.vl = null; this.rep = null; this.turnMuted = false; this.turnGateDone = false; this.turnHeard = ''; this.turnSaid = '';
+    this.vl = null; this.rep = null; this.turnMuted = false; this.turnGateDone = false; this.turnHeard = ''; this.turnSaid = ''; this.turnMind = '';
     this.liveUserText = ''; this.modelBusy = false;
     this.talkGate.drop(); this.halfTurn = false; this.joinNext = false; this.noRepeatNote = ''; this.turnsTold = 0;
     if (greet || this.resumeWho !== (AGENTS_NAME(talkAgent() || 'rose'))) this.resume = ''; // 🔒 Dec 28 2026: only the same speaker goes on in the same talk
@@ -1409,6 +1417,26 @@ export class LocalLiveSocket {
   private lastBy = ''; // who said the last line (promptOnce.ts)
   private promptAgain(said: string): boolean { return dropPrompt(said, this.lastReply.text, Date.now() - this.lastReply.at, this.lastBy === this.speakerName, this.turnHeard, this.swapWanted && Boolean(this.lastReply.text)); }
   private talkNow(): string { return [...this.talkLog.slice(-16).map((l) => `${l.who}: ${l.text.slice(0, 500)}`), this.turnHeard.trim() && `HIM: ${this.turnHeard.trim()}`].filter(Boolean).join('\n'); }
+  /** 🔒 Dec 31 2026 11:34 (mindTurn.ts): the app itself sends his question to the mind; what the quick voice began to guess is not heard */
+  private turnMind = ''; private mindRun = 0;
+  private toMind(): void {
+    const run = ++this.mindRun; let q = this.turnHeard.trim(), done = false;
+    this.turnMind = q; this.turnMuted = true; mindAsked(); vtrace('to_mind', q.slice(0, 60));
+    if (this.modelBusy) this.emit({ type: 'interrupted' });
+    this.gap.stop();
+    const tell = (text: string, tries = 0): void => { // the line may just be opening again (another speaker, a lost line)
+      if (this.closedByClient || run !== this.mindRun) return;
+      if (this.session && !this.swapping) this.session.sendRealtimeInput({ text }); else if (tries < 20) window.setTimeout(() => tell(text, tries + 1), 500);
+    };
+    window.setTimeout(() => { if (!done) tell(waitNote()); }, 900);
+    window.setTimeout(() => { // his last words come a moment later than her first sound
+      const now = this.turnHeard.trim(); if (now.startsWith(q)) q = now;
+      void runDeepThink({ question: q }, this.talkNow()).catch(() => null).then((r) => {
+        done = true; mindAsked();
+        tell(r?.ok && r.answer ? mindNote(q, r.answer) : `[App result, not his words] He asked: "${q.slice(0, 300)}". It could not be looked up just now. Say that honestly in one short line and that he may ask again in a minute. Guess nothing.`);
+      });
+    }, 450);
+  }
   private jobAnswer(id: string | undefined, name: string, job: Promise<unknown>, onResult?: (r: Record<string, unknown>) => void) {
     ackThenRun(name, job as Promise<Record<string, unknown>>, !!this.turnSaid.trim(), {
       spoke: () => this.spokenTotal, lastSpokeAt: () => this.lastSpokeAt, alive: () => !!this.session && !this.closedByClient,
@@ -1981,6 +2009,8 @@ export class LocalLiveSocket {
       } else if (!this.turnMuted) { this.roomMuted = 0; touchTalk(); }
       if (this.turnMuted) { vtrace('muted', this.turnHeard.slice(0, 30) || 'no words'); if (this.modelBusy) this.emit({ type: 'interrupted' }); }
     }
+    // 🔒 Dec 31 2026 11:34: his words (they can come a moment after her first sound) ask for a fact → the mind answers, not the quick voice
+    if (outNow && !this.turnMind && !this.turnMuted && this.turnHeard.trim() && Date.now() - this.turnOutAt < 1500 && !appTurn(this.turnHeard) && mindOn() && asksFact(this.turnHeard)) this.toMind();
     // 🔒 Dec 28 2026 13:34: a new answer begins → is he really done, and is it "say it again" to clear words?
     if (outNow && !this.modelBusy && !this.turnMuted && this.turnHeard.trim() && !appTurn(this.turnHeard)) {
       const wait = pauseWait(this.turnHeard, Date.now() < this.tellingUntil);
@@ -2046,6 +2076,7 @@ export class LocalLiveSocket {
       else this.emit({ type: 'turn_complete' });
       // 🔒 Dec 3 2026 (owner): a PC job said in LIVE voice that the model only TALKED about (no pc tool called) is run
       // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
+      if (this.turnMind) { this.talkLog.push({ who: 'HIM', text: this.turnHeard.trim() || this.turnMind, at: Date.now() }); this.turnSaid = ''; this.turnMind = ''; }
       const heard = this.turnMuted ? '' : this.turnHeard.trim();
       // 🔒 Dec 4 2026 (owner OK): ADMIN HEART in LIVE voice — after each turn a quiet note (no answer asked) tells ROSE
       // his mood, his way of talking and her own feeling now, so the next reply follows him (adminHeart.ts)
@@ -2174,6 +2205,7 @@ export class LocalLiveSocket {
 
     for (const call of message.toolCall?.functionCalls ?? []) {
       toolRan();
+      if (this.turnMind && /^(business_look|shop_control|think_deeply|customer_inbox|ads_report|my_tasks|brain_recall|look_in_sources|read_rose_guide|manage_ads)$/.test(call.name)) { this.sendTool(call.id, call.name, { ok: true, scheduling: 'SILENT', instruction: 'The app is already looking this up and gives you the answer in a moment. Say nothing now.' }); continue; } // 🔒 Dec 31 2026 (mindTurn.ts)
       // Dec 6 2026 10:10 (owner test): words heard broken (loud song in the room) never run a job or open anything
       if (garbled(this.turnHeard)) {
         this.sendTool(call.id, call.name, { ok: false, instruction: 'His words were not heard clearly (noise or music). Do nothing. Say only: "পরিষ্কার শুনিনি, আবার বলবেন?"' });
