@@ -29,7 +29,6 @@ import { openRose } from '../../lib/openRose';
 import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
-import { FirstProducts } from './FirstProducts'; // 🔒 Dec 31 2026
 import { AddMany } from './AddMany'; // 🔒 Dec 31 2026
 import { FirstShopCard, LoginGmailNote } from './FirstShopCard'; // 🔒 Dec 25 2026
 import { StoreOwnerTop } from './StoreOwnerTop';
@@ -751,7 +750,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       {/* 🔒 Dec 25 2026 (owner OK, easy-start-phone 5): the first card of a new shop — name + WhatsApp, then 3 small steps */}
       {myRole === 'owner' && !previewRole && !isAdmin && forceStoreId !== 'demo-store' && <FirstShopCard store={store as unknown as Parameters<typeof FirstShopCard>[0]['store']} onSaved={() => void load()} onTab={(t) => setTab(t as typeof tab)} />}
       {/* 🔒 Dec 31 2026 (owner OK, First-Product-Mockup): a shop with only sample products → photos, name, price, one press */}
-      {myRole === 'owner' && !previewRole && !isAdmin && forceStoreId !== 'demo-store' && <FirstProducts store={store as unknown as Parameters<typeof FirstProducts>[0]['store']} />}
+      {/* Dec 31 2026 23:47 (owner): after the name and number the normal panel comes at once; the FIRST PRODUCTS card is not shown here any more (ADD MANY on Products does that job) */}
       {ownerTopShown && (
         <StoreOwnerTop
           store={store as unknown as Parameters<typeof StoreOwnerTop>[0]['store']}

@@ -10,6 +10,7 @@ export const ShopLogin: React.FC<{ light: boolean; busy: boolean; error: string;
   const [auto] = useState(() => { try { const v = sessionStorage.getItem('rose_shop_google') === '1'; sessionStorage.removeItem('rose_shop_google'); return v; } catch { return false; } });
   const once = useRef(false);
   useEffect(() => {
+    (window as unknown as { __shopBootOff?: () => void }).__shopBootOff?.(); // public/shop-boot.js
     if (auto && !once.current) { once.current = true; onGoogle(); }
     let id = ''; try { id = String(JSON.parse(localStorage.getItem('rose_pick_store') || 'null')?.id || ''); } catch { /* ignore */ } // only read: the admin takes it after the login (utils/pickStore.ts)
     if (/^[0-9a-f-]{36}$/i.test(id)) void fetch(`/api/admin-manifest?i=${id}`).then((r) => (r.ok ? r.json() : null)).then((m: { name?: string } | null) => { if (m?.name) setName(m.name); }).catch(() => undefined);

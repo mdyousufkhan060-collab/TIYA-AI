@@ -68,6 +68,8 @@
       if (m && m.start_url) { start = m.start_url; openA.href = start.replace(/^\/app/, '/shop-door').replace('&from=adminapp', ''); /* /shop-app/<id>: a tap opens the installed app itself */ /* 🔒 Dec 31 2026: stays in this browser, where he is signed in */ }
       if (standalone) location.replace(start);
     }).catch(function () { if (standalone) location.replace(start); });
+    // 🔒 Dec 31 2026 23:45 (owner: a long loading after Open): the admin's big files come now, while he presses Install (scripts/shop-app-files.ts)
+    if (!standalone) fetch('/shop-app-files.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (f) { if (!f) return; var add = function (rel, h, as) { var l = document.createElement('link'); l.rel = rel; if (as) l.as = as; l.crossOrigin = ''; l.href = h; document.head.appendChild(l); }; (f.js || []).forEach(function (h) { add('modulepreload', h); }); (f.css || []).forEach(function (h) { add('prefetch', h, 'style'); }); }).catch(function () {});
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
     // 🔒 Dec 31 2026 23:19 (owner): not signed in on this phone → Google's list of Gmails opens at once, no login page in between (src/components/auth/ShopLogin.tsx)
     openA.addEventListener('click', function () { try { var in_ = false; for (var i = 0; i < localStorage.length; i++) if (/^sb-.*-auth-token/.test(localStorage.key(i))) in_ = true; if (!in_) sessionStorage.setItem('rose_shop_google', '1'); } catch (e) {} });

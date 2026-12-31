@@ -1,7 +1,7 @@
 /**
  * 🔒 Dec 25 2026 (owner MD YOUSUF KHAN OK, mockup easy-start-phone 5–6) — own file.
  * FirstShopCard: a shop made with one Gmail tap has only a working name. Here its owner gives the real name and WhatsApp number
- *   ("পরে দেব" hides it until tomorrow); the free address follows the name once. Under it 3 small steps, each gone when done.
+ *   ("পরে দেব" hides it until tomorrow); the free address follows the name once. After it the normal panel (Dec 31 2026).
  * LoginGmailNote: under GMAIL 1 / 2 in SHOP DETAILS — what customers see, and the login Gmail, which they never see.
  */
 import React, { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ const VOICE = 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 
-export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab: (t: string) => void }> = ({ store, onSaved, onTab }) => {
+export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab?: (t: string) => void }> = ({ store, onSaved }) => {
   const unnamed = store.name === TEMP_NAME;
   const isNew = isTempSlug(store.slug) || get('rose_first_' + store.id) === '1';
   const [name, setName] = useState('');
@@ -22,15 +22,8 @@ export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab: (t:
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [later, setLater] = useState(() => Number(get('rose_first_later_' + store.id) || 0) > Date.now());
-  const [closed, setClosed] = useState(() => get('rose_first_done_' + store.id) === '1');
-  const [added, setAdded] = useState(true);
+  const [closed] = useState(() => get('rose_first_done_' + store.id) === '1');
   useEffect(() => { if (isTempSlug(store.slug)) put('rose_first_' + store.id, '1'); }, [store.id, store.slug]);
-  useEffect(() => {
-    if (!isNew || closed || !store.created_at) return;
-    // his own first product = one made more than 2 minutes after the shop (the design's sample products came with it)
-    void supabase.from('store_products').select('id', { count: 'exact', head: true }).eq('store_id', store.id).gt('created_at', new Date(new Date(store.created_at).getTime() + 120000).toISOString()).then(({ count, error }) => setAdded(!error && Boolean(count)));
-  }, [isNew, closed, store.id, store.created_at]);
-  useEffect(() => { const on = () => setAdded(true); window.addEventListener('rose-first-products', on); return () => window.removeEventListener('rose-first-products', on); }, []);
   if (!isNew || closed) return null;
 
   const save = async () => {
@@ -57,15 +50,8 @@ export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab: (t:
   const listen = () => { void fetch(VOICE + 'files.json').then((r) => r.json()).then((f: string[]) => new Audio(VOICE + f[2]).play()).catch(() => undefined); };
   const card = 'border border-white/[0.12] bg-[#11151E] p-3.5';
   const inp = 'mt-1 h-12 w-full border border-white/20 bg-black/30 px-3 text-[16px] font-semibold text-white';
-  const steps: Array<[string, boolean, () => void]> = [
-    ['দোকানের নাম আর নম্বর', !unnamed && Boolean(store.whatsapp || store.phone), () => setLater(false)],
-    ['প্রথম পণ্যের ছবি আর দাম দিন', added, () => { const f = document.getElementById('first-products'); if (f) f.scrollIntoView({ behavior: 'smooth' }); else onTab('products'); }],
-    ['লোগো বসান', Boolean(store.logo_url), () => onTab('mydetails')],
-  ];
-  const left = steps.filter((x) => !x[1]);
   const need = unnamed || !(store.whatsapp || store.phone);
-  if (!need && !left.length) return null;
-  const BN = '১২৩';
+  if (!need) return null; // 🔒 Dec 31 2026 23:47 (owner): name and number given → the normal panel at once, no "এরপর যা করবেন" list
   return (
     <div className="space-y-2" data-testid="first-shop-card">
       {need && !later && (
@@ -81,18 +67,6 @@ export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab: (t:
           {msg && <p role="alert" className="mt-2 text-[13.5px] font-semibold text-rose-300">{msg}</p>}
           <button type="button" disabled={busy} onClick={() => void save()} className="mt-3 h-12 w-full bg-teal-600 text-[15px] font-extrabold text-white disabled:opacity-60">{busy ? 'SAVING…' : 'SAVE'}</button>
           <button type="button" onClick={() => { put('rose_first_later_' + store.id, String(Date.now() + 864e5)); setLater(true); }} className="mt-1 h-11 w-full text-[15px] font-bold text-teal-300">পরে দেব</button>
-        </div>
-      )}
-      {left.length > 0 && (
-        <div className={card}>
-          <div className="mb-1 flex items-center justify-between"><p className="text-[16px] font-extrabold text-white">এরপর যা করবেন</p>
-            <button type="button" onClick={() => { put('rose_first_done_' + store.id, '1'); setClosed(true); }} className="px-1 py-1.5 text-[13.5px] font-bold text-slate-400">বুঝেছি</button></div>
-          {steps.map(([t, ok, go], i) => (
-            <button key={t} type="button" disabled={ok} onClick={go} className="flex w-full items-center gap-3 border-t border-white/10 py-2.5 text-left">
-              <span className={`grid h-7 w-7 shrink-0 place-items-center border text-[14px] font-bold ${ok ? 'border-teal-600 bg-teal-600 text-white' : 'border-teal-500 text-teal-300'}`}>{ok ? '✓' : BN[i]}</span>
-              <span className={`flex-1 text-[15px] ${ok ? 'text-slate-400' : 'font-semibold text-white'}`}>{t}</span>{!ok && <span className="text-[20px] text-slate-400">›</span>}
-            </button>
-          ))}
         </div>
       )}
     </div>

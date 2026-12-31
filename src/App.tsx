@@ -561,6 +561,7 @@ export default function App() {
   const [wantRose, setWantRose] = useState(() => wantsRose());
   // while the store admin is on its way, a plain admin-coloured screen covers ROSE's home
   const [openingAdmin, setOpeningAdmin] = useState(() => openAfterLogin === 'store');
+  useEffect(() => { if (!openingAdmin) (window as unknown as { __shopBootOff?: () => void }).__shopBootOff?.(); }, [openingAdmin]); // 🔒 Dec 31 2026: the app's first picture (public/shop-boot.js)
   useEffect(() => {
     if (!openingAdmin) return;
     const t = window.setTimeout(() => setOpeningAdmin(false), 20000); // Dec 24 2026: was 8 s — a slow phone showed ROSE home before the admin
@@ -3109,6 +3110,7 @@ export default function App() {
     // the moment he goes to ROSE herself (any other page)
     !(isSiteOwner === true && !wantRose && (openingAdmin || (settingsPage === 'workspace' && settingsSubpage === 'store'))) &&
     effectiveBirthYear === null;
+  useEffect(() => { if (needsOnboarding || needsAgeCheck) (window as unknown as { __shopBootOff?: () => void }).__shopBootOff?.(); }, [needsOnboarding, needsAgeCheck]); // a question is never hidden
 
   useEffect(() => {
     if (!buyPlanId || !session?.user?.id || !profileLoaded || needsOnboarding || needsAgeCheck) return;
