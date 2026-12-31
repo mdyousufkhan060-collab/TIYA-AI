@@ -7,7 +7,7 @@
     + 'body .cats .cat .ci{position:absolute;inset:0;z-index:-1;width:100%;height:100%;font-size:46px;padding-bottom:26px}'
     + 'body .cats .cat .ci img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}'
     + 'body .cats .cat .ci::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.78) 100%)}'
-    + 'body .cats .cat.more .ci{background:none;color:#fff}body .cats .cat .ci svg{width:44px;height:44px}'
+    + 'body .cats .cat.more .ci{background:none;color:#fff}body .cats .cat .ci svg{width:44px;height:44px;color:#fff}'
     + '@media (hover:hover){body .cats .cat:hover .ci img{transform:scale(1.06)}}'
     + '@media (min-width:761px){body .cats .cat{flex-basis:130px;height:170px;font-size:15.5px;padding:0 12px 13px}body .cats .cat .ci{font-size:60px;padding-bottom:34px}}';
   document.head.appendChild(s);
