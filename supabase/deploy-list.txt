@@ -294,7 +294,7 @@
 # 2026-12-31 13:30 exam room 11: what one gets
 # done Dec 31 13:03: live-lab (exam 12)
 # exam room 12 (Dec 31 13:05: teacher and checker at the same time)
-live-lab --no-verify-jwt
+# done Dec 31 13:55: live-lab (exam 18)
 # exam room 15
 # exam room 16
 # exam room 18
