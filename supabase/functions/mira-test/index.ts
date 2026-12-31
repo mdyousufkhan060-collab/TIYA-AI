@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
   const [les, ins, talk] = await Promise.all([lessonsFor(db, OUR).catch(() => ""), insightsFor(db, OUR).catch(() => ""), salesTalk(db)]);
   const plans = planTalk(await loadPlans(db).catch(() => null), true);
   const lessons = [les, ins].filter(Boolean).join("\n");
-  const run = async (c: { k?: string; user?: string; info?: string; now?: string; nocheck?: boolean; draft?: string; voice?: boolean }) => {
+  const run = async (c: { k?: string; user?: string; info?: string; now?: string; nocheck?: boolean; whole?: boolean; draft?: string; voice?: boolean }) => {
     if (c.info) {
       const said = String(c.user || ""), sy = ["You are MIRA (মিরা), the warm, polite chat assistant of ROSE's team, answering a customer's Messenger message to the business's Facebook Page.", "Use ONLY the BUSINESS DATA for prices, stock, offers, delivery, policies. Never invent a price, product, offer or promise.", "ask_owner when: a bigger discount, a complaint, damaged or late order, refund, an angry customer, or the answer is not in the data.", "Chat replies: 1-5 short lines, friendly, in the customer's own language.", shopTalk(talk), shopCraft(said, c.info), 'Return ONLY JSON: {"action":"reply"|"ask_owner"|"ignore","reply":"the message (for ask_owner: a short holding line)"}', `BUSINESS DATA:\n${c.info}`].join("\n");
       const a = (await gemAsk(sy, `CUSTOMER WROTE NOW: ${said}`)) || (await groqAsk(sy, `CUSTOMER WROTE NOW: ${said}`));
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     // {"draft":"…"} = only NAIRA: what does she say about this reply? (planted mistakes must be caught, good lines must pass)
     if (c.draft) { let raw = ""; const n = await nairaReads(c.draft, m?.[2] || u, past, plans, true, async (s, x) => (raw = (await gemAsk(s, x, [CHECK]))?.t || "") || null).catch(() => null); return { k: c.k, by: "naira", text: JSON.stringify({ reply: n ? n.reply : "GOOD", why: n?.why || "", raw: raw.slice(0, 900) }) }; }
     let by = "none";
-    const o = await ourMira({ data, text: m?.[2] || u, past, extra: c.voice && numberBefore(past) ? VOICE_AFTER_NUMBER : "", lessons, talk, plans, now: c.now ? Date.parse(c.now) : undefined }, async (s, x) => { const a = (await gemAsk(s, x)) || (body.try ? null : await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }, body.nocheck || c.nocheck ? undefined : async (s, x) => { const a = await gemAsk(s, x, [CHECK]); return a?.t || null; }).catch(() => null);
+    const o = await ourMira({ data, text: m?.[2] || u, past, extra: c.voice && numberBefore(past) ? VOICE_AFTER_NUMBER : "", lessons, talk, plans, whole: Boolean(body.whole || c.whole), now: c.now ? Date.parse(c.now) : undefined }, async (s, x) => { const a = (await gemAsk(s, x)) || (body.try ? null : await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }, body.nocheck || c.nocheck ? undefined : async (s, x) => { const a = await gemAsk(s, x, [CHECK]); return a?.t || null; }).catch(() => null);
     const letters = o && o.lang === "bn" && banglishNow(m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).reverse()) ? (await toBanglish(o.reply, async (q, x) => (await gemAsk(q, x))?.t || (await groqAsk(q, x))?.t || null)) || "FAILED" : undefined;
     return { k: c.k, by, letters, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0, m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).join("\n")).map((t) => t.title) : [] };
   };

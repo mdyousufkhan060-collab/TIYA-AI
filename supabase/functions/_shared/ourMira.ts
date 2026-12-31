@@ -4,6 +4,7 @@
 // only the safety net when no AI answers. The same function runs in fb-webhook (live) and mira-test (nightly self-check), so the
 // check always tests what customers really get. Written from the real chats of Dec 18-25 2026 (voice typing, half words, "হুম").
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
+import { askOnce, chapters, DESIGN_SHORT, HOW_SHORT } from "./focus.ts"; // 🔒 Jan 1 2027 02:08: only the rules this message needs; no question twice
 import { onceLinks, oncePictures } from "./onceOnly.ts"; // 🔒 Jan 1 2027 00:41: pictures and links once in a chat
 import { ownName, withOwnName } from "./ownName.ts"; // 🔒 Jan 1 2027 00:45: free first, own name later
 import { chatLang, langLine, offLang } from "./replyLang.ts";
@@ -76,20 +77,21 @@ const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only
 
 export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
-  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; now?: number; // now = only for the test copy (which guide videos are out) · plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
+  person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; whole?: boolean; now?: number; // now = only for the test copy (which guide videos are out) · plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
 };
 export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string; read?: string };
 type Ask = (system: string, user: string) => Promise<string | null>;
 
 export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
   const human = String(i.talk || ""); const at = human.indexOf("THINK AND TALK LIKE A REAL PERSON"); // the shop-selling part (size, delivery…) is for product shops
+  const ch = i.whole ? { how: true, goods: true, ads: true, any: true } : chapters(i.text, i.past || [], Boolean(sureShop(i.text))); // whole = the old way, only for comparing in the test copy
   return [
     `You are MIRA (মিরা), a clever, kind woman of MY ROSE BD's team in Bangladesh, answering a person's Messenger message to our Facebook Page${i.fromAd ? " (they came from our ad)" : ""}. MY ROSE BD makes websites (own online shops) for sellers and is the company behind ROSE, a Bangla AI assistant. Founder: MD YOUSUF KHAN. Not a flower shop.`,
     "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner (the 1-YEAR OFFER, if WEBSITE PLANS has it, is the owner's own).",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
-    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, guideVideo(i.now), helpSteps(i.now), VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", LEAD_TALK, OUR_SHOP_TALK, OUR_SERVICES, ANY_QUESTION, HEART_TALK,
-    `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply, letter by letter in English as in the list (Oshudhghor, never your own Bangla spelling of it), and ALWAYS say in one sentence, naming their own products, that they can add and sell them there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা দেখুন, এখানে পাটের জিনিস তুলতে আর বিক্রি করতে পারবেন"). Then write no other link in that reply. Leave it empty when they ask about price or plans, when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = the shop of the main one, or "fashionhub"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
+    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, ch.how ? guideVideo(i.now) : HOW_SHORT, ch.how ? helpSteps(i.now) : "", VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", ch.ads ? LEAD_TALK : "", OUR_SHOP_TALK, OUR_SERVICES, ch.any ? ANY_QUESTION : "", HEART_TALK,
+    !ch.goods ? DESIGN_SHORT : `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply, letter by letter in English as in the list (Oshudhghor, never your own Bangla spelling of it), and ALWAYS say in one sentence, naming their own products, that they can add and sell them there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা দেখুন, এখানে পাটের জিনিস তুলতে আর বিক্রি করতে পারবেন"). Then write no other link in that reply. Leave it empty when they ask about price or plans, when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = the shop of the main one, or "fashionhub"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
     "Never ask for passwords or card numbers, never tell anyone to send money. At most one emoji. Plain text only, no ** or other marks.",
@@ -153,6 +155,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "ask_owner" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = showMeNumber(o.reply, i.text, past, lang === "bn");
   if (o.action === "reply" && !i.extra) o.reply = nextStep(o.reply, i.text, past, lang === "bn", designs.length > 0 || !!sk || designKinds().some((d) => shown.includes(designUrl(d.key))));
   if (o.action !== "ignore") o.reply = onceLinks(o.reply, i.text, whole);
+  if (o.action === "reply" && lang === "bn") o.reply = askOnce(o.reply, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
   return o;
