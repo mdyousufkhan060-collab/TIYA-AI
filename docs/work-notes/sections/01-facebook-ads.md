@@ -31,4 +31,5 @@ Updated Dec 28 2026.
 - [x] Ads Manager account MY ROSE BD, Pixel on myrosebd.com (Dec 26), shops' Pixel + order news to TikTok
 - [ ] Developer for ads: business-api.tiktok.com › Become a Developer → app (review about 3 business days each). He signs in and presses the terms himself
 - [ ] Developer for posting: developers.tiktok.com app (Login Kit, Content Posting), its own review
+- [ ] TikTok ad account (seen Dec 31 21:34): red line "advertising agreement is not effective yet or has expired, contact the sales team"; billing form empty (BIN optional, city, address); phone not verified; no payment method. Nothing filled by me
 - [ ] First TikTok ad: Dokaner Golpo; Ads Manager wants 20 USD a day per ad group; Promote in the app can start lower. His yes to money
