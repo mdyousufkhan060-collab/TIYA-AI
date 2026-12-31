@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { SettingsBar } from '../settings/SettingsShell';
 import { AllShopsBanner } from './AllShopsBanner';
 import { openRose } from '../../lib/openRose';
+import { adminAppHere } from '../../lib/adminAppHere';
 
 /**
  * STORE OWNER TOP (owner OK, Dec 1 2026 10:40 AM · mockup site_owner_flow_plan_v2) — own file. LOCKED.
@@ -68,7 +69,8 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
       <AllShopsBanner demo={demo} onTab={onTab} />
       {/* Dec 1 11:15 AM (owner): MY DETAILS is in ☰ (the shop card at the top of the menu) — not repeated here */}
       {/* 🔒 Dec 18 2026 (owner): the admin app's own icon = MY ROSE BD main logo (black rose on white), same as the installed app */}
-      <SettingsBar badge="00" iconSrc="/icons/shop-admin-192.png?v=1" title="INSTALL ADMIN APP" value={demo ? 'DEMO' : 'PHONE'} onClick={install} testId="store-install-admin" />
+      {/* 🔒 Dec 31 2026 (owner): hidden on a phone that has the app already (lib/adminAppHere.ts) */}
+      {(demo || !adminAppHere(store.id)) && <SettingsBar badge="00" iconSrc="/icons/shop-admin-192.png?v=1" title="INSTALL ADMIN APP" value={demo ? 'DEMO' : 'PHONE'} onClick={install} testId="store-install-admin" />}
       {demo && <p className="px-1 text-[11px] text-slate-400">Your own shop gets this as a phone app with ROSE's logo and your shop's name.</p>}
     </div>
   );

@@ -68,7 +68,7 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
     var ask = null;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; btn.disabled = false; });
-    window.addEventListener('appinstalled', function () { try { var id = (start.match(/store=([0-9a-f-]{36})/) || [])[1]; if (id) localStorage.setItem('rose_adminapp_' + id, s); } catch (e) {} ok.style.display = 'block'; help.style.display = 'none'; btn.textContent = 'INSTALLED ✓'; btn.disabled = true; });
+    window.addEventListener('appinstalled', function () { try { var id = (start.match(/store=([0-9a-f-]{36})/) || [])[1]; if (id) { localStorage.setItem('rose_adminapp_' + id, s); localStorage.setItem('rose_adminapp_open_' + id, Date.now()); } } catch (e) {} ok.style.display = 'block'; help.style.display = 'none'; btn.textContent = 'INSTALLED ✓'; btn.disabled = true; });
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     var showHelp = function () {
       help.style.display = 'block';
