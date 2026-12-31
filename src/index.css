@@ -382,3 +382,6 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .adm-light [data-testid="competitor-ads"] { color: #0f172a; }
 /* Dec 24 2026: white letters on our own coloured buttons stay white in the light admin (FIX ›, WhatsApp, selected chips) */
 .adm-light .text-white:is([class*="bg-[#db2777]"], [class*="bg-[#e11d48]"], [class*="bg-[#25d366]"], [class*="bg-[#1b3a6b]"]):not(#_) { color: #ffffff !important; }
+
+/* Jan 1 2027 02:04: the rose in the admin header was white on white in light (its inline background kept it out of the .text-white rule) */
+.adm-light [data-testid="admin-brand"] [aria-label="ROSE"].text-white { color: #0f172a !important; }

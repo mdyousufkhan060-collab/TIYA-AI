@@ -1765,3 +1765,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Jan 1 2027 SILKZO VERIFIED SIGN: fashion_start must keep 'verified' in its list of columns.
 - 🔒 Jan 1 2027 01:57 (owner) VERIFIED SIGN = ROSE red #e11d48 everywhere (replaces the blue of Dec 29), never blue or green; opens after 1 month; NID, passport or driving licence; only the main admin approves.
 - 🔒 Jan 1 2027 02:01 (owner: "এই কালার কখনো পরিবর্তন হবে না") VERIFIED SIGN COLOUR: scripts/verify-colour.mjs runs in every build; another colour = no build. Never take it out of the build and never change #e11d48. SHOPS NEED HELP (_shops_need_help): only our admins, once a shop.
+- 🔒 Jan 1 2027 02:04 Shop admin first page: the Verified sign after the shop's name (StoreOwnerTop.tsx), only when verified. Admin header rose is black in light (index.css).

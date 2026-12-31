@@ -4,6 +4,7 @@ import { SettingsBar } from '../settings/SettingsShell';
 import { AllShopsBanner } from './AllShopsBanner';
 import { openRose } from '../../lib/openRose';
 import { adminAppHere, askAdminApp } from '../../lib/adminAppHere';
+import { VerifiedTick } from '../site/VerifiedTick'; // 🔒 Jan 1 2027 02:04 (owner): the sign after the shop's name in its admin, when verified
 import { NATIVE, STANDALONE } from '../../lib/twoDoors';
 
 /**
@@ -15,7 +16,7 @@ import { NATIVE, STANDALONE } from '../../lib/twoDoors';
  *    ALL SHOPS BANNER slider. ROSE SUPPORT moved into the ☰ menu (ShopSupport.tsx) — never on the home page.
  *  - 00 INSTALL ADMIN APP (phone app: ROSE logo + the shop's name). In a demo it only shows DEMO; nothing downloads.
  */
-type ShopLite = { id: string; slug: string; name: string; email?: string; logo?: string; logo_url?: string; support_code?: string };
+type ShopLite = { id: string; slug: string; name: string; email?: string; logo?: string; logo_url?: string; support_code?: string; verified?: boolean };
 
 export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: string; status: string; onDetails: () => void; onTab: (tab: string) => void }> = ({ store, demo, url, status, onDetails, onTab }) => {
   const [copied, setCopied] = useState(false);
@@ -57,7 +58,7 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
           {/* Dec 1 11:41 AM (owner): no shop logo uploaded → the logo (picture) of the Gmail they signed in with */}
           {store.logo_url || me.pic ? <img src={store.logo_url || me.pic} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-full bg-white object-contain shadow" /> : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10 text-2xl">{store.logo || '🛍️'}</span>}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[21px] font-extrabold leading-tight text-white">{store.name}</p>
+            <p className="flex min-w-0 items-center text-[21px] font-extrabold leading-tight text-white"><span className="truncate">{store.name}</span>{store.verified && <span data-testid="shop-verified" className="ml-1 inline-flex shrink-0"><VerifiedTick size={20} /></span>}</p>
             <p className={`truncate text-[11.5px] font-bold ${/^LIVE/.test(status) ? 'text-emerald-400' : 'text-amber-400'}`}>● {status}</p>
           </div>
           {/* LOCKED (owner OK, Dec 1 2026 12:24 PM): OPEN ROSE on the right of the shop's name — ROSE's logo (the same
