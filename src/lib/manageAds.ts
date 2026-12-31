@@ -60,6 +60,7 @@ export function buildManageAdsTool(): Rec {
         video: { type: 'STRING', description: 'new_ad: words from the video post he means; empty = the newest video on his Page' },
         who: { type: 'STRING', enum: ['all', 'looked'], description: 'new_ad: all (default), or looked = only people who looked at the shop and did not buy' },
         age_min: { type: 'NUMBER' }, age_max: { type: 'NUMBER' },
+        audience: { type: 'OBJECT', description: 'new_ad: WHO should see it, thought out for this shop (first read_rose_guide ads_target). Only what helps; empty = all Bangladesh in that age', properties: { groups: { type: 'ARRAY', items: { type: 'STRING', enum: ['business_owners', 'page_admins', 'retail_pages', 'food_pages', 'beauty_pages', 'instagram_sellers', 'shop_admins', 'new_business', 'online_buyers'] } }, interests: { type: 'ARRAY', items: { type: 'STRING' }, description: 'at most 5, plain English words' }, cities: { type: 'ARRAY', items: { type: 'STRING' }, description: 'English city names, only for a local shop' }, gender: { type: 'STRING', enum: ['men', 'women'] } } }, // 🔒 Dec 31 2026
       },
       required: ['action'],
     },
@@ -169,7 +170,7 @@ async function signals(): Promise<Rec> {
 }
 async function doStep(s: Step): Promise<Rec> {
   if (s.do === 'by_hand') return { ok: true, result: s.text, instruction: 'Explain in two or three short Bangla sentences exactly how to do this, and offer the teammate whose work it is (ZAYAN video and words, MIRA answers, ROSE the shop).' };
-  if (s.do === 'new_ad') return await plan({ budget: s.budget, days: s.days, goal: s.goal, who: s.who, age_min: s.age_min ?? s.want?.age_min, age_max: s.age_max ?? s.want?.age_max });
+  if (s.do === 'new_ad') return await plan({ budget: s.budget, days: s.days, goal: s.goal, who: s.who, age_min: s.age_min ?? s.want?.age_min, age_max: s.age_max ?? s.want?.age_max, audience: s.audience });
   return await runManageAds({ action: s.do, ad: s.ad, budget: s.budget, want: s.want, end_day: s.end_day });
 }
 
@@ -223,13 +224,13 @@ async function plan(args: Rec): Promise<Rec> {
   if (!vids.length) return bad({ message: 'আপনার পেজে কোনো ভিডিও পোস্ট পাইনি। আগে পেজে ভিডিওটা দিন, তারপর আমি অ্যাড বানাব।' });
   const w = String(args.video || '').toLowerCase().split(/\s+/).filter((x) => x.length > 2);
   const vid = (w.length && vids.map((x) => ({ x, n: w.filter((k) => x.text.toLowerCase().includes(k)).length })).filter((x) => x.n).sort((p, q) => q.n - p.n)[0]?.x) || vids[0];
-  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : args.goal === 'orders' ? 'orders' : 'messages', shop: args.shop, who: args.who === 'looked' ? 'looked' : undefined, age_min: args.age_min, age_max: args.age_max });
+  const r = await call('fb-ad-create', { action: 'ad_plan', post_id: vid.post_id, page_id: v.page?.id, budget: Number(args.budget) || undefined, days: Number(args.days) || 5, goal: args.goal === 'views' ? 'views' : args.goal === 'orders' ? 'orders' : 'messages', shop: args.shop, who: args.who === 'looked' ? 'looked' : undefined, age_min: args.age_min, age_max: args.age_max, audience: args.audience });
   if (!r?.ok) return bad(r);
   const p = r.plan;
   asked = { kind: 'plan', id: '', data: p, at: Date.now() };
   const cur = p.currency === 'BDT' ? 'টাকা' : p.currency === 'USD' ? 'ডলার' : p.currency, bnn = (x: unknown) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
-  const question = `“${vid.text.replace(/\s+/g, ' ').slice(0, 60)}” ভিডিওটা দিয়ে ${p.goal === 'messages' ? 'মেসেজ আনার' : p.orders ? `${p.orders.shop} ওয়েবসাইটে অর্ডার আনার` : 'ভিডিও দেখানোর'} অ্যাড: দিনে ${bnn(p.budget)} ${cur}, ${bnn(p.days)} দিন, মোট ${bnn(p.total)} ${cur}। বাংলাদেশ, বয়স ${bnn(p.age_min)} থেকে ${bnn(p.age_max)}, শুরু রাত ১২টার পর।${(r.notes || []).length ? ` ${(r.notes as string[]).join(' ')}` : ''} এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।`;
-  return { ok: true, needs_yes: true, question, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : p.orders ? 'orders on the shop website' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, where: 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
+  const question = `“${vid.text.replace(/\s+/g, ' ').slice(0, 60)}” ভিডিওটা দিয়ে ${p.goal === 'messages' ? 'মেসেজ আনার' : p.orders ? `${p.orders.shop} ওয়েবসাইটে অর্ডার আনার` : 'ভিডিও দেখানোর'} অ্যাড: দিনে ${bnn(p.budget)} ${cur}, ${bnn(p.days)} দিন, মোট ${bnn(p.total)} ${cur}। ${p.audience?.cities?.length ? p.audience.cities.map((c: { name: string }) => c.name).join(', ') : 'বাংলাদেশ'}, বয়স ${bnn(p.age_min)} থেকে ${bnn(p.age_max)}${p.who_line ? `, দেখবে: ${p.who_line}` : ''}, শুরু রাত ১২টার পর।${(r.notes || []).length ? ` ${(r.notes as string[]).join(' ')}` : ''} এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।`;
+  return { ok: true, needs_yes: true, question, plan: { video: vid.text.slice(0, 90), page: p.page?.name, brings: p.goal === 'messages' ? 'Messenger messages' : p.orders ? 'orders on the shop website' : 'video views', a_day: p.budget, days: p.days, total: p.total, currency: p.currency, ages: `${p.age_min}-${p.age_max}`, who: p.who_line || 'everybody in that age', about_people: p.people || undefined, not_found_at_meta: p.audience?.missing?.length ? p.audience.missing : undefined, where: p.audience?.cities?.length ? p.audience.cities.map((c: { name: string }) => c.name).join(', ') : 'Bangladesh', starts: p.start_at }, notes: r.notes, instruction: 'Tell him this plan in three or four short spoken Bengali lines: which video, what it brings, money a day, days, TOTAL, ages, and any note. Then ask: "এভাবে বানাব? বানানোর পরেও বন্ধ থাকবে।" Call action "yes" only after his clear yes.' };
 }
 /** what the typed chat shows when no AI can word it */
 export function manageAdsLine(r: Rec): string { if (r.full && r.result) return String(r.result); return String(r.question || r.result || ((r.ads as Array<{ say?: string }> | undefined) || []).map((x) => (typeof x === 'string' ? x : x.say)).filter(Boolean).join('\n') || 'এখন করা গেল না।'); }

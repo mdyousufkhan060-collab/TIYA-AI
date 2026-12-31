@@ -23,3 +23,6 @@ Updated Dec 28 2026.
 - [ ] Look tomorrow that both lists grow (Meta fills them slowly)
 - [x] Dec 30 19:26 (owner 18:50): ARIN thinks and explains by herself; note 2026-12-30-arin-thinks.md
 - [ ] The same by voice; target / end / undo on a real ad with his yes
+- [x] Dec 31 15:25: ARIN chooses the people for an ad (groups, interests, cities), note 2026-12-31-ad-target-brain.md
+- [ ] "Page malik" ends Jan 1 20:00 (1,096 Tk, 40 chats). Then the new ad for sellers without a website: his yes to plan and budget
+- [ ] First real ad with an audience made by ARIN
