@@ -25,7 +25,8 @@ function picFor(sec, i) {
 }
 const favs = () => { try { return JSON.parse(localStorage.getItem('mrbd-fav-fx') || '[]'); } catch (e) { return []; } };
 const setFavs = a => { try { localStorage.setItem('mrbd-fav-fx', JSON.stringify(a)); } catch (e) {} };
-let group = 'V', lastSec = { V: 0, B: FX_SECTIONS.findIndex(s => s.g === 'B') }, applyAll = false;
+const BGS = g => FX_SECTIONS.findIndex(s => s.g === g && s.n === 'Blur background');
+let group = 'V', lastSec = { V: BGS('V'), B: BGS('B') }, applyAll = false;
 
 export function effectPanel(it, o = {}) {
   if (o.only) group = o.only; // 🔒 Dec 30 2026: on the phone Video effects and Body effects are two buttons (phonebars.js)
@@ -48,7 +49,7 @@ function fxTab(it, b, o) {
   let mode = 'cat', q = '';
   const row = el('div', 'fp-row'), grid = el('div', 'fp-grid fx-grid');
   b.appendChild(row); b.appendChild(grid);
-  const secs = FX_SECTIONS.map((s, i) => [s, i]).filter(([s]) => s.g === group);
+  const secs = FX_SECTIONS.map((s, i) => [s, i]).filter(([s]) => s.g === group).sort(([a], [z]) => (z.n === 'Blur background') - (a.n === 'Blur background'));
   const drawRow = () => {
     row.innerHTML = '';
     const s = el('button', 'fp-ib' + (mode === 'search' ? ' a' : ''), '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>');
@@ -88,9 +89,9 @@ function fxTab(it, b, o) {
       const end = Math.min(keys.length, shown + 40);
       for (; shown < end; shown++) {
         const k = keys[shown], R = fxRecipe(k), T = fxTile(k); if (!R) continue;
-        const pic = picFor(R.s, shown);
+        const man = shown % 2 === 1, pic = T.bg ? OWN(man, 'day') : picFor(R.s, shown);
         const t = el('button', 'fp-t fx-t fx-' + T.anim + (it.effect === k ? ' a' : ''),
-          `<div class="fp-img" style="background-image:url('${pic}');filter:${T.css}"></div>${T.tint ? `<div class="fp-tint" style="background:${T.tint};mix-blend-mode:${T.m}"></div>` : ''}<span class="fx-ic">${T.icon}</span><span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n">${R.n}</div>`);
+          `<div class="fp-img" style="background-image:url('${pic}');filter:${T.css}"></div>${T.bg ? `<img class="fx-me" src="/edit/img/models/${man ? 'm' : 'w'}-cut.png" alt="">` : ''}${T.tint ? `<div class="fp-tint" style="background:${T.tint};mix-blend-mode:${T.m}"></div>` : ''}<span class="fx-ic">${T.icon}</span><span class="fp-star${fv.includes(k) ? ' on' : ''}" title="Save">★</span><div class="fp-n">${R.n}</div>`);
         t._k = k; t.title = R.n;
         t.onclick = e => {
           if (e.target.classList.contains('fp-star')) { const a = favs(); const i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); setFavs(a); toast(i >= 0 ? 'Removed from Saved' : '☆ Added to Saved'); e.target.classList.toggle('on', i < 0); return; }

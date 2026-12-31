@@ -1,6 +1,6 @@
 // MY ROSE BD Editing — live preview: plays the timeline on a canvas, with sound, in sync.
 import { kfTick, kfItem } from './keyframes.js';
-import { needsVision, processItem, visEl } from './vision.js';
+import { needsVision, processItem, visEl } from './vision.js'; import { bgItem } from './bgfx.js';
 import { clockStart, clockNext, follow } from './clock.js'; // Dec 25 2026: the video leads, the clock follows
 import { S, media, layout, clipDur, totalDur, canvasSize, emit } from './store.js';
 import { drawFrame } from './render.js';
@@ -119,14 +119,14 @@ function sync(t, hard) {
 export const drawn = new Set(); // called after every picture (corner buttons, cover page)
 export function draw() { drawNow(); for (const f of drawn) f(); }
 /** the picture at the playhead on another canvas (cover page) */
-export function paint(c, W, H) { if (S.P) drawFrame(c, S.P, S.t, W, H, it => { const e = scrubEl(it, elFor(it)); return needsVision(it) ? visEl(it, e) : e; }, { logo }); }
+export function paint(c, W, H) { if (S.P) drawFrame(c, S.P, S.t, W, H, q => { const it = bgItem(S.P, q, S.t), e = scrubEl(it, elFor(it)); return needsVision(it) ? visEl(it, e) : e; }, { logo }); }
 function drawNow() {
   if (!ctx || !S.P) return;
   kfTick(playing); // keyframes: a change made now is kept at this moment
   for (const k in boxes) delete boxes[k];
   const total = totalDur(S.P), el = endLen(S.P);
   if (el && S.t >= total) { drawEnd(ctx, canvas.width, canvas.height, Math.min(1, (S.t - total) / el), endPick(S.P), logoB, logo); boxes._k = canvas.width / (parseFloat(canvas.style.width) || canvas.width); return; }
-  drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, it => { const e = scrubEl(it, elFor(it)); if (!needsVision(it)) return e; kickVision(it, e); return visEl(it, e); }, { boxes, logo });
+  drawFrame(ctx, S.P, S.t, canvas.width, canvas.height, q => { const it = bgItem(S.P, q, S.t), e = scrubEl(it, elFor(it)); if (!needsVision(it)) return e; kickVision(it, e); return visEl(it, e); }, { boxes, logo });
   // remember canvas pixels -> css pixels factor for dragging
   boxes._k = canvas.width / (parseFloat(canvas.style.width) || canvas.width);
 }

@@ -50,8 +50,8 @@ export const closeGaps = only => { const g = S.P.clips.filter(c => c.gap && (!on
 // ---------- delete · copy · cut · paste ----------
 export function remove(ripple) {
   const L = items(); if (!L.length) { if (S.sel && S.sel.kind === 'ending') return false; toast(chosen().length ? 'This track is locked' : 'Choose something on the timeline first'); return true; }
-  const ids = new Set(L.map(x => x.it.id)); L.forEach(x => player.forget(x.it.id));
-  change(P => { takeOut(P, ids, !cfg.magnet && !ripple); for (const k of ['overlays', 'texts', 'audios', 'fxs']) P[k] = (P[k] || []).filter(x => !ids.has(x.id)); }); clearChoice(); return true;
+  const ids = new Set(L.map(x => x.it.id)), M = L.filter(x => x.kind === 'clip'), at = M.length ? Math.min(...M.map(x => startOf(x.it))) : null; L.forEach(x => player.forget(x.it.id));
+  change(P => { takeOut(P, ids, !cfg.magnet && !ripple); for (const k of ['overlays', 'texts', 'audios', 'fxs']) P[k] = (P[k] || []).filter(x => !ids.has(x.id)); }); clearChoice(); if (at != null) player.seek(Math.max(0, Math.min(at, totalDur(S.P) - 1 / 30))); return true;
 }
 let clip = null, look = null;
 export const hasClip = () => !!clip, hasLook = () => !!look, clipCount = () => (clip ? clip.length : 0), lookNow = () => look, setLook = l => { look = l; };

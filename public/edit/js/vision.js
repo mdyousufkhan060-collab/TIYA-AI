@@ -8,14 +8,15 @@
 import { needsPoints, hairOn, skinOn, applyFace, faceSkin } from './facefx.js';
 import { heal, rmOn } from './heal.js';
 import { light } from './vfx.js';
+import { bgLook } from './bgfx.js'; // 🔒 Dec 31 2026 15:20
 import { styOn, aiOn, stylize, aiLook } from './stylefx.js'; // 🔒 Dec 30 2026: Style, AI effects
 
 const VENDOR = '/edit/vendor/selfie/';
 let segP = null, seg = null, busy = Promise.resolve(), lastMask = null;
 const state = new Map(); // item id -> { out: canvas, key, center: [x,y] }
 
-export const needsVision = it => !!(it && it.vis && (it.vis.cut || it.vis.blur || it.vis.retouch || it.vis.reframe || needsPoints(it.vis) || rmOn(it.vis) || it.vis.light || styOn(it.vis) || aiOn(it.vis))); // 🔒 Dec 25 2026: face, body, hair, AI remove, Relight
-const needsSeg = it => !!(it.vis && (it.vis.cut || aiOn(it.vis) || it.vis.blur || it.vis.reframe || hairOn(it.vis) || (it.vis.body && (it.vis.body.bsmooth || it.vis.body.bright)) || (it.vis.light && it.vis.light.who)));
+export const needsVision = it => !!(it && it.vis && (it.vis.cut || it.vis.blur || it.vis.retouch || it.vis.reframe || needsPoints(it.vis) || rmOn(it.vis) || it.vis.light || it.vis.bgx || styOn(it.vis) || aiOn(it.vis))); // 🔒 Dec 25 2026: face, body, hair, AI remove, Relight
+const needsSeg = it => !!(it.vis && (it.vis.cut || it.vis.bgx || aiOn(it.vis) || it.vis.blur || it.vis.reframe || hairOn(it.vis) || (it.vis.body && (it.vis.body.bsmooth || it.vis.body.bright)) || (it.vis.light && it.vis.light.who)));
 
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
@@ -115,6 +116,7 @@ export async function processItem(it, el, key) {
   if (v.light) { const l = v.light, r = mk(W, H), n = parseInt(l.c.slice(1), 16); r.getContext('2d').drawImage(light(base, { x: l.x, y: l.y, r: 0.12 + l.r / 100 * 0.9, amt: l.amt / 70, amb: l.amb / 115, c: [n >> 16, (n >> 8) & 255, n & 255] }, l.who ? mask : null), 0, 0); base = r; }
   if (styOn(v)) { const r = mk(W, H); r.getContext('2d').drawImage(stylize(base, v.sty.n, v.sty.a ?? 1), 0, 0); base = r; }
   if (aiOn(v) && mask && !v.cut) { const r = mk(W, H); aiLook(r.getContext('2d'), base, mask, v.ai); base = r; }
+  if (v.bgx && mask && !v.cut) { const r = mk(W, H); bgLook(r.getContext('2d'), base, mask, v.bgx, it.id); base = r; }
   if ((v.cut || v.blur) && mask) {
     if (v.blur) { og.filter = `blur(${(6 + 14 * (v.blurAmt ?? 0.6)) * W / 720}px)`; og.drawImage(base, -W * 0.02, -H * 0.02, W * 1.04, H * 1.04); og.filter = 'none'; }
     const person = mk(W, H), pg = person.getContext('2d');
@@ -132,7 +134,7 @@ export function visEl(it, el) {
   const st = state.get(it.id);
   if (st && st.out && (st.sig === JSON.stringify(it.vis))) return st.out;
   // Remove BG must never flash the background: wait for the first result
-  return it.vis.cut || it.vis.blur ? (st && st.out ? st.out : el) : el;
+  return it.vis.cut || it.vis.blur || it.vis.bgx ? (st && st.out ? st.out : el) : el;
 }
 export const centerFor = it => { const st = state.get(it.id); return st && st.center; };
 export function forget(id) { state.delete(id); }

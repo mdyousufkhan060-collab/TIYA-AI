@@ -435,7 +435,7 @@ const ACTIONS = {
     });
     toast('Split');
   },
-  delete(it) { if (!it) return; const k = S.sel.kind; player.forget(it.id); change(P => { const a = P[listName(k)]; a.splice(a.findIndex(x => x.id === it.id), 1); }); select(null); },
+  delete(it) { if (!it) return; const k = S.sel.kind, at = k === 'clip' ? startOf(it) : null; player.forget(it.id); change(P => { const a = P[listName(k)]; a.splice(a.findIndex(x => x.id === it.id), 1); }); select(null); if (at != null) player.seek(Math.max(0, Math.min(at, totalDur(S.P) - 1 / 30))); }, // 🔒 Dec 31 2026 14:46 (owner): the white line comes to the place that was cut out
   duplicate(it) {
     if (!it) return; const k = S.sel.kind;
     change(P => {

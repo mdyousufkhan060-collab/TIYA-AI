@@ -1740,3 +1740,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 31 2026 15:00 · EDITOR ADJUST ON THE PHONE: looksheet.js / looksheet.css (one slider, three tabs, sheet under the play bar). Computer: filteradjust.js as before.
 - 🔒 Dec 31 2026 15:00 · MIND: teacherLate (agentMind), stayed_away_counted + website sign-ins (agentRead).
 - 🔒 Dec 31 2026 14:55 · EDITOR, PULLING THE EDGE: stripanchor.js, timeline.js edgeAt / trimming, desktl.js shiftL, white line over the video; freshedit.js + scripts/edit-version.mjs.
+- 🔒 Dec 31 2026 15:40 · EDITOR EFFECTS AND VIDEO QUALITY: fxlook.js, bgfx.js, looksheet.js lookQuality, line after delete. Never a flat colour coat or hard contrast in an effect; never move the section numbers in ccfx.js.

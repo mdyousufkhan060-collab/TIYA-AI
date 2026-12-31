@@ -1,5 +1,5 @@
 // MY ROSE BD Editing — makes the final MP4 on the user's own device (WebCodecs), with the MY ROSE BD ending banner.
-import { needsVision, processItem, visEl } from './vision.js';
+import { needsVision, processItem, visEl } from './vision.js'; import { bgItem } from './bgfx.js';
 import { media, layout, clipDur, totalDur, canvasSize } from './store.js';
 import { renderCover } from './cover.js'; // Dec 25 2026: the project's cover = the first picture of the file
 import { ensureFonts } from './fonts.js'; // Dec 24 2026: load the fonts the texts use before the first frame
@@ -111,10 +111,10 @@ export async function exportVideo(P, opts) {
     for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { on.add(o.id); seeks.push([o, t - o.start]); } }
     putAway(on); await Promise.all(seeks.map(([it, lt]) => picture(it, srcTime(it, lt))));
     const vis = [];
-    for (const l of L) if (t >= l.start && t < l.end && needsVision(l.clip)) vis.push(processItem(l.clip, getEl(l.clip), tag));
-    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d && needsVision(o)) vis.push(processItem(o, getEl(o), tag)); }
+    for (const l of L) if (t >= l.start && t < l.end) { const q = bgItem(P, l.clip, t); if (needsVision(q)) vis.push(processItem(q, getEl(l.clip), tag)); }
+    for (const o of P.overlays) { const d = clipDur(o); if (t >= o.start && t < o.start + d) { const q = bgItem(P, o, t); if (needsVision(q)) vis.push(processItem(q, getEl(o), tag)); } }
     await Promise.all(vis);
-    drawFrame(c, P, t, W, H, it => { const e = getEl(it); return needsVision(it) ? visEl(it, e) : e; }, { logo: logoW });
+    drawFrame(c, P, t, W, H, q => { const it = bgItem(P, q, t), e = getEl(it); return needsVision(it) ? visEl(it, e) : e; }, { logo: logoW });
   };
   let cover = null; try { cover = await renderCover(P, W, H, (c, t) => paintAt(c, Math.min(t, Math.max(0, (L.length ? L[L.length - 1].end : total) - 0.04)), 'cov')); } catch (e) { console.warn('cover', e); }
 

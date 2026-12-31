@@ -5,7 +5,7 @@ import { initTimeline, renderTimeline, syncScroll, zoom, fmt, paintStrips } from
 import { openExportSheet } from './exportsheet.js';
 import { showExportScreen } from './exportscreen.js';
 import { BARS, BACK2 } from './phonebars.js';
-import { getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
+import { hooks as tHooks, getGroup, setGroup, toolsFor, runTool, openPanel, closePanel, emptyPanel, currentPanel, transitionPanel, addMediaFiles, pickFiles, toast, ADD_TOOLS } from './tools.js';
 import { exportVideo, exportPhoto, canExport } from './export.js';
 import { makeAllStrips } from './strip.js';
 import { TOOL_ICONS } from './icons.js';
@@ -106,6 +106,9 @@ function modal(html) { const m = $('modal'); m.querySelector('.box').innerHTML =
 function closeModal() { $('modal').classList.remove('on'); }
 const RES = { 480: '480p', 720: '720p', 1080: '1080p', 1440: '2K', 2160: '4K' };
 let exp = { short: 1080, fps: 30 };
+// 🔒 Dec 31 2026 15:30: Video quality › Super resolution sets the size of the finished video; a project keeps it
+tHooks.res = v => { exp.short = v; delete exp.bitrate; $('resBtn').textContent = RES[v] + ' ▾'; }; let srOf = '';
+on(() => { if (S.P && S.P.id !== srOf) { srOf = S.P.id; if (S.P.sr) tHooks.res(S.P.sr); } });
 
 // EXPORT on top = start at once with the chosen settings (like CapCut); "1080p ▾" opens the settings sheet
 function quickExport() {

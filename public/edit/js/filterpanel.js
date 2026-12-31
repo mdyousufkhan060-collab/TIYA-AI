@@ -12,7 +12,7 @@ import { openPanel, toast } from './tools.js';
 import { srcOf } from './speedcurve.js';
 import { frameAt } from './strip.js';
 import { adjustBoard, qualityBoard } from './filteradjust.js'; // 🔒 Dec 25 2026 (owner 14:01)
-import { now } from './pui.js'; import { phone, tabItem, under, sheetHeight, lookAdjust, freshLook } from './looksheet.js'; // 🔒 Dec 31 2026 14:50
+import { now } from './pui.js'; import { phone, tabItem, under, sheetHeight, lookAdjust, lookQuality, freshLook } from './looksheet.js'; // 🔒 Dec 31 2026 14:50
 import { panelIs } from './tools.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -125,7 +125,7 @@ export function filterPanel(it, tab) {
       body.innerHTML = ''; body.classList.remove('ls', 'fa');
       if (lastTab === 'Filters') filtersTab(it, body);
       else if (it.id === 'cover') (lastTab === 'Adjust' ? adjustTab : qualityTab)(it, body);
-      else if (phone()) lastTab === 'Adjust' ? lookAdjust(it, body) : qualityBoard(it.kind === 'fx' ? under() : it, body);
+      else if (phone()) lastTab === 'Adjust' ? lookAdjust(it, body) : lookQuality(it.kind === 'fx' ? under() : it, body);
       else (lastTab === 'Adjust' ? adjustBoard : qualityBoard)(it, body);
     };
     draw(); open = { it, b, redo: r => { it = r; draw(); } };

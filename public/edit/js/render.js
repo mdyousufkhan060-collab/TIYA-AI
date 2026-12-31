@@ -15,7 +15,7 @@ import { needSheet, onSheet, cutOut, velocity } from './layerfx.js';
 import { stabAt } from './stabilize.js';
 import { cameraOf, followShift } from './clipmove.js'; // 🔒 Dec 25 2026: AI movement, Camera tracking, flicker, Tracking
 import { ccFilter } from './ccfilters.js';
-import { fxRecipe, fxExtra, fxMove } from './ccfx.js';
+import { fxRecipe, fxMove } from './ccfx.js'; import { lookOf, lookOver, splitDraw } from './fxlook.js'; // 🔒 Dec 31 2026 15:10: an effect never spoils the picture
 import { drawImgSticker } from './stickerimg.js';
 import { drawProSticker } from './prosticker.js';
 import { drawCCTrans } from './cctrans.js';
@@ -246,6 +246,7 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   const CM = it.cmv || it.cam || it.flk ? cameraOf(it, lt, dur, bw, bh, W, H, scale, c, el) : null; if (CM) { dx += CM.dx; dy += CM.dy; scale *= CM.s; }
   const R = fxRecipe(it.effect); // Dec 24 2026: CapCut effect names (ccfx.js) run on the effects below
   const e = R ? R.b : (it.effect || 'none'), prog = dur > 0 ? lt / dur : 0;
+  const NL = R && !R.bg ? lookOf(R) : null; if (NL && (e === 'shake' || e === 'rgb')) scale *= 1.03; // no black edge while it shakes
   if (e === 'slowzoom') scale *= 1 + 0.15 * prog;
   if (e === 'zoomout') scale *= 1.15 - 0.15 * prog;
   if (e === 'pulse') scale *= 1 + 0.035 * Math.abs(Math.sin(lt * Math.PI * 2));
@@ -257,12 +258,12 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
   let filt = filterString(it, pxScale) + (VE ? VE.f : '') + (CM ? CM.f : '');
   if (a.blur > 0.01) filt += ' blur(' + (a.blur * 22 * pxScale).toFixed(1) + 'px)';
   const pre = (getFilter(it.filter) || FILTERS.none).f;
-  if (R && R.f) filt += ' ' + R.f;
-  if (e === 'dream') filt += ' blur(' + (2 * pxScale).toFixed(1) + 'px) brightness(1.1) saturate(1.2)';
-  if (e === 'oldfilm') filt += ' sepia(.6) contrast(1.1)';
-  if (e === 'bwflash' && Math.floor(lt * 2) % 2 === 1) filt += ' grayscale(1)';
-  if (e === 'neonfx') filt += ' saturate(1.7) contrast(1.15) brightness(1.08)';
-  if (e === 'vhs') filt += ' saturate(1.3) contrast(1.1) sepia(.15)';
+  if (NL) { filt += ' ' + NL.f; if (NL.bwf && Math.floor(lt * 2) % 2 === 1) filt += ' grayscale(1)'; }
+  else if (e === 'dream') filt += ' blur(' + (2 * pxScale).toFixed(1) + 'px) brightness(1.1) saturate(1.2)';
+  if (!R && e === 'oldfilm') filt += ' sepia(.6) contrast(1.1)';
+  if (!R && e === 'bwflash' && Math.floor(lt * 2) % 2 === 1) filt += ' grayscale(1)';
+  if (!R && e === 'neonfx') filt += ' saturate(1.7) contrast(1.15) brightness(1.08)';
+  if (!R && e === 'vhs') filt += ' saturate(1.3) contrast(1.1) sepia(.15)';
   if (e === 'blurin') { const bb = Math.max(0, 1 - lt / 1.2); if (bb > 0) filt += ' blur(' + (bb * 24 * pxScale).toFixed(1) + 'px)'; }
 
   ctx.save();
@@ -302,13 +303,15 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
     ctx.save(); ctx.scale(-1, 1); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2, bw / 2, bh); ctx.clip(); draw((filt + ' ' + pre).trim()); ctx.restore();
   } else if (pre && (it.filterAmt ?? 1) < 1) {
     draw(filt); const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (it.filterAmt ?? 1); draw((filt + ' ' + pre).trim()); ctx.globalAlpha = ga;
-  } else if (e === 'glitch' && (Math.floor(lt * 8) % 3 === 0)) {
+  } else if (e === 'glitch' && (!NL || pre) && (Math.floor(lt * 8) % 3 === 0)) {
     // glitch: picture cut into strips that jump sideways
     const n = 7, f = (filt + ' ' + pre).trim();
     for (let i = 0; i < n; i++) {
       const r = Math.sin((Math.floor(lt * 12) + 1) * 12.9898 + i * 78.233) * 43758.5453, off = ((r % 1) - 0.5) * bw * 0.08;
       ctx.save(); ctx.beginPath(); ctx.rect(-bw / 2, -bh / 2 + bh * i / n, bw, bh / n + 1); ctx.clip(); ctx.translate(off, 0); draw(f); ctx.restore();
     }
+  } else if (NL && NL.split && !pre && !(it.mblur > 0.01)) { // clean colour edges, the picture itself keeps its colours
+    const beat = NL.jump ? (Math.floor(lt * 8) % 3 === 0 ? 2.2 : 0.7) : 0.75 + 0.25 * Math.sin(lt * 9); splitDraw(ctx, [el, gsx, gsy, gcw, gch], bw, bh, NL.split * beat, filt.trim());
   } else if (e === 'rgb') {
     const f = (filt + ' ' + pre).trim(), o = bw * 0.012; draw(f);
     const ga = ctx.globalAlpha; ctx.globalAlpha = ga * 0.35; ctx.globalCompositeOperation = 'screen';
@@ -317,23 +320,23 @@ function drawStill(ctx, it, el, W, H, lt, dur, isOverlay, mod = {}, boxes) {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = ga;
   } else draw((filt + ' ' + pre).trim());
   ctx.filter = 'none';
-  if (e === 'vhs') { ctx.fillStyle = 'rgba(0,0,0,.18)'; const st = Math.max(2, bh / 160); for (let y = -bh / 2; y < bh / 2; y += st * 2) ctx.fillRect(-bw / 2, y, bw, st); }
-  if (e === 'letterbox') { ctx.fillStyle = '#000'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh * 0.11); ctx.fillRect(-bw / 2, bh / 2 - bh * 0.11, bw, bh * 0.11); }
-  if (e === 'snow' || e === 'hearts' || e === 'confetti' || e === 'stars' || e === 'sparkle') particles(ctx, e, lt, bw, bh);
-  const vig = Math.max((it.adj && it.adj.vig) || 0, e === 'vignette' ? 0.75 : 0);
+  if (!R && e === 'vhs') { ctx.fillStyle = 'rgba(0,0,0,.18)'; const st = Math.max(2, bh / 160); for (let y = -bh / 2; y < bh / 2; y += st * 2) ctx.fillRect(-bw / 2, y, bw, st); }
+  if (!R && e === 'letterbox') { ctx.fillStyle = '#000'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh * 0.11); ctx.fillRect(-bw / 2, bh / 2 - bh * 0.11, bw, bh * 0.11); }
+  if (!R && (e === 'snow' || e === 'hearts' || e === 'confetti' || e === 'stars' || e === 'sparkle')) particles(ctx, e, lt, bw, bh);
+  const vig = Math.max((it.adj && it.adj.vig) || 0, !R && e === 'vignette' ? 0.75 : 0);
   if (vig > 0) {
     const g = ctx.createRadialGradient(0, 0, Math.min(bw, bh) * 0.25, 0, 0, Math.hypot(bw, bh) / 2);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + (0.85 * vig).toFixed(2) + ')');
     ctx.fillStyle = g; ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
   }
-  if (e === 'flash') { const f = Math.max(0, 1 - (lt % 1) * 5); if (f > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (0.7 * f).toFixed(2) + ')'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); } }
-  if (e === 'roseglow') { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(225,29,72,.22)'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.globalCompositeOperation = 'source-over'; }
-  if (e === 'oldfilm') {
+  if (!R && e === 'flash') { const f = Math.max(0, 1 - (lt % 1) * 5); if (f > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (0.7 * f).toFixed(2) + ')'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); } }
+  if (!R && e === 'roseglow') { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(225,29,72,.22)'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.globalCompositeOperation = 'source-over'; }
+  if (!R && e === 'oldfilm') {
     const seed = Math.floor(lt * 12);
     ctx.fillStyle = 'rgba(40,30,20,.35)';
     for (let i = 0; i < 3; i++) { const x = ((Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453) % 1 + 1) % 1; ctx.fillRect(-bw / 2 + x * bw, -bh / 2, Math.max(1, bw * 0.002), bh); }
   }
-  if (R) fxExtra(ctx, R, lt, bw, bh, particles);
+  if (NL) lookOver(ctx, R, NL, lt, bw, bh, [el, gsx, gsy, gcw, gch]);
   if (VE && VE.white > 0.01) { ctx.fillStyle = `rgba(255,255,255,${VE.white.toFixed(2)})`; ctx.fillRect(-bw / 2, -bh / 2, bw, bh); }
   if (needSheet(it)) cutOut(ctx, it, raw, c, bw, bh);
   ctx.restore();

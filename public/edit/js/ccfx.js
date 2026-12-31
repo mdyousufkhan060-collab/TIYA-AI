@@ -5,7 +5,10 @@
 // Effect id: "x:<section>:<index>".
 import { FX_RAW } from './ccfxdata.js';
 
-export const FX_SECTIONS = FX_RAW.map(([g, n, names]) => ({ g, n, names: names.split('|') }));
+import { lookTile } from './fxlook.js';
+// 🔒 Dec 31 2026 15:20: our own section, last in the list (the numbers of the others never change), shown first in the panel (bgfx.js)
+const BG_NAMES = 'Blur background|Deep blur|Bokeh lights|Glow and blur|Zoom blur|Motion blur|Black and white behind|Grey blur|Evening blur|Golden blur|Pink dream|Blue blur|Bright studio|White line and blur|Neon line and blur|Big shadow|Pixels behind|Bright person';
+export const FX_SECTIONS = [...FX_RAW, ['V', 'Blur background', BG_NAMES], ['B', 'Blur background', BG_NAMES]].map(([g, n, names]) => ({ g, n, names: names.split('|') }));
 export const fxIds = si => FX_SECTIONS[si].names.map((_, i) => `x:${si}:${i}`);
 export const FX_GROUPS = { V: 'Video effects', B: 'Body effects' };
 
@@ -54,6 +57,7 @@ export function fxRecipe(id) {
   if (CACHE.has(id)) return CACHE.get(id);
   const [, si, i] = id.split(':').map(Number), S = FX_SECTIONS[si]; if (!S || !S.names[i]) return null;
   const name = S.names[i], low = name.toLowerCase(), h = hash(name);
+  if (S.n === 'Blur background') { const R = { n: name, s: S.n, g: S.g, b: 'none', p: null, t: null, mo: null, m: 'screen', f: '', bg: 1 }; CACHE.set(id, R); return R; }
   let b = null; for (const [re, k] of RULES) if (has(low, re)) { b = k; break; }
   if (!b) b = SEC_BASE[S.n] || 'pulse';
   let p = null; for (const [re, k] of PARTS) if (has(low, re) && k !== b) { p = k; break; }
@@ -78,7 +82,7 @@ export const fxName = id => (fxRecipe(id) || {}).n || '';
 export function fxMove(R, lt, prog, W) {
   if (!R || !R.mo) return [1, 0];
   if (R.mo === 'zoom') return [1 + 0.08 * prog, 0];
-  if (R.mo === 'breath') return [1 + 0.03 * Math.sin(lt * Math.PI * 1.6), 0];
+  if (R.mo === 'breath') return [1.03 + 0.03 * Math.sin(lt * Math.PI * 1.6), 0];
   return [1.04, Math.sin(lt * 0.9) * 0.015 * W];
 }
 
@@ -96,7 +100,9 @@ export function fxExtra(ctx, R, lt, bw, bh, particles) {
 // tiles: a small sign of what the effect does, and a CSS look for the sample photo
 const ICON = { pulse: '◉', beatzoom: '♫', slowzoom: '⊕', zoomout: '⊖', shake: '≋', mirror: '◧', flash: '✺', roseglow: '❀', neonfx: '✧', sparkle: '✦', vignette: '◐', snow: '❄', hearts: '❤', confetti: '🎉', stars: '★', glitch: '▦', rgb: '▤', vhs: '▭', oldfilm: '🎞', bwflash: '◑', letterbox: '▬', dream: '◌', blurin: '◍' };
 const BASE_CSS = { neonfx: 'saturate(1.6) contrast(1.12) brightness(1.06)', oldfilm: 'sepia(.55) contrast(1.08)', bwflash: 'grayscale(1) contrast(1.1)', vhs: 'saturate(1.3) contrast(1.1) sepia(.12)', dream: 'blur(1.2px) brightness(1.1) saturate(1.15)', blurin: 'blur(1.6px) brightness(1.05)', vignette: 'contrast(1.12) brightness(.9)', roseglow: 'brightness(1.06) saturate(1.15)', glitch: 'contrast(1.2) saturate(1.2)', rgb: 'saturate(1.4) contrast(1.1)' };
+const BGCSS = { 'Deep blur': 'blur(8px)', 'Black and white behind': 'grayscale(1)', 'Grey blur': 'blur(4px) grayscale(1)', 'Evening blur': 'blur(4px) brightness(.6)', 'Golden blur': 'blur(4px) sepia(.6) saturate(1.5)', 'Pink dream': 'blur(4px) hue-rotate(-60deg) saturate(1.3) brightness(1.1)', 'Blue blur': 'blur(4px) hue-rotate(150deg)', 'Bright studio': 'blur(6px) brightness(1.6) saturate(.4)', 'Pixels behind': 'blur(2px) contrast(1.3)', 'Bright person': 'blur(4px) brightness(.7)' };
 export function fxTile(id) {
   const R = fxRecipe(id); if (!R) return null;
-  return { icon: ICON[R.b] || '✦', css: [BASE_CSS[R.b] || '', R.f].join(' ').trim(), tint: R.t === 'rainbow' ? 'linear-gradient(135deg,rgba(255,0,120,.28),rgba(0,200,255,.28),rgba(255,220,0,.28))' : R.t, m: R.m, anim: R.b };
+  if (R.bg) return { icon: '◎', css: BGCSS[R.n] || 'blur(4px)', tint: '', m: 'screen', anim: 'none', bg: 1 };
+  const T = lookTile(R); return { icon: ICON[R.b] || '✦', css: T.css + (R.b === 'dream' ? ' brightness(1.05)' : ''), tint: T.tint, m: 'screen', anim: R.b };
 }

@@ -32,6 +32,7 @@ let cv = null;
 export function applyFx(ctx, P, t, W, H, all, drawMedia) {
   const L = activeFx(P, t, all); if (!L.length) return; if (!cv) cv = document.createElement('canvas');
   for (const x of L) {
+    if (x.fxk === 'effect' && (fxRecipe(x.effect) || {}).bg) continue; // a background effect is painted into the clip itself (bgfx.js)
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const c = cv.getContext('2d'); c.globalCompositeOperation = 'copy'; c.drawImage(ctx.canvas, 0, 0, W, H); c.globalCompositeOperation = 'source-over';
     ctx.save(); ctx.fillStyle = P.bg || '#000'; ctx.fillRect(0, 0, W, H); drawMedia(ctx, x, cv, W, H, t - x.start, clipDur(x), false, {}, null); ctx.restore();
   }
