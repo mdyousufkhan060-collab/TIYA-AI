@@ -7,6 +7,8 @@
  * His own free key only (about 20 such answers a day for each strong model, then the light ones); nobody else pays. It only thinks: it opens, sends and
  * changes nothing. Used by the live voice, the step voice and the typed chat. Own file.
  */
+import { MIND_DESC, mindOn, runMind } from './agentMind'; // 🔒 Dec 31 2026: it looks by itself
+import { AGENTS } from './agents';
 import { askPool } from './aiPool';
 import { brainContextNow } from './brain';
 import { companionNow } from './companionMemory';
@@ -21,7 +23,7 @@ export function buildDeepThinkTool(): Record<string, unknown> {
   return {
     name: 'think_deeply',
     description: 'Your slower, stronger mind for ONE hard question. Call it when a good answer needs real thinking: he asks what he should do or which is better, wants a plan or a way to earn or save, wants to know why something goes wrong and how to mend it, a calculation with several steps, a difficult explanation, an idea or strategy. '
-      + 'Do NOT call it for greetings, feelings, small talk, a simple fact, news, songs, jobs on the phone or PC, or reports: his orders, sales, visitors, ads and tasks have their own tools (if the question needs those numbers, read them FIRST, then call this with the numbers in "facts").',
+      + 'Do NOT call it for greetings, feelings, small talk, a simple fact, news, songs, jobs on the phone or PC, or reports: his orders, sales, visitors, ads and tasks have their own tools (if the question needs those numbers, read them FIRST, then call this with the numbers in "facts").' + (mindOn() ? MIND_DESC : ''),
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -110,6 +112,11 @@ export async function runDeepThink(args: Record<string, unknown> | undefined, ta
   const user = thinkAsk(args, talk, [companionNow(), brainContextNow()].filter(Boolean).join('\n'));
   const t0 = Date.now(); const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
   const done = (a: string, by: string): Thought => { vtrace('deep_think', by, Date.now() - t0); lastQ = q; lastAt = Date.now(); lastA = { ok: true, answer: a.replace(/[*#_`]+/g, '').trim().slice(0, 1800), instruction: NOTE }; return lastA; };
+  if (key && mindOn()) { // 🔒 Dec 31 2026 (agentMind.ts)
+    let id = 'rose'; try { id = (JSON.parse(localStorage.getItem('rose_talk_agent') || 'null') as { id?: string } | null)?.id || 'rose'; } catch { /* ROSE */ }
+    const m = await runMind(key, user, THINKERS, id === 'iris' ? 'RAFI' : AGENTS.find((x) => x.id === id)?.name || 'ROSE').catch(() => null);
+    if (m) return done(m.text, `mind ${m.model}`);
+  }
   if (key) {
     const list = modelsNow(THINKERS); const strong = THINKERS.filter((m) => list.includes(m) && !/lite/.test(m)); const light = THINKERS.filter((m) => list.includes(m) && /lite/.test(m));
     const got = await firstMind(strong, light, (m) => ask(key, m, user, args?.needs_web === true && !/lite/.test(m)));

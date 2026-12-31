@@ -10,7 +10,7 @@ import { useSyncExternalStore } from 'react';
 
 export type WorkStep = { t: string; s: 'now' | 'ok' | 'bad'; done: string };
 export type WorkEnd = '' | 'done' | 'failed' | 'stopped' | 'ask';
-export type Work = { id: number; side: 'PC' | 'PHONE'; where: string[]; steps: WorkStep[]; at: number; endAt: number; end: WorkEnd; note: string };
+export type Work = { id: number; side: 'PC' | 'PHONE' | 'MIND'; where: string[]; steps: WorkStep[]; at: number; endAt: number; end: WorkEnd; note: string };
 type Words = [now: string, done: string];
 
 const PRIVATE = /api[\s-]?keys?|secret|token|password|পাসওয়ার্ড|credential|recovery code|authenticator|2-step|one-time|\botp\b|bkash|nagad|rocket|upay|wallet|\bbank|paypal|binance/i;
@@ -95,6 +95,25 @@ function step(side: Work['side'], w: Words, where: string[]): (ok: boolean) => v
     put({ ...cur, steps: cur.steps.map((s) => (s === mine ? { ...s, s: ok ? 'ok' as const : 'bad' as const, t: ok ? w[1] : w[0].replace(/…$/, '') } : s)) });
     if (!whole) { if (idle) clearTimeout(idle); idle = setTimeout(() => { idle = null; if (!whole) close(ok ? 'done' : 'failed', ''); }, side === 'PC' ? 4000 : 300); }
   });
+}
+
+/** 🔒 Dec 31 2026 09:51 (owner: "ওরা ভাবতাছে … যেন বোঝা যায় ওরা কাজ করে"): somebody is thinking and looking things up (agentMind.ts). A real phone / PC job always goes first. */
+export function thinkCard(who: string): { step: (now: string, done: string) => (ok: boolean) => void; end: (ok: boolean) => void } {
+  let id = 0;
+  safe(() => {
+    if (cur && !cur.end && cur.side !== 'MIND') return;
+    if (idle) { clearTimeout(idle); idle = null; }
+    id = ++n; put({ id, side: 'MIND', where: [who], steps: [], at: Date.now(), endAt: 0, end: '', note: '' });
+  });
+  const mine = () => Boolean(id && cur && cur.id === id && !cur.end);
+  return {
+    step: (now, done) => {
+      const s: WorkStep = { t: now, done, s: 'now' }; let me = s;
+      safe(() => { if (mine()) put({ ...cur!, steps: [...cur!.steps, s].slice(-8) }); });
+      return (ok) => safe(() => { if (mine()) put({ ...cur!, steps: cur!.steps.map((x) => (x === me ? (me = { ...x, s: ok ? 'ok' as const : 'bad' as const, t: ok ? done : now.replace(/…$/, '') }) : x)) }); });
+    },
+    end: (ok) => safe(() => { if (mine()) close(ok ? 'done' : 'failed', ''); }),
+  };
 }
 
 // ---------- the PC ----------

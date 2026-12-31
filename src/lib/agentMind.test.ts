@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { LOOKS, runMind, type MindDeps } from './agentMind';
+const call = (...c: Array<[string, object]>) => ({ candidates: [{ content: { parts: c.map(([name, args]) => ({ functionCall: { name, args } })) } }] });
+const text = (t: string) => ({ candidates: [{ content: { parts: [{ text: t }] } }] });
+function rig(answers: Array<object | Error>) {
+  const seen: any[] = [], steps: string[] = [];
+  const looks = Object.fromEntries(Object.entries(LOOKS).map(([k, l]) => [k, { ...l, run: async () => ({ ok: true, instruction: 'SAY IT', got: k, tel: '01712345678' }) }]));
+  const d: MindDeps = { now: () => Date.now(), facts: async () => '{"orders":3}', looks, gen: (async (_k: string, m: string, b: any) => { seen.push({ m, b }); const a = answers.shift(); if (a instanceof Error) throw a; return a; }) as any,
+    card: (who) => { steps.push(who); return { step: (n, x) => { steps.push(n); return (ok) => { steps.push(`${ok}:${x}`); }; }, end: (ok) => { steps.push(`end ${ok}`); } }; } };
+  return { d, seen, steps };
+}
+describe('the mind looks by itself', () => {
+  it('looks, looks again elsewhere, then answers; numbers hidden, steps shown', async () => {
+    const r = rig([call(['shop', { action: 'summary' }], ['ads', {}]), call(['customers', { action: 'waiting' }]), text('আজ বিক্রি কমেছে কারণ তিনজন উত্তর পায়নি।')]);
+    const o = await runMind('k', 'কেন বিক্রি কম?', ['a', 'b'], 'MIRA', r.d);
+    expect(o?.text).toContain('তিনজন'); expect(r.seen.length).toBe(3);
+    const last = r.seen[2].b.contents[0].parts[0].text;
+    expect(last).toContain('"got":"shop"'); expect(last).toContain('"got":"customers"'); expect(last).not.toContain('01712345678'); expect(last).not.toContain('SAY IT');
+    expect(r.steps[0]).toBe('MIRA'); expect(r.steps).toContain('কাস্টমারের মেসেজ দেখছি…'); expect(r.steps.at(-1)).toBe('end true');
+  });
+  it('a busy model → the next one goes on; the same look is not done twice', async () => {
+    const r = rig([Object.assign(new Error('busy'), { status: 503 }), call(['tasks', {}]), call(['tasks', {}]), text('আজ আপনার দুইটা কাজ বাকি আছে।')]);
+    const o = await runMind('k', 'q', ['x1', 'x2'], 'ROSE', r.d);
+    expect(o?.model).toBe('x2'); expect(r.steps.filter((s) => s === 'কাজের লিস্ট দেখছি…').length).toBe(1);
+  });
+  it('never ends in a loop, and only reads', async () => {
+    const r = rig(Array.from({ length: 20 }, (_, i) => call(['old_talks', { query: String(i) }])));
+    expect(await runMind('k', 'q', ['y'], 'ROSE', r.d)).toBeNull(); expect(r.seen.length).toBeLessThanOrEqual(9); expect(r.steps.at(-1)).toBe('end false');
+    expect(await LOOKS.shop.run({ action: 'publish', confirmed: true })).toMatchObject({ ok: false });
+  });
+});
