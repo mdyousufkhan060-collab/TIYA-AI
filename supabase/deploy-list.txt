@@ -313,3 +313,4 @@
 # done Dec 31 20:56: fb-webhook --no-verify-jwt
 # 2026-12-31 21:08 trust answers (test copy first)
 mira-test --no-verify-jwt
+# again 21:14: the two lines the owner wants are always said
