@@ -26,3 +26,9 @@ Updated Dec 28 2026.
 - [x] Dec 31 15:25: ARIN chooses the people for an ad (groups, interests, cities), note 2026-12-31-ad-target-brain.md
 - [ ] "Page malik" ends Jan 1 20:00 (1,096 Tk, 40 chats). Then the new ad for sellers without a website: his yes to plan and budget
 - [ ] First real ad with an audience made by ARIN
+
+## TikTok (owner Dec 31 15:35: "TikTok-এ কোনো কাজই করলাম না, পারমিশন নিলাম না")
+- [x] Ads Manager account MY ROSE BD, Pixel on myrosebd.com (Dec 26), shops' Pixel + order news to TikTok
+- [ ] Developer for ads: business-api.tiktok.com › Become a Developer → app (review about 3 business days each). He signs in and presses the terms himself
+- [ ] Developer for posting: developers.tiktok.com app (Login Kit, Content Posting), its own review
+- [ ] First TikTok ad: Dokaner Golpo; Ads Manager wants 20 USD a day per ad group; Promote in the app can start lower. His yes to money
