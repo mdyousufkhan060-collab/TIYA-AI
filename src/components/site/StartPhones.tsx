@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import type { Demo } from '../workspace/StorePanel';
+import { StartPrices } from './StartPrices'; // 🔒 Dec 31 2026 22:46: the prices under all the phones
 import { PhoneBanner } from './PhoneBanner'; // 🔒 Dec 31 2026 20:56: 3 banners that change
 
 const BN: Record<string, string> = {
@@ -57,6 +58,7 @@ export const StartPhones: React.FC<P> = ({ demos, chosen, narrow, email, busy, p
           </div>
         ))}
       </div>
+      <StartPrices />
       <p className="mt-6 text-center text-[12.5px] text-[#6b5160]">লগইন করায় Google নিজে, পাসওয়ার্ড আমরা দেখি না। Google বাটনে চাপ দিলে <a className="underline" href="/terms.html">শর্ত</a> মেনে নিচ্ছেন।</p>
       {live && demos[live.k] && (
         <LiveShop k={live.k} at={live.at} name={demos[live.k].name} email={email} busy={busy} onClose={() => window.history.back()}

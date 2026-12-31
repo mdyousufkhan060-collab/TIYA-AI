@@ -1,4 +1,5 @@
 import { StartPhones } from './StartPhones'; // 🔒 Dec 31 2026: every shop inside a phone, Google under each
+import { StartMaking } from './StartMaking'; // 🔒 Dec 31 2026 22:46: no price page after the login
 import { EasyLogin } from './EasyLogin'; // 🔒 Dec 25 2026: no form, straight into the shop
 import { openMyShop, TEMP_NAME, TEMP_NAME_BN, tempSlug } from '../../lib/easyShop';
 import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026
@@ -98,6 +99,15 @@ export default function StartStorePage() {
   }, []);
 
   const d = demos[key];
+  // 🔒 Dec 31 2026 22:46 (owner): back from Google → the calm screen until his shop opens; it goes away only when no shop is being made
+  const [making, setMaking] = useState(() => { try { return choice === 'trial' && Boolean(qs.get('d')) && !qs.get('again') && sessionStorage.getItem('rose_start_google') === '1'; } catch { return false; } });
+  useEffect(() => {
+    if (!ready || (email && !existing.length)) return;
+    const t = window.setTimeout(() => setMaking(false), existing.length ? 0 : 1500); // the login can arrive a moment after the page
+    return () => window.clearTimeout(t);
+  }, [ready, email, existing.length]);
+  useEffect(() => { if (!making || busy) return; const t = window.setTimeout(() => setMaking(false), 20000); return () => window.clearTimeout(t); }, [making, busy]);
+  const [askedPrices, setAskedPrices] = useState(false);
   // 🔒 Dec 25 2026: back from Google (he tapped Continue here) → the shop is made by itself, once
   const autoRef = useRef(false);
   useEffect(() => {
@@ -110,7 +120,7 @@ export default function StartStorePage() {
     void (async () => {
       let before = ''; try { before = sessionStorage.getItem('rose_start_before') || ''; sessionStorage.removeItem('rose_start_before'); } catch { /* ignore */ }
       const { data } = await supabase.auth.getSession();
-      if (before && data.session?.user?.last_sign_in_at === before) return;
+      if (before && data.session?.user?.last_sign_in_at === before) return setMaking(false);
       void create();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,6 +166,7 @@ export default function StartStorePage() {
     if (slug.length < 3 || RESERVED_SLUGS.includes(slug)) slug = tempSlug();
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailOverride || f.email || email || '')) return setMsg('Sign in with your Gmail first.');
     setBusy(true);
+    if (choice === 'trial') setMaking(true);
     try {
       const { data: acc } = await supabase.rpc('my_website_access');
       const a = acc as { email?: string; ends_at?: string; stores_limit?: number } | null;
@@ -226,6 +237,7 @@ export default function StartStorePage() {
       localStorage.removeItem(KEY + '_form');
       setDone({ url, ends: (acc2 as { ends_at?: string } | null)?.ends_at || '' });
     } catch (e) {
+      setMaking(false);
       setMsg(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
@@ -255,6 +267,7 @@ export default function StartStorePage() {
   );
   const panel = 'border-[1.5px] border-[#f3b8cf] bg-[#fff6f9] p-[18px] shadow-[0_10px_28px_rgba(109,15,63,0.08)] lg:p-[26px]';
 
+  if (making && !(ready && existing.length)) return <StartMaking ready={ready && Boolean(email)} />;
   if (!ready) return shell(<Loader2 className="h-6 w-6 animate-spin text-[#e5337f]" />);
 
   const photo = (x: Demo) => {
@@ -264,7 +277,7 @@ export default function StartStorePage() {
   };
   // 🔒 Dec 31 2026 (owner OK): the phones. 21:34 (owner: "সিলেক্ট করতে হবে"): the Google button always shows the list of Gmails, also when one is signed in already
   const designs = (
-    <StartPhones demos={demos} chosen={key} narrow={card} email={email} busy={busy} photo={photo} onPrices={pick}
+    <StartPhones demos={demos} chosen={key} narrow={card} email={email} busy={busy} photo={photo} onPrices={(k) => { setAskedPrices(true); pick(k); }}
       onGoogle={(k) => { setKey(k); void google(k); }} />
   );
   const twoCol = (left: React.ReactNode, right: React.ReactNode, showCard = true) => (
@@ -376,7 +389,7 @@ export default function StartStorePage() {
     twoCol(
       <div className={card ? 'hidden lg:block' : ''} id="start-designs">{designs}</div>,
       <div className={`-m-[18px] lg:-m-[26px] ${card ? '' : 'hidden lg:block'}`}>
-        <EasyLogin d={d} pic={d ? photo(d) : ''} demoKey={key} email={email} busy={busy} msg={msg} promo={promo} onPromo={setPromoKeep} onChange={toDesigns}
+        <EasyLogin key={askedPrices ? 'p' : 'n'} prices={askedPrices} d={d} pic={d ? photo(d) : ''} demoKey={key} email={email} busy={busy} msg={msg} promo={promo} onPromo={setPromoKeep} onChange={toDesigns}
           onGo={() => { if (email) void create(); else void google(); }} plan={choice !== 'trial' ? <div className="mt-3">{plans}</div> : null} />
       </div>,
       card,
