@@ -8,9 +8,9 @@ type Ask = { t: string; at: number };
 const read = (): Ask | null => { try { return JSON.parse(sessionStorage.getItem(KEY) || 'null') as Ask | null; } catch { return null; } };
 export function openAsk(text: string): void { try { sessionStorage.setItem(KEY, JSON.stringify({ t: text, at: Date.now() })); } catch { /* private window */ } }
 export function askDone(): void { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } }
-/** after a reload: the question without an answer, once. last = the last line of the chat */
-export function lostAsk(last: { role: string; text: string } | undefined, now = Date.now()): string {
+/** after a reload: the question without an answer, once. last = the last line of the chat: his own words, or an answer older than the question (then the page went before the question was written down). An emptied chat asks nothing */
+export function lostAsk(last: { role: string; text: string; timestamp?: number } | undefined, now = Date.now()): string {
   const a = read(); if (!a) return '';
   askDone();
-  return now - a.at < LONG && (!last || last.role === 'user') ? a.t : '';
+  return now - a.at < LONG && last && (last.role === 'user' || Number(last.timestamp || 0) < a.at) ? a.t : '';
 }
