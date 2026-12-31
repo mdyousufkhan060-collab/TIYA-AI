@@ -18,3 +18,4 @@ Updated Dec 30 2026.
 - [ ] Who pays the domain's 1,800 Tk from year two
 
 - [x] Dec 30: every main admin page opened on PC; Income = dashboard; CONNECTORS
+- [x] Dec 31: DASHBOARD › Apps and downloads · [ ] look on Jan 2 whether the numbers grow

@@ -1,4 +1,5 @@
 // MY ROSE BD Editing — the editor screen: preview, toolbar, timeline and the export window.
+import { videoMade } from './usecount.js'; // 🔒 Dec 31 2026: numbers for the main admin
 import { S, on, select, selected, totalDur, undo, redo, snapshot, scheduleSave, emit, saveNow, layout } from './store.js';
 import * as player from './player.js';
 import { initTimeline, renderTimeline, syncScroll, zoom, fmt, paintStrips } from './timeline.js';
@@ -151,7 +152,7 @@ async function doExport() {
       short: exp.short, fps: exp.fps, bitrate: exp.bitrate, endBanner: S.P.endBanner, isCancelled: () => cancel,
       onProgress: (p, step) => scr.set(p, step),
     });
-    scr.close();
+    scr.close(); videoMade();
     showResult(res.blob, 'mp4', false, thumb, res.cover);
   } catch (e) {
     scr.close();

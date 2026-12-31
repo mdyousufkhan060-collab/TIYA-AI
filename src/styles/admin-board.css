@@ -108,3 +108,8 @@
   .cs > section > div:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; align-items: center; } .cs > section > div:nth-child(2) > * { margin: 0 !important; } .cs > section > div:nth-child(2) > :not(.min-h-\[40px\]) { grid-column: 1 / -1; }
 }
 .abp-web { display: flex; flex-wrap: wrap; gap: 10px; } .abp-web a { flex: 1 1 280px; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; background: #0e7490; color: #fff !important; text-decoration: none; } .abp-web a:hover { background: #155e75; } .abp-web span { flex: 1; min-width: 0; } .abp-web b { display: block; font-size: 14.5px; color: #fff; } .abp-web small { display: block; font-size: 12.5px; color: #e0f2fe; overflow-wrap: anywhere; }
+/* 🔒 Dec 31 2026: Apps and downloads (AdminUse.tsx) */
+.ab-ur { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 45px); gap: 2px; align-items: center; padding: 9px 0; border-top: 1px solid var(--ab-line); font-size: 13.5px; }
+.ab-ur b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .ab-ur .t { font-weight: 800; color: var(--ab-ok); } .ab-ur small { display: block; font-size: 11.5px; color: var(--ab-sub); }
+.ab-uh { border-top: 0; padding: 0 0 2px; font-size: 11.5px; color: var(--ab-sub); } .ab-ug { margin: 10px 0 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--ab-red); }
+@container (min-width: 700px) { .ab-ur { grid-template-columns: minmax(0, 1fr) repeat(4, 96px); } }

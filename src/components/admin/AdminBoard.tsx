@@ -9,6 +9,7 @@ import { Eye, Loader2, Store, User, Wallet } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useBackHandler } from '../../lib/backStack';
 import { BrandLogo } from '../brand/BrandLogo';
+import { AdminUse } from './AdminUse'; // 🔒 Dec 31 2026
 import '../../styles/admin-board.css';
 
 export type BoardPart = 'shops' | 'student' | 'personal' | 'business' | 'all';
@@ -104,6 +105,7 @@ export const AdminBoard: React.FC<{ onOpen: (view: string) => void; people: (par
                 ))}
               </div>
               {b.pending > 0 && <button type="button" className="ab-pend" onClick={() => onOpen('g_pay')}>{b.pending} payment{b.pending > 1 ? 's' : ''} to approve <b>OPEN ›</b></button>}
+              <AdminUse />
               <div className="ab-g3">
                 <section className="ab-c ab-wide">
                   <h3>Income<span>{pick != null && pts[pick] ? `${day(pts[pick].d)} · ${tk(pts[pick].i)}` : range}</span></h3>

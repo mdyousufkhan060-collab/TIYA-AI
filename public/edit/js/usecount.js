@@ -1,0 +1,4 @@
+// 🔒 Dec 31 2026 15:10. Own file. Tells the main admin how many people use the editor: opened, installed as an app, videos made. Only a random device number; no name, no video, no file name.
+const count = k => { try { let d = localStorage.getItem('mrbd-device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('mrbd-device', d); } fetch('https://ukgwipazzjstjkdfaozg.supabase.co/rest/v1/rpc/count_use', { method: 'POST', headers: { apikey: 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES', 'content-type': 'application/json' }, keepalive: true, body: JSON.stringify({ p_kind: k, p_device: d, p_src: '' }) }).catch(() => {}); } catch (e) { /* the editor goes on */ } };
+export const videoMade = () => count('editor_video');
+count('editor_open'); addEventListener('appinstalled', () => count('editor_install')); if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) count('editor_install');
