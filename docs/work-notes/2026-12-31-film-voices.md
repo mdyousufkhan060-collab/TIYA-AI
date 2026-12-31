@@ -8,3 +8,4 @@
 - 19:11 he heard the voices: "ভয়েস ঠিক আছে". Waits for the file listen.wav from him.
 - 19:13 he: both voices very good, make it ready for tomorrow's films. Built: riyan/poribar/gvoice.py (RIYAN's own key, 2 people per request, cut into lines by the ear program, older voices when Google gives nothing), wired in film.py + story.py. Cutting tested with 22 lines: all right. NOT yet tested: Google's sound itself with RIYAN's key.
 - The built-in browser is signed in to GitHub as islambolche. Saved there 19:20: video.yml (cache + tools), poribar-test.yml. The code folder waits in E:\ROSE Studio\RIYAN Upload\riyan : he drags it on github.com/islambolche/RIYAN-Video-Agent/upload/main and Commit changes. Then run "RIYAN family film test" (Telegram only). Daily run 05:41.
+- 19:39 test run #1 succeeded (12 min 59 s): Google's sound came with RIYAN's own key (24000 Hz), both films to his Telegram. Waits for his word on them; daily run 05:41 uses the same.
