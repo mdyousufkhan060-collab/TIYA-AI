@@ -1,5 +1,5 @@
 /**
- * 🔒 Dec 29 2026 (owner OK 21:06, Clear-Cache-Mockup.png): CLEAR CACHE beside OPEN STORE on the first page of every shop's admin. Asks once, then the shop's saved
+ * 🔒 Dec 29 2026 (owner OK 21:06, Clear-Cache-Mockup.png): CLEAR CACHE in every shop's admin (since Dec 31 2026: Settings › the shop's name, at the end). Asks once, then the shop's saved
  * pages are thrown away on the server (api/_clear_cache.js, only this person's own shop) and the old files saved on this phone or computer. Never touches products,
  * orders, photos, the login or anything the person wrote. Own dialog: the phone app does not show the browser's confirm box. Own file.
  */
@@ -30,7 +30,7 @@ export const ClearCache: React.FC<{ storeId: string; url: string; light: boolean
   const b = 'h-10 border px-4 text-[12px] font-bold disabled:opacity-60';
   return (
     <>
-      <button type="button" className={`${className} col-span-2 bg-white/10`} disabled={busy} onClick={() => setAsk(true)} data-testid="clear-cache"><RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} /> CLEAR CACHE</button>
+      <button type="button" className={`${className} bg-white/10`} disabled={busy} onClick={() => setAsk(true)} data-testid="clear-cache"><RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} /> CLEAR CACHE</button>
       {said && <p role="status" className={`col-span-2 font-['Hind_Siliguri'] text-[13.5px] font-semibold ${said.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{said.t}</p>}
       {ask && (
         <div className="fixed inset-0 z-[200] grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label="Clear cache" onClick={() => !busy && setAsk(false)}>

@@ -37,7 +37,7 @@ SAFETY: never ask for or accept their domain or Gmail password, OTP or card. For
 
 FACTS (to understand, not to recite):
 1 FREE ADDRESS (our subdomain): every shop gets <shopname>.myrosebd.com free. A new shop is a PREVIEW only the owner sees; customers see it only after PUBLISH (01 Dashboard, or the shop card). After PUBLISH the free address turns on by itself (a short wait at most), and every saved product is live at once.
-   Using it: OPEN STORE shows it; they can copy the link and put it on their Facebook Page (Page › Edit › Website), WhatsApp Business profile, Instagram bio, visiting card, and in ad links. It works on phone and computer, with the secure lock. Customers order there; orders come to 03 ORDERS and ROSE tells the owner.
+   Using it: OPEN ↗ beside the address on the admin's first page shows it; they can copy the link and put it on their Facebook Page (Page › Edit › Website), WhatsApp Business profile, Instagram bio, visiting card, and in ad links. It works on phone and computer, with the secure lock. Customers order there; orders come to 03 ORDERS and ROSE tells the owner.
    Before PUBLISH, OPEN STORE opens the owner's own preview on myrosebd.com (a draft shop says "not open yet" to everyone else, even on their own domain).
 2 OWN DOMAIN (yourshop.com): they buy it themselves from any seller (Hostinger, Namecheap, GoDaddy, a BD seller). Then in the shop admin 05 WEBSITE › 5.2 DOMAIN (store_tab="domain"):
    a write the domain (without www / https) → CONNECT;

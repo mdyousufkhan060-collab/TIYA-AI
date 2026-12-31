@@ -12,3 +12,28 @@ export function adminAppHere(storeId: string): boolean {
     return t > 0 && Date.now() - t < DAYS * 86400000;
   } catch { return false; }
 }
+
+/**
+ * Dec 31 2026 21:48 (owner: "সরে গেলে তখন আবার যেন দেখায়"): Chrome on Android can say which of our apps are on the phone (getInstalledRelatedApps).
+ * It reads the page's manifest, so the shop's own one is put on the page for that moment. Once Chrome has said "yes" on this phone, a later "no"
+ * means deleted: the button comes back at once. A phone that never said yes (iPhone, other browsers, the ROSE app) keeps the 30-day rule above.
+ */
+type Rel = { platform?: string; url?: string };
+let asking = false;
+export async function askAdminApp(storeId: string, slug: string): Promise<void> {
+  const nav = navigator as unknown as { getInstalledRelatedApps?: () => Promise<Rel[]> };
+  const link = document.querySelector('link[rel=manifest]') as HTMLLinkElement | null;
+  if (asking || !nav.getInstalledRelatedApps || !link) return;
+  asking = true;
+  const old = link.href;
+  try {
+    const day = localStorage.getItem(`rose_adminapp_${storeId}`) || slug; // the web name on the day of the install
+    link.href = `/api/admin-manifest?s=${encodeURIComponent(day)}`;
+    const list = await Promise.race([nav.getInstalledRelatedApps(), new Promise<null>((r) => { window.setTimeout(() => r(null), 5000); })]);
+    if (!list) return;
+    const yes = list.some((a) => a.platform === 'webapp' && String(a.url || '').includes('/api/admin-manifest?'));
+    const proof = `rose_adminapp_proof_${storeId}`;
+    if (yes) { localStorage.setItem(proof, '1'); localStorage.setItem(`rose_adminapp_open_${storeId}`, String(Date.now())); }
+    else if (localStorage.getItem(proof)) [proof, `rose_adminapp_open_${storeId}`, `rose_adminapp_${storeId}`].forEach((k) => localStorage.removeItem(k));
+  } catch { /* this browser does not say: the 30-day rule stays */ } finally { link.href = old; asking = false; }
+}

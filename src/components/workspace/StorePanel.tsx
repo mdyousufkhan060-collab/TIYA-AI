@@ -513,19 +513,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   // 🔒 Dec 28 2026 22:42 (owner): the owners of MY ROSE FASHION come in as 'full'; their home has the same top (banners, OPEN ROSE, app)
   const ownLook = myRole === 'owner' || (store.slug === 'my-rose-fashion' && myRole === 'full');
   const ownerTopShown = ownLook && !previewRole;
-  const header = (
-    <div className={box + ' space-y-2'}>
-      {!ownerTopShown && <div className="flex items-center gap-2">
-        {store.logo_url ? <img src={store.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain" /> : <span className="text-2xl">{store.logo}</span>}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-white">{store.name}</p>
-          <a href={url} target="_blank" rel="noreferrer" className="block truncate text-[11px] text-teal-300 underline">{url.replace(/^https?:\/\//, '')}</a>
-        </div>
-        <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${store.suspended ? 'bg-rose-600 text-white' : store.published ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>
-          {store.suspended ? 'SUSPENDED' : store.published ? 'LIVE' : 'DRAFT'}
-        </span>
-      </div>}
-      <div className="grid grid-cols-2 gap-2">
+  const pubBtn = (
         <button
           type="button"
           className={btn + (store.published ? ' bg-white/10' : '')}
@@ -543,20 +531,46 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         >
           {store.published ? 'UNPUBLISH' : 'PUBLISH'}
         </button>
+  );
+  // 🔒 Dec 31 2026 21:48 (owner): a LIVE shop's first page has no UNPUBLISH / OPEN STORE / CLEAR CACHE. UNPUBLISH and CLEAR CACHE are at the end of
+  // Settings › the shop's name (shopControls); a shop that is not published still gets PUBLISH and its preview here. The address bar on top has OPEN ↗.
+  const addrWait = store.published && !store.subdomain_ready && !(store.custom_domain && store.domain_ready);
+  const header = !(ownerTopShown && store.published && !addrWait && !msg) && (
+    <div className={box + ' space-y-2'}>
+      {!ownerTopShown && <div className="flex items-center gap-2">
+        {store.logo_url ? <img src={store.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain" /> : <span className="text-2xl">{store.logo}</span>}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-white">{store.name}</p>
+          <a href={url} target="_blank" rel="noreferrer" className="block truncate text-[11px] text-teal-300 underline">{url.replace(/^https?:\/\//, '')}</a>
+        </div>
+        <span className={`rounded-md px-2 py-1 text-[10px] font-bold ${store.suspended ? 'bg-rose-600 text-white' : store.published ? 'bg-emerald-600 text-white' : 'bg-white/10 text-slate-300'}`}>
+          {store.suspended ? 'SUSPENDED' : store.published ? 'LIVE' : 'DRAFT'}
+        </span>
+      </div>}
+      {!store.published && <div className="grid grid-cols-2 gap-2">
+        {pubBtn}
         {/* 🔒 Dec 18 2026 (owner: a DRAFT shop on its own domain said "This store is not open yet"): before PUBLISH the owner's
             preview opens on this same site (where he is signed in), so he sees his own unpublished shop */}
         <a href={store.published ? url : `${window.location.origin}/shop/${store.slug}`} target="_blank" rel="noreferrer" className={btn + ' bg-white/10'}>
           <ExternalLink className="h-3.5 w-3.5" /> OPEN STORE
         </a>
-        {(myRole === 'owner' || myRole === 'full') && <ClearCache storeId={store.id} url={url} light={light} className={btn} />}
-      </div>
+      </div>}
       {!store.published && <p className="text-[11px] text-slate-400">Customers can see the store only after PUBLISH.</p>}
       {/* 🔒 Dec 25 2026 (owner: nobody should have to press anything): the address finishes by itself (cron shop-address-run) */}
-      {store.published && !store.subdomain_ready && !(store.custom_domain && store.domain_ready) && (
-        <p className="text-[11px] text-slate-400">{store.slug}.myrosebd.com is being made ready. It opens by itself in a few minutes. OPEN STORE works already.</p>
+      {addrWait && (
+        <p className="text-[11px] text-slate-400">{store.slug}.myrosebd.com is being made ready. It opens by itself in a few minutes.</p>
       )}
       {msg && <p className="text-[11px] text-teal-200">{msg}</p>}
       {!isAdmin && access && !ownerTopShown && <p className="text-[11px] text-slate-400">{STORE_PLANS[access.plan]?.label} until {new Date(access.ends_at).toLocaleDateString('en-GB')}</p>}
+    </div>
+  );
+  const shopControls = (myRole === 'owner' || myRole === 'full') && !previewRole && (
+    <div className={box + ' mt-3 space-y-2'} data-testid="shop-controls">
+      <p className="text-[12px] font-bold text-white">Shop controls</p>
+      <div className="grid grid-cols-2 gap-2">
+        {pubBtn}
+        <ClearCache storeId={store.id} url={url} light={light} className={btn} />
+      </div>
     </div>
   );
 
@@ -704,6 +718,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'askrose' && <AskRosePanel store={store} inline onClose={() => setTab('home')} />}
         {tab === 'support' && <ShopSupport supportId={(store as Store & { support_code?: string }).support_code} onPlan={can('owner') && !isAdmin && forceStoreId !== 'demo-store' ? () => setTab('plan') : undefined} />}
         {tab === 'mydetails' && (forceStoreId === 'demo-store' ? <CompanyTab store={store} onSaved={() => void load()} /> : <SiteProfile userId={store.owner_id || userId} shopId={store.id} />)}
+        {tab === 'mydetails' && shopControls}
         {tab === 'rose' && <AdminBrandPage />}
         {/* Dec 2 2026 12:34 (owner): the same WEBSITE plan chooser as ROSE › MY PLAN (MyPlans.tsx ShopPlanPage) */}
         {tab === 'plan' && <ShopReferralCard storeId={store.id} />}{/* 🔒 Dec 13 2026: REFER & EARN (ShopReferral.tsx) */}

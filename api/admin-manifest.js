@@ -47,6 +47,8 @@ export default async function handler(req, res) {
     theme_color: '#0f172a',
     lang: 'bn',
     icons,
+    // 🔒 Dec 31 2026 (owner: the INSTALL button comes back when the app is deleted): lets the admin page ask Chrome if this very app is on the phone (src/lib/adminAppHere.ts)
+    related_applications: [`s=${slug || shop?.slug || ''}`, ...(shop ? [`s=${slug || shop.slug}&i=${shop.id}`, `i=${shop.id}`] : [])].map((x) => ({ platform: 'webapp', url: `https://www.myrosebd.com/api/admin-manifest?${x}` })),
   };
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
   // short cache: a new shop name reaches the phone soon
