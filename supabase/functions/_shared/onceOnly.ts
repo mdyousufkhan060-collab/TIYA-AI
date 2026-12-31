@@ -22,8 +22,9 @@ export function onceLinks(reply0: string, text: string, whole: Line[]): string {
   for (const l of lines) {
     const u = l.match(LINK) || [], only = u.length === 1 && l.replace(LINK, "").replace(/[👉\s]/gu, "") === "";
     if (!only || !had.has(clean(u[0]))) { out.push(l); continue; }
-    if (/:\s*$/.test(out[out.length - 1] || "")) out.pop(); // "… এই ভিডিওতে দেখানো আছে:" without its link says nothing
+    while (out.length && !out[out.length - 1].trim()) out.pop();
+    if (/:\s*$/.test(out[out.length - 1] || "")) { const k = out.pop()!.replace(/[^।.!?]*:\s*$/, "").trim(); if (k) out.push(k); out.push(""); } // "… এই ভিডিওতে দেখানো আছে:" without its link says nothing
   }
-  const r = out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const r = out.join("\n").replace(new RegExp(n("(এই )?ভিডিওটা (একবার )?দেখে (নিন, )?"), "g"), out.length < lines.length ? "" : "$&").replace(/\n{3,}/g, "\n\n").trim();
   return r.length > 15 ? r : reply;
 }
