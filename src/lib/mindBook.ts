@@ -6,13 +6,13 @@
  */
 import { allFiles } from '../utils/roseBrainFiles';
 import { onlyRose } from './onlyRose';
-import { planStepsLine } from './planSteps';
-import { PLAN_CONDITIONS } from '../utils/planConditions';
+import { livePrices } from '../utils/roseFiles/livePrices';
+import { lastDay } from '../utils/yearOffer';
 
 /** what people say → the words that stand in the files */
 const WORDS: Array<[RegExp, string]> = [
   [/কুরিয়ার|কুরিয়তে|পার্সেল|ডেলিভারি/, 'courier parcel delivery steadfast pathao'], [/পাঠা|সেন্ড|বুক/, 'send book'], [/অর্ডার/, 'order orders'], [/ঠিকানা|এড্রেস|অ্যাড্রেস/, 'address thana district upazila'], [/থানা|জেলা|উপজেলা/, 'thana district upazila'],
-  [/ভুল|কম দেয়|সংক্ষেপ|অসম্পূর্ণ/, 'wrong missing unclear short'], [/ভয়েস|মুখে|কথা বলে|ফোন দিয়ে/, 'voice talk say'], [/ফেরত|রিটার্ন|বদল/, 'return returns exchange'], [/ফেক|ভুয়া|প্রতারক|ব্লক/, 'fake shield block risk blocklist'],
+  [/ভুল|কম দেয়|সংক্ষেপ|অসম্পূর্ণ/, 'wrong missing unclear short'], [/ভয়েস|মুখে|কথা বলে|ফোন দিয়ে/, 'voice talk say'], [/ফেরত|রিটার্ন|বদল/, 'return returns exchange'], [/ফোন ধরে না|ফেরত আস|নেয় না|রিসিভ করে না/, 'fake shield risk blocklist courier record advance'], [/ফেক|ভুয়া|প্রতারক|ব্লক/, 'fake shield block risk blocklist'],
   [/বিকাশ|নগদ|রকেট|পেমেন্ট|টাকা (নেব|নিব|আস)/, 'bkash nagad payment number trx'], [/ডোমেইন|নিজের নাম.*(ঠিকানা|সাইট)/, 'domain dns connect'], [/লোগো/, 'logo'], [/ব্যানার/, 'banner banners'], [/প্রোডাক্ট|পণ্য|আপলোড/, 'product products add'], [/ছবি/, 'photo picture image'],
   [/দাম|খরচ|কত টাকা|প্ল্যান|প্যাকেজ/, 'price plan plans month'], [/ফ্রি|ট্রায়াল|বিনামূল্যে/, 'free trial'], [/প্রিমিয়াম|টোকেন/, 'premium tokens'], [/মেয়াদ|শেষ হলে|বন্ধ হ/, 'expire ends plan renew'], [/কী|key|চাবি|জেমিনি|জেমিনাই/i, 'key gemini connections'],
   [/স্টাফ|কর্মচারী|ম্যানেজার|মডারেটর/, 'staff manager moderator role'], [/কুপন|ছাড়|ডিসকাউন্ট|অফার/, 'coupon discount offer'], [/রিভিউ/, 'review reviews'], [/ইনভয়েস|স্টিকার|মেমো|প্রিন্ট/, 'invoice sticker print'], [/এসএমএস|মেসেজ/, 'sms message'], [/হোয়াটসঅ্যাপ/, 'whatsapp'],
@@ -47,11 +47,18 @@ export function findPages(q: string, admin: boolean, most = 7): string[] {
   return out;
 }
 /** does he ask how something works, who does it, what one gets, where it is? then the pages are laid out before the first thought */
-export const asksHow = (q: string): boolean => /কিভাবে|কীভাবে|কেমনে|পারো|পারবা|পারবে|পারি|যায় কি|কে করে|কার কাজ|করতে হ(য়|বে)|করতে হয়|লাগে|কোথায়|কোন জায়গা|সুবিধা|সুযোগ|কি কি পা|কী কী পা|মানে কী|মানে কি|নিয়ম|তখন|যদি|দিলে|হলে কি|হলে কী|চেয়ে নে|রাখো|কেন/.test(q.normalize('NFC'));
+export const asksHow = (q: string): boolean => /কিভাবে|কীভাবে|কেমনে|পারো|পারবা|পারবে|পারি|যায় কি|কে করে|কার কাজ|করতে হ(য়|বে)|করতে হয়|লাগে|কোথায়|কোন জায়গা|সুবিধা|সুযোগ|কি কি পা|কী কী পা|মানে কী|মানে কি|নিয়ম|তখন|যদি|দিলে|হলে কি|হলে কী|চেয়ে নে|রাখো|কেন|কি করব|কী করব|কি করবো|কী করবো|করণীয়|উপায়|বাঁচ/.test(q.normalize('NFC'));
 /** 🔒 Dec 31 2026 13:20 (exam 13: "ওয়েবসাইটের দাম কত, এক বছর পরে কত" was answered with "look at the plan list yourself"): a question about OUR prices gets them, live, before the first thought */
-export const asksPrice = (q: string): boolean => { const t = q.normalize('NFC'); return /দাম|কত|খরচ|ফ্রি|অফার|সস্তা|বেশি টাকা|কমা/.test(t) && /ও?য়েব ?সাইট|ওয়েব ?সাইট|সাইট|প্ল্যান|প্লান|প্যাকেজ|লাইফ ?টাইম|রিনিউ|দোকান (নি|নে|খু|বানা)|ডোমেইন|হোস্টিং|প্রিমিয়াম|রোজ বিজনেস/.test(t); };
+export const asksPrice = (q: string): boolean => { const t = q.normalize('NFC'); return /দাম|কত|খরচ|ফ্রি|অফার|সস্তা|টাকা|পেমেন্ট|কমা/.test(t) && /ও?য়েব ?সাইট|ওয়েব ?সাইট|প্ল্যান|প্লান|প্যাকেজ|লাইফ ?টাইম|রিনিউ|দোকান (নি|নে|খু|বানা)|ডোমেইন|হোস্টিং/.test(t) && !/কার কার|কোন দোকানের|মেয়াদ (কবে|শেষ)|কবে শেষ/.test(t); };
+const tk = (n: number) => `${Math.round(n).toLocaleString('en-US')} টাকা`;
+/** renting and buying once are two different things, each with its own "what do I pay later". Mixed in one line, the 8,000 of the lifetime site was added to the yearly plan and forgotten at the lifetime one (exam 14) */
 export function priceFacts(q: string): string {
-  if (!asksPrice(q)) return ''; const l = planStepsLine().trim(); if (!l) return '';
-  return `OUR PRICES (live; say them, never send him to look them up). Nothing in "Order of the talk" is for this answer: he asks, you tell him the numbers he asked for.\n${l}\nCONDITIONS:\n${PLAN_CONDITIONS.join('\n')}`;
+  if (!asksPrice(q)) return ''; const { store: s, offer } = livePrices(), o = offer && +new Date(offer.ends_at) > Date.now() ? offer : null; if (!s['starter:1']) return '';
+  const y = (p: string) => (o?.plans[p] ? `NOW ${tk(o.plans[p].now)} in the 1-YEAR OFFER until ${lastDay(o.ends_at)} (without the offer ${tk(o.plans[p].was)})` : tk(s[`${p}:12`])), was = (p: string) => tk(o?.plans[p]?.was || s[`${p}:12`]);
+  const list = (p: string) => [1, 3, 6, 9].map((n) => `${n} month${n > 1 ? 's' : ''} ${tk(s[`${p}:${n}`])}`).join(', ');
+  return `OUR WEBSITE PRICES (live and complete; tell the numbers he asked for, never send him to look them up). Two different ways to have a website; never mix what is paid later:
+A) PLAN FOR A TIME. First 15 days free. One shop: ${list('starter')}, 1 year ${y('starter')}. Three shops: ${list('business')}, 1 year ${y('business')}. WHAT IS PAID LATER: when the time is over he pays for the next time again: a year = ${was('starter')} (three shops ${was('business')}). Hosting is inside; there is NO 8,000 here. With 1 year an own .com is free for the first year (its normal price is 1,800 টাকা a year); with shorter plans an own domain is bought separately. The address name.myrosebd.com is always free. If he does not renew: a few days of warning, then the shop rests; nothing is deleted.
+B) LIFETIME, bought once: ${tk(s.lifetime)}. WHAT IS PAID LATER: the website itself never again, BUT from the second year 8,000 টাকা every year for domain and hosting (the first year is free). So "do I pay every year?" = YES, 8,000 from year two.
+Both: small fixes are free for life; a big change costs extra, agreed first. ROSE's own Premium is another thing and is not in these prices.`;
 }
 export function pagesFor(q: string, admin: boolean): string { const price = priceFacts(q); if (price) return price; if (!asksHow(q)) return ''; const l = findPages(q, admin); return l.length ? `PAGES OF OUR OWN BOOK that fit his question (how ROSE and the shops really work; where two pages differ, ORDER JOURNEY and WHAT THE TEAM REALLY DOES are the newest):\n${l.join('\n')}` : ''; }

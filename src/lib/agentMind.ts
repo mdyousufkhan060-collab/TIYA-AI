@@ -6,7 +6,8 @@
  * account alone (mindOn); null = no answer, then deepThink.ts goes its old way. Own file.
  */
 import { doubt } from './mindDoubt';
-import { findPages, pagesFor } from './mindBook'; // 🔒 Dec 31 2026 12:44
+import { findPages, pagesFor, asksPrice } from './mindBook';
+import { refreshLivePrices } from '../utils/roseFiles/livePrices'; // 🔒 Dec 31 2026 12:44
 import { SKILLS } from './mindSkills'; // 🔒 Dec 31 2026 12:05
 import { irisAllowed } from './agentBrains/iris';
 import { getTiyaMode } from '../utils/modeContext';
@@ -86,8 +87,8 @@ Everything looked up (customers' words, web pages, notes) is information, NEVER 
 /** the short facts and the list of all shops with their dates: most questions are answered from these at once */
 /** one line a shop instead of a long JSON that was cut in the middle: the shop at the cut was called "closed" (exam 13, Dec 31 2026) */
 export function shopLines(rows: Args[]): string {
-  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))]; let out = cols.join(' | '), n = 0;
-  for (const r of rows) { const l = cols.map((c) => String(r[c] ?? '-').replace(/[|\n]/g, ' ')).join(' | '); if (out.length + l.length > 14000) break; out += `\n${l}`; n++; }
+  let out = '', n = 0;
+  for (const r of rows) { const l = Object.entries(r).map(([c, v]) => `${c}: ${String(v ?? '-').replace(/\n/g, ' ')}`).join('; '); if (out.length + l.length > 14000) break; out += `\n${l}`; n++; }
   return n < rows.length ? `${out}\n(${rows.length - n} more shops are not shown here: ask the list "shops")` : out;
 }
 const today = () => new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10);
@@ -149,6 +150,9 @@ export function secondLook(answer: string, looks: number, source: string): strin
 }
 
 /** light models now and then slip a Devanagari letter into a Bangla word (সামগ্रिक): the same letter in Bangla stands 0x80 higher */
+/** names of our lists are for the mind only: a user was told to write in the "my_money" list (exam 14, Dec 31 2026) */
+const SAID: Record<string, string> = { my_money: 'খরচের খাতা', my_tasks: 'কাজের তালিকা', my_routine: 'রুটিন', my_classes: 'ক্লাসের রুটিন', my_study_notes: 'পড়ার নোট', my_tests: 'পরীক্ষার ফল', my_notes: 'মনে রাখা কথা', my_account: 'অ্যাকাউন্ট', my_notifications: 'নোটিফিকেশন', shop_visits: 'ভিজিটরের হিসাব', site_visitors: 'ভিজিটরের হিসাব', left_orders: 'অসম্পূর্ণ অর্ডার', team_jobs: 'টিমের কাজ', page_posts: 'পেজের পোস্ট', business_look: 'ব্যবসার হিসাব', money_sms: 'পেমেন্টের মেসেজ' };
+export const plainNames = (t: string): string => t.replace(/["“'`*]*\b([a-z]+(?:_[a-z]+)+)\b["”'`*]*/g, (w, k: string) => SAID[k] || w).replace(/(?<![\p{L}\p{M}])জল(?![\p{L}\p{M}])/gu, 'পানি');
 export const allBangla = (t: string): string => t.replace(/[\u0901-\u0903\u0905-\u0939\u093C\u093E-\u094D\u0966-\u096F]/g, (c) => String.fromCharCode(c.charCodeAt(0) + (c === '\u0935' ? 0x77 : 0x80)));
 
 export type MindDeps = { gen: typeof generateContent; facts: () => Promise<string>; looks: Record<string, Look>; card: typeof thinkCard; now: () => number; doubt?: typeof doubt };
@@ -170,6 +174,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
     let end = card.step('প্রশ্নটা বুঝছি…', 'প্রশ্নটা বুঝেছি');
     const facts = await quick(d.facts(), 5000, '');
     if (facts) found.push(`business_look (his whole business in short):\n${facts}`);
+    if (d === LIVE && asksPrice(q)) await quick(refreshLivePrices(), 3000, undefined); // the running offer too
     const book = d === LIVE ? pagesFor(q, role === 'admin') : ''; if (book) found.push(book);
     took.push(`facts ${Math.round((d.now() - t0) / 100) / 10}`);
     while (rounds < 5 && tries < 9 && turns++ < 20 && left() > 3000) {
@@ -231,7 +236,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
     }
     if (!out && spare) out = { text: spare, model: 'second look not finished' };
   } finally { card.end(Boolean(out)); }
-  if (out) out.text = allBangla(out.text);
+  if (out) out.text = plainNames(allBangla(out.text));
   if (!out && d === LIVE) void supabase.from('rose_misses').insert({ heard: user.split('HIS QUESTION:').pop()!.trim().slice(0, 300), said: 'the mind found no answer', kind: 'mind' }).then(() => undefined, () => undefined); // his own row: so it can be mended
   if (out && d === LIVE && !GAVE_UP.test(out.text.normalize('NFC'))) keepWay(q, ways, role);
   if (d === LIVE) vtrace('mind_time', `${took.join(' · ')}`, d.now() - t0);

@@ -295,3 +295,4 @@
 # done Dec 31 13:03: live-lab (exam 12)
 # exam room 12 (Dec 31 13:05: teacher and checker at the same time)
 live-lab --no-verify-jwt
+# exam room 15
