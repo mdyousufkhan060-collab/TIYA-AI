@@ -28,7 +28,7 @@ let loading: Promise<void> | null = null;
 
 export async function refreshLivePrices(): Promise<void> {
   if (loading) return loading;
-  loading = (async () => {
+  const run = (async () => {
     try {
       const [p, s, t, offer] = await Promise.all([
         supabase.from('premium_plans').select('name,price_bdt,months,text_credits,voice_credits,tokens,is_active,sort').eq('is_active', true).order('sort'),
@@ -46,11 +46,11 @@ export async function refreshLivePrices(): Promise<void> {
       at = Date.now();
     } catch {
       /* keep the last known prices */
-    } finally {
-      loading = null;
     }
   })();
-  return loading;
+  loading = run; // 🔒 Dec 31 2026 13:50: set free AFTER it is kept; a first try that failed at once left "loading" on for ever and the running offer was never read (exam 17)
+  void run.then(() => { if (loading === run) loading = null; });
+  return run;
 }
 
 /** The prices ROSE uses now (starts a background refresh when older than 10 minutes). */
