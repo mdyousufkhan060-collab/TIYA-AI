@@ -3,6 +3,7 @@
 // anyone, and never returns a key. One short talk per call. Own function.
 import { shopFacts, talkSetup, talkWords } from "../_shared/shopTalkBrain.ts";
 import { writeLab } from "./write.ts"; // Dec 30 2026
+import { MIND } from "./mind.ts"; // Dec 31 2026: the same words and tools as src/lib/agentMind.ts (made by scripts/mind-lab.test.mjs)
 import { noiseGate } from "../_shared/noiseGate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SYSTEM, TOOLS } from "./real.ts";
@@ -66,11 +67,13 @@ Deno.serve(async (req) => {
   }
   if (!key) return json({ error: "no key" }, 500);
   // 🔒 Dec 28 2026 14:10: {"think":{"system":"…","user":"…","models":["…"]}} = her second brain (deepThink.ts) asked once on his own free key: which mind answers, how fast, what
+  // Dec 31 2026: {"mind":"student","think":{"user":…}} = one step of the looking mind for that kind of user
+  if (b.think && b.mind && b.own) { const m = (MIND as Record<string, { sys: string; tools: unknown }>)[String(b.mind)]; b.think.system = m.sys; if (!b.think.last) b.think.tools = m.tools; }
   if (b.think && b.own) {
     const out: Ev[] = [];
     for (const model of (b.think.models || ["gemini-3.8-flash"]).slice(0, 3)) {
       const t = Date.now();
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: String(b.think.user).slice(0, 60000) }] }], systemInstruction: { parts: [{ text: String(b.think.system).slice(0, 6000) }] }, generationConfig: { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: String(b.think.level || "medium") } }, ...(b.think.tools ? { tools: b.think.tools } : {}), ...(b.think.web ? { tools: [{ google_search: {} }] } : {}) }), signal: AbortSignal.timeout(40000) }).catch(() => null);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: String(b.think.user).slice(0, 60000) }] }], systemInstruction: { parts: [{ text: String(b.think.system).slice(0, 20000) }] }, generationConfig: { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: String(b.think.level || "medium") } }, ...(b.think.tools ? { tools: b.think.tools } : {}), ...(b.think.web ? { tools: [{ google_search: {} }] } : {}) }), signal: AbortSignal.timeout(40000) }).catch(() => null);
       const d = await r?.json().catch(() => null);
       out.push({ model, status: r?.status, calls: (d?.candidates?.[0]?.content?.parts || []).filter((x: any) => x.functionCall).map((x: any) => x.functionCall), ms: Date.now() - t, text: (d?.candidates?.[0]?.content?.parts || []).filter((x: any) => !x.thought).map((x: any) => x.text || "").join("") || String(d?.error?.message || "").slice(0, 160) });
     }

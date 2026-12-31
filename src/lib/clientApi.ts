@@ -19,7 +19,7 @@ import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote'
 import { buildResearchTool, researchIfAsked, runResearch } from './roseResearch'; // 🔒 Dec 28 2026 14:53: real sources
 import { heardNames, wordsRefused } from './hearWords'; // 🔒 Dec 30 2026: the names he may say
 import { strayInJob } from './jobWords'; // 🔒 Dec 30 2026 21:12
-import { buildDeepThinkTool, mindFirst, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
+import { buildDeepThinkTool, mindFirst, runDeepThink, thinkRule } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
 import { shortForLive } from './liveShort'; // 🔒 Dec 28 2026 13:57
 import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
 import { clearWords, notAgainNote, pauseWait, startsTelling, TalkGate, wentQuietNote, wordsIn } from './talkGate'; // 🔒 Dec 28 2026 13:34: she lets him finish
@@ -1450,7 +1450,7 @@ export class LocalLiveSocket {
     const tools = [
       { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildBusinessLookTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
-    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
+    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + thinkRule() + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
     // 🔒 Dec 20 2026: owner-only trial of gemini-live-1 first (Premium token path too); falls back to the list above
     // 12:12: gemini-live-1 trial stopped (wrong tool for calling an agent, slow after tools) — see work note
@@ -1542,7 +1542,7 @@ export class LocalLiveSocket {
     const tools = [
       { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildBusinessLookTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
-    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
+    const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + thinkRule() + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
 
     for (const modelId of this.resume ? [candidates[0], ...candidates] : candidates) { // a refused handle → once more without it
       if (this.closedByClient) return;

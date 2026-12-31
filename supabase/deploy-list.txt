@@ -264,3 +264,4 @@
 # 2026-12-30 22:50 MIRA: four pictures in one message (owner 22:39 Ok)
 # fb-webhook --no-verify-jwt (deployed Dec 30 2026, 22:5x)
 # done Dec 31 10:05: live-lab --no-verify-jwt
+live-lab --no-verify-jwt

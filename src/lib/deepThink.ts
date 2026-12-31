@@ -7,7 +7,7 @@
  * His own free key only (about 20 such answers a day for each strong model, then the light ones); nobody else pays. It only thinks: it opens, sends and
  * changes nothing. Used by the live voice, the step voice and the typed chat. Own file.
  */
-import { MIND_DESC, mindOn, runMind } from './agentMind'; // 🔒 Dec 31 2026: it looks by itself
+import { mindDesc, mindOn, mindRule, runMind } from './agentMind'; // 🔒 Dec 31 2026: it looks by itself
 import { AGENTS } from './agents';
 import { askPool } from './aiPool';
 import { brainContextNow } from './brain';
@@ -24,7 +24,7 @@ export function buildDeepThinkTool(): Record<string, unknown> {
   return {
     name: 'think_deeply',
     description: 'Your slower, stronger mind for ONE hard question. Call it when a good answer needs real thinking: he asks what he should do or which is better, wants a plan or a way to earn or save, wants to know why something goes wrong and how to mend it, a calculation with several steps, a difficult explanation, an idea or strategy. '
-      + 'Do NOT call it for greetings, feelings, small talk, a simple fact, news, songs, jobs on the phone or PC, or reports: his orders, sales, visitors, ads and tasks have their own tools (if the question needs those numbers, read them FIRST, then call this with the numbers in "facts").' + (mindOn() ? MIND_DESC : ''),
+      + 'Do NOT call it for greetings, feelings, small talk, a simple fact, news, songs, jobs on the phone or PC, or reports: his orders, sales, visitors, ads and tasks have their own tools (if the question needs those numbers, read them FIRST, then call this with the numbers in "facts").' + (mindOn() ? mindDesc() : ''),
     parameters: {
       type: 'OBJECT',
       properties: {
@@ -145,6 +145,7 @@ async function think(args: Record<string, unknown> | undefined, talk: string): P
   return { ok: false, instruction: 'Your deeper thinking did not answer in time. Give him your own best answer now in 2 or 3 short sentences; do not speak of a problem.' };
 }
 
-export const THINK_RULE = `
+export const thinkRule = (): string => THINK_RULE + mindRule();
+const THINK_RULE = `
 
 THINK BEFORE BIG ANSWERS: you are quick; for advice, a decision, a plan, a comparison, "কেন এমন হচ্ছে", or a calculation with several steps, being right matters more than being quick. Say one short line ("একটু ভেবে বলি…") and call think_deeply with his full question and the facts; then say that answer in your own words. For everything else answer at once yourself.`;

@@ -61,11 +61,11 @@ export const emptyLook = (heard: string, said: string): boolean => {
 };
 /** live voice, after her turn: nothing was looked up → the facts come from the app */
 export function watchLook(heard: string, said: string, v: { alive: () => boolean; spoke: () => number; lastPut: () => number; note: (t: string) => void }): void {
-  if (onlyRose() || !emptyLook(heard, said)) return;
+  if (!emptyLook(heard, said)) return;
   const at = Date.now(), from = v.spoke();
   setTimeout(() => {
     if (!v.alive() || toolAt > at - 9000 || v.lastPut() > at - 1500 || v.spoke() !== from) return; // a tool or another answer is already on its way
-    void import('./deepThink').then(async (t) => ((await import('./agentMind')).mindOn() ? t.runDeepThink({ question: heard }) : null)).catch(() => null).then((m) => (m?.ok && m.answer ? `YOUR ANSWER, thought through: ${m.answer}` : businessFacts())).then((f) => { // 🔒 Dec 31 2026: on the owner's account the mind looks for it itself (agentMind.ts)
+    void import('./deepThink').then(async (t) => ((await import('./agentMind')).mindOn() ? t.runDeepThink({ question: heard }) : null)).catch(() => null).then((m) => (m?.ok && m.answer ? `YOUR ANSWER, thought through: ${m.answer}` : onlyRose() ? '' : businessFacts())).then((f) => { // 🔒 Dec 31 2026: on the owner's account the mind looks for it itself (agentMind.ts)
       if (f && v.alive() && v.spoke() === from) v.note(`[App result, not his words] You said you would look, but nothing was looked up. He asked: "${heard.slice(0, 300)}". ${HOW}\n${f}`);
     }).catch(() => undefined);
   }, 1800);
