@@ -24,9 +24,8 @@ export const LookStage: React.FC<P> = ({ still, messages, ...p }) => {
     let m: Msg | undefined;
     for (let i = messages.length - 1; i >= 0 && !m; i--) if (messages[i].role === 'user') m = messages[i];
     if (!m || done.current === m.id || m.timestamp < born.current) return;
-    done.current = m.id;
-    const ask = lookFromWords(m.text);
-    if (ask) applyLook(ask);
+    const ask = lookFromWords(m.text); // 🔒 Dec 31 2026 12:02: his words come in pieces ("ঠিক" … "পুরানো রূপে যাও"): looked at again until the order is whole
+    if (ask) { done.current = m.id; applyLook(ask); }
   }, [messages]);
   // 23:42: she said "নীল রঙে আসলাম" without doing it → her words are made true (once per reply)
   const saidDone = useRef('');

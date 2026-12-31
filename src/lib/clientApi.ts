@@ -80,7 +80,7 @@ import { ackThenRun, isJob } from './ackFirst'; // 🔒 Dec 24 2026: answer firs
 import { heardNow, staleJob } from './freshAsk'; // 🔒 Dec 26 2026 21:36: only what he said NOW is done
 import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
 import { myTools, onlyRose } from './onlyRose'; // 🔒 Dec 30 2026
-import { buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
+import { applyLook, buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
@@ -1428,7 +1428,7 @@ export class LocalLiveSocket {
       if (this.closedByClient || run !== this.mindRun) return;
       if (this.session && !this.swapping) this.session.sendRealtimeInput({ text }); else if (tries < 20) window.setTimeout(() => tell(text, tries + 1), 500);
     };
-    window.setTimeout(() => { if (!done) tell(waitNote()); }, 900);
+    window.setTimeout(() => { if (!done && run === this.mindRun && this.session && !this.closedByClient) this.gap.now(waitNote()); }, 250);
     window.setTimeout(() => { // his last words come a moment later than her first sound
       const now = this.turnHeard.trim(); if (now.startsWith(q)) q = now;
       void runDeepThink({ question: q }, this.talkNow()).catch(() => null).then((r) => {
@@ -2010,7 +2010,7 @@ export class LocalLiveSocket {
       if (this.turnMuted) { vtrace('muted', this.turnHeard.slice(0, 30) || 'no words'); if (this.modelBusy) this.emit({ type: 'interrupted' }); }
     }
     // 🔒 Dec 31 2026 11:34: his words (they can come a moment after her first sound) ask for a fact → the mind answers, not the quick voice
-    if (outNow && !this.turnMind && !this.turnMuted && this.turnHeard.trim() && Date.now() - this.turnOutAt < 1500 && !appTurn(this.turnHeard) && mindOn() && asksFact(this.turnHeard)) this.toMind();
+    if (outNow && !this.turnMind && !this.turnAds && !this.turnMuted && this.turnHeard.trim() && Date.now() - this.turnOutAt < 1500 && !appTurn(this.turnHeard) && mindOn() && asksFact(this.turnHeard)) this.toMind();
     // 🔒 Dec 28 2026 13:34: a new answer begins → is he really done, and is it "say it again" to clear words?
     if (outNow && !this.modelBusy && !this.turnMuted && this.turnHeard.trim() && !appTurn(this.turnHeard)) {
       const wait = pauseWait(this.turnHeard, Date.now() < this.tellingUntil);
@@ -2078,6 +2078,7 @@ export class LocalLiveSocket {
       // here for real (pcRoute.ts, same as text chat and premium voice), and ROSE then says the real result
       if (this.turnMind) { this.talkLog.push({ who: 'HIM', text: this.turnHeard.trim() || this.turnMind, at: Date.now() }); this.turnSaid = ''; this.turnMind = ''; }
       const heard = this.turnMuted ? '' : this.turnHeard.trim();
+      { const lk = heard ? lookFromWords(heard) : null; if (lk?.look) applyLook(lk); } // 🔒 Dec 31 2026 12:02: "পুরানো রূপে যাও" is done here too, whatever the voice did
       // 🔒 Dec 4 2026 (owner OK): ADMIN HEART in LIVE voice — after each turn a quiet note (no answer asked) tells ROSE
       // his mood, his way of talking and her own feeling now, so the next reply follows him (adminHeart.ts)
       if (heard && /FINAL REMINDER \(him\)/.test(this.systemInstruction)) {
@@ -2205,6 +2206,7 @@ export class LocalLiveSocket {
 
     for (const call of message.toolCall?.functionCalls ?? []) {
       toolRan();
+      if (!this.turnMind && !this.turnMuted && this.turnHeard.trim() && !appTurn(this.turnHeard) && /^(business_look|shop_control|customer_inbox|my_tasks|brain_recall|look_in_sources|read_rose_guide)$/.test(call.name) && mindOn() && asksFact(this.turnHeard)) this.toMind(); // 🔒 Dec 31 2026 12:03: she took the wrong list before a word was said ("117 people today", it was 8)
       if (this.turnMind && /^(business_look|shop_control|think_deeply|customer_inbox|ads_report|my_tasks|brain_recall|look_in_sources|read_rose_guide|manage_ads)$/.test(call.name)) { this.sendTool(call.id, call.name, { ok: true, scheduling: 'SILENT', instruction: 'The app is already looking this up and gives you the answer in a moment. Say nothing now.' }); continue; } // 🔒 Dec 31 2026 (mindTurn.ts)
       // Dec 6 2026 10:10 (owner test): words heard broken (loud song in the room) never run a job or open anything
       if (garbled(this.turnHeard)) {

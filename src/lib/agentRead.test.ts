@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dhaka, hidePrivate, LISTS, once, sift, writers } from './agentRead';
+import { dhaka, hidePrivate, LISTS, once, ownPicture, sift, writers } from './agentRead';
 const R = [{ shop: 'IYABD', taken_on: '2026-12-02T05:00:00+00:00', orders: 2, plan_end: '2099-12-31T00:00:00Z' }, { shop: 'তুলি ফেসন', taken_on: '2026-12-23T20:30:00+00:00', orders: 0, plan_end: '2027-01-07T15:22:00Z' }, { shop: 'RH Fashion', taken_on: '2026-12-25T05:00:00+00:00', orders: 0, plan_end: '2027-01-09T01:00:00Z' }];
 describe('reads the lists of the site', () => {
   it('who took a shop when, Dhaka time, lifetime said as a word', () => {
@@ -28,5 +28,6 @@ describe('reads the lists of the site', () => {
     expect([w.customers_who_wrote, w.new_people, w.messages_from_customers, w.first_message, w.last_message]).toEqual([2, 1, 3, '2026-12-31 07:00', '2026-12-31 09:00']);
     expect(writers([m(null, '+880 1712-345678', 'in', '01:00:00')], new Set(), true).each).toMatchObject([{ name: '[number]' }]);
   });
+  it('a sample is not his work', () => { expect(['photo-1549037173', 'https://images.unsplash.com/photo-1618722060945?auto=form', '', 'https://x.supabase.co/storage/v1/object/public/store-media/a.webp'].map(ownPicture)).toEqual([false, false, false, true]); });
   it('nothing private is in a list', () => { expect(Object.values(LISTS).filter((l) => l.who !== 'me' && !/^(email_logs|business_messages)$/.test(l.from || '')).map((l) => l.cols).join(',')).not.toMatch(/email|phone|address|birth|customer_name|token(?!s_used)|trx|sender_number|pay_proof|pixels|\bnote\b/); });
 });

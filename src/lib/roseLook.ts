@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import { talkAgent } from './agentTalkNow';
+import { vtrace } from './voiceTrace';
 import { onlyRose } from './onlyRose'; // 🔒 Dec 30 2026: Personal / Student: always the neon home
 import { irisAllowed } from './agentBrains/iris';
 
@@ -37,6 +38,7 @@ export function lookPick(id: LookId): number { const n = Number(picks()[id]); re
 export const lookColor = (id: string): string => (isId(id) ? LOOK_COLORS[id][lookPick(id)].hex : LOOK_COLORS.rose[0].hex);
 
 export function setLook(v: 'new' | 'old') {
+  vtrace('look', `${lookNow()} → ${v}`); // 🔒 Dec 31 2026 12:02: he asked for the old look and could not see it; now the log tells what happened
   if (v === lookNow()) return;
   put(K_LOOK, v);
   window.dispatchEvent(new CustomEvent(EV, { detail: { look: v } }));

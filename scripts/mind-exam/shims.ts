@@ -21,7 +21,7 @@ export const supabase: any = {
 export const irisAllowed = () => lab().role === 'admin';
 export const onlyRose = () => lab().role === 'student' || lab().role === 'personal';
 export const getTiyaMode = () => lab().role;
-export const loadSettings = () => ({ apiKey: 'lab' });
+export const loadSettings = () => ({ apiKey: 'lab', providerConnections: { groq: { apiKey: (lab() as any).groq || '' } } });
 export const vtrace = () => undefined;
 export const thinkCard = () => ({ step: (now: string) => { lab().steps.push(now); return (ok: boolean) => { if (!ok) lab().steps.push(`✕ ${now}`); }; }, end: () => undefined });
 const no = async () => ({ ok: false, error: 'this place is not in the lab; use the lists' });

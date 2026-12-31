@@ -14,11 +14,11 @@ export type Role = 'me' | 'business' | 'admin';
 type List = { who: Role; say: string; cols: string; from?: string; time?: string; load?: (ids: string[] | null) => Promise<Row[]>; shape?: (r: Row) => Row[] };
 const S = 'store_id', U = 'user_id';
 export const LISTS: Record<string, List> = {
-  shops: { who: 'business', say: 'every shop: when it was taken / opened, owner, whether the owner signed in with Gmail, open or closed, domain, plan, plan start and end, products, orders', cols: 'shop,owner,owner_gmail,taken_on,open,domain,plan,plan_start,plan_end,days_left,products,orders,last_order,online_shop,verified', time: 'taken_on', load: shops },
+  shops: { who: 'business', say: 'every shop: when it was taken / opened, owner, whether the owner signed in with Gmail, open or closed, domain, plan, plan start and end, products, orders; own_products = put in by the owner himself, sample_products = the ready-made ones every new shop is born with (NOT his work); own_banner, own_logo, payment_number = has he set his own yet', cols: 'shop,owner,owner_gmail,taken_on,open,domain,plan,plan_start,plan_end,days_left,products,own_products,sample_products,own_banner,own_logo,payment_number,orders,last_order,online_shop,verified', time: 'taken_on', load: shops },
   plans: { who: 'admin', say: 'website plans and free days, also of people who have not made a shop', cols: 'person,shop,plan,months,start,end,amount,given_on', time: 'start', load: plans },
   accounts: { who: 'admin', say: 'people with a ROSE account; days_not_seen = whole days since they last used it (or since they signed up, when they never came back); mail_kind = Gmail or another mail; everybody here has signed in at least once', cols: 'id,full_name,account_mode,plan,paid_until,business_access,is_blocked,created_at,last_seen_at,tokens_used_voice,tokens_used_text', from: 'profiles', time: 'created_at' },
   orders: { who: 'business', say: 'orders of the shops', cols: `${S},order_no,district,items,total,delivery,discount,status,payment_method,payment_status,paid_amount,courier,created_at,updated_at,courier_sent_at`, from: 'store_orders', time: 'created_at' },
-  products: { who: 'business', say: 'products of the shops', cols: `${S},name,short_description,price,old_price,cost_price,stock,active,on_offer,created_at,updated_at`, from: 'store_products', time: 'created_at' },
+  products: { who: 'business', say: 'products of the shops; made_by = "the owner" or "sample" (ready-made, came with the shop, not his work). "What did he upload" = only made_by the owner', cols: `${S},images,name,short_description,price,old_price,cost_price,stock,active,on_offer,created_at,updated_at`, from: 'store_products', time: 'created_at' },
   left_orders: { who: 'business', say: 'people who began an order and did not finish', cols: `${S},district,items,total,created_at,updated_at`, from: 'store_checkout_drafts', time: 'updated_at' },
   reviews: { who: 'business', say: 'product reviews', cols: `${S},stars,body,reply,approved,created_at`, from: 'store_reviews', time: 'created_at' },
   site_visitors: { who: 'admin', say: 'visits of myrosebd.com itself, one row a page (count different "visitor" for people)', cols: 'visitor,ev,path,source,ad,device,created_at', from: 'site_visits', time: 'created_at' },
@@ -92,15 +92,17 @@ async function base(only: string[] | null) {
   const plan = ((w.data || []) as Row[]).map((x): Row => ({ ...x, uid: p.byMail.get(String(x.email).toLowerCase()) || '' }));
   return { p, s: (s.data || []) as Row[], plan };
 }
-const SHOP_COLS = 'id,name,owner_id,published,suspended,custom_domain,domain_ready,online_shop,verified,created_at';
+/** every new shop is born with sample products and banners: their pictures are ours ("photo-…", also with its full web address). His own picture is one he uploaded (Dec 31 2026 11:59: 23 products were called his own, 4 were) */
+export const ownPicture = (u: unknown): boolean => { const t = String(u || ''); return Boolean(t) && !/(^|unsplash\.com\/)photo-/.test(t); };
+const SHOP_COLS = 'logo_url,banners,pay_numbers,id,name,owner_id,published,suspended,custom_domain,domain_ready,online_shop,verified,created_at';
 const planName = (x?: Row) => (!x ? 'none' : /trial/i.test(String(x.plan)) ? 'free days (trial)' : String(x.ends_at) > '2099' ? `${x.plan} lifetime` : String(x.plan));
 async function shops(only: string[] | null): Promise<Row[]> {
   const b = await base(only), ids = b.s.map((x) => x.id as string);
-  const [o, g] = await Promise.all([supabase.from('store_orders').select('store_id,created_at').in('store_id', ids).order('created_at', { ascending: false }).limit(1000), supabase.from('store_products').select('store_id').in('store_id', ids).eq('active', true).limit(1000)]);
+  const [o, g] = await Promise.all([supabase.from('store_orders').select('store_id,created_at').in('store_id', ids).order('created_at', { ascending: false }).limit(1000), supabase.from('store_products').select('store_id,images').in('store_id', ids).eq('active', true).limit(1000)]);
   const ord = (o.data || []) as Row[], pro = (g.data || []) as Row[];
   return b.s.map((s) => {
-    const w = b.plan.find((x) => x.uid === s.owner_id), mine = ord.filter((x) => x.store_id === s.id);
-    return { shop: s.name, owner: b.p.byId.get(String(s.owner_id)) || '', owner_gmail: [...b.p.byMail].some(([m, id]) => id === s.owner_id && /@gmail\.com$/.test(m)) ? 'yes' : 'no', taken_on: s.created_at, open: Boolean(s.published && !s.suspended), domain: s.custom_domain ? `${s.custom_domain}${s.domain_ready ? '' : ' (not live yet)'}` : 'myrosebd.com address', plan: planName(w), plan_start: w?.starts_at || '', plan_end: w?.ends_at || '', days_left: w && String(w.ends_at) < '2099' ? Math.ceil((+new Date(String(w.ends_at)) - Date.now()) / 864e5) : '', products: pro.filter((x) => x.store_id === s.id).length, orders: mine.length, last_order: mine[0]?.created_at || 'none yet', online_shop: s.online_shop, verified: s.verified };
+    const w = b.plan.find((x) => x.uid === s.owner_id), mine = ord.filter((x) => x.store_id === s.id), his = pro.filter((x) => x.store_id === s.id), own = (x: Row) => ownPicture((x.images as string[] | null)?.[0]);
+    return { shop: s.name, owner: b.p.byId.get(String(s.owner_id)) || '', owner_gmail: [...b.p.byMail].some(([m, id]) => id === s.owner_id && /@gmail\.com$/.test(m)) ? 'yes' : 'no', taken_on: s.created_at, open: Boolean(s.published && !s.suspended), domain: s.custom_domain ? `${s.custom_domain}${s.domain_ready ? '' : ' (not live yet)'}` : 'myrosebd.com address', plan: planName(w), plan_start: w?.starts_at || '', plan_end: w?.ends_at || '', days_left: w && String(w.ends_at) < '2099' ? Math.ceil((+new Date(String(w.ends_at)) - Date.now()) / 864e5) : '', products: his.length, own_products: his.filter(own).length, sample_products: his.filter((x) => !own(x)).length, own_banner: ((Array.isArray(s.banners) ? s.banners : []) as Row[]).some((b) => ownPicture(b?.img)) ? 'yes' : 'no', own_logo: s.logo_url ? 'yes' : 'no', payment_number: Object.values((s.pay_numbers || {}) as Row).some((v) => /\d{5}/.test(JSON.stringify(v ?? ''))) ? 'yes' : 'no', orders: mine.length, last_order: mine[0]?.created_at || 'none yet', online_shop: s.online_shop, verified: s.verified };
   });
 }
 async function plans(): Promise<Row[]> {
@@ -176,6 +178,7 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
     }
     const st = rows.some((r) => r[S]) ? new Map(((await supabase.from('stores').select('id,name').limit(1000)).data || []).map((x) => [x.id as string, x.name as string])) : null;
     const pp = rows.some((r) => r[U]) ? (await people()).byId : null;
+    if (a.list === 'products') rows.forEach((r) => { r.made_by = ownPicture((r.images as string[] | null)?.[0]) ? 'the owner' : 'sample'; delete r.images; });
     if (a.list === 'mails') { // a mail of the timer has only the address: whose it is, is looked up here and the address itself stays out
       const [p, s] = await Promise.all([people(), supabase.from('stores').select('name,owner_id').limit(1000)]);
       rows.forEach((r) => { const id = String(r[U] || p.byMail.get(String(r.email || '').toLowerCase()) || ''); r[U] = id || null; r.shop = ((s.data || []) as Row[]).filter((x) => x.owner_id === id).map((x) => x.name).join(', '); delete r.email; if (r.error) r.error = hidePrivate(String(r.error)); });

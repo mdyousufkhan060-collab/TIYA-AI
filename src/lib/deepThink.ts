@@ -20,7 +20,7 @@ import { vtrace } from './voiceTrace';
 
 export const THINKERS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 
-export const MIND_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-4-hydrogen']; // quick ones first: it asks several times. Measured Dec 31 10:07: the strong free ones are used up by noon-time (429 in 0.2 s), hydrogen / helium hang 20 s and more → the lite ones come before them
+export const MIND_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-4-hydrogen']; // quick ones first: it asks several times. Measured Dec 31 10:07: the strong free ones are used up by noon-time (429 in 0.2 s), hydrogen / helium hang 20 s and more → the lite ones come before them
 export function buildDeepThinkTool(): Record<string, unknown> {
   return {
     name: 'think_deeply',
@@ -111,7 +111,7 @@ let lastQ = ''; let lastA: Thought | null = null; let lastAt = 0;
 export async function mindFirst(tool: string, args: Record<string, unknown> | undefined, asked: string, talk = '', typed = false): Promise<Record<string, unknown> | null> {
   asked = String(asked || args?.question || '').trim();
   if (!mindOn() || asked.length < 6) return null;
-  if (tool === 'shop_control' && !/^(summary|products|list_orders|order_report|payments|incomplete|)$/.test(String(args?.action || ''))) return null;
+  if (tool === 'shop_control' && !/^(summary|products|list_orders|order_report|payments|incomplete|setup_status|)$/.test(String(args?.action || ''))) return null;
   const t = await runDeepThink({ question: asked }, talk, typed);
   return t.ok ? (t as unknown as Record<string, unknown>) : null;
 }

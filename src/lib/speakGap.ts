@@ -35,6 +35,8 @@ export class SpeakGap {
     if (this.q.length) this.watch();
     return line;
   }
+  /** 🔒 Dec 31 2026 12:02: said at once, also into a guess that is being thrown away (the short "একটু দেখে বলছি" came 6 s late because it waited for the end of the guess) */
+  now(t: string): void { this.until = 0; this.go(t); }
   put(t: string): void {
     this.lastPut = Date.now();
     if (!this.q.length && !isResult(t) && !this.busy() && !this.playing()) { this.go(t); return; }
