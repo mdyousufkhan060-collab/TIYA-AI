@@ -330,4 +330,5 @@
 # 2027-01-01 00:50 test copy: English letters in, English letters out (sameLetters.ts), owner 00:40
 # done 00:44: mira-test
 # 2027-01-01 test copy: pictures and links once (onceOnly.ts), own name later (ownName.ts)
+# 00:52 the domain price
 mira-test --no-verify-jwt
