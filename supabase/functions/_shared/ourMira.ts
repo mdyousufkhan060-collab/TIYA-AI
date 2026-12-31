@@ -34,6 +34,7 @@ import { landingTalk } from "./landingTalk.ts"; // 🔒 Dec 31 2026 20:48: landi
 import { trustTalk } from "./trustTalk.ts"; // 🔒 Dec 31 2026 20:58: how long, is my data safe: small true answers
 import { newToWeb } from "./newToWeb.ts"; // 🔒 Dec 29 2026 18:14: people who never had a website
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
+import { nightLine, withMorning } from "./nightHours.ts"; // 🔒 Jan 1 2027: from 23:00 to 09:00 the team looks in the morning
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
@@ -93,7 +94,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
-    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), i.extra || "",
+    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), nightLine(i.now), i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
@@ -148,5 +149,6 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && lang === "bn") o.reply = wordSlips(oneAsk(o.reply, i.text, past)); // 🔒 Dec 31 2026 23:17: one question at a time
   if (o.action === "ask_owner" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = showMeNumber(o.reply, i.text, past, lang === "bn");
   if (o.action === "reply" && !i.extra) o.reply = nextStep(o.reply, i.text, past, lang === "bn", designs.length > 0 || !!sk || designKinds().some((d) => shown.includes(designUrl(d.key))));
+  if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   return o;
 }
