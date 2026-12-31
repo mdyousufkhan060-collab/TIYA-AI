@@ -81,10 +81,12 @@ async function firstFacts(): Promise<string> {
 
 const latin = (t: string) => t.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c))).replace(/(\d)[,٬](?=\d)/g, '$1');
 const GAVE_UP = /(দেখতে|খুঁজে|জানতে|বের করতে) (পাচ্ছি না|পারছি না|পারিনি|পাইনি|পেলাম না)|জানা নেই|তথ্য (নেই|পাইনি|পাওয়া যায়নি)|নিশ্চিত (নই|না)/;
+const FALSE_HOPE = /অবশ্যই (সফল|ভালো|জমবে|হবে)|সফলতা আসবেই|(কেবল|শুধু) সময়ের ব্যাপার|সেল হবেই|বিক্রি হবেই|(?<!\p{L})(সোনা|বাবু|বস)(?=[\s,!।])/u;
 /** before he hears it: did it give up too early, or say a number that stands nowhere? '' = good */
 export function secondLook(answer: string, looks: number, source: string): string {
   const a = latin(answer.normalize('NFC')), s = latin(source);
   if (GAVE_UP.test(answer.normalize('NFC')) && looks < 2) return `You were about to answer: "${answer.slice(0, 500)}". That is giving up too early. Look in at least one more place (another list, other days, old talks, the guide, the web), then answer.`;
+  if (FALSE_HOPE.test(answer.normalize('NFC'))) return `You were about to answer: "${answer.slice(0, 900)}". Say it again without promising success and without pet names or titles: what goes well with its number, what is still open or risky with its number, one small thing for today.`;
   const odd = [...new Set(a.match(/\d+(?:\.\d+)?/g) || [])].filter((n) => n.length > 1 && !s.includes(n));
   return odd.length && looks ? `You were about to answer: "${answer.slice(0, 900)}". These numbers stand nowhere in what was looked up: ${odd.slice(0, 6).join(', ')}. If you calculated them, calculate again step by step; if not, look them up or leave them out. Then give the final answer.` : '';
 }

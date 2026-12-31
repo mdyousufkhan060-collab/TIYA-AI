@@ -25,3 +25,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 10:05: a mind that looks by itself (agentMind.ts, owner account only) and the THINKING card · [ ] his test, read `mind` in the log, then for everybody after his word
 - [x] Dec 31 10:15: the mind reads every list of the site by itself (agentRead.ts), every business question goes to it on his account · [ ] his voice test
 - [x] Dec 31 10:35: the mind for Student, Personal, Business and admin; looks twice, checks its numbers · [ ] his voice test in each kind of account · [ ] people on paid tokens (no own key)
+- [x] Dec 31 10:50: lesson book (18 kinds of question), exam before and after, experience kept on the device · [ ] his voice test

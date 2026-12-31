@@ -26,7 +26,7 @@ describe('the mind looks by itself', () => {
   it('does not give up after one look, and checks numbers that stand nowhere', async () => {
     const r = rig([text('দুঃখিত, তারিখটা দেখতে পাচ্ছি না।'), call(['old_talks', { query: 'তারিখ' }]), text('দোকানটা নেওয়া হয়েছে ৪৭ তারিখে।'), text('দোকানটা নেওয়া হয়েছে ৩ তারিখে।')]);
     const o = await runMind('k', 'কবে?', ['z'], 'ROSE', r.d); expect(o?.text).toContain('৩ তারিখে'); expect(r.seen.length).toBe(4);
-    expect(secondLook('মোট ১,২০০ টাকা', 1, 'total 1200')).toBe(''); expect(secondLook('২+৩ = ৫', 0, '')).toBe('');
+    expect(secondLook('মোট ১,২০০ টাকা', 1, 'total 1200')).toBe(''); expect(secondLook('২+৩ = ৫', 0, '')).toBe(''); expect(secondLook('মন খারাপ করবেন না বস, ব্যবসা ভালোই যাচ্ছে।', 1, '')).toContain('without promising'); expect(secondLook('ভিজিটর বেড়েছে, তবে দশটা দোকান এখনও ফ্রি।', 1, '')).toBe('');
   });
   it('a student or personal user has no business tool', () => {
     const n = (r: any) => toolsFor(r)[0].functionDeclarations; expect((n('me') as any[]).map((t) => t.name)).toEqual(['site', 'guide', 'old_talks', 'web']);

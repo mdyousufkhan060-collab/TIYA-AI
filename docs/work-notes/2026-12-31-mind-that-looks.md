@@ -24,3 +24,12 @@ Read first: the talker / reasoner design (a quick mouth, a slow mind with the to
 - Tried on his free key, gemini-3.5-flash-lite: 11 questions of the 4 kinds, one step at a time (live-lab {"mind":"student"…}; words and tools copied by scripts/mind-lab.test.mjs): all went to a right place; sums 5 m/s², 40 m, 1298.56 Tk right; bills right. Mended after it: 21 counted for 22, "per created_at", same question asked twice.
 - Checked: IYABD's owner sees no other shop, person, bill, task or note.
 Not yet: people without an own key (paid tokens) keep the old way; no test with a real voice.
+
+## 10:39 The teacher: exam, lessons, exam again
+Read first: playbooks that grow (ACE), workflow memory (keep the way that worked), examples beside clear rules (Google's few-shot page).
+- Exam of 12 harder questions on gemini-3.5-flash-lite (one step each): 7 good, 5 weak (compare two weeks, why no orders, more ads or not, what first, money with the courier / spending against last month).
+- src/lib/mindLessons.ts (+test): 18 lessons by KIND of question, each kind of user his own; one weak / good answer side by side. Same 5 asked again: all 5 went to the right places; 7 new ones never taught: 5 right at once, "হুডি" found nothing in English names (lesson + note from the list), a sad question looked in one place only.
+- Answers looked at: false hope ("অবশ্যই হবে"), pet names → lesson and secondLook stops them.
+- Experience: which places answered a question is kept on the device (no names, no data; 40 at most), shown for a similar one, thrown away when he says it was wrong or signs out.
+- agentRead: done = 0 / false understood; per day also gives 7 days beside the 7 before; visits without grouping come per day, source, product; an empty answer says when the condition was the reason.
+Exam again after any change of the words: npx vitest run scripts/mind-lab.test.mjs, deploy live-lab, SQL as in this note's date.
