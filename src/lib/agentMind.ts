@@ -6,6 +6,7 @@
  * account alone (mindOn); null = no answer, then deepThink.ts goes its old way. Own file.
  */
 import { doubt } from './mindDoubt';
+import { timeNote } from './timeWords';
 import { findPages, pagesFor, asksPrice } from './mindBook';
 import { refreshLivePrices } from '../utils/roseFiles/livePrices'; // 🔒 Dec 31 2026 12:44
 import { SKILLS } from './mindSkills'; // 🔒 Dec 31 2026 12:05
@@ -182,6 +183,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
     if (facts) found.push(`business_look (his whole business in short):\n${facts}`);
     if (d === LIVE && asksPrice(q)) await quick(refreshLivePrices(), 3000, undefined); // the running offer too
     const book = d === LIVE ? pagesFor(q, role === 'admin') : ''; if (book) found.push(book);
+    const when = timeNote(q); if (when) found.push(when); // timeWords.ts
     took.push(`facts ${Math.round((d.now() - t0) / 100) / 10}`);
     while (rounds < 5 && tries < 9 && turns++ < 20 && left() > 3000) {
       const free = modelsNow(models).filter((m) => !toolsRefused(m)), model = models.find((m) => free.includes(m) && !strong(m)) || models.find((m) => free.includes(m)); // the light ones look, the strong ones are kept for the last word (master)

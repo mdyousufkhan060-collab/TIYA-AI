@@ -87,7 +87,7 @@ import { buildBillTool, runBillTool } from './billTool';
 import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
 import { mindOn } from './agentMind';
 import { FalseStop, deadMic } from './falseStop'; // 🔒 Dec 31 2026 12:30: she is not stopped by her own voice
-import { asksFact, mindAsked, mindNote, waitNote } from './mindTurn'; // 🔒 Dec 31 2026 11:34: a question about facts goes to the mind first
+import { asksFact, mindAsked, mindNote, stillNote, waitNote } from './mindTurn'; // 🔒 Dec 31 2026 11:34: a question about facts goes to the mind first
 import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan, watchLook } from './businessKnow'; // 🔒 Dec 31 2026: everything real of his business
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
@@ -1187,11 +1187,12 @@ export class LocalLiveSocket {
       const held = this.soft.active;
       if (held) { // 🔒 Dec 31 2026 12:30 (falseStop.ts): she holds; was it him?
         this.dRms = rms; this.dHer = false; this.dBar = threshold; this.softMic += bin;
-        const r = this.soft.hear(rms, n / 16000, this.gateFloor, now);
+        const was = this.soft.proving, r = this.soft.hear(rms, n / 16000, this.gateFloor, now);
+        if (was && !r) { this.softMic = ''; return b64; } // his mic is open while his words are waited for
         if (!r) return '';
         const mic = this.softMic; this.softMic = ''; this.herOn = false; this.loudRun = 0;
-        if (r === 'he') { this.gateOpenUntil = now + 900; this.gap.stop(); this.emit({ type: 'interrupted' }); }
-        else { this.bargedIn = false; this.gateOpenUntil = 0; this.barge.hear(0.0005, false, 0); this.echoLvl = Math.max(this.echoLvl, 0.05); this.gap.shift(now - this.softAt); vtrace('false_stop', `${now - this.softAt} ms`); this.emit({ type: 'go_on' }); }
+        if (r === 'maybe') this.gateOpenUntil = now + 900;
+        else { this.bargedIn = false; this.gateOpenUntil = 0; this.barge.hear(0.0005, false, 0); this.echoLvl = Math.max(this.echoLvl, 0.05); this.gap.shift(now - this.softAt); vtrace('false_stop', `${now - this.softAt} ms${was ? ' no words' : ''}`); this.emit({ type: 'go_on' }); }
         return btoa(mic);
       }
       const herVoice = now < speakUntil;
@@ -1441,6 +1442,9 @@ export class LocalLiveSocket {
       if (this.session && !this.swapping) this.session.sendRealtimeInput({ text }); else if (tries < 20) window.setTimeout(() => tell(text, tries + 1), 500);
     };
     window.setTimeout(() => { if (!done && run === this.mindRun && this.session && !this.closedByClient) this.gap.now(waitNote()); }, 250);
+    // 🔒 Dec 31 2026 13:50 (13:39: 28 s without a sound, the short line was swallowed): not heard → once more; still looking after 11 s → she says so
+    const t0 = Date.now(), quiet = (ms: number, since: number, line: () => string) => window.setTimeout(() => { if (!done && run === this.mindRun && this.session && !this.closedByClient && this.lastSpokeAt < since && !this.gap.playing()) { vtrace('wait_again', `${ms}`); this.gap.now(line()); } }, ms);
+    quiet(3400, t0, waitNote); quiet(11000, t0 + 8000, stillNote); quiet(20000, t0 + 16000, stillNote);
     window.setTimeout(() => { // his last words come a moment later than her first sound
       const now = this.turnHeard.trim(); if (now.startsWith(q)) q = now;
       void runDeepThink({ question: q }, this.talkNow()).catch(() => null).then((r) => {
@@ -1921,6 +1925,7 @@ export class LocalLiveSocket {
     const content = message.serverContent;
     if (this.talkGate.holding && (content?.interrupted || content?.inputTranscription?.text)) this.wentOn(); // 🔒 Dec 28 2026
     if (content?.inputTranscription?.text) {
+      if (this.soft.active && content.inputTranscription.text.trim()) { this.soft.end(); this.softMic = ''; this.gap.stop(); vtrace('his_words', content.inputTranscription.text.slice(0, 20)); this.emit({ type: 'interrupted' }); } // 🔒 Dec 31 2026 13:50 (falseStop.ts): it was him
       content.inputTranscription.text = fixLetters(content.inputTranscription.text, this.language); // 🔒 Dec 21 2026: Hindi letters → Bangla (txFix.ts)
       if (this.joinNext) { this.joinNext = false; if (this.turnHeard) content.inputTranscription.text = ' ' + content.inputTranscription.text.trimStart(); }
       if (this.quietTimer) { window.clearTimeout(this.quietTimer); this.quietTimer = null; }

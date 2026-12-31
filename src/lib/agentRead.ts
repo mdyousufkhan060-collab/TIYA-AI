@@ -131,12 +131,12 @@ async function plans(): Promise<Row[]> {
   return b.plan.map((w) => ({ person: b.p.byId.get(String(w.uid)) || 'no account yet', shop: b.s.filter((s) => s.owner_id === w.uid).map((s) => s.name).join(', ') || 'no shop made', plan: planName(w), months: w.months, start: w.starts_at, end: w.ends_at, amount: w.amount, given_on: w.created_at }));
 }
 
-export type Ask = { list?: string; where?: Array<{ col?: string; is?: string; value?: unknown }>; from_day?: string; to_day?: string; sort?: string; newest_first?: boolean; group_by?: string; sum?: string; different?: string; limit?: number };
+export type Ask = { list?: string; where?: Array<{ col?: string; is?: string; value?: unknown }>; from_day?: string; from_time?: string; to_day?: string; sort?: string; newest_first?: boolean; group_by?: string; sum?: string; different?: string; limit?: number };
 const OPS = ['=', '!=', '>', '<', '>=', '<=', 'has'];
 export const askProps = (role: Role) => ({
   list: { type: 'STRING', enum: Object.keys(LISTS).filter((k) => mayRead(role, k)), description: Object.entries(LISTS).filter(([k]) => mayRead(role, k)).map(([k, l]) => `${k} = ${l.say} [${l.cols.replace(S, 'shop').replace(U, 'person')}]`).join('; ') },
   where: { type: 'ARRAY', description: 'conditions, all must fit', items: { type: 'OBJECT', properties: { col: { type: 'STRING' }, is: { type: 'STRING', enum: OPS, description: 'has = the text contains it' }, value: { type: 'STRING' } } } },
-  from_day: { type: 'STRING', description: 'YYYY-MM-DD, from this day on' }, to_day: { type: 'STRING', description: 'YYYY-MM-DD, up to and with this day' },
+  from_day: { type: 'STRING', description: 'YYYY-MM-DD, from this day on' }, from_time: { type: 'STRING', description: 'HH:MM (24 hours, Dhaka) on from_day, when he names a clock time' }, to_day: { type: 'STRING', description: 'YYYY-MM-DD, up to and with this day' },
   sort: { type: 'STRING', description: 'column' }, newest_first: { type: 'BOOLEAN' },
   group_by: { type: 'STRING', description: 'count per value of a column, or per "day", "weekday", "month", "hour"' }, sum: { type: 'STRING', description: 'with or without group_by: add up this number column' }, different: { type: 'STRING', description: 'count only different values of this column, e.g. visitor' },
   limit: { type: 'NUMBER', description: 'rows to give back, at most 60' },
@@ -171,6 +171,17 @@ export function sift(rows: Row[], a: Ask, time = '', now = Date.now()): Row {
   return { ok: true, ...add(l), ...(l.length > n ? { shown: n } : {}), ...(l.length > 12 ? { note: 'count is the number of ALL rows here. To know how many of them fit something, ask this list again with where / group_by; do not count rows by eye.' } : {}), rows: l.slice(0, n).map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null && v !== '').map(([k, v]) => [k, iso(v) ? dhaka(v) : typeof v === 'object' ? JSON.stringify(v).slice(0, 300) : typeof v === 'string' ? v.slice(0, 260) : v]))) };
 }
 
+/** who of these had written before? A question a person made 26 questions to the database and 4 seconds of silence on his phone (Dec 31 2026 13:39) */
+async function oldNames(biz: string, names: string[], before: string): Promise<string[] | null> {
+  const got = new Set<string>(); let rest = names;
+  for (let i = 0; i < 4 && rest.length; i++) {
+    const { data, error } = await supabase.from('business_messages').select('customer_name').eq('business_id', biz).eq('direction', 'in').in('customer_name', rest).lt('created_at', before).order('created_at', { ascending: false }).limit(1000);
+    if (error) return null;
+    ((data || []) as Row[]).forEach((r) => got.add(String(r.customer_name)));
+    rest = rest.filter((n) => !got.has(n)); if ((data || []).length < 1000) break;
+  }
+  return [...got].map((n) => n.trim().toLowerCase());
+}
 export async function readSite(a: Ask, role: Role): Promise<Row> {
   const l = LISTS[String(a.list)];
   if (/^(site_visitors|shop_visits)$/.test(String(a.list)) && !a.different && !a.sum) a = { ...a, different: 'visitor' }; // people, not page views (its first try counted pages, Dec 31 10:10)
@@ -185,14 +196,14 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
     const only = l.who === 'business' && role !== 'admin' && !own && !biz ? await myShops(me.id, String(me.email || '').toLowerCase()) : null;
     if (only && !only.length) return { ok: true, count: 0, note: 'he has no shop of his own' };
     if (l.load) return sift(await l.load(only), a, l.time);
-    const rows: Row[] = [];
+    const rows: Row[] = [], from = /^([01]\d|2[0-3]):[0-5]\d$/.test(a.from_time || '') ? a.from_time : '00:00';
     for (let i = 0; i < 6; i++) { // at most 6000 rows, the newest first
       const rpc = /^rpc:/.test(l.from!), okDay = /^\d{4}-\d\d-\d\d$/.test(a.from_day || '');
-      let q = (rpc ? supabase.rpc(l.from!.slice(4), okDay ? { p_from: `${a.from_day}T00:00:00+06:00` } : {}).select(l.cols) : supabase.from(l.from!).select(l.cols)).order(ORDER[String(a.list)] || 'created_at', { ascending: false }).range(i * 1000, i * 1000 + 999);
+      let q = (rpc ? supabase.rpc(l.from!.slice(4), okDay ? { p_from: `${a.from_day}T${from}:00+06:00` } : {}).select(l.cols) : supabase.from(l.from!).select(l.cols)).order(ORDER[String(a.list)] || 'created_at', { ascending: false }).range(i * 1000, i * 1000 + 999);
       if (own) q = q.eq(a.list === 'my_account' ? 'id' : 'user_id', me.id);
       if (biz) q = q.eq('business_id', biz);
       if (only && !rpc) q = q.in('store_id', only); // shop_visit_rows holds itself to his own shops
-      if (okDay && l.time) q = q.gte(l.time, `${a.from_day}T00:00:00+06:00`);
+      if (okDay && l.time) q = q.gte(l.time, `${a.from_day}T${from}:00+06:00`);
       const { data, error } = await q;
       if (error) return { ok: false, error: error.message.slice(0, 120) };
       rows.push(...((data || []) as unknown as Row[]));
@@ -209,8 +220,8 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
       const kept = once(rows, inbox?.name), clean = (l: Row[]) => l.map(({ sender_id: _i, ...r }): Row => ({ ...r, customer_name: hidePrivate(String(r.customer_name || 'no name')), body: hidePrivate(String(r.body || '')) }));
       if (!a.group_by && !(a.where || []).length) {
         const l = kept.filter((r) => !a.to_day || dhaka(r.created_at).slice(0, 10) <= a.to_day), names = [...new Set(l.filter((r) => r.direction === 'in' && r.customer_name).map((r) => String(r.customer_name)))].slice(0, 100);
-        const old = okFrom(a) && names.length ? await Promise.all(names.map((n) => supabase.from('business_messages').select('customer_name').eq('business_id', biz).eq('direction', 'in').eq('customer_name', n).lt('created_at', `${a.from_day}T00:00:00+06:00`).limit(1))) : null;
-        return { ok: true, ...writers(l, new Set((old || []).flatMap((o) => (o.data || []) as Row[]).map(who)), Boolean(old && old.every((o) => !o.error))), last_words: (sift(clean(l), { newest_first: true, limit: 25 }, 'created_at') as Row).rows };
+        const old = okFrom(a) && names.length ? await oldNames(biz, names, `${a.from_day}T${from}:00+06:00`) : null;
+        return { ok: true, counted_from: okFrom(a) ? `${a.from_day} ${from}` : 'the beginning', ...writers(l, new Set(old || []), Boolean(old)), last_words: (sift(clean(l), { newest_first: true, limit: 25 }, 'created_at') as Row).rows };
       }
       if (a.group_by && !(a.where || []).length && !a.sum && /^(day|created_at|month|hour|weekday|channel)$/.test(a.group_by)) return peoplePer(kept, a.group_by, a.to_day);
       rows.splice(0, rows.length, ...clean(kept));

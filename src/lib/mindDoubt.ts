@@ -15,7 +15,7 @@ Report a fault ONLY if it is one of these and you can point to it:
 4 two sentences contradict each other;
 5 it says something cannot be known, or tells him to look himself, although the assistant has a list for it.
 6 it says the team cannot do something that stands in WHAT THE TEAM DOES: books couriers (Steadfast, Pathao, RedX) from the shop, answers customers, changes orders after a yes, prepares ads.
-Style, politeness, length, order and missing extras are NOT faults. Data missing because it was shortened is NOT a fault. "কাল রাত ১২টা থেকে", "রাত ১২টার পর" and "আজ" all mean today from 00:00; counts of today are then right. When unsure: no fault.
+Style, politeness, length, order and missing extras are NOT faults. Data missing because it was shortened is NOT a fault. "কাল রাত ১২টা থেকে", "রাত ১২টার পর" and "আজ" all mean today from 00:00; counts of today are then right. "কাল ১২টা থেকে" without রাত is also noon of yesterday: an answer with both counts is right ("TIME HE MEANS" in the data says it). When unsure: no fault.
 Answer with JSON only: {"fault":""} when it is good, or {"fault":"one or two short English sentences: what is wrong and what to look at"}.`;
 
 /** the answer of the checker → the fault, '' = none (exported for the test) */

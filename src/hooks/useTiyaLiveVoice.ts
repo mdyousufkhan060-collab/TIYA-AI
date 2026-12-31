@@ -689,7 +689,7 @@ export function useTiyaLiveVoice({
             playPcmChunk(msg.data);
           }
         } else if (msg.type === 'hold_on') {
-          if (!holdRef.current && outputCtxRef.current) { holdRef.current = { at: Date.now(), t: setTimeout(() => goOn(true), 2500) }; void outputCtxRef.current.suspend().catch(() => undefined); }
+          if (!holdRef.current && outputCtxRef.current) { holdRef.current = { at: Date.now(), t: setTimeout(() => goOn(true), 6000) }; void outputCtxRef.current.suspend().catch(() => undefined); }
         } else if (msg.type === 'go_on') {
           goOn(true);
         } else if (msg.type === 'interrupted') {

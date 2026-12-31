@@ -14,10 +14,15 @@ const ASK = /কত|কয়|কয়টা|(^|\s)কে(\s|$|উ)|কার�
 const JOB = /খোলো|খুলে|ওপেন|চালাও|চালু করো|বন্ধ করো|থামাও|পাঠাও|পাঠিয়ে দাও|কল (দাও|করো)|লিখে দাও|লিখো|লেখো|রিপ্লাই|(কাস্টমার|কমেন্ট|মেসেজ)\S* .*উত্তর দাও|ডেকে|ডাকো|স্ক্রিনশট|বাড়াও|কমাও|যোগ করো|বদলাও|মুছ|ডিলিট|বানাও|বানিয়ে|তৈরি করো|কনফার্ম করো|বিলটা|সেভ করো|মনে রাখো|মনে করিয়ে|গান|ভিডিওটা চালা|স্ক্রল|আবহাওয়া|খবর/;
 const FOLLOW = /সেটা|ওটা|এটা|ওইটা|তাদের|ওদের|ওর(\s|$)|তার(\s|$)|কি কি|কোন কোন|আর কে|আরেকটা|কয়টা|কখন|কবে|কেন|দেখে (আমাকে )?বলো|ঠিক করে/;
 let lastMind = 0;
+/** 🔒 Dec 31 2026 13:41: "ঠিক আছে, তুমি এখন রাখতে পারো" was looked up ("মিলিয়ে দেখি") instead of ending the talk: goodbye is for the quick voice (end_talk) */
+export const saysBye = (heard: string): boolean => /(^|\s)(রাখতে পার(ো|েন|ো তুমি)?|রাখো|রাখেন|রাখছি|রাখি|রাখলাম|রেখে দাও|রেখে দেও|কেটে দাও|যেতে পারো|থাকো)\s*(এখন|এবার|তাহলে|তুমি)?\s*[।.!]*\s*$|পরে কথা (হবে|বল)|আজ(কে)?র? ?(মতো|মতন|এই পর্যন্ত|এ পর্যন্ত)|বিদায়|(খোদা|আল্লাহ) হাফেজ/.test(nf(heard).trim()) && !/মনে রাখো|সেভ|লিখে রাখ|নোট|\?/.test(nf(heard)) && nf(heard).trim().split(/\s+/).length <= 12;
+/** what ROSE is good for, why people should use her: from our own pages, not from the head (13:37: "আমাদের এই বিশেষ বন্ধন তো আছেই" to "why would people use you") */
+const ABOUT = /(মানুষ|কাস্টমার|দোকানদার|ব্যবসায়ী|কেউ)[^।?]{0,30}(তোমাকে|রোজকে|তোমাদের)[^।?]{0,20}(ব্যবহার|নিবে|নেবে|কিনবে)|(তোমাকে|রোজকে)[^।?]{0,20}(মানুষ|মানুষে|কেউ)[^।?]{0,20}(ব্যবহার|নিবে|নেবে)|(কি কি|কী কী|কি|কী) (কাজ|হেল্প|সাহায্য)[^।?]{0,12}(পারো|পারবে|পারবা|করো)/;
 /** his words ask for something that has to be looked up */
 export function asksFact(heard: string, now = Date.now()): boolean {
   const t = nf(heard).trim(), n = t.split(/\s+/).length;
-  if (n < 3 || t.length < 10 || JOB.test(t)) return false;
+  if (n < 3 || t.length < 10 || JOB.test(t) || saysBye(t)) return false;
+  if (ABOUT.test(t)) return true;
   if ((onlyRose() ? OWN : BIZ).test(t) && ASK.test(t)) return true;
   return now - lastMind < 120000 && (FOLLOW.test(t) || (ASK.test(t) && n <= 9)); // the next question about the same thing
 }
@@ -28,4 +33,6 @@ export const gaveUp = (said: string): boolean => /(দেখতে|চেক ক
 const WAIT = ['একটু দেখে বলছি।', 'দাঁড়াও, খুঁজে দেখছি।', 'এক মিনিট, মিলিয়ে দেখি।', 'দেখছি, একটু থাকো।'];
 let w = 0;
 export const waitNote = (): string => `[App note, not his words] The app is looking up the real answer for him now. Say ONLY this one short line, nothing else, guess nothing: "${WAIT[w++ % WAIT.length]}"`;
+/** still looking after ten seconds: he must not sit in silence */
+export const stillNote = (): string => '[App note, not his words] The app is still looking, it takes a little longer. Say ONLY this one short line, nothing else, guess nothing: "এখনো মিলিয়ে দেখছি, আর একটু।"';
 export const mindNote = (q: string, a: string): string => `[App result, not his words] He asked: "${q.slice(0, 300)}". This was really looked up and checked just now. Forget what you were about to say about it. Say this answer to him now in your own warm, clean standard spoken Bangla (শুদ্ধ চলিত: নিবে, পাবে, জন্য, থেকে; never থন, লাইগা, নিবো, পাইবো, কইয়েন unless he himself asked for a dialect), calling him the same way all through (তুমি or আপনি), at most 5 sentences unless he asked for everything, every name, number and date in it, nothing added, no "দেখছি":\n${a}`;
