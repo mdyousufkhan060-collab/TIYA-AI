@@ -1,0 +1,15 @@
+/**
+ * ROSE file: SHOP, STEP BY STEP. 🔒 Dec 31 2026 13:35 (owner MD YOUSUF KHAN: "তোমার মতন ইন্টেলিজেন্ট তৈরি করো"). Exam 15: asked "কুপন কিভাবে বানাব" the mind said the shop has
+ * no coupons: the guide of the shop admin was not among the files it reads. Every step here was read from the code of the page itself. Change a page → change its lines.
+ */
+export const SHOP_HOW = `SHOP ADMIN, STEP BY STEP (what the owner taps, with the names as they stand on the screen; the shop admin opens in ROSE with MY ROSE SHOP, or on his own shop with Account › Store admin).
+COUPON / promo code / discount code (discount for customers): bar OFFERS & COUPONS (under 02 Products) › tab COUPONS › NEW COUPON: write the Code (for example EID10, 3 letters or more), choose % off or Tk off, write how much (percent 1 to 90), Minimum shopping Tk if wanted, How many times (0 = no limit), the last day, all products or only some, show it on the shop or not › ADD COUPON. It is ON at once; the customer taps or types it at checkout.
+OFFER on products, flash sale, offer banner: bar OFFERS & COUPONS › tab OFFERS. COUPON FOR A REVIEW and REFER A FRIEND: tab REWARDS, two switches, SAVE REWARDS.
+DELIVERY CHARGE change: bar DELIVERY & COURIER (3.4) › DELIVERY CHARGE BY WEIGHT: Inside Dhaka and Outside Dhaka, up to 1 kg and each extra kg › save. The whole cart is weighed; put the WEIGHT on each product.
+bKash / Nagad / Rocket / bank number: bar ACCOUNTS (3.7, only the owner) › the payment methods › tap bKash › personal or merchant, the 11 digit number, switch ON › save. CASH ON DELIVERY has its own switch there.
+PRODUCT new: bar PRODUCTS (2.1) › ADD PRODUCT: photos, name, price, old price, stock, sizes, weight, category › save. Many at once from another website or Excel: IMPORT beside it. The switch on a product shows or hides it.
+SAMPLE products of a new shop: PRODUCTS › edit one and put his own photo, name and price in it, or hide it with its switch.
+STAFF: bar STAFF › ADD STAFF: his Gmail (the only must), choose the role (manager, moderator, support) › GIVE ACCESS. He signs in with his own Gmail and sees only his part. SUSPEND or REMOVE stops it at once.
+FAKE ORDERS, parcels that come back, customers who do not answer: bar ORDER SHIELD (3.2). It checks each order by itself (courier record of the phone number, repeated or robot orders) and gives it a risk. In WHEN RISKY he sets what happens: ask an SMS code, ask an advance (150 Tk unless he changes it; cash on delivery is then closed for that order), or block. A bad number: BLOCK PHONE, it stays in the BLOCKLIST. Before sending: call, and see the courier record in the order. RETURNS bar: parcels that came back.
+PUBLISH: Dashboard or shop card › PUBLISH. Before that only the owner sees the shop. OPEN STORE shows it.
+BANNERS, colours, home page: bar HOMEPAGE, BANNERS & DESIGN. OWN DOMAIN: bar DOMAIN. GOOGLE: bar SEO. SALES PAGE FOR ADS: bar LANDING PAGES. PIXEL: bar TRACKING & PIXELS. WHO VISITED: bar VISITORS. PRINT: bar INVOICE & STICKER. PEOPLE WHO DID NOT FINISH AN ORDER: bar INCOMPLETE ORDERS. PROFIT AND COSTS: bars ACCOUNTS and REPORTS.`;

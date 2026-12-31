@@ -15,3 +15,8 @@ test('never sent away to look himself', () => { expect(secondLook('আপনি 
 import { plainNames } from './agentMind';
 test('lifetime and yearly are never mixed', () => { const t = pagesFor('লাইফটাইম নিলে প্রতি বছর কি আর টাকা দিতে হবে?', true); expect(t).toContain('YES, 8,000 from year two'); expect(t).toContain('NO 8,000 here'); expect(asksPrice('কার কার প্ল্যান শেষ, কত দিন বাকি?')).toBe(false); });
 test('names of lists stay inside, water is পানি', () => { expect(plainNames('আমাদের "my_money" তালিকায় লিখুন, প্রচুর জল পান করুন, জলবায়ু')).toBe('আমাদের খরচের খাতা তালিকায় লিখুন, প্রচুর পানি পান করুন, জলবায়ু'); });
+test('how in the shop: the real steps lie on the table', () => {
+  for (const [q, w] of [['আমার দোকানে কুপন কিভাবে বানাব?', 'ADD COUPON'], ['কাস্টমার ফোন ধরে না, পার্সেল ফেরত আসে, আমি কি করব?', 'ORDER SHIELD'], ['বিকাশ নম্বর কোথায় বসাব?', 'personal or merchant'], ['ডেলিভারি চার্জ কিভাবে বদলাব?', 'DELIVERY CHARGE BY WEIGHT'], ['স্টাফ কিভাবে যোগ করব?', 'GIVE ACCESS']]) expect(pagesFor(q, false), q).toContain(w);
+  expect(secondLook('আপনার দোকানে কুপন তৈরি করার কোনো অপশন নেই, তবে পরিকল্পনায় আছে।', 0, 'x')).toContain('missing in our app');
+});
+test('shops are counted by code', () => { const t = shopLines([{ shop: 'A', owner: 'o', taken_on: '2026-12-30 01:00', open: true, sells_online: 'the owner switched it off', own_products: 4, orders: 0 }, { shop: 'B', owner: 'p', taken_on: '2026-12-01 01:00', open: false, sells_online: 'yes', own_products: 0, orders: 2 }], Date.parse('2026-12-31T07:00:00Z')); expect(t).toContain('): 1 = A.'); expect(t).toContain('closed to customers: B.'); expect(t).toContain('of his own: A 4.'); });

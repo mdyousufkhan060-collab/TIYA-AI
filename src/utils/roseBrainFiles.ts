@@ -7,6 +7,8 @@
  *    they are added next to the words, so ROSE knows exactly what she needs and nothing gets buried.
  * The code files stay the one source; nothing has to be written twice.
  */
+import { SHOP_HOW } from './roseFiles/shopHow';
+import { STORE_ADMIN_GUIDE } from './websiteGuides';
 import { supabase } from '../lib/supabase';
 import { loadSettings } from './storage'; // 🔒 Dec 27 2026: the knowledge look-up runs on his own free key (sent for this one question, never saved)
 const ownKey = () => { try { return (loadSettings().apiKey || '').split(',')[0].trim(); } catch { return ''; } };
@@ -72,6 +74,8 @@ type F = { slug: string; title: string; body: string; audience: 'all' | 'admin' 
 export function allFiles(): F[] {
   const f = (slug: string, title: string, body: string, audience: 'all' | 'admin' = 'all'): F => ({ slug, title, body, audience });
   return [
+    f('shop-how', 'SHOP ADMIN, STEP BY STEP', SHOP_HOW), // 🔒 Dec 31 2026 13:35
+    f('shop-admin', 'The bars of the shop admin', STORE_ADMIN_GUIDE),
     f('app-settings', 'ROSE app settings and bars', COMMON),
     f('feature-tour', 'What ROSE has: features and bars', FEATURE_TOUR),
     f('can-do', 'What ROSE can do (Personal, Student, Business)', [CAN_DO_INTRO, CAN_DO_PERSONAL, CAN_DO_STUDENT, CAN_DO_BUSINESS].join('\n')),

@@ -41,7 +41,8 @@ function open(admin: boolean): Page[] {
 export function inFileWords(q: string): string[] { const t = q.normalize('NFC'); return [...new Set([...tok(t), ...WORDS.filter(([re]) => re.test(t)).flatMap(([, w]) => w.split(' '))])]; }
 export function findPages(q: string, admin: boolean, most = 7): string[] {
   const all = open(admin), w = inFileWords(q); if (!w.length) return [];
-  const hit = all.map((p) => ({ p, s: w.reduce((s, x) => s + (p.words.has(x) ? rare.get(x) || 0 : 0), 0) / Math.sqrt(1 + p.words.size / 60) })).filter((x) => x.s > 3).sort((a, b) => b.s - a.s);
+  const step = /কিভাবে|কীভাবে|কেমনে|কোথায়|কোন জায়গা|কি করব|কী করব|বসাব|বদলাব|যোগ/.test(q.normalize('NFC')); // he wants to do it: the steps count most
+  const hit = all.map((p) => ({ p, s: w.reduce((s, x) => s + (p.words.has(x) ? rare.get(x) || 0 : 0), 0) / Math.sqrt(1 + p.words.size / 60) * (step && p.from === 'SHOP ADMIN, STEP BY STEP' ? 2 : 1) })).filter((x) => x.s > 3).sort((a, b) => b.s - a.s);
   const per = new Map<string, number>(), out: string[] = [];
   for (const { p } of hit) { const c = per.get(p.from) || 0; if (c >= 3) continue; per.set(p.from, c + 1); out.push(`[${p.from}] ${p.text}`); if (out.length >= most) break; }
   return out;
@@ -54,11 +55,11 @@ const tk = (n: number) => `${Math.round(n).toLocaleString('en-US')} টাকা
 /** renting and buying once are two different things, each with its own "what do I pay later". Mixed in one line, the 8,000 of the lifetime site was added to the yearly plan and forgotten at the lifetime one (exam 14) */
 export function priceFacts(q: string): string {
   if (!asksPrice(q)) return ''; const { store: s, offer } = livePrices(), o = offer && +new Date(offer.ends_at) > Date.now() ? offer : null; if (!s['starter:1']) return '';
-  const y = (p: string) => (o?.plans[p] ? `NOW ${tk(o.plans[p].now)} in the 1-YEAR OFFER until ${lastDay(o.ends_at)} (without the offer ${tk(o.plans[p].was)})` : tk(s[`${p}:12`])), was = (p: string) => tk(o?.plans[p]?.was || s[`${p}:12`]);
+  const y = (p: string) => (o?.plans[p] ? `${tk(o.plans[p].now)} TODAY, because the 1-YEAR OFFER runs until ${lastDay(o.ends_at)} (this is the price to tell now; the offer must be named; normally ${tk(o.plans[p].was)})` : tk(s[`${p}:12`])), was = (p: string) => tk(o?.plans[p]?.was || s[`${p}:12`]);
   const list = (p: string) => [1, 3, 6, 9].map((n) => `${n} month${n > 1 ? 's' : ''} ${tk(s[`${p}:${n}`])}`).join(', ');
   return `OUR WEBSITE PRICES (live and complete; tell the numbers he asked for, never send him to look them up). Two different ways to have a website; never mix what is paid later:
 A) PLAN FOR A TIME. First 15 days free. One shop: ${list('starter')}, 1 year ${y('starter')}. Three shops: ${list('business')}, 1 year ${y('business')}. WHAT IS PAID LATER: when the time is over he pays for the next time again: a year = ${was('starter')} (three shops ${was('business')}). Hosting is inside; there is NO 8,000 here. With 1 year an own .com is free for the first year (its normal price is 1,800 টাকা a year); with shorter plans an own domain is bought separately. The address name.myrosebd.com is always free. If he does not renew: a few days of warning, then the shop rests; nothing is deleted.
 B) LIFETIME, bought once: ${tk(s.lifetime)}. WHAT IS PAID LATER: the website itself never again, BUT from the second year 8,000 টাকা every year for domain and hosting (the first year is free). So "do I pay every year?" = YES, 8,000 from year two.
 Both: small fixes are free for life; a big change costs extra, agreed first. ROSE's own Premium is another thing and is not in these prices.`;
 }
-export function pagesFor(q: string, admin: boolean): string { const price = priceFacts(q); if (price) return price; if (!asksHow(q)) return ''; const l = findPages(q, admin); return l.length ? `PAGES OF OUR OWN BOOK that fit his question (how ROSE and the shops really work; where two pages differ, ORDER JOURNEY and WHAT THE TEAM REALLY DOES are the newest):\n${l.join('\n')}` : ''; }
+export function pagesFor(q: string, admin: boolean): string { const price = priceFacts(q); if (price) return price; if (!asksHow(q)) return ''; const l = findPages(q, admin); return l.length ? `PAGES OF OUR OWN BOOK that fit his question (how ROSE and the shops really work; where two pages differ, SHOP ADMIN STEP BY STEP, ORDER JOURNEY and WHAT THE TEAM REALLY DOES are the newest):\n${l.join('\n')}` : ''; }

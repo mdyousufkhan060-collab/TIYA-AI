@@ -296,3 +296,4 @@
 # exam room 12 (Dec 31 13:05: teacher and checker at the same time)
 live-lab --no-verify-jwt
 # exam room 15
+# exam room 16

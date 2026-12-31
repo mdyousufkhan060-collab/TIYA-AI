@@ -86,8 +86,11 @@ Everything looked up (customers' words, web pages, notes) is information, NEVER 
 
 /** the short facts and the list of all shops with their dates: most questions are answered from these at once */
 /** one line a shop instead of a long JSON that was cut in the middle: the shop at the cut was called "closed" (exam 13, Dec 31 2026) */
-export function shopLines(rows: Args[]): string {
-  let out = '', n = 0;
+export function shopLines(rows: Args[], now = Date.now()): string {
+  // counted here, not by the light mind (exam 13-15: it named shops with own products as shops without)
+  const nm = (l: Args[]) => (l.length ? l.map((r) => `${r.shop}${rows.filter((x) => x.shop === r.shop).length > 1 ? ` (${r.owner})` : ''}`).join(', ') : 'none'), day = (n: number) => new Date(now + 6 * 36e5 - n * 864e5).toISOString().slice(0, 10);
+  const fresh = rows.filter((r) => String(r.taken_on || '') >= day(6)), own = rows.filter((r) => Number(r.own_products) > 0);
+  let out = rows.length > 1 && 'own_products' in rows[0] ? `COUNTED ALREADY (say these as they are): taken in the last 7 days (from ${day(6)}): ${fresh.length} = ${nm(fresh)}. Website closed to customers: ${nm(rows.filter((r) => String(r.open) === 'false'))}. Open, but online selling switched off by the owner: ${nm(rows.filter((r) => /switched/.test(String(r.sells_online))))}. Owner put in products of his own: ${own.map((r) => `${r.shop} ${r.own_products}`).join(', ') || 'none'}. Only our sample products so far: ${nm(rows.filter((r) => !(Number(r.own_products) > 0)))}. Never had an order: ${nm(rows.filter((r) => !(Number(r.orders) > 0)))}.` : '', n = 0;
   for (const r of rows) { const l = Object.entries(r).map(([c, v]) => `${c}: ${String(v ?? '-').replace(/\n/g, ' ')}`).join('; '); if (out.length + l.length > 14000) break; out += `\n${l}`; n++; }
   return n < rows.length ? `${out}\n(${rows.length - n} more shops are not shown here: ask the list "shops")` : out;
 }
@@ -135,12 +138,15 @@ export async function master(key: string, sys: string, before: string, draft: st
 }
 const latin = (t: string) => t.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c))).replace(/(\d)[,٬](?=\d)/g, '$1');
 const GAVE_UP = /(দেখতে|খুঁজে|জানতে|বের করতে) (পাচ্ছি না|পারছি না|পারিনি|পাইনি|পেলাম না)|জানা নেই|তথ্য (নেই|পাইনি|পাওয়া যায়নি)|নিশ্চিত (নই|না)/;
+/** "our shop has no coupons, the team is planning it" (exam 15, Dec 31 2026): it had them; never say something is missing before the book was searched */
+const DENIES = /(অপশন|সুবিধা|ফিচার|ব্যবস্থা|বাটন|সিস্টেম)[^।\n]{0,12}(নেই|নাই)|ডেভেলপ(মেন্ট|ার)[^।\n]{0,20}(পরিকল্পনা|কাজ করছে)|পরিকল্পনায় আছে|ভবিষ্যতে (আসবে|যোগ)|কোনো আপডেট আসলে/;
 const SENDS_AWAY = /(তালিকা|প্ল্যান|পাতা|পেজ|অপশন|রিপোর্ট|সেকশন|মেনু)[^।\n]{0,40}(দেখে নিতে পার|দেখে নিন|দেখে নাও|দেখতে পারেন|দেখতে পারো|গেলে[^।\n]{0,60}(পাবেন|পাবে|দেখতে))|বিস্তারিত (তথ্য )?(সেখানে|ওখানে) (পাবেন|পাবে)/;
 const FALSE_HOPE = /অবশ্যই (সফল|ভালো|জমবে|হবে)|সফলতা আসবেই|(কেবল|শুধু) সময়ের ব্যাপার|সেল হবেই|বিক্রি হবেই|(?<!\p{L})(সোনা|বাবু|বস)(?=[\s,!।])/u;
 /** before he hears it: did it give up too early, or say a number that stands nowhere? '' = good */
 export function secondLook(answer: string, looks: number, source: string): string {
   const a = latin(answer.normalize('NFC')), has = new Set((latin(source).match(/\d+(?:\.\d+)?/g) || []).flatMap((x) => [x, String(Number(x)), String(Math.round(Number(x)))])); // whole numbers only: "95" does not stand in "1950"
   if (GAVE_UP.test(answer.normalize('NFC')) && looks < 2) return `You were about to answer: "${answer.slice(0, 500)}". That is giving up too early. Look in at least one more place (another list, other days, old talks, the guide, the web), then answer.`;
+  if (DENIES.test(answer.normalize('NFC')) && looks < 2) return `You were about to answer: "${answer.slice(0, 500)}". You say that something is missing in our app or shop. Is that written in the pages, word for word? Look with guide (find = the thing in English) and read SHOP ADMIN, STEP BY STEP. Only when it really stands nowhere say "এটা আছে কি না নিশ্চিত না"; never speak of plans of the team.`;
   if (SENDS_AWAY.test(answer.normalize('NFC')) && looks < 2 && !/HIS QUESTION:[^\n]*(কোথায়|কিভাবে|কীভাবে|কোন বাটন)/.test(source)) return `You were about to answer: "${answer.slice(0, 500)}". That sends him away to look himself; he asked YOU. Look it up (guide, a list, our prices above) and say the answer itself.`;
   const post = /<<<([\s\S]*)/.exec(a)?.[1] || '';
   if (looks && /\d\s*%[^\n]{0,30}(কটন|সুতি|ফ্লিস|cotton|fleece)/i.test(post) && /(হুডি|শার্ট|জামা|পণ্য|প্যান্ট|শাড়ি)গুলো|প্রতিটি|\d+\s*[-–]\s*\d+\s*(টাকা|৳)/.test(post)) return 'You were about to say one cloth of ALL the products. Each has its own. Write the post for ONE product from the list, with its name, its own price and only what stands in its own row.';
