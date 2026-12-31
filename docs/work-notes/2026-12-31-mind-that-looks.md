@@ -41,3 +41,11 @@ Kinds taken from real use: Bangladesh Oct 2026 (Anthropic Economic Index: writin
 - Danger (OTP / PIN asked, cannot breathe, bleeding …): answered at once, nothing looked up first (NOW in agentMind.ts).
 - Exam, 12 questions before: 5 looked into his account for nothing (law, job, quarrel, OTP, profit), MCQ with the answers read out. After: 18 questions; sums and physics checked by hand, right; the job question still looks at his tasks first (harmless).
 Left: his own voice; a real sick / law answer with the web; people on paid tokens.
+
+## 11:10 The exam room, and the teacher behind the pupil
+- scripts/mind-exam (entry, shims, pack.mjs) packs the REAL mind for live-lab: {"own":true,"exam":[{"role","q","shop"}],"tag"} → results in system_logs (source mind_lab). Real data of our own shops, his own free key, reads only; not in there: shop tool, Messenger, ads, old talks, web.
+- Exam 1 (8 questions): 4 faults a one-step test never showed: 25 instead of 22 people (empty last_seen), two weeks taken from two answers, "95 % cotton" of all hoodies (true for 5 of 13), the place of the logo guessed. Mended: days_not_seen, weeks carry from / to, whole numbers in secondLook, guide find = words through every guide, one product in a post.
+- Exam 2 (6): 22 right, 64 / 49 and 314 / 68 right (database 315 / 68), MY DETAILS for the logo right, train 100 m right. Left: the post still said one cloth of all → secondLook now refuses that (not examined again); a Devanagari letter → allBangla.
+- master(): the light mind looks and writes, a strong one (3.8 / 3.7 / 3.6 / 3.5-flash) checks it once against the facts. Unit tested only: his strong ones were used up; they come back 14:05.
+- Real app: SILKZO's owner account has no Gemini key, so nothing could be asked there.
+- His two video texts (agents): tools, a goal of its own, memory, cheap mind for small work and strong for hard, skills written down, WATCH a thing and tell when it changes. We have all but the last as something he can order himself.

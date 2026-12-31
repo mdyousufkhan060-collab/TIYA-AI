@@ -127,10 +127,15 @@ const FALSE_HOPE = /অবশ্যই (সফল|ভালো|জমবে|হ�
 export function secondLook(answer: string, looks: number, source: string): string {
   const a = latin(answer.normalize('NFC')), has = new Set((latin(source).match(/\d+(?:\.\d+)?/g) || []).flatMap((x) => [x, String(Number(x)), String(Math.round(Number(x)))])); // whole numbers only: "95" does not stand in "1950"
   if (GAVE_UP.test(answer.normalize('NFC')) && looks < 2) return `You were about to answer: "${answer.slice(0, 500)}". That is giving up too early. Look in at least one more place (another list, other days, old talks, the guide, the web), then answer.`;
+  const post = /<<<([\s\S]*)/.exec(a)?.[1] || '';
+  if (looks && /\d\s*%[^\n]{0,30}(কটন|সুতি|ফ্লিস|cotton|fleece)/i.test(post) && /(হুডি|শার্ট|জামা|পণ্য|প্যান্ট|শাড়ি)গুলো|প্রতিটি|\d+\s*[-–]\s*\d+\s*(টাকা|৳)/.test(post)) return 'You were about to say one cloth of ALL the products. Each has its own. Write the post for ONE product from the list, with its name, its own price and only what stands in its own row.';
   if (FALSE_HOPE.test(answer.normalize('NFC'))) return `You were about to answer: "${answer.slice(0, 900)}". Say it again without promising success and without pet names or titles: what goes well with its number, what is still open or risky with its number, one small thing for today.`;
   const odd = [...new Set(a.match(/\d+(?:\.\d+)?/g) || [])].filter((n) => n.length > 1 && !has.has(n) && !has.has(String(Number(n))));
   return odd.length && looks ? `You were about to answer: "${answer.slice(0, 900)}". These numbers stand nowhere in what was looked up: ${odd.slice(0, 6).join(', ')}. If you calculated them, calculate again step by step; if not, look them up or leave them out. Then give the final answer.` : '';
 }
+
+/** light models now and then slip a Devanagari letter into a Bangla word (সামগ্रिक): the same letter in Bangla stands 0x80 higher */
+export const allBangla = (t: string): string => t.replace(/[\u0901-\u0903\u0905-\u0939\u093C\u093E-\u094D\u0966-\u096F]/g, (c) => String.fromCharCode(c.charCodeAt(0) + (c === '\u0935' ? 0x77 : 0x80)));
 
 export type MindDeps = { gen: typeof generateContent; facts: () => Promise<string>; looks: Record<string, Look>; card: typeof thinkCard; now: () => number };
 const LIVE: MindDeps = { gen: generateContent, facts: firstFacts, looks: LOOKS, card: thinkCard, now: () => Date.now() };
@@ -199,6 +204,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
     }
     if (!out && spare) out = { text: spare, model: 'second look not finished' };
   } finally { card.end(Boolean(out)); }
+  if (out) out.text = allBangla(out.text);
   if (!out && d === LIVE) void supabase.from('rose_misses').insert({ heard: user.split('HIS QUESTION:').pop()!.trim().slice(0, 300), said: 'the mind found no answer', kind: 'mind' }).then(() => undefined, () => undefined); // his own row: so it can be mended
   if (out && d === LIVE && !GAVE_UP.test(out.text.normalize('NFC'))) keepWay(q, ways, role);
   vtrace('mind', `${out?.model || 'none'} · ${[...asked].map((x) => x.split('{')[0]).join(', ') || 'no look'} · ${tries}`, d.now() - t0);

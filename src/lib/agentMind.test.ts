@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOKS, runMind, secondLook, toolsFor, type MindDeps } from './agentMind';
+import { allBangla, LOOKS, runMind, secondLook, toolsFor, type MindDeps } from './agentMind';
 const call = (...c: Array<[string, object]>) => ({ candidates: [{ content: { parts: c.map(([name, args]) => ({ functionCall: { name, args } })) } }] });
 const text = (t: string) => ({ candidates: [{ content: { parts: [{ text: t }] } }] });
 function rig(answers: Array<object | Error>) {
@@ -38,6 +38,10 @@ describe('the mind looks by itself', () => {
     expect(r.seen.map((s: any) => s.m)).toEqual(['m1-lite', 'm1-lite', 'big1']); expect(o?.text).toContain('ওষুধ'); expect(r.seen[2].b.tools).toBeUndefined();
     const u = rig([text('আজ কোনো কাজ বাকি নেই।'), Object.assign(new Error('quota per day'), { status: 429 })]);
     expect((await runMind('k', 'HIS QUESTION:\nকি বাকি?', ['big2', 'm2-lite'], 'ROSE', u.d))?.text).toContain('নেই');
+  });
+  it('one alphabet; one cloth is not said of all', () => {
+    expect(allBangla('সামগ্रিক কাজ।')).toBe('সামগ্রিক কাজ।'); expect(allBangla('सব বाংলা')).toMatch(/^[\u0980-\u09FF ]+$/);
+    expect(secondLook('দিয়েছি।\n<<<\n৯৫% কটনের হুডিগুলো ৬৫০ - ৭৩০ টাকা\n>>>', 1, '95 650 730')).toContain('ONE product');
   });
   it('a student or personal user has no business tool', () => {
     const n = (r: any) => toolsFor(r)[0].functionDeclarations; expect((n('me') as any[]).map((t) => t.name)).toEqual(['site', 'guide', 'old_talks', 'web']);
