@@ -11,8 +11,10 @@ export function fxLabel(x, filterName) {
   return x.fxk === 'filter' ? (filterName && filterName(x.filter)) || 'Filter' : 'Adjust';
 }
 let draft = null, was = false, sig = ''; const sigOf = x => JSON.stringify([x.effect, x.filter, x.filterAmt, x.gr, x.adj]);
-/** where a new piece lies: 3 seconds from the playhead, never past the end of the video */
-function lay(x) { const L = layout(S.P), end = L.length ? L[L.length - 1].end : 3, a = Math.max(0, Math.min(S.t, end - 0.3)); x.start = +a.toFixed(4); x.in = 0; x.out = +Math.max(0.3, Math.min(3, end - a)).toFixed(4); }
+/** 🔒 Dec 31 2026 14:04 (owner: "যদি মাঝখানে কোন কাটা না থাকে তাহলে ইফেক্টটা পুরাটাই আসবে আর যদি কাটা থাকে ওই কাঁটা পর্যন্ত"): a new piece lies over the whole clip the
+ * playhead stands on, from cut to cut; a video without a cut is covered from its first to its last picture (before: only 3 seconds) */
+export function spanAt(L, t) { const l = L.find(x => t < x.end - 1e-3) || L[L.length - 1]; return l ? [l.start, l.end] : [0, 3]; }
+function lay(x) { const [a, z] = spanAt(layout(S.P), S.t); x.start = +a.toFixed(4); x.in = 0; x.out = +Math.max(0.3, z - a).toFixed(4); }
 /** a new piece. It joins the project with the first thing that is chosen for it, an empty one never stays */
 export function draftFx(kind) { const x = { id: uid(), kind: 'fx', fxk: kind, type: 'image', ...defaultClipFields() }; lay(x); draft = x; was = false; sig = ''; return x; }
 /** the computer's library: the same waiting piece as long as nothing was chosen */

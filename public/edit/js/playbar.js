@@ -5,7 +5,7 @@ import { S, on } from './store.js';
 import * as player from './player.js';
 import { toast } from './tools.js';
 import { kfState, kfToggle } from './keyframes.js';
-import { linkOn, setLink } from './linkage.js';
+import { linkOn, setLink } from './linkage.js'; import './fxspan.js'; // 🔒 Dec 31 2026 14:20: a filter over a clip stays over it
 
 const $ = id => document.getElementById(id);
 const I = (d, w = 24) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;

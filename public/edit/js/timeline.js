@@ -192,7 +192,7 @@ function bind() {
         else { b.style.left = (p + it.start * pps) + 'px'; b.style.width = Math.max(6, (kind === 'text' ? it.dur : clipDur(it)) * pps) + 'px'; }
         renderLive();
       };
-      const upf = () => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', upf); b.removeEventListener('pointercancel', upf); if (snapped) { scheduleSave(); emit('edit'); if (kind === 'clip' && mode === 'l') { const l = layout(S.P).find(q => q.clip.id === id), t1 = S.t + cut / pps; player.seek(Math.max(0, l && S.t >= l.start && t1 < l.start ? l.start : t1)); } /* 🔒 Dec 30 2026 13:12 (owner): cut from the left → everything stays where the finger left it, the piece before does not seem to grow */ renderTimeline(); } };
+      const upf = () => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', upf); b.removeEventListener('pointercancel', upf); if (snapped) { scheduleSave(); emit('edit'); if (mode !== 'm') toEdge(id, kind, mode); renderTimeline(); } };
       b.addEventListener('pointermove', move); b.addEventListener('pointerup', upf); b.addEventListener('pointercancel', upf);
     };
     b.querySelector('.hl').addEventListener('pointerdown', e => startDrag(e, 'l'));
@@ -207,6 +207,11 @@ function bind() {
   const a = inner.querySelector('[data-add]'); if (a) a.addEventListener('click', () => onAdd && onAdd());
   inner.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => onSide && onSide(b.dataset.side)));
   inner.querySelectorAll('[data-addrow]').forEach(b => b.addEventListener('click', () => onSide && onSide(b.dataset.addrow)));
+}
+/** 🔒 Dec 31 2026 14:04 (owner: after a cut "যে দিকে কাটছে ওইখানে যেন আসবে"): when the finger lets go, the white line stands on the edge that was cut; it stayed in the middle of nowhere */
+function toEdge(id, kind, mode) {
+  let a, z; if (kind === 'clip') { const l = layout(S.P).find(q => q.clip.id === id); if (!l) return; a = l.start; z = l.end; } else { const it = findItem(id); if (!it) return; a = it.start; z = a + (kind === 'text' ? it.dur : clipDur(it)); }
+  player.seek(Math.max(0, mode === 'l' ? a : Math.max(a, z - 1 / 30))); // the last picture of the piece, not the first of the next
 }
 let liveRaf = 0;
 function renderLive() { cancelAnimationFrame(liveRaf); liveRaf = requestAnimationFrame(() => { player.refresh(); emit('live'); }); }
