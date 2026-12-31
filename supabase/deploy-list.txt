@@ -277,4 +277,6 @@
 # 2026-12-31 11:55 exam room 2
 # done Dec 31 11:17: live-lab (exam 2)
 # 2026-12-31 11:42 exam room 3: mails, logins, messages
+# done Dec 31 11:43: live-lab
+# 2026-12-31 11:55 exam room 4: who wrote, Gmail, seven days
 live-lab --no-verify-jwt
