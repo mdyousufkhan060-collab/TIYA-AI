@@ -71,7 +71,16 @@ export function writers(rows: Row[], before: Set<string>, known: boolean): Row {
   const g = new Map<string, Row[]>();
   rows.filter((r) => r.direction === 'in').forEach((r) => g.set(who(r), [...(g.get(who(r)) || []), r]));
   const each = [...g.entries()].map(([k, x]) => { const t = x.map((r) => String(r.created_at)).sort(); return { name: hidePrivate(String(x[0].customer_name || 'no name')), by: x[0].channel, messages: x.length, first: dhaka(t[0]), last: dhaka(t[t.length - 1]), ...(known ? { new_person: !before.has(k) } : {}) }; }).sort((a, b) => a.first.localeCompare(b.first));
-  return { customers_who_wrote: each.length, ...(known ? { new_people: each.filter((x) => x.new_person).length } : {}), messages_from_customers: each.reduce((n, x) => n + x.messages, 0), first_message: each[0]?.first || '', last_message: each.map((x) => x.last).sort().pop() || '', each: each.slice(-60), note: 'these numbers are counted: say them as they are. "[number]" = a WhatsApp customer without a name' };
+  // 🔒 Dec 31 2026 13:20 (exam 13): whose words are the last ones? "what is urgent" named a payment number and forgot the customer who had been waiting since morning
+  const wait = [...g.entries()].flatMap(([k, x]) => { const t = String([...x].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))).pop()!.created_at), l = x.filter((r) => String(r.created_at) === t); return rows.some((r) => r.direction !== 'in' && who(r) === k && String(r.created_at) > t) ? [] : [{ name: hidePrivate(String(x[0].customer_name || 'no name')), by: x[0].channel, since: dhaka(t), last_words: hidePrivate(String(l[0].body || '')).slice(0, 160) }]; });
+  return { nobody_answered_after_their_last_words: wait, customers_who_wrote: each.length, ...(known ? { new_people: each.filter((x) => x.new_person).length } : {}), messages_from_customers: each.reduce((n, x) => n + x.messages, 0), first_message: each[0]?.first || '', last_message: each.map((x) => x.last).sort().pop() || '', each: each.slice(-60), note: 'these numbers are counted: say them as they are. "[number]" = a WhatsApp customer without a name' };
+}
+/** messages per day / hour / channel: PEOPLE and their own messages, never rows with our answers in them (exam 13, Dec 31 2026: 106 rows were told as "106 জন", it was 20 people) */
+export function peoplePer(kept: Row[], by: string, to = ''): Row {
+  const l = kept.filter((r) => r.direction === 'in' && (!to || dhaka(r.created_at).slice(0, 10) <= to));
+  const at = (r: Row) => { const t = dhaka(r.created_at); return by === 'day' || by === 'created_at' ? t.slice(0, 10) : by === 'month' ? t.slice(0, 7) : by === 'hour' ? t.slice(11, 13) : by === 'weekday' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${t.slice(0, 10)}T00:00Z`).getUTCDay()] : String(r[by] ?? ''); };
+  const g = new Map<string, Row[]>(); l.forEach((r) => g.set(at(r), [...(g.get(at(r)) || []), r]));
+  return { ok: true, people_in_all: new Set(l.map(who)).size, messages_from_customers_in_all: l.length, groups: [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-60).map(([k, x]) => ({ [by === 'created_at' ? 'day' : by]: k, people: new Set(x.map(who)).size, messages_from_customers: x.length })), note: 'people = different persons, messages_from_customers = what they wrote; our own answers are not in it' };
 }
 async function people(): Promise<{ byId: Map<string, string>; byMail: Map<string, string> }> {
   const { data } = await supabase.from('profiles').select('id,email,full_name').limit(1000);
@@ -203,6 +212,7 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
         const old = okFrom(a) && names.length ? await Promise.all(names.map((n) => supabase.from('business_messages').select('customer_name').eq('business_id', biz).eq('direction', 'in').eq('customer_name', n).lt('created_at', `${a.from_day}T00:00:00+06:00`).limit(1))) : null;
         return { ok: true, ...writers(l, new Set((old || []).flatMap((o) => (o.data || []) as Row[]).map(who)), Boolean(old && old.every((o) => !o.error))), last_words: (sift(clean(l), { newest_first: true, limit: 25 }, 'created_at') as Row).rows };
       }
+      if (a.group_by && !(a.where || []).length && !a.sum && /^(day|created_at|month|hour|weekday|channel)$/.test(a.group_by)) return peoplePer(kept, a.group_by, a.to_day);
       rows.splice(0, rows.length, ...clean(kept));
     }
     if (a.list === 'accounts') { const g = new Set([...(await people()).byMail].filter(([m]) => /@gmail\.com$/.test(m)).map(([, id]) => id)); rows.forEach((r) => { r.mail_kind = g.has(String(r.id)) ? 'Gmail' : 'another mail'; delete r.id; }); }

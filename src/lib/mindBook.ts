@@ -6,6 +6,8 @@
  */
 import { allFiles } from '../utils/roseBrainFiles';
 import { onlyRose } from './onlyRose';
+import { planStepsLine } from './planSteps';
+import { PLAN_CONDITIONS } from '../utils/planConditions';
 
 /** what people say → the words that stand in the files */
 const WORDS: Array<[RegExp, string]> = [
@@ -46,4 +48,10 @@ export function findPages(q: string, admin: boolean, most = 7): string[] {
 }
 /** does he ask how something works, who does it, what one gets, where it is? then the pages are laid out before the first thought */
 export const asksHow = (q: string): boolean => /কিভাবে|কীভাবে|কেমনে|পারো|পারবা|পারবে|পারি|যায় কি|কে করে|কার কাজ|করতে হ(য়|বে)|করতে হয়|লাগে|কোথায়|কোন জায়গা|সুবিধা|সুযোগ|কি কি পা|কী কী পা|মানে কী|মানে কি|নিয়ম|তখন|যদি|দিলে|হলে কি|হলে কী|চেয়ে নে|রাখো|কেন/.test(q.normalize('NFC'));
-export function pagesFor(q: string, admin: boolean): string { if (!asksHow(q)) return ''; const l = findPages(q, admin); return l.length ? `PAGES OF OUR OWN BOOK that fit his question (how ROSE and the shops really work; where two pages differ, ORDER JOURNEY and WHAT THE TEAM REALLY DOES are the newest):\n${l.join('\n')}` : ''; }
+/** 🔒 Dec 31 2026 13:20 (exam 13: "ওয়েবসাইটের দাম কত, এক বছর পরে কত" was answered with "look at the plan list yourself"): a question about OUR prices gets them, live, before the first thought */
+export const asksPrice = (q: string): boolean => { const t = q.normalize('NFC'); return /দাম|কত|খরচ|ফ্রি|অফার|সস্তা|বেশি টাকা|কমা/.test(t) && /ও?য়েব ?সাইট|ওয়েব ?সাইট|সাইট|প্ল্যান|প্লান|প্যাকেজ|লাইফ ?টাইম|রিনিউ|দোকান (নি|নে|খু|বানা)|ডোমেইন|হোস্টিং|প্রিমিয়াম|রোজ বিজনেস/.test(t); };
+export function priceFacts(q: string): string {
+  if (!asksPrice(q)) return ''; const l = planStepsLine().trim(); if (!l) return '';
+  return `OUR PRICES (live; say them, never send him to look them up). Nothing in "Order of the talk" is for this answer: he asks, you tell him the numbers he asked for.\n${l}\nCONDITIONS:\n${PLAN_CONDITIONS.join('\n')}`;
+}
+export function pagesFor(q: string, admin: boolean): string { const price = priceFacts(q); if (price) return price; if (!asksHow(q)) return ''; const l = findPages(q, admin); return l.length ? `PAGES OF OUR OWN BOOK that fit his question (how ROSE and the shops really work; where two pages differ, ORDER JOURNEY and WHAT THE TEAM REALLY DOES are the newest):\n${l.join('\n')}` : ''; }
