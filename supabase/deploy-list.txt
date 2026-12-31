@@ -334,3 +334,5 @@
 # 00:58 own name said surely
 # 01:06 links
 # done 01:07: mira-test
+# 2027-01-01 01:15 live, owner 00:37-00:48: night line, English letters, links and pictures once, own name later
+fb-webhook --no-verify-jwt

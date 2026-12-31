@@ -6,4 +6,4 @@ Owner 00:37 (night), 00:40 (English letters), 00:41 (same link and pictures agai
 - ownName.ts: free first, own domain later. Once.
 - public/demo-shots/<shop>-1.jpg new (?v=2 in shopGrid.ts): the old one showed school bags for Poshakmela.
 - src/components/site/StartScreens.tsx + public/start-pc: made from the live demos, 1280x760 and 390x844, #demoBar, .fy, counts hidden, first banner. public/start-shots is no longer used (kept).
-Test: /tmp-style unit cases in the note's names; mira-test cases taka, free, courier, mat, again, price. Undo: take the calls out of ourMira.ts / fb-webhook answerOurs; git revert for /start.
+Test: mira-test cases taka, free, courier, mat, again, price. Undo: take the calls out of ourMira.ts / fb-webhook answerOurs; git revert for /start.
