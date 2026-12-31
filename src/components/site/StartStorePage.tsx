@@ -7,6 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import InAppBar from './InAppBar'; // 🔒 Dec 14 2026: Facebook app browser → OPEN IN CHROME
 import { openOutside } from '../../lib/inAppBrowser';
 import { Loader2 } from 'lucide-react';
+import { rememberStartTry } from '../../lib/startAgain';
 import { supabase, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../lib/supabase';
 import { BuyPlan, lifetimeTerms, RESERVED_SLUGS, loadDemos, slugify, uploadImage, type Demo } from '../workspace/StorePanel';
 import { demoOwn } from '../../lib/demoSeed'; // 🔒 Dec 27 2026: each product's own choices
@@ -49,7 +50,7 @@ export default function StartStorePage() {
   const [logo] = useState<File | null>(null);
   const [banners] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(() => (new URLSearchParams(window.location.search).get('again') ? 'লগইন শেষ হয়নি। ওপরের Google বাটনে আবার চাপ দিয়ে Gmail বাছুন।' : ''));
   // 🔒 Dec 13 2026 (owner OK): optional promo code (another shop's code, e.g. IYABD); kept across the Google login
   const [promo, setPromo] = useState(() => (new URLSearchParams(window.location.search).get('ref') || (() => { try { return localStorage.getItem('rose_start_promo') || ''; } catch { return ''; } })()).toUpperCase());
   const setPromoKeep = (v: string) => { const t = v.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40); setPromo(t); try { localStorage.setItem('rose_start_promo', t); } catch { /* ignore */ } };
@@ -119,6 +120,7 @@ export default function StartStorePage() {
   const google = async (design: string = key) => {
     if (design) localStorage.setItem(KEY, design);
     { const u = new URL(window.location.href); if (design) u.searchParams.set('d', design); if (openOutside(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app
+    rememberStartTry(design); // 🔒 Dec 31 2026: lib/startAgain.ts
     const { data: now } = await supabase.auth.getSession();
     try { sessionStorage.setItem('rose_start_google', '1'); sessionStorage.setItem('rose_start_before', now.session?.user?.last_sign_in_at || ''); } catch { /* ignore */ }
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(design)}`, queryParams: { prompt: 'select_account' } } });

@@ -226,7 +226,7 @@
       "destination": "/api/shop?slug=:slug&about=1"
     },
     {
-      "source": "/((?:app|developers|rose-support|demo-admin|start)(?:/.*)?|videos/?|reviews/?|community/?|beta/?)",
+      "source": "/((?:app|shop-door|developers|rose-support|demo-admin|start)(?:/.*)?|videos/?|reviews/?|community/?|beta/?)",
       "has": [
         {
           "type": "host",

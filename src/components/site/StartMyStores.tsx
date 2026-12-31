@@ -21,7 +21,7 @@ export default function StartMyStores({ list, email, autoGo, onAnother }: { list
   const [left, setLeft] = useState(autoGo && list.length === 1 ? 3 : 0);
   const open = (s: MyStore) => {
     rememberPickedStore(s.id);
-    window.location.href = '/app?open=store';
+    window.location.href = '/shop-door?open=store'; // 🔒 Dec 31 2026: not /app, which the ROSE Android app takes over
   };
   useEffect(() => {
     if (!left) return;

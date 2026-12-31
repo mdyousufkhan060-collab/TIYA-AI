@@ -4,6 +4,7 @@ import { installClientApi } from './lib/clientApi';
 import { installLastBar } from './lib/lastBar';
 import { startErrorCatch } from './lib/errorCatch';
 import { startPhotoPick } from './lib/photoPick';
+import './lib/startAgain'; // 🔒 Dec 31 2026: a cancelled Google sign-in from /start goes back to /start, not to ROSE's sign-in
 import './lib/editReturn'; // 🔒 Dec 26 2026: sign in from the video editor goes back to the editor
 import './utils/saveFeel'; // 🔒 Dec 29 2026 00:19 (owner): every SAVE button shows what happened
 import { SafeScreen } from './lib/freshCode'; // 🔒 Dec 30 2026: never a black screen

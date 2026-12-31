@@ -178,12 +178,12 @@ if (liveSlug || ownDomain) {
       var pn = String(e.paused.name || '').replace(/[<>&"]/g, '');
       document.getElementById('view').innerHTML = '<div class="panel" style="text-align:center;padding:40px">🛍️<h3>' + (pn ? pn + ' — ' : '') + 'দোকানটি সাময়িক বন্ধ আছে</h3><p style="color:#64748b;font-size:14px">অর্ডার বা খোঁজখবরের জন্য দোকানে সরাসরি যোগাযোগ করুন।</p>' +
         (pw ? '<a class="btn" style="display:inline-block;width:auto;padding:10px 18px;background:#0f6e56;color:#fff;text-decoration:none" href="https://wa.me/' + pw + '" target="_blank" rel="noopener">WHATSAPP THE SHOP</a>' : '') +
-        '<p style="margin-top:14px;font-size:13px;color:#64748b">Store owner? <a style="color:var(--c);font-weight:700" href="https://www.myrosebd.com/app?open=store">Open your admin</a> to renew.</p></div>';
+        '<p style="margin-top:14px;font-size:13px;color:#64748b">Store owner? <a style="color:var(--c);font-weight:700" href="https://www.myrosebd.com/shop-door?open=store">Open your admin</a> to renew.</p></div>';
       return;
     }
     document.getElementById('view').innerHTML = '<div class="panel" style="text-align:center;padding:40px">🛍️<h3>' + (net ? 'Could not load the store. Check the internet and try again.' : (e.message || 'Store not found')) + '</h3>' +
       '<button class="btn" style="display:inline-block;width:auto;padding:10px 18px" onclick="location.reload()">Try again</button>' +
-      (net ? '' : '<p style="margin-top:14px;font-size:13px;color:#64748b">Store owner? <a style="color:var(--c);font-weight:700" href="https://www.myrosebd.com/app?open=store">Open your admin</a> to preview or publish.</p>') + '</div>';
+      (net ? '' : '<p style="margin-top:14px;font-size:13px;color:#64748b">Store owner? <a style="color:var(--c);font-weight:700" href="https://www.myrosebd.com/shop-door?open=store">Open your admin</a> to preview or publish.</p>') + '</div>';
   });
 } else {
   var demoId = qs.get('s') || 'foodbazaar';
@@ -723,7 +723,7 @@ function start(S, P, liveId) {
   var CKEY = (ASCUST ? 'rose_cview_c_' : 'rose_cust_') + id, OKEY = (ASCUST ? 'rose_cview_o_' : 'rose_orders_') + id;
   if (ASCUST) {
     try { localStorage.removeItem(CKEY); localStorage.removeItem(OKEY); } catch (e) {}
-    window.backToAdmin = function () { try { if (window.opener) { window.close(); return; } } catch (e) {} location.href = 'https://www.myrosebd.com/app?open=store'; };
+    window.backToAdmin = function () { try { if (window.opener) { window.close(); return; } } catch (e) {} location.href = 'https://www.myrosebd.com/shop-door?open=store'; };
     var cvBar = function () {
       if (!document.body || document.getElementById('cvBar')) return;
       document.body.insertAdjacentHTML('afterbegin', '<div id="cvBar" style="position:sticky;top:0;z-index:9999;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0b1220;color:#e2e8f0;font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.04em;border-bottom:1px solid #1e293b"><span style="flex:1">👁️ CUSTOMER VIEW · this is what customers see</span><button type="button" onclick="backToAdmin()" style="border:0;border-radius:8px;padding:7px 10px;background:#14b8a6;color:#04211d;font:800 11px system-ui,sans-serif;letter-spacing:.05em;cursor:pointer">‹ BACK TO ADMIN</button></div>');
@@ -810,14 +810,14 @@ function start(S, P, liveId) {
   // owner / staff: open WEBSITE ADMIN with the same sign-in (no second Google login)
   // demo store: a ROSE store owner signed in with Google opens their own WEBSITE ADMIN (same sign-in)
   window.goMyAdmin = function () {
-    var url = 'https://www.myrosebd.com/app?open=store', t = null;
+    var url = 'https://www.myrosebd.com/shop-door?open=store', t = null;
     try { t = JSON.parse(sessionStorage.getItem('rose_demo_tok')); } catch (e) {}
     if (t && t.at && t.rt && t.exp > Date.now()) url += '#access_token=' + encodeURIComponent(t.at) + '&refresh_token=' + encodeURIComponent(t.rt) + '&expires_in=' + Math.max(60, Math.round((t.exp - Date.now()) / 1000)) + '&expires_at=' + Math.round(t.exp / 1000) + '&token_type=bearer&type=magiclink';
     if (t && t.rt) { try { sessionStorage.setItem('rose_demo_tok', JSON.stringify(Object.assign({}, t, { rt: '' }))); } catch (e) {} }
     window.open(url, '_blank');
   };
   window.goAdmin = function () {
-    var base = 'https://www.myrosebd.com/app?open=store&store=' + encodeURIComponent(S.id || ''), w = null;
+    var base = 'https://www.myrosebd.com/shop-door?open=store&store=' + encodeURIComponent(S.id || ''), w = null;
     try { w = window.open('', '_blank'); } catch (e) {}
     freshTok().then(function (at) {
       var t0 = getTok(), url = base;

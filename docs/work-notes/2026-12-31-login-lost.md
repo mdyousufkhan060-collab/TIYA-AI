@@ -1,0 +1,5 @@
+# Dec 31 2026 22:05-22:20 · People were asked to sign in again (owner, on a second phone)
+1. OPEN on the install page / admin button of a shop: the ROSE Android app claims every tapped https://www.myrosebd.com/app* link (App Links in its manifest). On a phone with ROSE installed it opened ROSE, where the shop's Gmail is not signed in. Now these links go to /shop-door (same page, vercel.json; index.html turns the address into /app at once, no tap = no take-over). Changed: store-app.js (5 links), shop-admin.html, StartMyStores.tsx. The mails still link to /app (server functions, later). Not seen on a real phone.
+2. Going back to Google's old list of Gmails and choosing again = "OAuth state not found or expired" → ROSE's sign-in page. src/lib/startAgain.ts sends him back to /start with his design and one line.
+3. A Gmail deleted in the main admin still looked signed in inside the shop (pass lives an hour). public/demos/gone.js asks /auth/v1/user; only "user_not_found" signs out; an owner goes to /start.
+Tested with mocked answers (10 cases). Undo: git revert. Store update: none needed.

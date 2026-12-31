@@ -45,7 +45,7 @@
     <p class="name" id="name">Shop Admin</p>
     <p class="sub">Website admin · ROSE</p>
     <button class="btn" id="install" type="button">INSTALL</button>
-    <a class="line" id="open" href="/app?open=store">OPEN ADMIN HERE</a>
+    <a class="line" id="open" href="/shop-door?open=store">OPEN ADMIN HERE</a>
     <p class="ok" id="ok">✓ ইনস্টল হয়েছে। ফোনের হোম স্ক্রিনে ROSE লোগোর নিচে আপনার দোকানের নাম দেখুন।</p>
     <div class="help" id="help"></div>
   </div>
@@ -62,7 +62,7 @@
     var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     fetch('/api/admin-manifest?s=' + encodeURIComponent(s)).then(function (r) { return r.json(); }).then(function (m) {
       if (m && m.name) { nameEl.textContent = m.name; document.title = m.name; var t = document.createElement('meta'); t.name = 'apple-mobile-web-app-title'; t.content = m.name; document.head.appendChild(t); }
-      if (m && m.start_url) { start = m.start_url; openA.href = start; }
+      if (m && m.start_url) { start = m.start_url; openA.href = start.replace(/^\/app/, '/shop-door').replace('&from=adminapp', ''); /* 🔒 Dec 31 2026: stays in this browser, where he is signed in */ }
       if (standalone) location.replace(start);
     }).catch(function () { if (standalone) location.replace(start); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
