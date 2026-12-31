@@ -1,4 +1,5 @@
 import { chatErrorLine } from './lib/chatErrorLine';
+import { askDone, lostAsk, openAsk } from './lib/pendingAsk'; // 🔒 Dec 31 2026 12:52: a typed question is not lost when ROSE loads a new version
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prepareCommentJob, replyEndNote, offerWaiting, takeOfferYes } from './lib/commentPrep';
 import { staying, hereInstead, noteStep, plainReport, STAY_NOTE, stayAfterReplies } from './lib/stayThere'; // 🔒 Dec 30 2026 12:20: she stays on that screen
@@ -2152,6 +2153,7 @@ export default function App() {
   const handleSendChat = useCallback(
     async (text: string) => {
       setChatError('');
+      openAsk(text);
 
       // LOCKED (owner, Nov 30 2026): "শুধু টাইপ করে বলো" / "শুধু মুখে বলো" / "দুটোই দাও" typed → REPLY STYLE changes at once
       // (no AI call); the latest order wins over the Settings button (replyMode.ts)
@@ -2337,7 +2339,8 @@ export default function App() {
             },
           ]);
         } finally {
-          setIsSendingChat(false);
+          askDone();
+        setIsSendingChat(false);
         }
         return;
       }
@@ -2380,6 +2383,20 @@ export default function App() {
           };
           updateMessages((prev) => [...prev, deniedMsg]);
           return;
+        }
+
+        // 🔒 Dec 31 2026 12:54 (mindTurn.ts): with Premium ON a typed question about facts went to the quick model without looking (and cost his tokens) → the mind, on his own free key
+        if (usePremiumServer) {
+          const [mt, am] = await Promise.all([import('./lib/mindTurn'), import('./lib/agentMind')]);
+          if (am.mindOn() && mt.asksFact(text)) {
+            mt.mindAsked();
+            const th = await (await import('./lib/deepThink')).runDeepThink({ question: text }, historySnapshot.slice(-14).map((h) => `${h.role === 'assistant' ? 'ROSE' : 'HIM'}: ${h.text.slice(0, 500)}`).join('\n'), true).catch(() => null);
+            if (th?.ok && th.answer) {
+              const said = th.answer;
+              updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: said, timestamp: Date.now(), source: 'chat' }]);
+              return;
+            }
+          }
         }
 
         // Nov 30 (owner): "what does ROSE give …" → the real list next to the question (canDoHint.ts)
@@ -3205,6 +3222,15 @@ export default function App() {
     if (!chatError || !desktopMode) return;
     updateMessages((prev) => [...prev, { id: makeId(), role: 'assistant', text: chatErrorLine(chatError), timestamp: Date.now(), source: 'chat' }]);
   }, [chatError]); // eslint-disable-line react-hooks/exhaustive-deps
+  const askedAgain = useRef(false);
+  useEffect(() => { // 🔒 Dec 31 2026 12:52 (pendingAsk.ts)
+    if (!profileLoaded || !session?.user?.id || askedAgain.current) return;
+    askedAgain.current = true;
+    const last = messages[messages.length - 1], t = lostAsk(last);
+    if (!t) return;
+    if (last?.role === 'user' && last.text === t) updateMessages((prev) => prev.filter((m) => m.id !== last.id));
+    window.setTimeout(() => void handleSendChat(t), 600);
+  }, [profileLoaded, session?.user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useBackHandler(desktopMode && (desktopTab === 'pc' || desktopTab === 'writer' || desktopTab === 'team'), deskBack, 1);
   // 🔒 Dec 4 2026 11:01 (owner OK, shop_dashboard_demo): on the PC a shop owner first lands on the SHOP DASHBOARD
   // (the same page as the website admin) — once per visit; after that ROSE stays where he goes.
