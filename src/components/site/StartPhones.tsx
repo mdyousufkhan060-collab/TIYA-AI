@@ -16,10 +16,10 @@ const BN: Record<string, string> = {
 /** the five buttons at the bottom of the shop's picture */
 const NAV: Array<[string, string]> = [['', 'হোম'], ['categories', 'ক্যাটাগরি'], ['offers', 'অফার'], ['cart', 'কার্ট'], ['account', 'অ্যাকাউন্ট']];
 
-const GoogleBtn: React.FC<{ email: string | null; busy: boolean; onClick: () => void; big?: boolean; id: string }> = ({ email, busy, onClick, big, id }) => (
+const GoogleBtn: React.FC<{ busy: boolean; onClick: () => void; big?: boolean; id: string }> = ({ busy, onClick, big, id }) => (
   <button type="button" disabled={busy} onClick={onClick} data-testid={id} className={`flex w-full items-center justify-center gap-2 border-[1.5px] border-[#e5337f] bg-white px-1.5 font-bold leading-snug text-[#3b0a24] disabled:opacity-60 ${big ? 'min-h-[54px] text-[16px]' : 'min-h-[48px] text-[12.5px]'}`}>
     <img src="/brand/google.svg" alt="" className={big ? 'h-6 w-6 shrink-0' : 'h-5 w-5 shrink-0'} />
-    <span className="text-left">{email ? 'এই ডিজাইনে দোকান তৈরি করুন' : 'Google দিয়ে সাইন আপ করে প্রবেশ করুন'}</span>
+    <span className="text-left">Google দিয়ে সাইন আপ করে প্রবেশ করুন</span>
   </button>
 );
 
@@ -52,7 +52,7 @@ export const StartPhones: React.FC<P> = ({ demos, chosen, narrow, email, busy, p
             </div>
             <p className="mt-2 truncate text-center text-[15px] font-extrabold leading-tight">{x.name}</p>
             <p className="mb-2 truncate text-center text-[13px] font-semibold text-[#6b5160]">{BN[k] || x.type}</p>
-            <GoogleBtn email={email} busy={busy} onClick={() => onGoogle(k)} id={`google-${k}`} />
+            <GoogleBtn busy={busy} onClick={() => onGoogle(k)} id={`google-${k}`} />
             <p className="mt-1 text-center text-[12.5px] font-bold text-[#0b7a43]">১৫ দিন ফ্রি</p>
           </div>
         ))}
@@ -109,7 +109,7 @@ const LiveShop: React.FC<{ k: string; at: string; name: string; email: string | 
           <iframe ref={fr} title={name} src={`/demos/store.html?s=${encodeURIComponent(k)}#/${at}`} onLoad={loaded} className="relative h-full w-full border-0" />
         </div>
         <div className="shrink-0 bg-[#fff6f9] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 text-[#3b0a24]">
-          <GoogleBtn big email={email} busy={busy} onClick={onGoogle} id="live-google" />
+          <GoogleBtn big busy={busy} onClick={onGoogle} id="live-google" />
           <p className="mt-1.5 flex items-center justify-between text-[13.5px] font-bold"><span className="text-[#0b7a43]">১৫ দিন ফ্রি</span><button type="button" onClick={onPrices} className="py-1 text-[#c21f66] underline">দাম দেখুন</button></p>
         </div>
       </div>

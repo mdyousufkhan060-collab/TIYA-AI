@@ -105,7 +105,13 @@ export default function StartStorePage() {
     if (!tapped) return;
     autoRef.current = true;
     try { sessionStorage.removeItem('rose_start_google'); } catch { /* ignore */ }
-    void create();
+    // 🔒 Dec 31 2026 21:34: only after a Gmail was really chosen just now; back from Google without choosing makes no shop
+    void (async () => {
+      let before = ''; try { before = sessionStorage.getItem('rose_start_before') || ''; sessionStorage.removeItem('rose_start_before'); } catch { /* ignore */ }
+      const { data } = await supabase.auth.getSession();
+      if (before && data.session?.user?.last_sign_in_at === before) return;
+      void create();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, email, d, existing.length, choice]);
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
@@ -113,7 +119,8 @@ export default function StartStorePage() {
   const google = async (design: string = key) => {
     if (design) localStorage.setItem(KEY, design);
     { const u = new URL(window.location.href); if (design) u.searchParams.set('d', design); if (openOutside(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app
-    try { sessionStorage.setItem('rose_start_google', '1'); } catch { /* ignore */ }
+    const { data: now } = await supabase.auth.getSession();
+    try { sessionStorage.setItem('rose_start_google', '1'); sessionStorage.setItem('rose_start_before', now.session?.user?.last_sign_in_at || ''); } catch { /* ignore */ }
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/start?d=${encodeURIComponent(design)}`, queryParams: { prompt: 'select_account' } } });
   };
 
@@ -223,15 +230,6 @@ export default function StartStorePage() {
     }
   };
 
-  const makeRef = useRef(''); // the design to make the shop with, once the page has it
-  const [makeTick, setMakeTick] = useState(0);
-  useEffect(() => {
-    if (!makeRef.current || makeRef.current !== key || !d || busy) return;
-    makeRef.current = '';
-    void create();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [makeTick, key, d]);
-
   // LOCKED (owner, Nov 28 2026 8:14 PM): pink, square-corner /start design approved from the review file
   // (public/demos/start-preview.html). Full width on every screen, no dark side edges. Do not change unless the owner asks.
   const shell = (body: React.ReactNode) => (
@@ -262,10 +260,10 @@ export default function StartStorePage() {
     const u = p ? String(p[6]) : '';
     return !u ? '' : /^https?:/.test(u) ? u : `https://images.unsplash.com/${u}?w=600&q=65&auto=format&fit=crop`;
   };
-  // 🔒 Dec 31 2026 (owner OK): the phones; signed in already → the shop is made with the design whose button was tapped
+  // 🔒 Dec 31 2026 (owner OK): the phones. 21:34 (owner: "সিলেক্ট করতে হবে"): the Google button always shows the list of Gmails, also when one is signed in already
   const designs = (
     <StartPhones demos={demos} chosen={key} narrow={card} email={email} busy={busy} photo={photo} onPrices={pick}
-      onGoogle={(k) => { if (!email) { setKey(k); void google(k); return; } makeRef.current = k; pick(k); setMakeTick((n) => n + 1); }} />
+      onGoogle={(k) => { setKey(k); void google(k); }} />
   );
   const twoCol = (left: React.ReactNode, right: React.ReactNode, showCard = true) => (
     <div className="grid gap-[22px] lg:grid-cols-[minmax(0,1fr)_clamp(360px,32vw,560px)] lg:items-start lg:gap-[clamp(20px,2.5vw,44px)]">

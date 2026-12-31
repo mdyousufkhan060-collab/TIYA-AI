@@ -10,3 +10,5 @@ Owner 20:36 (photo of /start): show the designs as a phone, the way a customer s
 ## 20:56 banners that change (owner: 2-3 for each, Poshakmela must look like clothes)
 - PhoneBanner.tsx lies over the banner in the picture; 3 a shop from startBanners.json, written by scripts/start-banners.mjs in every build from humanlook.js. Moves only while the phone is on the screen; a picture not loaded never leaves an empty banner.
 - humanlook.js Poshakmela: saree, kurti and three piece, kids clothes, men's shirts, ladies bags. No people in the pictures (looked at). Prices = the lowest true price of that category.
+
+**21:34 repair (owner: "Gmail সিলেক্ট করতে হবে"):** a phone already signed in got its shop at once with that Gmail. Now the Google button always opens the list of Gmails; back from Google without choosing makes no shop (rose_start_before = last_sign_in_at). Tested with a mocked login: new, signed in, back, other Gmail. Files StartStorePage.tsx, StartPhones.tsx.
