@@ -15,7 +15,9 @@ export const nightLine = (now?: number): string => isNight(now)
   ? `IT IS NIGHT IN BANGLADESH NOW (the team is not at work): nobody of the team can phone or look right now. Asked when we call or look: "সকাল ৯টা থেকে আমাদের টিম WhatsApp আর মেসেজ দেখবে". Never say now, tonight, soon or শিগগিরই for the team. The app adds the WhatsApp line itself when it is needed; do not write our WhatsApp number yourself. You yourself go on helping as always.`
   : "";
 export function withMorning(reply: string, text: string, past: Past, bn: boolean, asksOwner: boolean, now?: number): string {
-  if (!bn || !isNight(now) || !String(reply || "").trim()) return reply;
+  if (!isNight(now) || !String(reply || "").trim()) return reply;
+  if (!bn) return (asksOwner || gaveNumber(text) || /\b(call|phone|whatsapp|talk to|do it for me|set (it )?up)\b/i.test(text)) && !/9 am/i.test(reply) && !past.some((p) => p.me && /9 am/i.test(p.body))
+    ? `${reply.trim()}\n\nIt is night in Bangladesh now, so the team cannot call. Please leave a message or a voice note on our WhatsApp; the team looks at it from 9 am and will talk with you:\nhttps://wa.me/88${OUR_WA}` : reply;
   const r = n(reply).replace(SOON, "").replace(/[ \t]{2,}/g, " ").trim(), told = past.some((p) => p.me && TOLD.test(n(p.body)));
   if (TOLD.test(r) || (told && !gaveNumber(text)) || !(asksOwner || gaveNumber(text) || WANTS.test(n(text)) || TEAM.test(r))) return r || reply;
   const line = gaveNumber(text) || told

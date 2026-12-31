@@ -22,7 +22,7 @@ const NEW_TAPS = ["কাপড়", "কসমেটিকস", "খাবা�
 
 /** the answers to tap under OUR question; [] = no question that a tap can answer (or an English chat) */
 export function tapsFor(reply: string, bn: boolean, goodsKnown = false, text = "", past = ""): Tap[] {
-  if (!bn || /অন্য (পণ্য|কিছু)/.test(text)) return []; // "something else" has to be written
+  if (!bn || /অন্য (পণ্য|কিছু)|onno ponno/i.test(text)) return []; // "something else" has to be written
   const t = String(reply || "").normalize("NFC").replace(/https?:\/\/\S+/g, " ").trim();
   const q = (t.match(/[^।!?\n]*\?(?=[^?]*$)/) || [""])[0]; // the last question she asks
   if (!q) return [];

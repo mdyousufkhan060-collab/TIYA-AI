@@ -326,4 +326,6 @@
 # done Jan 1 00:07: plan-end-mail --no-verify-jwt
 # done Jan 1 00:07: staff-invite --no-verify-jwt
 # 2027-01-01 00:45 test copy: at night the team looks from 9 in the morning (nightHours.ts), owner 00:37
+# done 00:39: mira-test
+# 2027-01-01 00:50 test copy: English letters in, English letters out (sameLetters.ts), owner 00:40
 mira-test --no-verify-jwt

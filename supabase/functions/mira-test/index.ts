@@ -10,6 +10,7 @@ import { hearLab } from "../_shared/hearLab.ts";
 import { secondLook } from "../_shared/secondLook.ts"; // Dec 30 2026
 import { shopFacts } from "../_shared/shopTalkBrain.ts";
 import { ourMira } from "../_shared/ourMira.ts";
+import { banglishNow, toBanglish } from "../_shared/sameLetters.ts"; // Jan 1 2027
 import { lessonsFor } from "../_shared/agentLessons.ts";
 import { insightsFor } from "../_shared/chatInsights.ts";
 import { onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: cases with "info" are a customer's shop, not ours
@@ -178,7 +179,8 @@ Deno.serve(async (req) => {
     if (c.draft) { let raw = ""; const n = await nairaReads(c.draft, m?.[2] || u, past, plans, true, async (s, x) => (raw = (await gemAsk(s, x, [CHECK]))?.t || "") || null).catch(() => null); return { k: c.k, by: "naira", text: JSON.stringify({ reply: n ? n.reply : "GOOD", why: n?.why || "", raw: raw.slice(0, 900) }) }; }
     let by = "none";
     const o = await ourMira({ data, text: m?.[2] || u, past, extra: c.voice && numberBefore(past) ? VOICE_AFTER_NUMBER : "", lessons, talk, plans, now: c.now ? Date.parse(c.now) : undefined }, async (s, x) => { const a = (await gemAsk(s, x)) || (body.try ? null : await groqAsk(s, x)); if (a) by = a.by; return a?.t || null; }, body.nocheck || c.nocheck ? undefined : async (s, x) => { const a = await gemAsk(s, x, [CHECK]); return a?.t || null; }).catch(() => null);
-    return { k: c.k, by, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0, m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).join("\n")).map((t) => t.title) : [] };
+    const letters = o && o.lang === "bn" && banglishNow(m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).reverse()) ? (await toBanglish(o.reply, async (q, x) => (await gemAsk(q, x))?.t || (await groqAsk(q, x))?.t || null)) || "FAILED" : undefined;
+    return { k: c.k, by, letters, text: o ? JSON.stringify(o) : "", taps: o?.action === "reply" ? tapsFor(o.reply, o.lang === "bn", o.designs.length > 0, m?.[2] || u, past.filter((p) => !p.me).map((p) => p.body).join("\n")).map((t) => t.title) : [] };
   };
   const out: unknown[] = [], list = cases.slice(0, 24); // two at a time with a short pause: all fit in the 150 s the database waits
   for (let i = 0; i < list.length; i += 2) { if (i) await new Promise((r) => setTimeout(r, 2500)); out.push(...await Promise.all(list.slice(i, i + 2).map(run))); }
