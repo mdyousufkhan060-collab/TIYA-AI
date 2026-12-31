@@ -128,7 +128,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
         if (st === 400 && /think/i.test(msg)) refuseThinking(model); else if (st === 400) refuseTools(model); else modelFailed(model, st === 504 ? 0 : st, msg);
         continue;
       }
-      const calls = last ? [] : responseCalls(res).filter((c) => d.looks[c.name] && names.has(c.name) && !asked.has(c.name + JSON.stringify(c.args))).slice(0, 4);
+      const calls = last ? [] : responseCalls(res).filter((c) => d.looks[c.name] && names.has(c.name) && !asked.has(c.name + JSON.stringify(c.args))).slice(0, 6);
       if (!calls.length) {
         const a = responseText(res).trim();
         if (a.length > 12) {

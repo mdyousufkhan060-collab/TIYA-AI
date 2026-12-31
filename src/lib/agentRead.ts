@@ -93,13 +93,13 @@ export const askProps = (role: Role) => ({
 const ORDER: Record<string, string> = { my_money: 'spent_at', my_routine: 'updated_at', app_errors: 'last_at', my_classes: 'day_of_week' };
 const num = (v: unknown) => (typeof v === 'boolean' ? NaN : Number(v));
 /** conditions, counting and sorting, on rows already read (exported for the test) */
-export function sift(rows: Row[], a: Ask, time = ''): Row {
+export function sift(rows: Row[], a: Ask, time = '', now = Date.now()): Row {
   const cols = new Set(rows.flatMap((r) => Object.keys(r)));
   const wrong = [...(a.where || []).map((w) => w.col), a.sort, a.sum, a.different].filter((c) => c && rows.length && !cols.has(c));
   if (wrong.length) return { ok: false, error: `no such column: ${wrong.join(', ')}. Columns: ${[...cols].join(', ')}` };
   const day = (r: Row) => dhaka(r[time]).slice(0, 10);
   let l = rows.filter((r) => (!time || ((!a.from_day || day(r) >= a.from_day) && (!a.to_day || day(r) <= a.to_day))) && (a.where || []).every((w) => {
-    const x = r[w.col || ''], v = String(w.value ?? '').trim(), t = dhaka(x), n = v !== '' && !Number.isNaN(num(x)) && !Number.isNaN(Number(v));
+    const x = r[w.col || ''], v0 = String(w.value ?? '').trim(), v = typeof x === 'boolean' ? (/^(0|false|no|না)$/i.test(v0) ? 'false' : 'true') : v0, t = dhaka(x), n = v !== '' && !Number.isNaN(num(x)) && !Number.isNaN(Number(v));
     const c = n ? num(x) - Number(v) : t.toLowerCase().localeCompare(v.toLowerCase());
     return w.is === 'has' ? (typeof x === 'object' ? JSON.stringify(x) : t).toLowerCase().includes(v.toLowerCase()) : w.is === '!=' ? c !== 0 : w.is === '>' ? c > 0 : w.is === '<' ? c < 0 : w.is === '>=' ? c >= 0 : w.is === '<=' ? c <= 0 : c === 0;
   }));
@@ -110,11 +110,13 @@ export function sift(rows: Row[], a: Ask, time = ''): Row {
     const g = new Map<string, Row[]>(); l.forEach((r) => g.set(by(r), [...(g.get(by(r)) || []), r]));
     const out: Row[] = [...g.entries()].map(([k, x]) => ({ [a.group_by!]: k, ...add(x) }));
     out.sort((x, y) => (/day|month|hour/.test(a.group_by!) ? String(x[a.group_by!]).localeCompare(String(y[a.group_by!])) : Number(y.count) - Number(x.count)));
-    return { ok: true, ...add(l), groups: out.slice(-60) };
+    const back = (n: number) => dhaka(new Date(now - n * 864e5).toISOString()).slice(0, 10), part = (f: number, t: number) => add(l.filter((r) => day(r) >= back(f) && day(r) <= back(t)));
+    return { ok: true, ...add(l), ...(a.group_by === 'day' ? { today_and_6_days_before: part(6, 0), the_7_days_before_that: part(13, 7) } : {}), groups: out.slice(-60) };
   }
   const s = a.sort || time;
   if (s) l = [...l].sort((x, y) => { const p = num(x[s]), q = num(y[s]); const c = !Number.isNaN(p) && !Number.isNaN(q) ? p - q : String(x[s] ?? '').localeCompare(String(y[s] ?? '')); return a.newest_first ? -c : c; });
   const n = Math.min(60, Math.max(1, Number(a.limit) || 60));
+  if (!l.length && rows.length && (a.where || []).length) return { ok: true, count: 0, rows: [], note: `nothing fits the condition, but the list has ${rows.length} rows without it. Names can be written in the other script (হুডি / hoodie), so ask again without the condition or with the other word.` };
   return { ok: true, ...add(l), ...(l.length > n ? { shown: n } : {}), ...(l.length > 12 ? { note: 'count is the number of ALL rows here. To know how many of them fit something, ask this list again with where / group_by; do not count rows by eye.' } : {}), rows: l.slice(0, n).map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null && v !== '').map(([k, v]) => [k, iso(v) ? dhaka(v) : typeof v === 'object' ? JSON.stringify(v).slice(0, 300) : typeof v === 'string' ? v.slice(0, 260) : v]))) };
 }
 
@@ -143,6 +145,11 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
     }
     const st = rows.some((r) => r[S]) ? new Map(((await supabase.from('stores').select('id,name').limit(1000)).data || []).map((x) => [x.id as string, x.name as string])) : null;
     const pp = rows.some((r) => r[U]) ? (await people()).byId : null;
-    return sift(rows.map((r) => { const { [S]: s, [U]: u, ...o } = r; return { ...(s ? { shop: st?.get(String(s)) || 'a shop' } : {}), ...(u ? { person: pp?.get(String(u)) || 'someone' } : {}), ...o }; }), a, l.time);
+    const full = rows.map((r) => { const { [S]: s, [U]: u, ...o } = r; return { ...(s ? { shop: st?.get(String(s)) || 'a shop' } : {}), ...(u ? { person: pp?.get(String(u)) || 'someone' } : {}), ...o }; });
+    if (a.different === 'visitor' && !a.group_by) { // single looks say nothing: per day, and what / where from
+      const per = (g: string) => (sift(full, { ...a, group_by: g }, l.time).groups as Row[] | undefined)?.slice(g === 'day' ? -31 : 0, g === 'day' ? undefined : 15);
+      return { ...sift(full, { ...a, group_by: 'day' }, l.time), per_source: per('source'), ...(a.list === 'shop_visits' ? { per_shop: per('shop'), per_product: per('product_name') } : { per_page: per('path') }) };
+    }
+    return sift(full, a, l.time);
   } catch (e) { return { ok: false, error: String((e as Error)?.message || e).slice(0, 120) }; }
 }
