@@ -14,7 +14,7 @@ function visits(cols: string) {
 }
 export const supabase: any = {
   from: (t: string) => (t === 'rose_misses' ? { insert: () => Promise.resolve({}) } : lab().db.from(t)),
-  rpc: (n: string) => (n === 'shop_visit_rows' ? { select: visits } : n === 'year_offer_now' ? lab().db.rpc(n) : Promise.resolve({ data: null, error: null })),
+  rpc: (n: string) => (n === 'shop_visit_rows' ? { select: visits } : n === 'year_offer_now' ? lab().db.rpc(n) : n === 'admin_customers' && lab().role === 'admin' ? lab().db.auth.admin.listUsers({ perPage: 1000 }).then((r: any) => ({ data: (r.data?.users || []).map((u: any) => ({ id: u.id, last_sign_in_at: u.last_sign_in_at })), error: r.error })) : Promise.resolve({ data: null, error: null })),
   auth: { onAuthStateChange: () => ({}), getSession: async () => ({ data: { session: { user: { id: lab().uid, email: lab().mail } } } }), getUser: async () => ({ data: { user: { id: lab().uid } } }) },
   functions: { invoke: async () => ({ data: null, error: new Error('not in the lab') }) },
 };
