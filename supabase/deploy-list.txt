@@ -310,4 +310,6 @@
 # 2026-12-31 20:56 landing pages: MIRA says yes (test copy first)
 # done Dec 31 20:52: mira-test --no-verify-jwt
 # 2026-12-31 20:58 landing pages in the live Messenger (owner 20:48)
-fb-webhook --no-verify-jwt
+# done Dec 31 20:56: fb-webhook --no-verify-jwt
+# 2026-12-31 21:08 trust answers (test copy first)
+mira-test --no-verify-jwt
