@@ -21,6 +21,7 @@ const G = {
   hsl: '<circle cx="12" cy="8.5" r="5"/><circle cx="8.5" cy="14.5" r="5"/><circle cx="15.5" cy="14.5" r="5"/>', cv: '<rect x="4" y="4" width="16" height="16"/><path d="M4 20C10 19 9 6 20 4"/>', wh: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M4.6 7.8l14.8 8.4M19.4 7.8L4.6 16.2"/>',
   hq: '<rect x="3" y="5" width="18" height="14"/><path d="M7 15V9M7 12h3.4M10.4 9v6M14 9v6h1.2a2.8 2.8 0 0 0 0-6z"/>', dn: '<rect x="4" y="4" width="16" height="16"/><path d="M8 8h.1M12 8h.1M16 8h.1M8 12h.1M12 12h.1M16 12h.1M8 16h.1M12 16h.1M16 16h.1" stroke-width="2.2"/>', stab: '<rect x="7" y="4" width="10" height="16"/><path d="M3 8v8M21 8v8"/>', flow: '<rect x="3" y="7" width="7" height="10"/><rect x="14" y="7" width="7" height="10"/><path d="M11 12h2"/>', flk: '<path d="M13 3L6 13h5l-1 8 8-11h-5.5z"/>',
 };
+export { G, I }; // looksheet.js draws with the same signs
 const cur = { a: 'auto', q: 'hq' }, off = g => g.off || {};
 
 /** icons + the chosen tool; T: { key: { n, on(), show(host, again), auto } } */

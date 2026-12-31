@@ -40,6 +40,7 @@ export function basic(b, A, again, g, put, only) {
   const a = section(b, { t: 'Adjust', ...offRow(g, put, 'adj'), kf: true, reset: () => { edit(() => { const o = {}; for (const [, r] of ROWS) for (const [k] of r) o[k] = 0; put(o); }); again(); } });
   for (const [n, r] of ROWS) { a.appendChild(el('div', 'pu-g', n)); for (const [k, t, mn, mx, gr] of r) num(a, { l: t, get: () => g()[k] || 0, set: v => put({ [k]: v }), min: mn, max: mx, def: 0, grad: gr }); }
 }
+export const matchOf = it => match(it); // looksheet.js
 async function match(it) {
   const a = it.adj = it.adj || {}; if (a.match) { edit(() => { for (const k of ['br', 'ct', 'sat', 'warm']) a[k] = 0; delete a.match; }); return toast('Color match off'); }
   const L = [...S.P.clips, ...S.P.overlays], i = L.indexOf(it), ref = L[i - 1] || L[i + 1]; if (!ref) return toast('Color match needs at least two clips', 3500); toast('Matching colours…', 20000);

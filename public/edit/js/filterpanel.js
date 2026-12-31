@@ -12,7 +12,7 @@ import { openPanel, toast } from './tools.js';
 import { srcOf } from './speedcurve.js';
 import { frameAt } from './strip.js';
 import { adjustBoard, qualityBoard } from './filteradjust.js'; // 🔒 Dec 25 2026 (owner 14:01)
-import { now } from './pui.js';
+import { now } from './pui.js'; import { phone, tabItem, under, sheetHeight, lookAdjust, freshLook } from './looksheet.js'; // 🔒 Dec 31 2026 14:50
 import { panelIs } from './tools.js';
 
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -113,17 +113,19 @@ function bottomBar(b, onReset, onAll) {
 
 export function filterPanel(it, tab) {
   if (typeof tab === 'string' && ['Filters', 'Adjust', 'Video quality'].includes(tab)) lastTab = tab;
+  if (phone()) { sheetHeight(); freshLook(); }
   openPanel('filters', '', b => {
     const head = b.parentElement.querySelector('.ph2 span');
     head.className = 'fp-tabs';
-    const body = el('div', 'fp');
+    const body = el('div', 'fp' + (phone() && it.id !== 'cover' ? ' lk' : ''));
     b.appendChild(body);
     const draw = () => {
       head.innerHTML = '';
-      for (const n of it.kind === 'fx' ? [it.fxk === 'filter' ? 'Filters' : 'Adjust'] : ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { lastTab = n; draw(); }; head.appendChild(t); }
-      body.innerHTML = '';
+      for (const n of it.kind === 'fx' && !phone() ? [it.fxk === 'filter' ? 'Filters' : 'Adjust'] : ['Filters', 'Adjust', 'Video quality']) { const t = el('button', n === lastTab ? 'a' : '', n); t.onclick = () => { lastTab = n; if (phone()) { it = tabItem(it, n); if (open) open.it = it; } draw(); }; head.appendChild(t); }
+      body.innerHTML = ''; body.classList.remove('ls', 'fa');
       if (lastTab === 'Filters') filtersTab(it, body);
       else if (it.id === 'cover') (lastTab === 'Adjust' ? adjustTab : qualityTab)(it, body);
+      else if (phone()) lastTab === 'Adjust' ? lookAdjust(it, body) : qualityBoard(it.kind === 'fx' ? under() : it, body);
       else (lastTab === 'Adjust' ? adjustBoard : qualityBoard)(it, body);
     };
     draw(); open = { it, b, redo: r => { it = r; draw(); } };
