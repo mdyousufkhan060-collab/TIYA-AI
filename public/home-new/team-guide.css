@@ -1,0 +1,18 @@
+/* 🔒 Dec 31 2026: guide of one team member (team-guide.js) */
+.tg{--c:var(--rose);grid-column:1/-1;border:1px solid var(--line);border-top:3px solid var(--c);background:#11131a;padding:26px;animation:tgin .3s ease-out}
+@keyframes tgin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.tg-h{display:flex;gap:18px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.tg-h img{width:84px;height:84px;object-fit:cover;border:2px solid var(--c);flex:none}
+.tg-h h3{font:900 26px Archivo,"Noto Sans Bengali",sans-serif;letter-spacing:.04em;margin:0 0 4px}.tg-h h3 span{font:700 17px "Noto Sans Bengali","Hind Siliguri",sans-serif;color:var(--mute);letter-spacing:0}
+.tg-h p{margin:0;font-size:17px;line-height:1.6;max-width:62ch}
+.tg-b{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;padding-top:20px}
+.tg-k{display:block;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--mute);margin-bottom:10px}
+.tg ul{list-style:none;margin:0;padding:0}
+.tg-do li{position:relative;padding:7px 0 7px 26px;font-size:16px;line-height:1.55}
+.tg-do li:before{content:"";position:absolute;left:2px;top:13px;width:12px;height:6px;border:solid var(--c);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.tg-ask{margin-bottom:22px!important}
+.tg-ask li{border:1px solid var(--line);background:color-mix(in srgb,var(--c) 11%,transparent);padding:10px 14px;margin-bottom:8px;font-size:15.5px;line-height:1.5}
+.tg-safe{margin:0;font-size:15.5px;line-height:1.6;color:var(--mute)}
+html.lt .tg{background:#fff}
+@media(max-width:760px){.tg{padding:18px 16px}.tg-h{align-items:flex-start;gap:14px}.tg-h img{width:62px;height:62px}.tg-h h3{font-size:22px}.tg-h p{font-size:16px}.tg-b{grid-template-columns:minmax(0,1fr);gap:22px}}
+@media(prefers-reduced-motion:reduce){.tg{animation:none}}

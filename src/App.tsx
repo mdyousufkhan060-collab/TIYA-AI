@@ -155,6 +155,7 @@ import { WorkspacePage } from './components/workspace/WorkspacePage';
 import { getSpeechRecognitionLang } from './utils/transcriptBuffer';
 import { PcControlPage } from './components/desktop/PcControl';
 import { DesktopAllow } from './components/desktop/DesktopAllow';
+import { startBallColor } from './lib/ballColor';
 import { startBubbleBridge, setMicRest, micResting, pcMediaPause } from './lib/pcBubble';
 import { cloudSource, localSource } from './lib/oneRose'; // 🔒 Dec 27 2026: one ROSE, one talk
 import { startPcBattery } from './lib/pcBattery';
@@ -1045,7 +1046,7 @@ export default function App() {
     window.addEventListener('rose-call-started', onStart);
     window.addEventListener('rose-call-ended', onEnd);
     // Dec 3 2026 (owner OK): the PC ROSE bubble's "কথা বলো" opens ROSE and starts listening (lib/pcBubble.ts)
-    startBubbleBridge();
+    startBubbleBridge(); startBallColor(); // 🔒 Dec 31 2026: the ball wears the colour of the one on the home
     startBubbleOnMinimize(); // Dec 9 2026: minimized → the round bubble on top (pcBubbleAuto.ts)
     // Dec 3 2026: "রোজ" wake word while ROSE's video plays on the PC (lib/roseWakeBridge.ts)
     setVoiceStateGetter(() => String(voiceStateNowRef.current)); // 🔒 Dec 13 2026: "রোজ" also wakes her when the voice is off

@@ -54,8 +54,9 @@
     function paint() {
       var id = 'rose';
       try { var v = JSON.parse(localStorage.getItem('rose_talk_agent') || 'null'); if (v && Date.now() - v.at < 30 * 60 * 1000 && COL[v.id]) id = v.id; } catch (e) { /* rose */ }
-      document.documentElement.style.setProperty('--c', COL[id]);
-      document.getElementById('mp').setAttribute('fill', COL[id]);
+      var hx = COL[id]; try { var b = JSON.parse(localStorage.getItem('rose_ball') || 'null'); if (b && COL[b.id] && /^#[0-9a-f]{6}$/i.test(b.hex)) { id = b.id; hx = b.hex; } } catch (e) { /* the list above */ } // 🔒 Dec 31 2026: src/lib/ballColor.ts
+      document.documentElement.style.setProperty('--c', hx);
+      document.getElementById('mp').setAttribute('fill', hx);
       document.querySelector('#tag b').textContent = (who = NAME[id]) + ' ACCESS';
     }
     var who = 'ROSE', step = document.querySelector('#tag u');

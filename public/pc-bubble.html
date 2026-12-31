@@ -16,7 +16,7 @@
   /* 🔒 Dec 11 2026 (owner: "পিসি মোবাইল সেম টু সেম"): the same ball as inside ROSE and on the phone (ROSE 41 BallView) —
      ring + turning cloud of light dots, in the colour of whoever talks; a new talker arrives with light, photo, NAME · ONLINE */
   #ball{position:fixed;right:10px;bottom:10px;width:84px;height:84px;border-radius:50%;cursor:pointer;display:grid;place-items:center;
-    border:2px solid var(--ring);background:radial-gradient(circle,var(--soft),#050816f2 75%);box-shadow:0 0 22px var(--glow),inset 0 0 14px var(--glow);transition:border-color .4s,box-shadow .4s}
+    border:3px solid var(--ring);background:radial-gradient(circle,var(--soft),transparent 78%),#0a0a14f5;box-shadow:0 0 22px var(--glow),inset 0 0 14px var(--glow);transition:border-color .4s,box-shadow .4s}
   #ball canvas{width:62px;height:62px;pointer-events:none}
   #arrive{position:fixed;left:0;right:0;top:4px;display:none;flex-direction:column;align-items:center;pointer-events:none}
   #arrive.on{display:flex;animation:fade 3.2s forwards}
@@ -37,23 +37,26 @@
     var invoke = function (c, a) { try { return T.core.invoke(c, a || {}); } catch (e) { return Promise.resolve(); } };
     var ball = document.getElementById('ball');
     // ── the ball: same colours as the phone (BallView.java) ──
-    var COL = { rose: ['#f5c35b', '#22d3ee', '#cffafe'], mira: ['#2DD4BF', '#2DD4BF', '#ccfbf1'], arin: ['#60A5FA', '#60A5FA', '#dbeafe'], zayan: ['#FBBF24', '#FBBF24', '#fef3c7'], naira: ['#A78BFA', '#A78BFA', '#ede9fe'] };
-    var who = null, col = COL.rose;
+    // 🔒 Dec 31 2026 15:25 (owner: the ball has the colour of the one on the PC, all six, three colours each): src/lib/ballColor.ts writes { id, hex }; the list below is only for the first second
+    var COL = { iris: ['#EF4444', '#EF4444', '#fee2e2'], rose: ['#E11D48', '#E11D48', '#ffe4ec'], mira: ['#2DD4BF', '#2DD4BF', '#ccfbf1'], arin: ['#60A5FA', '#60A5FA', '#dbeafe'], zayan: ['#FBBF24', '#FBBF24', '#fef3c7'], naira: ['#A78BFA', '#A78BFA', '#ede9fe'] };
+    var who = null, hex = '', col = COL.rose;
+    function light(h) { return '#' + [1, 3, 5].map(function (i) { var c = parseInt(h.slice(i, i + 2), 16); return Math.round(c + (255 - c) * 0.72).toString(16).padStart(2, '0'); }).join(''); }
     function paint(id, arrive) {
-      col = COL[id] || COL.rose;
+      col = hex ? [hex, hex, light(hex)] : COL[id] || COL.rose;
       var st = document.documentElement.style;
-      st.setProperty('--ring', col[0]); st.setProperty('--soft', col[1] + '30'); st.setProperty('--glow', col[0] + '77');
+      st.setProperty('--ring', col[0]); st.setProperty('--soft', col[1] + '8c'); st.setProperty('--glow', col[0] + '99');
       if (!arrive) return;
       var ar = document.getElementById('arrive');
-      ar.querySelector('.ph').style.backgroundImage = "url('/agents/" + id + ".png" + (id === 'rose' ? '?v=4' : '') + "')";
-      ar.querySelector('b').innerHTML = id.toUpperCase() + ' <small style="font-size:12px;font-weight:600;opacity:.85">' + ({ rose: 'রোজ', mira: 'মিরা', arin: 'আরিন', zayan: 'জায়ান', naira: 'নাইরা' }[id] || '') + '</small>';
+      ar.querySelector('.ph').style.backgroundImage = "url('" + (id === 'iris' ? '/iris/iris.svg' : '/agents/' + id + '.png' + (id === 'rose' ? '?v=4' : '')) + "')";
+      ar.querySelector('b').innerHTML = (id === 'iris' ? 'RAFI' : id.toUpperCase()) + ' <small style="font-size:12px;font-weight:600;opacity:.85">' + ({ rose: 'রোজ', mira: 'মিরা', arin: 'আরিন', zayan: 'জায়ান', naira: 'নাইরা', iris: 'রাফি' }[id] || '') + '</small>';
       ar.classList.remove('on'); void ar.offsetWidth; ar.classList.add('on');
       clearTimeout(paint.t); paint.t = setTimeout(function () { ar.classList.remove('on'); }, 3200);
     }
     function current() {
       try { var v = JSON.parse(localStorage.getItem('rose_talk_agent') || 'null'); return v && Date.now() - v.at < 30 * 60 * 1000 && COL[v.id] ? v.id : 'rose'; } catch (e) { return 'rose'; }
     }
-    function check() { var id = current(); if (id !== who) { var first = who === null; who = id; paint(id, !first); } }
+    function now() { try { var b = JSON.parse(localStorage.getItem('rose_ball') || 'null'); if (b && COL[b.id] && /^#[0-9a-f]{6}$/i.test(b.hex)) return b; } catch (e) { /* the old way */ } return { id: current(), hex: '' }; }
+    function check() { var n = now(); if (n.id === who && n.hex === hex) return; var first = who === null, other = n.id !== who; who = n.id; hex = n.hex; paint(n.id, !first && other); } // another colour of the same one: no arrival, only the colour
     check();
     window.addEventListener('storage', check);
     setInterval(check, 1000);

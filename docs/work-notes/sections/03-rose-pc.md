@@ -18,3 +18,4 @@ Updated Dec 28 2026.
 - [x] Dec 30: ring tap = voice on/off; black screen after a new version; chat scroll; what-if questions
 - [x] Dec 30 18:19: voice stays on (talkClock.ts), ROSE ACCESS frame, Word and Excel (src/lib/office)
 - [ ] his long talk by voice with windows changed; CV and cover letter live; new frame after one restart of ROSE
+- [x] Dec 31: the small ball has the colour of the one on the home (ballColor.ts). Left: he looks at it on the laptop

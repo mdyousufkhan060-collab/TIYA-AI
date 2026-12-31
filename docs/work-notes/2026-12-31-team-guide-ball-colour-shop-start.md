@@ -1,0 +1,5 @@
+# Dec 31 2026 · team guide, ball colour, why shops stay empty
+1. Homepage team guide: public/home-new/team-guide.js + .css, wired in index.html (one css, one script line). A press on a card opens the guide under that row; the same press closes it. Undo: take the 2 lines out.
+2. Ball colour: src/lib/ballColor.ts writes localStorage `rose_ball` {id, hex} from the one on the home (roseLook LOOK_COLORS, old look = neon colour); public/pc-bubble.html and pc-frame.html read it. RAFI added. Drag code not touched. Works in the installed Windows app without an update. Test: change ROSE's colour, then call MIRA.
+3. Numbers: /start before Dec 25 12:00 (old form) 518 visitors, 2 outside shops; after (Google, one tap) 44 visitors, about 8 shops. But of the 11 shops made since Dec 18 only the last one was edited; owners rarely came back after the first day. So the stop is "my own products", not the login. Mockup First-Product-Mockup.png waits for his OK (FirstShopCard.tsx, step 2).
+4. SEO: new guide /blog/online-dokan-website-banate-koto-taka-lage; links with a stray । or : after /start, /pricing, /demos, /shops, /blog go to the right page (vercel.json redirect).
