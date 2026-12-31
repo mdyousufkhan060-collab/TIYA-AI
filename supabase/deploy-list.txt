@@ -275,4 +275,6 @@
 # 2026-12-31 11:40 lab: the whole mind with real data
 # done Dec 31 11:55: live-lab --no-verify-jwt
 # 2026-12-31 11:55 exam room 2
+# done Dec 31 11:17: live-lab (exam 2)
+# 2026-12-31 11:42 exam room 3: mails, logins, messages
 live-lab --no-verify-jwt
