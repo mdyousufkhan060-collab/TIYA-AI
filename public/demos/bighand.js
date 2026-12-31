@@ -1,54 +1,42 @@
-/* 🔒 Dec 31 2026 16:11 (owner MD YOUSUF KHAN: "আঙুলটা অনেক বড় করে দেখাও যেন মানুষ বুঝে কোথায় যাবে … প্রত্যেকটা জিনিস আঙুল দিয়ে দিয়ে দেখাও"). Own file, no login, no data.
-   THE BIG HAND: everything else goes dim, the one button to press stays bright inside a beating frame, a big hand points at it, big words say what to do.
-   One guide in five steps for a NEW shop owner: 1 Account · 2 the admin app · 3 into the admin · 4 name and number · 5 first products.
-   Used by ownerdoor.js (shop), shop-admin.html (install page) and src/lib/bigHand.ts (admin). The dim part never catches a press, so nobody is locked in.
-   __bigHand({ key, step, title, words, target(), voice?, skip? , onSkip? }) → true when shown. Seen (key) = never again on this phone. */
+/* 🔒 Dec 31 2026 22:12 (owner MD YOUSUF KHAN, his drawing: "গোল একটা মার্ক দেখাবে, ডায়নামিকভাবে ভাসবে"; before, at 16:11, a dark page with a big hand and a big card of words: he found it
+   unclear). Own file, no login, no data. ONE beating ring round the button to press, one floating arrow, three or four words. Nothing goes dark, nothing covers the page, nothing catches a press.
+   Used by ownerdoor.js (shop), shop-admin.html (install page) and src/lib/bigHand.ts (admin).
+   __bigHand({ key, title, target(), below? }) → true when shown. Gone for good once the button was pressed, or after 8 visits. */
 (function () {
   if (window.__bigHand) return;
-  var V = 'https://ukgwipazzjstjkdfaozg.supabase.co/storage/v1/object/public/guide/start1/', now = null, aud = null, TOTAL = '৫', BN = '০১২৩৪৫';
-  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k) { try { localStorage.setItem(k, '1'); } catch (e) {} };
+  var now = null, get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var css = document.createElement('style');
-  css.textContent = '.bh,.bh *{border-radius:0!important;box-sizing:border-box}.bh-h{position:fixed;z-index:99990;pointer-events:none;box-shadow:0 0 0 200vmax rgba(8,8,14,.74);outline:4px solid #fff;outline-offset:0;transition:left .15s,top .15s}' +
-    '.bh-h:after{content:"";position:absolute;inset:-4px;border:4px solid #ffcf3f;animation:bhp 1.3s ease-out infinite}@keyframes bhp{0%{inset:-4px;opacity:1}100%{inset:-26px;opacity:0}}' +
-    '.bh-f{position:fixed;z-index:99992;width:112px;height:112px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}.bh-f svg{width:100%;height:100%;display:block;animation:bhm 1s ease-in-out infinite}.bh-f.up svg{animation-name:bhu}@keyframes bhm{50%{transform:translateY(16px)}}@keyframes bhu{50%{transform:translateY(-16px)}}' +
-    '.bh-c{position:fixed;z-index:99991;left:14px;right:14px;max-width:470px;margin:0 auto;background:#fff;color:#14141a;padding:18px 18px 16px;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;text-align:left}.bh-c em{display:inline-block;font-style:normal;font-size:15px;font-weight:700;background:#c21f66;color:#fff;padding:3px 11px;margin:0 0 9px}.bh-c b{display:block;font-size:25px;line-height:1.35;font-weight:800;margin:0 0 5px;color:inherit}.bh-c p{margin:0;font-size:18px;line-height:1.55;color:#3f3f4a}' +
-    '.bh-r{display:flex;gap:10px;margin-top:14px}.bh-r button{flex:1;min-height:50px;font:700 17px "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;border:1.5px solid #9a9aa6;background:none;color:inherit;cursor:pointer}.dark .bh-c,body.dark .bh-c{background:#17171b;color:#fff;border:1px solid #4a4a55}.dark .bh-c p,body.dark .bh-c p{color:#d3d3db}@media(max-width:359px){.bh-c b{font-size:21px}.bh-c p{font-size:16px}}@media(prefers-reduced-motion:reduce){.bh-h:after,.bh-f svg{animation:none}}';
+  css.textContent = '.bh{position:fixed;pointer-events:none;box-sizing:border-box;z-index:99990}.bh-r{border:4px solid #e11d62;border-radius:999px!important;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff}' +
+    '.bh-r:before,.bh-r:after{content:"";position:absolute;inset:-4px;border:4px solid #e11d62;border-radius:999px!important;animation:bhr 1.6s ease-out infinite}.bh-r:after{animation-delay:.8s}@keyframes bhr{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.4);opacity:0}}.bh-r.w:before,.bh-r.w:after{animation-name:bhw}@keyframes bhw{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.07,1.4);opacity:0}}' +
+    '.bh-a{z-index:99992;width:52px;height:52px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}.bh-a svg{display:block;width:100%;height:100%;animation:bhd 1s ease-in-out infinite}.bh-a.up svg{animation-name:bhu}@keyframes bhd{50%{transform:translateY(-14px)}}@keyframes bhu{0%,100%{transform:rotate(180deg)}50%{transform:translateY(14px) rotate(180deg)}}' +
+    '.bh-t{z-index:99991;background:#14141a;color:#fff;border:1.5px solid #fff;border-radius:999px!important;padding:7px 17px;font:700 17.5px/1.45 "Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;white-space:nowrap}@media(prefers-reduced-motion:reduce){.bh-r:before,.bh-r:after,.bh-a svg{animation:none}.bh-a.up svg{transform:rotate(180deg)}}';
   document.head.appendChild(css);
-  var HAND = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 4a4 4 0 0 1 4 4v13l2-.4a4 4 0 0 1 4 2 4 4 0 0 1 4.500 1.200A4 4 0 0 1 40 27v7c0 6-4.500 10-10.500 10H26c-4 0-6.800-1.700-9-5l-6.300-9.400c-1.700-2.700 1.300-5.700 4-4l.3.200V8a4 4 0 0 1 4-4Z" fill="#ffd9b8" stroke="#14141a" stroke-width="2.400" stroke-linejoin="round"/><path d="M29 22v5M33.500 24v4" stroke="#14141a" stroke-width="2" stroke-linecap="round"/></svg>';
-  function close() { if (aud) { aud.pause(); aud = null; } if (!now) return; cancelAnimationFrame(now.raf); now.els.forEach(function (x) { x.remove(); }); now.t.removeEventListener('click', now.hit, true); now = null; }
+  function close() { if (!now) return; cancelAnimationFrame(now.raf); now.els.forEach(function (x) { x.remove(); }); now.t.removeEventListener('click', now.hit, true); now = null; }
   window.__bigHandOff = close;
   window.__bigHand = function (o) {
-    if (now || get(o.key)) return false;
+    var n = +get(o.key + '_n') || 0;
+    if (now || get(o.key) || n >= 8) return false;
     var t = o.target(); if (!t || !t.getBoundingClientRect().width) return false;
-    t.scrollIntoView({ block: 'center' });
-    var hole = document.createElement('div'), fin = document.createElement('div'), c = document.createElement('div');
-    hole.className = 'bh bh-h'; fin.className = 'bh bh-f'; c.className = 'bh bh-c'; c.setAttribute('role', 'status'); fin.innerHTML = HAND;
-    c.innerHTML = '<em></em><b></b><p></p><div class="bh-r"></div>';
-    c.children[0].textContent = 'ধাপ ' + BN[o.step] + ' / ' + TOTAL; c.children[1].textContent = o.title; c.children[2].textContent = o.words;
-    var row = c.children[3], btn = function (txt, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = f; row.appendChild(b); };
-    if (o.voice !== undefined) btn('শুনুন', function () {
-      if (aud) { aud.pause(); aud = null; return; }
-      fetch(V + 'files.json').then(function (x) { return x.json(); }).then(function (f) { aud = new Audio(V + f[o.voice]); aud.onended = function () { aud = null; }; return aud.play(); }).catch(function () { aud = null; });
-    });
-    btn(o.skip || 'বুঝেছি', function () { set(o.key); close(); if (o.onSkip) setTimeout(o.onSkip, 60); });
-    var hit = function () { set(o.key); setTimeout(close, 0); };
-    t.addEventListener('click', hit, true);
-    [hole, c, fin].forEach(function (x) { document.body.appendChild(x); });
-    now = { els: [hole, c, fin], t: t, hit: hit, raf: 0 };
+    set(o.key + '_n', String(n + 1));
+    var b = t.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 4) t.scrollIntoView({ block: 'center' });
+    var ring = document.createElement('div'), arr = document.createElement('div'), tip = document.createElement('div'), els = [ring, arr, tip];
+    ring.className = 'bh bh-r'; arr.className = 'bh bh-a'; tip.className = 'bh bh-t'; tip.setAttribute('role', 'status'); tip.textContent = o.title;
+    arr.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22 3 11.500h5V2h8v9.500h5z" fill="#e11d62" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/></svg>';
+    var hit = function () { set(o.key, '1'); setTimeout(close, 0); };
+    t.addEventListener('click', hit, true); t.addEventListener('focus', hit, { once: true, capture: true });
+    els.forEach(function (x) { document.body.appendChild(x); });
+    now = { els: els, t: t, hit: hit, raf: 0 };
     var last = '';
-    (function place() { // follows the button when the page moves; gone with it
+    (function place() { // follows the button; gone with it
       if (!now) return; now.raf = requestAnimationFrame(place);
       if (!t.isConnected) return close();
-      var r = t.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height, innerWidth, innerHeight, c.offsetHeight].map(Math.round).join(); if (k === last) return; last = k;
-      var W = innerWidth, H = innerHeight, p = 5, h = c.offsetHeight, F = 112;
-      hole.style.cssText = 'left:' + (r.left - p) + 'px;top:' + (r.top - p) + 'px;width:' + (r.width + 2 * p) + 'px;height:' + (r.height + 2 * p) + 'px';
-      var above = r.top - F - h - 12 > 4 || r.top > H - r.bottom; // the card and the hand stand where there is room; the finger always touches the button
-      fin.className = 'bh bh-f' + (above ? '' : ' up'); fin.firstChild.style.transform = '';
-      fin.style.transform = above ? 'rotate(180deg)' : 'none';
-      fin.style.left = Math.max(2, Math.min(W - F - 2, r.left + r.width / 2 - F * (above ? .58 : .42))) + 'px';
-      fin.style.top = (above ? r.top - F - 2 : r.bottom + 2) + 'px';
-      c.style.top = Math.max(8, Math.min(H - h - 8, above ? r.top - F - h - 8 : r.bottom + F + 8)) + 'px';
-      if (W > 900) { var x = Math.max(14, Math.min(W - 484, r.left + r.width / 2 - 235)); c.style.left = x + 'px'; c.style.right = 'auto'; c.style.width = '470px'; } else c.style.cssText = 'top:' + c.style.top;
+      var r = t.getBoundingClientRect(), k = [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join(); if (k === last) return; last = k;
+      var W = innerWidth, wide = r.width > r.height * 1.6, d = Math.max(r.width, r.height, 58) + 14, w = wide ? r.width + 14 : d, h = wide ? r.height + 14 : d, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      ring.className = 'bh bh-r' + (wide ? ' w' : ''); ring.style.cssText = 'left:' + (cx - w / 2) + 'px;top:' + (cy - h / 2) + 'px;width:' + w + 'px;height:' + h + 'px';
+      var above = cy - h / 2 > 132 && !(o.below && cy + h / 2 < innerHeight - 130), T = tip.offsetWidth;
+      arr.className = 'bh bh-a' + (above ? '' : ' up');
+      arr.style.left = Math.max(2, Math.min(W - 54, cx - 26)) + 'px'; arr.style.top = (above ? cy - h / 2 - 56 : cy + h / 2 + 4) + 'px';
+      tip.style.left = Math.max(8, Math.min(W - T - 8, cx - T / 2)) + 'px'; tip.style.top = (above ? cy - h / 2 - 116 : cy + h / 2 + 74) + 'px';
     })();
     return true;
   };
