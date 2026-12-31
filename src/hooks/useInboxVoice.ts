@@ -1,3 +1,4 @@
+import { toldAloud } from '../lib/businessKnow';
 import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { speakText } from '../lib/feedback';
@@ -72,6 +73,7 @@ export function useInboxVoice({ userId, voiceName, apiKey, busy }: Opts) {
         `No greetings every time, no lists, no English except names; 1-2 short sentences${list.length > 1 ? ' in total' : ''}. Plain text only.`;
       const said = (await think(sys, `New messages (${list.length}):\n${lines.join('\n')}`, 160).catch(() => '')).replace(/[*#_`]/g, '').trim();
       const text = said || list.map((x) => `${NAME[x.c] || 'INBOX'}: ${x.who} — ${x.what}`).join('। '); // no AI reachable → only the bare facts
+      toldAloud(text); // 🔒 Dec 31 2026: she knows it when he asks later
       await new Promise<void>((done) => {
         void speakText(text, AGENT_VOICE.mira || optsRef.current.voiceName, done, optsRef.current.apiKey).then((err) => { if (err) done(); });
         window.setTimeout(done, 30000);

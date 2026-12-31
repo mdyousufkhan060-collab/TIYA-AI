@@ -21,3 +21,4 @@ Updated Dec 28 2026.
 
 - [x] Dec 31 09:40 "কার মেয়াদ শেষ হচ্ছে": real dates (planEndsAsk.ts) · [ ] his own voice test
 - [ ] A question with no tool: she must say she cannot, never "দেখছি" again and again
+- [x] Dec 31: her sentences no longer cut by results (speakGap.ts); business_look = the whole business (businessKnow.ts) · [ ] his voice test, then read live_closed

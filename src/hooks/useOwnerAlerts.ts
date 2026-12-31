@@ -1,3 +1,4 @@
+import { toldAloud } from '../lib/businessKnow';
 import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { speakText } from '../lib/feedback';
@@ -58,6 +59,7 @@ export function useOwnerAlerts({ userId, voiceName, apiKey, busy }: Opts) {
           // wait (up to 3 minutes) until ROSE is not talking or listening
           for (let i = 0; i < 60 && optsRef.current.busy(); i++) await new Promise((r) => setTimeout(r, 3000));
           const { text, voice } = queue.current.shift()!;
+          toldAloud(text); // 🔒 Dec 31 2026: she knows it when he asks later
           await new Promise<void>((done) => {
             void speakText(text, voice || optsRef.current.voiceName, done, optsRef.current.apiKey).then((err) => { if (err) done(); });
             window.setTimeout(done, 45000);

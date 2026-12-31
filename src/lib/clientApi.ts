@@ -83,6 +83,8 @@ import { buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
+import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
+import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan, watchLook } from './businessKnow'; // 🔒 Dec 31 2026: everything real of his business
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
 import { isReviewAsk, reviewData, postReviewText } from './dailyReview'; // Dec 6 2026: daily business review
@@ -521,7 +523,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                     buildGetLatestMotivationTool(false),
                     ...buildBrainTools().filter((t) => t.name === 'brain_remember'),
                     buildSaveItemTool(),
-                    buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(),
+                    buildShopTool(), buildBillTool(), buildBusinessLookTool(), buildCustomerInboxTool(), buildShotTool(),
                     buildPcTool(),
                     buildPcAgentTool(),
                     buildPhoneAgentTool(),
@@ -552,6 +554,12 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 if (!savedLine && call.name === 'take_screenshot') savedLine = shotChatLine(r);
                 if (!savedLine && call.name === 'customer_inbox') savedLine = inboxPlainLine(r);
                 if (!savedLine && call.name === 'shop_control') savedLine = shopPlainLine(r);
+                continue;
+              }
+              toolRan();
+              if (call.name === 'business_look') { // 🔒 Dec 31 2026 (businessKnow.ts)
+                const r = await runBusinessLook({ question: message, ...(call.args || {}) });
+                savedLine = responseText(await generateContent(key, model, { contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] business_look → ${JSON.stringify(r).slice(0, 8000)}` }] }], systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine || (r.ok ? '' : 'তথ্যটা এখন আনতে পারলাম না, একটু পরে আবার বলুন।');
                 continue;
               }
               if (call.name === 'show_shops') { const r = runShowShops(call.args); savedLine = String((r as any).showing || ((r as any).opened ? 'খুলে দিচ্ছি।' : 'ঠিক আছে।')); continue; }
@@ -596,6 +604,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             }
             { const r = await drawIfMissed(message, askedAt).catch(() => null); if (r?.ok) savedLine = `${boardLine(r)}। ${String(r.on_the_board || '').split(': ').slice(1).join(': ')}`; } // 🔒 Dec 28 2026: asked to draw, only words came
             { const said = await adsIfMissed(message, Boolean(detectAdsAsk(message)?.job), askedAt).catch(() => ''); if (said) savedLine = said; } // 🔒 Dec 28 2026: an ad job is really done, never only promised
+            if (!savedLine) { const nt = await lookIfEmpty(message, responseText(res), askedAt); if (nt) savedLine = responseText(await generateContent(key, model, { contents: [...contents, { role: 'user', parts: [{ text: nt }] }], systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine; } // 🔒 Dec 31 2026
             let text = responseText(res);
             if (savedLine) text = savedLine; // Dec 3 2026: the real tool result wins over a "let me check…" line
             if (action && !text) text = getConfirmationPromptText(action);
@@ -974,6 +983,7 @@ export class LocalLiveSocket {
   // Mic audio → transcribe → chat → TTS, all over normal HTTPS.
   private turnMode = false;
   private liveAttempt = 0;
+  private gap = new SpeakGap(() => this.modelBusy); // 🔒 Dec 31 2026
 
   /** Live voice dropped (model not available, quota, network) → keep talking in standard voice */
   private liveBroke(label: string, detail: string) {
@@ -994,7 +1004,7 @@ export class LocalLiveSocket {
     } catch {
       // ignore
     }
-    vtrace('live_lost_to_standard', `attempt ${this.liveAttempt}`);
+    vtrace('live_lost_to_standard', `attempt ${this.liveAttempt} · ${label} · ${String(detail || '').slice(0, 90)}`); this.gap.end(); // Dec 31 2026: the reason is written down too
     this.turnMode = true;
     this.turnChunks = [];
     this.turnSpeech = false;
@@ -1318,7 +1328,9 @@ export class LocalLiveSocket {
   private heals: number[] = [];
   private tryHeal(reason?: string): boolean {
     if (this.closedByClient || this.turnMode || this.swapping || !this.startArgs) return false;
-    if (/quota|exhausted|billing|permission|invalid|api key|1008|policy/i.test(String(reason || ''))) return false;
+    vtrace('live_closed', String(reason || 'no reason').slice(0, 120));
+    if (/quota|exhausted|billing|permission|api[ _]?key|1008|policy/i.test(String(reason || ''))) return false;
+    if (/invalid/i.test(String(reason || ''))) this.resume = ''; // 🔒 Dec 31 2026: one refused message ended the whole live talk; now the talk opens again, fresh
     const now = Date.now();
     this.heals = this.heals.filter((t) => now - t < 180000);
     if (this.heals.length >= 4) return false;
@@ -1431,7 +1443,7 @@ export class LocalLiveSocket {
     this.voiceName = voiceName || 'Zephyr';
     this.systemInstruction = promptForTurns(systemInstruction); // 🔒 Dec 9 2026: standard voice keeps every file
     const tools = [
-      { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildBusinessLookTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
     const tries: Array<[string, string]> = [['', 'gemini-3.8-live'], ['a1:', 'gemini-3.8-live'], ['', 'gemini-2.5-flash-native-audio-preview-12-2025']];
@@ -1488,7 +1500,7 @@ export class LocalLiveSocket {
           session.close();
           return;
         }
-        this.session = session;
+        this.session = this.gap.wrap(session); // 🔒 Dec 31 2026 (speakGap.ts)
         this.emit({ type: 'ready', model: `${modelId} (fast)` });
         return;
       } catch (err) {
@@ -1523,7 +1535,7 @@ export class LocalLiveSocket {
     const candidates = Array.from(new Set(models.filter(Boolean))).slice(0, 2);
     let badKey = false;
     const tools = [
-      { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
+      { functionDeclarations: myTools([buildPhoneActionTool(false), buildNavigateAppTool(false), buildGetLatestMotivationTool(false), ...buildBrainTools(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildBusinessLookTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildRoseGuideTool(), buildSwitchSpeakerTool(), buildLookTool(), buildAdsReportTool(), buildEndTalkTool(), buildShowShopsTool(), buildBoardTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool(), buildVoiceLearnTool(), buildPlaceSearchTool()]) }, // + read_rose_guide (Dec 9 2026, cost); + learn_my_voice (Dec 11)
     ];
     const sysText = shortForLive(agentTop() + promptForLive(systemInstruction) + agentCallRule() + HEARING_RULE + CARE_RULE + THINK_RULE + voiceRule(this.language) + playVoiceRule() + LEARN_RULE + agentPersona());
 
@@ -1579,7 +1591,7 @@ export class LocalLiveSocket {
           session.close();
           return;
         }
-        this.session = session;
+        this.session = this.gap.wrap(session); // 🔒 Dec 31 2026 (speakGap.ts)
         this.emit({ type: 'ready', model: modelId });
         return;
       } catch (err) {
@@ -1994,9 +2006,9 @@ export class LocalLiveSocket {
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
     for (const part of content?.modelTurn?.parts ?? []) {
-      if (part.inlineData?.data && !this.turnMuted && !this.bargedIn) { const d = part.inlineData.data; this.turnAudio++; vlHold(() => this.emit({ type: 'audio', data: d })); }
+      if (part.inlineData?.data && !this.turnMuted && !this.bargedIn) { const d = part.inlineData.data; this.turnAudio++; this.gap.audio(String(d)); vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
-    if (content?.interrupted) this.emit({ type: 'interrupted' });
+    if (content?.interrupted) { this.gap.stop(); this.emit({ type: 'interrupted' }); }
     if (content?.outputTranscription?.text || content?.modelTurn) this.modelBusy = true;
     if (content?.interrupted || content?.turnComplete) this.bargedIn = false;
     if (this.noRepeatNote && (content?.generationComplete || content?.turnComplete)) this.sendNoRepeat(); // 🔒 Dec 28 2026
@@ -2049,6 +2061,8 @@ export class LocalLiveSocket {
           if (this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text }); } catch { /* ignore */ } }
         })).catch(() => undefined);
       }
+      // 🔒 Dec 31 2026 (owner): "দেখছি" with nothing looked up → the real facts of his business are given to her (businessKnow.ts)
+      if (heard && !this.turnMuted) watchLook(heard, this.turnSaid, { alive: () => !!this.session && !this.closedByClient, spoke: () => this.spokenTotal, lastPut: () => this.gap.lastPut, note: (text) => { try { this.session?.sendRealtimeInput({ text }); } catch { /* the call ended */ } } });
       // 🔒 Dec 28 2026 11:03 (owner: "এঁকে বুঝাতে বলি, লেখা টাইপ করে দেয়"): asked for a drawing and there is none → it is really drawn (roseBoard.ts)
       if (heard && !this.turnMuted) watchBoard(heard, { alive: () => !!this.session && !this.closedByClient, note: (text) => { try { this.session?.sendRealtimeInput({ text }); } catch { /* the call ended */ } } });
       // 🔒 Dec 25 2026 (owner): "স্ক্রিনশট পাঠিয়ে দিচ্ছি" said but no tool called → it is really done (shotRescue.ts)
@@ -2152,6 +2166,7 @@ export class LocalLiveSocket {
     }
 
     for (const call of message.toolCall?.functionCalls ?? []) {
+      toolRan();
       // Dec 6 2026 10:10 (owner test): words heard broken (loud song in the room) never run a job or open anything
       if (garbled(this.turnHeard)) {
         this.sendTool(call.id, call.name, { ok: false, instruction: 'His words were not heard clearly (noise or music). Do nothing. Say only: "পরিষ্কার শুনিনি, আবার বলবেন?"' });
@@ -2236,6 +2251,9 @@ export class LocalLiveSocket {
         const id = call.id;
         const told = () => this.turnSaid.trim().length > 12; const before = told();
         void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', savedForLive(resp, before || told()))); // 🔒 Dec 28 2026: told once (remindOnce.ts)
+      } else if (call.name === 'business_look') {
+        const id = call.id;
+        void runBusinessLook({ question: this.turnHeard, ...(call.args || {}) }).then((x) => this.sendTool(id, 'business_look', x)); // 🔒 Dec 31 2026
       } else if (call.name === 'make_bill') {
         const id = call.id;
         this.jobAnswer(id, 'make_bill', runBillTool(call.args || {}));

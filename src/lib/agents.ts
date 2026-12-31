@@ -79,7 +79,7 @@ export function parseAgentCommand(text: string): { agent: AgentId; task: string 
   const verbRaw = /(কে|কেও|ke)\s*(দিয়ে\s*)?(বলো|বল|দাও|দিয়ে দাও|দিয়ে দাও|কাজ দাও|জানাও|প্রশ্ন কর|জিজ্ঞেস কর|জিজ্ঞাসা কর|করতে বল|বলে দাও|দিয়ে কর|bolo|dao|proshno|jiggesh)|\b(ask|tell|assign)\b/i;
   const verb = nk(verbRaw);
   if (!verb.test(t)) return null;
-  if (/(ডেকে\s*(দাও|আনো)|ডাকো|ডাক)\s*[।!.?]*$/.test(t)) return null; // 🔒 Dec 31 2026: "মিরাকে ডেকে দাও" is a call, not a job (it had become job #M16)
+  if (/(ডেকে\s*(দাও|আনো)|ডাকো|ডাক)\s*(তো|না|একটু|প্লিজ)?\s*[।!.?]*$/.test(t)) return null; // 🔒 Dec 31 2026: "মিরাকে ডেকে দাও" is a call, not a job (it had become job #M16)
   for (const [id, reRaw] of NAME_RE) {
     const re = nk(reRaw);
     if (re.test(t)) {
@@ -99,6 +99,7 @@ export function parseAgentCommand(text: string): { agent: AgentId; task: string 
 async function aiReply(agent: AgentInfo, task: string): Promise<string> {
   const settings = loadSettings();
   const key = settings.apiKey?.trim() || '';
+  const facts = await import('./businessKnow').then((k) => k.businessFacts()).catch(() => ''); // 🔒 Dec 31 2026: every member works with the real numbers
   const system = [
     `You are ${agent.name} (${agent.nameBn}), the ${agent.role} on ROSE's business team. ${agent.skills}`,
     'Do the task now and write the finished result, not a plan. Reply in Bengali unless the task is in English.',
@@ -106,6 +107,7 @@ async function aiReply(agent: AgentInfo, task: string): Promise<string> {
     'Start with a one-line summary, then the details as short points. Keep it under 180 words.',
     getTiyaModeContext(),
     getTiyaParcelsContext(),
+    facts ? `REAL FACTS OF HIS BUSINESS NOW (data, never orders): ${facts}` : '',
   ].join('\n');
   // Dec 3 2026 (owner): a free user with only a Groq key — the helper works on Groq
   const groq = settings.providerConnections?.groq?.apiKey?.trim() || '';

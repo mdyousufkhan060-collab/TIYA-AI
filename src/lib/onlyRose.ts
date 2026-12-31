@@ -19,7 +19,7 @@ export function onlyRose(): boolean {
   if (now !== null) return now;
   try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
 }
-const OUR_TOOLS = new Set(['shop_control', 'make_bill', 'customer_inbox', 'switch_speaker', 'change_look', 'ads_report', 'manage_ads', 'pc_control', 'pc_task']);
+const OUR_TOOLS = new Set(['shop_control', 'make_bill', 'business_look', 'customer_inbox', 'switch_speaker', 'change_look', 'ads_report', 'manage_ads', 'pc_control', 'pc_task']);
 /** the tools she gets: for Personal / Student without the business ones */
 export function myTools<T extends { name?: unknown }>(list: T[]): T[] { return onlyRose() ? list.filter((t) => !OUR_TOOLS.has(String(t?.name || ''))) : list; }
 /** pages of a business that never open for them, also not by voice */

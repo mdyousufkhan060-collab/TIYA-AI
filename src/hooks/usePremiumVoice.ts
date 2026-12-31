@@ -41,6 +41,7 @@ import { buildLookTool, runLookTool } from '../lib/roseLook'; // 🔒 Dec 25 202
 import { buildShotTool, runShotTool } from '../lib/shotTool'; // 🔒 Dec 24 2026
 import { buildCustomerInboxTool, runCustomerInbox } from '../lib/customerInboxTool'; // 🔒 Dec 24 2026
 import { buildBillTool, runBillTool } from '../lib/billTool';
+import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan } from '../lib/businessKnow'; // 🔒 Dec 31 2026
 import { buildPcTool, runPcTool } from '../lib/pcTool';
 import { buildSwitchSpeakerTool, runSwitchSpeaker } from '../lib/agentTalk';
 import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
@@ -535,7 +536,7 @@ export function usePremiumVoice(opts: Options) {
           ...(lastLanguageLine() ? [{ role: 'system' as const, content: lastLanguageLine() }] : []),
           { role: 'user', content: note ? `[App result, not his words] ${input}` : input },
         ],
-        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: myTools([...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool()]) },
+        web ? { forVoice: true, maxTokens: 500, live: true } : { forVoice: true, maxTokens: !note && wantsBoard(input) ? 900 : 300, tools: myTools([...(!note && wantsBoard(input) ? [buildBoardTool()] : []), phoneActionToolDeclaration(), buildSaveItemTool(), buildShopTool(), buildBillTool(), buildBusinessLookTool(), buildCustomerInboxTool(), buildShotTool(), buildPcTool(), buildPcAgentTool(), buildPhoneAgentTool(), buildSwitchSpeakerTool(), buildLookTool(), buildShowShopsTool(), buildMyTasksTool(), buildDeepThinkTool(), buildResearchTool(), buildManageAdsTool()]) },
       );
       if (!activeRef.current) return;
       if (typeof res.voiceLeft === 'number' || typeof res.textLeft === 'number') {
@@ -576,6 +577,14 @@ export function usePremiumVoice(opts: Options) {
         const r = runShowShops(shCall.args);
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`show_shops result: ${JSON.stringify(r)}`, true);
+        return;
+      }
+      if (!note && res.calls?.length) toolRan();
+      const blCall = !note ? (res.calls || []).find((c) => c.name === 'business_look') : undefined;
+      if (blCall) { // 🔒 Dec 31 2026 (businessKnow.ts)
+        const r = await runBusinessLook({ question: input, ...(blCall.args as Record<string, unknown>) });
+        if (talkAtAsk !== talkRef.current || !activeRef.current) return;
+        await runTurn(`business_look result: ${JSON.stringify(r).slice(0, 8000)}`, true);
         return;
       }
       const mtCall = !note ? (res.calls || []).find((c) => c.name === 'my_tasks') : undefined;
@@ -676,6 +685,7 @@ export function usePremiumVoice(opts: Options) {
         await runTurn('You wrote the phone steps as words, so nothing happened on the phone. Call the trigger_phone_action tool now for the first step only.', true);
         return;
       }
+      if (!action && !note && !(res.calls || []).length) { const nt = await lookIfEmpty(input, reply, Date.now() - 1000); if (nt) { if (talkAtAsk !== talkRef.current || !activeRef.current) return; await runTurn(nt.replace(/^\[App result[^\]]*\]\s*/, ''), true); return; } } // 🔒 Dec 31 2026
       fakeRef.current = 0;
       // set the typing before the reply enters the chat, so it never flashes there whole first
       if (reply && !action) voiceCaptions.waitTyping(reply);

@@ -1,3 +1,4 @@
+import { toldAloud } from '../lib/businessKnow';
 import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { speakText } from '../lib/feedback';
@@ -33,6 +34,7 @@ export function useShieldVoice({ userId, voiceName, apiKey, busy }: Opts) {
         const text = a.auto
           ? `সাবধান, একটা IP থেকে ${a.n}টা আলাদা নম্বরে অর্ডার এসেছে। ROSE সেটা কয়েক দিনের জন্য ব্লক করেছে।${more} খুলতে চাইলে ORDER SHIELD-এর BLOCK LIST দেখুন।`
           : `সাবধান, একটা IP থেকে ${a.n}টা আলাদা নম্বরে অর্ডার এসেছে।${more} ব্লক করতে চাইলে বলুন, "IP ব্লক করো"।`;
+        toldAloud(text); // 🔒 Dec 31 2026: she knows it when he asks later
         await new Promise<void>((done) => {
           void speakText(text, optsRef.current.voiceName, done, optsRef.current.apiKey).then((err) => { if (err) done(); });
           window.setTimeout(done, 30000);
