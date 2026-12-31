@@ -84,7 +84,7 @@ function draw() {
   if (!L.length) h.push(`<div class="dt-no" style="top:${main.y}px;height:${main.h}px;left:${PAD}px">${ico('media', 22)}<span>Drag material here and start to create</span></div>`);
   for (const o of P.overlays) h.push(blk('overlay', o, X(o.start), clipDur(o) * pps - 1, row('overlay', ro.at.get(o.id)), 'v o', `<div class="nm">${o.mt ? ico('mute', 11) : ''}<span>${esc(nameOf(o))}</span><small>${tm(clipDur(o))}${sp(o)}</small></div><div class="fs"></div>`));
   for (const x of P.texts) h.push(blk('text', x, X(x.start), x.dur * pps - 1, row('text', rt.at.get(x.id)), x.kind === 'sticker' ? 's' : x.caption ? 't ca' : 't', `<div class="nm">${ico(x.kind === 'sticker' ? 'stickers' : x.caption ? 'captions' : 'text', 12)}<span>${esc((x.text || x.name || 'Sticker').replace(/\n/g, ' ').slice(0, 60))}</span></div>`));
-  for (const x of P.fxs || []) h.push(blk('fx', x, X(x.start), clipDur(x) * pps - 1, row('fx', rf.at.get(x.id)), 'f', `<div class="nm">${ico(x.fxk === 'effect' ? 'effects' : x.fxk === 'filter' ? 'filters' : 'adjust', 12)}<span>${esc(fxLabel(x, k => (getFilter(k) || {}).n))}</span></div>`));
+  for (const x of P.fxs || []) h.push(blk('fx', x, X(x.start), clipDur(x) * pps - 1, row('fx', rf.at.get(x.id)), 'f f-' + x.fxk, `<div class="nm">${ico(x.fxk === 'effect' ? 'effects' : x.fxk === 'filter' ? 'filters' : 'adjust', 12)}<span>${esc(fxLabel(x, k => (getFilter(k) || {}).n))}</span></div>`));
   for (const a of P.audios) h.push(blk('audio', a, X(a.start), clipDur(a) * pps - 1, row('audio', ra.at.get(a.id)), 'a', `<div class="nm">${a.mt || (a.volume ?? 1) === 0 ? ico('mute', 11) : ''}<span>${esc(nameOf(a))}</span><small>${tm(clipDur(a))}${sp(a)}</small></div><canvas class="wv"></canvas>`));
   inner.style.width = width + 'px'; inner.style.height = Math.max(vh, y + 12) + 'px'; inner.innerHTML = h.join('');
   drawHeads(); bindEnding(inner); kfMarks(inner, pps, t => player.seek(t));
@@ -92,6 +92,7 @@ function draw() {
   inner.querySelectorAll('[data-mk]').forEach(b => { b.onpointerdown = e => e.stopPropagation(); b.onclick = e => O.onMark(+b.dataset.mk, e); b.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); O.onMark(+b.dataset.mk, e); }; });
   rulerStep = st; placeHead(); paint(true);
 }
+let headAt = null; // while an edge is pulled the big picture shows the cut and the line waits where it was (seen on his computer, Dec 31 2026 14:40)
 let shiftL = 0; // 🔒 Dec 31 2026 14:55 (owner): while the left handle of a main clip is pulled, the video stays where it is and only the handle moves
 let rulerStep = 1, rulerKey = '';
 function paintRuler() {
@@ -116,7 +117,7 @@ function paintNow(force) {
   inner.querySelectorAll('.blk.v,.blk.a').forEach(b => {
     const it = findItem(b.dataset.id); if (!it) return; const m = media.get(it.media) || {}, left = b.offsetLeft, bw = b.offsetWidth, fs = b.querySelector('.fs'), wv = b.querySelector('.wv');
     if (left > x1 || left + bw < x0) { if (fs) fs.innerHTML = ''; b._k = ''; return; }
-    const tall = fs ? b.offsetHeight - 17 - (wv ? 15 : 0) : 0, tw = Math.max(14, Math.round(tall * ((m.w || 9) / (m.h || 16)))), a = Math.max(0, Math.floor((x0 - left) / 160) * 160), z = Math.min(bw, Math.ceil((x1 - left) / 160) * 160), off = before(it, m, pps), key = [a, z, bw, tw, Math.round(off)].join(); if (!force && b._k === key) return; b._k = key;
+    const tall = fs ? b.offsetHeight - 17 - (wv ? 15 : 0) : 0, tw = Math.max(26, Math.round(tall * Math.max(1, (m.w || 9) / (m.h || 16)))) /* square like on the phone, wide for a wide video */, a = Math.max(0, Math.floor((x0 - left) / 160) * 160), z = Math.min(bw, Math.ceil((x1 - left) / 160) * 160), off = before(it, m, pps), key = [a, z, bw, tw, Math.round(off)].join(); if (!force && b._k === key) return; b._k = key;
     if (fs) { let h = ''; for (let k = Math.floor((a + off) / tw); k * tw - off < z; k++) h += `<i style="left:${(k * tw - off).toFixed(1)}px;width:${tw}px;background-image:url('${(m.kind === 'image' ? m.thumb : frameAt(m, off ? Math.min(m.dur || 1e9, (k * tw + tw / 2) / pps * (it.speed || 1)) : srcOf(it, (k * tw + tw / 2) / pps))) || ''}')"></i>`; fs.innerHTML = h; }
     if (wv) {
       const pk = peaks(it.media); if (!pk) return; const w = Math.max(1, Math.round(z - a)), hh = fs ? 15 : b.offsetHeight - 18; wv.width = w; wv.height = hh; wv.style.left = a + 'px'; const g = wv.getContext('2d'); g.fillStyle = ink; const v = Math.min(1.4, (it.volume ?? 1)), same = !hasCurve(it), r = it.reverse ? -1 : 1, s0 = srcOf(it, a / pps), per = (it.speed || 1) / pps * r;
@@ -124,7 +125,7 @@ function paintNow(force) {
     }
   });
 }
-export function placeHead() { if (!phEl) return; const x = X(axis ? axis.t0 : S.t) - sc.scrollLeft; phEl.style.transform = `translateX(${x}px)`; phEl.style.display = x < -8 || x > sc.clientWidth + 8 ? 'none' : ''; }
+export function placeHead() { if (!phEl) return; const x = X(headAt ?? (axis ? axis.t0 : S.t)) - sc.scrollLeft; phEl.style.transform = `translateX(${x}px)`; phEl.style.display = x < -8 || x > sc.clientWidth + 8 ? 'none' : ''; }
 /** called for every new time */
 export function tick() {
   placeHead(); if (!player.isPlaying() || grab) return; const x = X(S.t) - sc.scrollLeft, w = sc.clientWidth; if (x > w * 0.94 || x < 0) sc.scrollLeft = Math.max(0, X(S.t) - w * 0.08);
@@ -183,8 +184,8 @@ function trim(e, id, kind, side) {
     else if (it.type === 'image') { const n = Math.max(0.1, orig.out - orig.in + (side === 'l' ? -d : d) * sp); it.in = 0; it.out = n; if (side === 'l' && kind !== 'clip') it.start = Math.max(0, orig.start + d0 - n / sp); }
     else if ((side === 'l') !== !!orig.reverse) { const n = Math.max(0, Math.min(orig.out - 0.05, orig.in + (side === 'l' ? d : -d) * sp)); it.in = n; if (side === 'l' && kind !== 'clip') it.start = Math.max(0, orig.start + (n - orig.in) / sp); }
     else { it.out = Math.max(orig.in + 0.05, Math.min(mdur, orig.out + (side === 'l' ? -d : d) * sp)); if (side === 'l' && kind !== 'clip') it.start = Math.max(0, orig.start + (orig.out - it.out) / sp); }
-    shiftL = kind === 'clip' && side === 'l' ? d0 - lenOf(it) : 0; renderSoon(); player.refresh(); emit('live');
-  }, () => { shiftL = 0; if (snapd) { scheduleSave(); emit('edit'); const a = ops.startOf(it); player.seek(Math.max(0, side === 'l' ? a : a + lenOf(it) - 1 / 30)); render(); } }); // the line stands on the place of the cut
+    shiftL = kind === 'clip' && side === 'l' ? d0 - lenOf(it) : 0; headAt ??= S.t; const a1 = ops.startOf(it); player.scrub(Math.max(0, side === 'l' ? a1 : a1 + lenOf(it) - 1 / 30)); renderSoon(); emit('live');
+  }, () => { shiftL = 0; headAt = null; if (snapd) { scheduleSave(); emit('edit'); const a = ops.startOf(it); player.seek(Math.max(0, side === 'l' ? a : a + lenOf(it) - 1 / 30)); render(); } }); // the line stands on the place of the cut
 }
 const zone = (y, kind) => { // the track under the mouse for this kind of thing
   const m = rows.find(q => q.kind === 'clip'), K = rows.filter(q => q.kind === kind), hit = K.find(q => y >= q.y - 3 && y < q.y + q.h + 3); if (kind !== 'text' && kind !== 'audio' && kind !== 'fx' && y >= m.y && y < m.y + m.h + 8) return { main: true, y: m.y, h: m.h };

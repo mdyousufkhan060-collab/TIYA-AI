@@ -20,3 +20,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 14:25: filter / effect / adjust over the whole clip up to the cut, line goes to the cut edge · [ ] his test on his phone
 - [x] Dec 31 15:00: Adjust page with one slider, three tabs · [ ] his test on his phone
 - [ ] Finished video next to the other app: waits for its exported film
+- [x] Dec 31 14:45: edge pulling, white line on top, computer checked next to the other app on his laptop · [ ] his test on phone and computer

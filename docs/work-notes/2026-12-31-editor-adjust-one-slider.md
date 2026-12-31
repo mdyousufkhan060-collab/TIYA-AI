@@ -13,3 +13,4 @@ Tested in a phone-size browser. Undo: remove the phone() branches in filterpanel
 - While pulling, the big picture shows the place of the cut (phone). On the computer the video stays where it is too (`shiftL`), and afterwards the line stands on the cut.
 - The white line lies over the chosen video (`looksheet.css`), handles 20 px.
 - `freshedit.js` + `scripts/edit-version.mjs` (writes dist/edit/v.txt): an editor page that was open since before a change loads the new version (home page) or offers UPDATE (open project).
+- Computer (looked at the other app on his laptop, Dec 31 14:40, with his yes): while an edge is pulled the big picture shows the cut and the line waits; square little pictures; Adjust pieces amber, effects plum. There a filter is only 3 s long; ours covers the clip, as he asked.
