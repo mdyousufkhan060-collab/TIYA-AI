@@ -1751,3 +1751,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - Dec 31 2026 21:27 (owner OK): FOR YOU row under the categories (public/demos/foryou.js): counts only on the customer's phone, red -% only for a real discount, one row; never bring "Recently viewed" back on the home beside it.
 - Dec 31 2026 21:34 (owner): on /start the Google button under a design ALWAYS shows the list of Gmails, also when signed in; no shop without a Gmail chosen just now.
 - Dec 31 2026 21:48 (owner OK): 00 INSTALL ADMIN APP shows only on a phone without the app and comes back when the app is deleted (src/lib/adminAppHere.ts). A live shop's first admin page has no UNPUBLISH, OPEN STORE, CLEAR CACHE; the first and last are in Settings › shop's name › Shop controls.
+- Dec 31 2026 22:06 (owner): the ☰ list on a Gmail page in the main admin is solid and readable (src/components/admin/GmailMenu.tsx); its four actions are unchanged.

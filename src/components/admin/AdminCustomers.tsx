@@ -7,6 +7,7 @@
  * price comes by itself (1 voice = 1.10 Tk, owner Dec 2). OPEN THEIR WEBSITE ADMIN / OPEN THEIR ROSE for support.
  * Search: Gmail, name, phone, order no, support ID, shop link. Server: admin_customers / admin_customer_switch.
  */
+import { GmailMenu } from './GmailMenu'; // 🔒 Dec 31 2026
 import { ShopReferralLines } from '../workspace/ShopReferral';
 import { AdminShopVerify } from '../workspace/ShopVerify';
 import { PREMIUM_CHANGED } from '../../lib/premiumSwitch';
@@ -377,19 +378,18 @@ const CustomerCard: React.FC<{
     if (error || !d?.ok) return void tell(error?.message || d?.message || 'Could not delete');
     onDeleted(`${c.email} deleted from the server.`);
   };
-  const item = 'flex w-full items-center gap-2 px-3 py-2.5 text-left text-[12.5px] font-bold text-slate-800 hover:bg-slate-100';
   const menuEl = (
     <div className="relative">
         <button type="button" onClick={() => setMenu(!menu)} aria-label="Menu" data-testid="customer-menu" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-700 hover:bg-slate-100">
           {delBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Menu className="h-5 w-5" />}
         </button>
         {menu && (
-          <div className="absolute top-11 right-0 z-20 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-            <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Sparkles className="h-4 w-4 text-violet-600" /> GIVE ROSE TOKENS</button>
-            <button type="button" className={item} onClick={() => { setMenu(false); if (!open) onToggle(); }}><Globe className="h-4 w-4 text-blue-600" /> GIVE WEBSITE</button>
-            <button type="button" className={item} onClick={() => { setMenu(false); void giveYear(c); }}><Crown className="h-4 w-4 text-pink-600" /> GIVE ROSE BUSINESS · 1 YEAR</button>
-            {!isAdmin && <button type="button" className={item + ' text-rose-600'} onClick={() => void del()} data-testid="customer-delete"><Trash2 className="h-4 w-4" /> DELETE GMAIL</button>}
-          </div>
+          <GmailMenu onClose={() => setMenu(false)} rows={[
+            { icon: <Sparkles className="h-5 w-5 text-violet-600" />, label: 'GIVE ROSE TOKENS', onClick: () => { setMenu(false); if (!open) onToggle(); } },
+            { icon: <Globe className="h-5 w-5 text-blue-600" />, label: 'GIVE WEBSITE', onClick: () => { setMenu(false); if (!open) onToggle(); } },
+            { icon: <Crown className="h-5 w-5 text-pink-600" />, label: 'GIVE ROSE BUSINESS · 1 YEAR', onClick: () => { setMenu(false); void giveYear(c); } },
+            ...(!isAdmin ? [{ icon: <Trash2 className="h-5 w-5" />, label: 'DELETE GMAIL', onClick: () => void del(), danger: true, testId: 'customer-delete' }] : []),
+          ]} />
         )}
     </div>
   );

@@ -1,0 +1,2 @@
+# Dec 31 2026 22:06 · ☰ list on a Gmail's page (main admin › Customers) could not be read
+The box had no background in dark. GmailMenu.tsx (new) draws it solid in dark and light, big rows, DELETE GMAIL apart in red, page behind greyed, tap outside closes. AdminCustomers.tsx only hands over the same four actions. Drawn on a test page in both looks; not seen inside the live main admin (his sign-in). Undo: git revert. Store update: none.
