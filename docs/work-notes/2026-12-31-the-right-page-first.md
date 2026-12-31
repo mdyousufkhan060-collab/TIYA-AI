@@ -4,3 +4,4 @@ Cause: 60+ knowledge files in English, searched with Bangla words → nothing fo
 Mended: mindBook.ts (60 word groups Bangla → file words, rare words count more, best 7 passages before the first model call), orderJourney.ts, whatShopGets.ts, lesson CAN YOU / WHO DOES IT, standard Bangla in mindNote, mind_time in voice_trace (where the seconds go).
 Exam 10: six questions, right, 1 to 3 s (two took 13 s because of the second look).
 - Dec 31 12:52-12:54 on his laptop: a typed question vanished when ROSE loaded a new version (pendingAsk.ts asks it again); with Premium ON typed questions skipped the mind (App.tsx)
+- Dec 31 13:10: a known count took 13 s because the strong mind (6-7 s, no answer) and the checker (5 s) came one after the other; now at the same time (agentMind.ts). Exam 12: 6 of 6 right against the database, 1.8-4.5 s. Undo: git revert.

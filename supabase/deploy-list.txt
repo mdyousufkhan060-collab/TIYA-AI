@@ -292,5 +292,5 @@
 # 2026-12-31 13:20 exam room 10: the right page first
 # done Dec 31 12:47: live-lab (exam 10)
 # 2026-12-31 13:30 exam room 11: what one gets
-live-lab --no-verify-jwt
+# done Dec 31 13:03: live-lab (exam 12)
 # exam room 12 (Dec 31 13:05: teacher and checker at the same time)
