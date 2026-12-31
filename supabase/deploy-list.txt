@@ -316,3 +316,5 @@
 # again 21:14: the two lines the owner wants are always said
 # 2026-12-31 21:07 trust answers in the live Messenger (owner 20:58)
 # done Dec 31 21:08: fb-webhook --no-verify-jwt
+# 2026-12-31 23:25 test copy: tonight's real chats (oneThought.ts: several short lines = one answer, one shop, one question)
+mira-test --no-verify-jwt

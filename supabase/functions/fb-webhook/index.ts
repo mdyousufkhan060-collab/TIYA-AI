@@ -23,6 +23,7 @@ import { tapsFor } from "../_shared/tapTalk.ts"; // 🔒 Dec 26 2026
 import { forEar } from "../_shared/planCard.ts"; // 🔒 Dec 30 2026 14:38
 import { loadPlans, planTalk } from "../_shared/planTalk.ts"; // 🔒 Dec 25 2026 21:22
 import { isOurs, onlyShop, shopCraft, shopTalk } from "../_shared/shopMira.ts"; // 🔒 Dec 26 2026: our customers' shops: how to answer each kind of goods, never website talk
+import { newerAnswered, otherShop, wholeThought } from "../_shared/oneThought.ts"; // 🔒 Dec 31 2026 23:17: several short lines = one thought, one answer
 import { laterLine, laterNumber } from "../_shared/realChats26.ts"; // 🔒 Dec 26 2026: one more line while she was writing → one answer
 import { burstText } from "../_shared/msgBurst.ts"; // 🔒 Dec 20 2026: messages sent together → one reply
 import { gridMessage, sendShopPictures } from "../_shared/shopGrid.ts";
@@ -583,15 +584,16 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const past = ((hist || []) as any[]).filter((h) => h.id !== msg.id && !(h.direction === "in" && new Date(h.created_at).getTime() >= from)).reverse().map((h) => ({ me: h.direction === "out", body: String(h.body || "") }));
   const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n");
   const during = ((hist || []) as any[]).some((h) => h.direction === "out" && h.created_at > msg.created_at);
-  const think = async (p: typeof past, extra: string) => ourMira({
-    data: data.text, plans, text, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
+  const whole = isVoice ? text : wholeThought((hist || []) as any[], msg, text); // 🔒 Dec 31 2026 23:17
+  const think = async (p: typeof past, extra: string, say = whole) => ourMira({
+    data: data.text, plans, text: say, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
     style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
   }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us)), (sy, us) => askGemini(sy, us, [CHECK])).catch(() => null); // 🔒 Dec 27 2026: NAIRA reads it first
   const num0 = isVoice ? numberBefore(past) : ""; // 🔒 Dec 29 2026 22:15 (owner): the voice we asked for (_shared/voiceKept.ts)
   let o = await think(past, num0 ? VOICE_AFTER_NUMBER : during ? JUST_SAID : "");
   // 🔒 Dec 25 2026 15:37: text + photo sent together got two nearly equal answers → what went out while she was writing is read before sending
   const sent = (await justSaid(db, biz.id, psid, msg.created_at).catch(() => [])).filter((b) => !past.some((p) => p.me && p.body === b));
-  if (o && sent.length) o = (await think([...past, ...sent.map((body) => ({ me: true, body }))], JUST_SAID)) || o;
+  if (o && sent.length) o = (await think([...past, ...sent.map((body) => ({ me: true, body }))], JUST_SAID, text)) || o;
   if (!o) return false;
   if (o.read) console.log("NAIRA made a reply better:", o.read);
   traceIt(db, msg.id, o); // 🔒 Dec 29 2026: MIRA CHECK
@@ -599,6 +601,15 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (o.action === "reply" && !isVoice && !gaveNumber(text) && await laterLine(db, biz.id, psid, msg).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   // 🔒 Dec 26 2026 07:40: "আপনাদের সাহায্য লাগবে" and the number 20 s later got two nearly equal answers → the number message answers both and goes to the owner
   if (o.action === "ask_owner" && !["complaint", "refund"].includes(String(o.kind)) && !isVoice && !gaveNumber(text) && await laterNumber(db, biz.id, psid, msg, gaveNumber).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
+  // 🔒 Dec 31 2026 23:17: the newest line answers all of them once; what a person must do still goes to the owner's list
+  const merge = async () => { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); };
+  if (!isVoice && !gaveNumber(text) && !["complaint", "refund"].includes(String(o.kind))) {
+    if (sent.length && otherShop(String(o.reply || ""), sent, designKinds().map((k) => k.name))) { await merge(); return true; }
+    if (await newerAnswered(db, biz.id, psid, msg).catch(() => false) || (o.action === "ask_owner" && await laterLine(db, biz.id, psid, msg).catch(() => false))) {
+      if (o.action === "ask_owner") await askOwner(page, biz, data, msg, text, who, o, "Messenger", "https://business.facebook.com/latest/inbox"); else await merge();
+      return true;
+    }
+  }
   if (o.action === "ignore" && (during || sent.length)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   const bn = o.lang === "bn";
   const j = nairaGate({ ...o }, `${data.text}\n${plans}`, bn ? "আ" : "a");

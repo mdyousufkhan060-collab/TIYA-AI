@@ -38,5 +38,5 @@ export async function justSaid(db: any, bizId: string, psid: string, since: stri
     .eq("direction", "out").gt("created_at", since).order("created_at", { ascending: true }).limit(4);
   return ((data || []) as Array<{ body: string }>).map((r) => String(r.body || "")).filter(Boolean);
 }
-export const JUST_SAID = "A few seconds ago you already answered their other message (the last MIRA line). Write only what that answer did not cover, in 1-2 lines. If it already covers this message, action = ignore.";
+export const JUST_SAID = "A few seconds ago you already answered their other message (the last MIRA line). Write only what that answer did not cover, in 1-2 lines. If it named a shop, keep that one shop: never name another. If it already covers this message, action = ignore.";
 export const COMMENT_LINE = "THIS IS A PUBLIC COMMENT under our post: 1-3 short lines, answer what they wrote, never ask for a phone number in public (say: ইনবক্সে লিখুন), never write any amount of money.";

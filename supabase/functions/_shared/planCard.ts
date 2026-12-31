@@ -130,7 +130,7 @@ export function sureList(r: string, asked: string, past: Past): string {
   if (NOT_PRICE.test(t)) return r;
   const len = LONG.filter(([, x]) => x.test(t)).map(([k]) => k);
   if (len.length === 1 && (t.length < 14 || /সুবিধা|কত|পাব|পাবো|দাম|খরচ|নিলে|নেই|প্ল্যান|প্লান|সেভ|বাঁচ/.test(t)) && !(/মাসে\s*কত|মাসে কত/.test(t) && /বছর/.test(t))) return seen(past, new RegExp(`${LEN[Number(len[0])]}(ের)? ?প্ল্যান[\\s\\S]{0,120}(একসাথে নিলে|যা যা পাবেন)`)) ? r : put(len[0]);
-  const daily = /প্রতিদিন|দিনে|ডেইলি|daily/i.test(t) ? "প্রতিদিন কোনো টাকা লাগে না।" : "";
+  const daily = /প্রতিদিন|(?<![০-৯0-9]\s*)দিনে(?!র)|ডেইলি|daily/i.test(t) ? "প্রতিদিন কোনো টাকা লাগে না।" : "";
   if ((len.length > 1 || (ASK_ALL.test(t) && /মাসে\s*[০-৯,]+\s*টাকা|[০-৯,]{4,}\s*টাকা/.test(r))) && !seen(past, /% ছাড়, বাঁচবে|% ছাড়, বাঁচবে/)) return put("ALL", daily || first);
   return r;
 }

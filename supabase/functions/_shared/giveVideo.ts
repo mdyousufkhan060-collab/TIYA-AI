@@ -13,7 +13,7 @@ const fix = (t: string) => String(t || "").normalize("NFC").replace(/য়/g, "
 // 🔒 Dec 28 2026 08:55 (owner 08:40: "কিভাবে খুলবে প্রশ্নটা করলে … আমাদের প্রথম ভিডিওটা দিচ্ছে না"): real chats of Dec 28 where it was missing: "কিভাবে দেখবো", "নিজে শুরু করব",
 // "১৫ দিনের ফ্রি ট্রাই করতে চাই", and every answer in which MIRA herself sent them to myrosebd.com/start without showing how.
 const LOOK = /(কিভাবে|কীভাবে|কি ভাবে|কী ভাবে|কেমনে|ki\s?vabe|ki\s?bhabe|kemne|how).{0,20}(দেখ|dekh|see)/i;
-const SELF = /(নিজে|নিজেই|নিজে নিজে)\s*[^।?!\n]{0,14}(শুরু|খুল|বানা|চালা|সাজা|চেষ্টা|করব|করবো|করতে চাই)|^\s*নতুন শুরু কর/i;
+const SELF = /(নিজে|নিজেই|নিজে নিজে)\s*[^।?!\n]{0,14}(শুরু|খুল|বানা|চালা|সাজা|চেষ্টা|করব|করবো|করতে চাই)|^\s*নতুন শুরু কর|^\s*(ami\s+)?(new|notun)\s*(kore\s*)?(start|shuru|suru)/i;
 const WANT = /(ওয়েবসাইট|দোকান|শপ|ফ্রি|ট্রায়াল|১৫\s*দিন|15\s*(din|day)|website|shop|trial)[^।?!\n]{0,40}(খুলতে|বানাতে|নিতে|চালাতে|শুরু করতে|চালু করতে|ট্রাই করতে|ট্রাই করে|দেখতে)\s*(চাই|চাচ্ছি|চায়|চাইতেছি|দেখতে চাই)|(khulte|banate|nite|try korte|start korte)\s*(chai|cai|chacchi)/i;
 const STUCK = /(খুল|বানা|চালা|সাজা|লগ\s?ইন|ওয়েবসাইট|দোকান|মোবাইল|অনলাইন|এসব|এগুলা)[^।?!\n]{0,24}(পারি না|পারছি না|পারতেছি না|পারব না|বুঝি না|বুঝতেছি না|বুঝতে পারছি না|জানি না|হচ্ছে না|হইতেছে না)/i;
 /** trouble at home (illness, a death, an accident): nothing of ours is added under a kind word, unless they asked how (test copy, Dec 28 2026) */

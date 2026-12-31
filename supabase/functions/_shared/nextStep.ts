@@ -10,6 +10,7 @@ const NUM = /(?:\+?88|৮৮)?[0০][1১][3-9৩-৯][0-9০-৯]{8}/;
 const hasNum = (s: string) => NUM.test(n(s).replace(/[\s-]/g, ""));
 const ASKED = /(নম্বর|নাম্বার)[^।?!\n]{0,60}(দিন|দেন|দেবেন|দিবেন|লিখ|জানান|পাঠান)/;
 const HELP = new RegExp(n("দেখি?য়ে|দেখায়|বু[ঝজ]ি?য়ে|বোঝায়|শিখি?য়ে|সাহায্য|সহযোগিতা|পরামর্শ|হেল্প|help|সাজি?য়ে|করে (দেন|দিন|দিবেন|দেবেন)|পারতে?(ছি|সি|তাছি) না|পারি না|পারব না|প্রথম.{0,12}নতুন|গ্রাম"), "i");
+const SHOWME = new RegExp(n("দেখি?য়ে\\s*(দেন|দিন|দাও|দেবেন|দিবেন)|দেখায়া\\s*(দেন|দিন)|বু[ঝজ]ি?য়ে\\s*(দেন|দিন|বলেন|দিলে)|শিখি?য়ে\\s*(দেন|দিন)|করে\\s*(দেন|দিন|দিবেন|দেবেন)|(আমি|আমরা)?\\s*(তো\\s*)?(পারি না|পারব না|পারবো না|পারছি না)|dekhiye?\\s*(den|din|dao)|(pari|parbo|parchi)\\s*na|help koren"), "i");
 const REFUSED = /(নম্বর|নাম্বার)[^।\n]{0,20}(দিব|দিমু|দেব|দিতে)[^।\n]{0,12}না/;
 const OVER = new RegExp(n("^(ধন্যবাদ|থ্যাংক|thanks?|thank you|ok|okay|ওকে|আচ্ছা|ঠিক আছে|পরে|bye|বাই|লাগবে না|লাগবো না|দরকার না)|পরে (জানাব|বলব|কথা)|নিতে পারছি না|আগ্রহ নেই|লাগবে না|দরকার নেই|দরকার নাই|ভালো থাক"), "i");
 const LEADS = /\?|？|myrosebd\.com\/start|📌|youtu\.?be|wa\.me|\[\[/;
@@ -17,6 +18,11 @@ const LEADS = /\?|？|myrosebd\.com\/start|📌|youtu\.?be|wa\.me|\[\[/;
 /** goods = she knows what they sell (a sample shop goes along, or one was shown before) */
 export function nextStep(reply: string, text: string, past: Past, bn: boolean, goods: boolean): string {
   const r = n(reply).trim(), t = n(text).trim();
+  // 🔒 Dec 31 2026 23:17: "আমাকে দেখিয়ে দিন" / "Ami to pari na" got only the video or kind words, the number was not asked again and she waited
+  if (bn && r && !ASKED.test(r) && !/\?\s*$/.test(r) && !/📌/.test(r) && SHOWME.test(t) && !OVER.test(t)) {
+    const me = past.filter((p) => p.me).map((p) => n(p.body)), she = past.filter((p) => !p.me).map((p) => n(p.body)).concat(t);
+    if (!she.some(hasNum) && !she.some((x) => REFUSED.test(x)) && me.filter((x) => ASKED.test(x)).length < 3) return `${r}\n\nআপনার মোবাইল নম্বরটা এখানে লিখে দিন, আমাদের টিম ফোন করে সাথে থেকে ধাপে ধাপে দেখিয়ে দেবে।`;
+  }
   if (!bn || !r || OVER.test(t) || OVER.test(r) || LEADS.test(r) || ASKED.test(r)) return reply;
   const mine = past.filter((p) => p.me).map((p) => n(p.body)), his = past.filter((p) => !p.me).map((p) => n(p.body)).concat(t);
   const add = (q: string) => `${r}\n\n${q}`;
