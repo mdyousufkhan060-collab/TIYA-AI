@@ -266,3 +266,5 @@
 # done Dec 31 10:05: live-lab --no-verify-jwt
 # done Dec 31 10:28: live-lab --no-verify-jwt
 # 2026-12-31 10:28 lab again: counting rule
+# 2026-12-31 10:55 lab: lesson book
+live-lab --no-verify-jwt

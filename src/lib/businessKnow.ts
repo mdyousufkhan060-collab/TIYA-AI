@@ -15,7 +15,7 @@ const told = (): Told[] => { try { return JSON.parse(localStorage.getItem(TOLD) 
 export function toldAloud(t: string): void {
   try { localStorage.setItem(TOLD, JSON.stringify([...told().filter((x) => x.at > Date.now() - 2 * 864e5), { at: Date.now(), t: t.slice(0, 260) }].slice(-20))); } catch { /* blocked storage */ }
 }
-supabase.auth?.onAuthStateChange?.((e) => { if (e === 'SIGNED_OUT') { kept = null; try { localStorage.removeItem(TOLD); } catch { /* ignore */ } } });
+supabase.auth?.onAuthStateChange?.((e) => { if (e === 'SIGNED_OUT') { kept = null; try { localStorage.removeItem(TOLD); localStorage.removeItem('rose_mind_ways'); } catch { /* ignore */ } } });
 
 export const hideNumbers = (s: string): string => s.replace(/(?:\+?88|৮৮)?[-\s]?[0০][1১][3-9৩-৯](?:[-\s]?[\d০-৯]){8}/g, '(নম্বর দিয়েছে)');
 let kept: { at: number; who: string; f: string } | null = null;
