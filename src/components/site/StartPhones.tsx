@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import type { Demo } from '../workspace/StorePanel';
+import { PhoneBanner } from './PhoneBanner'; // 🔒 Dec 31 2026 20:56: 3 banners that change
 
 const BN: Record<string, string> = {
   foodbazaar: 'খাবার, পিঠা, মিষ্টি', fashionhub: 'জামা, শাড়ি, ব্যাগ', sotadari: 'চাল, ডাল, মসলা', gadgetzone: 'মোবাইল, গ্যাজেট', homenest: 'সোফা, খাট, আলমারি',
@@ -35,13 +36,14 @@ export const StartPhones: React.FC<P> = ({ demos, chosen, narrow, email, busy, p
   return (
     <>
       <div className={`grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-x-5 ${narrow ? 'lg:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]' : 'lg:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] min-[1800px]:grid-cols-[repeat(auto-fill,minmax(230px,1fr))]'}`}>
-        {Object.entries(demos).map(([k, x]) => (
+        {Object.entries(demos).map(([k, x], i) => (
           <div key={k} data-testid={`phone-${k}`} className="flex flex-col">
             <div className="relative bg-[#14161c] p-[7px] shadow-[0_12px_24px_rgba(80,10,50,0.28)]" style={{ borderRadius: 24, outline: narrow && chosen === k ? '4px solid #e5337f' : undefined, outlineOffset: 2 }}>
               <span className="absolute left-1/2 top-[10px] z-[1] h-[9px] w-[9px] -translate-x-1/2 bg-[#14161c]" style={{ borderRadius: 9 }} />
               <div className="relative overflow-hidden bg-white pt-[13px]" style={{ borderRadius: 18 }}>
-                <button type="button" aria-label={`${x.name} দেখুন`} onClick={() => open(k)} className="block w-full">
+                <button type="button" aria-label={`${x.name} দেখুন`} onClick={() => open(k)} className="relative block w-full">
                   <img src={`/start-shots/${k}.webp`} alt={x.name} width={390} height={844} loading="lazy" className="block h-auto w-full bg-[#f9d5e3]" onError={(e) => { const p = photo(x); if (p && e.currentTarget.src !== p) { e.currentTarget.src = p; e.currentTarget.className = 'block aspect-[390/844] w-full object-cover'; } }} />
+                  <PhoneBanner k={k} n={i} />
                 </button>
                 <div className="absolute inset-x-0 bottom-0 grid h-[10.5%] grid-cols-5">
                   {NAV.map(([at, n]) => <button key={n} type="button" aria-label={`${x.name} · ${n}`} onClick={() => open(k, at)} className="active:bg-[#e5337f]/20" />)}

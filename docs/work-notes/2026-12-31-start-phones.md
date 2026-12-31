@@ -6,3 +6,7 @@ Owner 20:36 (photo of /start): show the designs as a phone, the way a customer s
 - Test: /tmp/shot/stt.py pattern (fake Google page): 16 of 16 buttons carry their own design; five places open right; phone back and "ফিরে যান" close; prices; no page error. Not tested: a real Google login (his own hand).
 - Security: no new data, no new door; stores rules unchanged (one trial shop per Gmail).
 - Undo: git revert of this commit. Store update: none (website only).
+
+## 20:56 banners that change (owner: 2-3 for each, Poshakmela must look like clothes)
+- PhoneBanner.tsx lies over the banner in the picture; 3 a shop from startBanners.json, written by scripts/start-banners.mjs in every build from humanlook.js. Moves only while the phone is on the screen; a picture not loaded never leaves an empty banner.
+- humanlook.js Poshakmela: saree, kurti and three piece, kids clothes, men's shirts, ladies bags. No people in the pictures (looked at). Prices = the lowest true price of that category.
