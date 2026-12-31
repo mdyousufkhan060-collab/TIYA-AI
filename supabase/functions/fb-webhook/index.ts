@@ -580,7 +580,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   await loadKeys();
   if (!(await openFor(page.user_id)).ok) return false; // 🔒 Dec 27 2026: the owner's own free key, or our key only while his Gmail is ON
   const plans = planTalk(await loadPlans(db).catch(() => null), true); // 🔒 Dec 25 2026 21:22: live website prices, step by step
-  const { data: hist } = await db.from("business_messages").select("id,direction,body,created_at").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(24);
+  const { data: hist } = await db.from("business_messages").select("id,direction,body,created_at").eq("business_id", biz.id).eq("channel", "messenger").eq("sender_id", psid).order("created_at", { ascending: false }).limit(80);
   const from = new Date(msg.created_at).getTime() - 20000; // the messages being answered now are not "earlier"
   const past = ((hist || []) as any[]).filter((h) => h.id !== msg.id && !(h.direction === "in" && new Date(h.created_at).getTime() >= from)).reverse().map((h) => ({ me: h.direction === "out", body: String(h.body || "") }));
   const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n");

@@ -328,4 +328,6 @@
 # 2027-01-01 00:45 test copy: at night the team looks from 9 in the morning (nightHours.ts), owner 00:37
 # done 00:39: mira-test
 # 2027-01-01 00:50 test copy: English letters in, English letters out (sameLetters.ts), owner 00:40
+# done 00:44: mira-test
+# 2027-01-01 test copy: pictures and links once (onceOnly.ts), own name later (ownName.ts)
 mira-test --no-verify-jwt

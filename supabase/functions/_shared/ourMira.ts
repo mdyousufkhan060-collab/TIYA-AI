@@ -4,6 +4,8 @@
 // only the safety net when no AI answers. The same function runs in fb-webhook (live) and mira-test (nightly self-check), so the
 // check always tests what customers really get. Written from the real chats of Dec 18-25 2026 (voice typing, half words, "হুম").
 // Website prices: only from _shared/planTalk.ts (owner, Dec 25 2026 21:22; it reads the live price tables).
+import { onceLinks, oncePictures } from "./onceOnly.ts"; // 🔒 Jan 1 2027 00:41: pictures and links once in a chat
+import { ownName } from "./ownName.ts"; // 🔒 Jan 1 2027 00:45: free first, own name later
 import { chatLang, langLine, offLang } from "./replyLang.ts";
 import { designKinds, designUrl } from "./shopPicker.ts";
 import { nairaReads } from "./nairaReads.ts"; // 🔒 Dec 27 2026 22:50
@@ -94,7 +96,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
-    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), nightLine(i.now), i.extra || "",
+    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), ownName(i.text, i.past || []), nightLine(i.now), i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
@@ -106,7 +108,7 @@ const cutOff = (r: unknown) => typeof r === "string" && r.trim().length > 0 && /
 
 /** null = no AI answered (the caller uses the ready answers) */
 export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut | null> { // check: 🔒 Dec 27 2026 22:50, NAIRA reads the reply before it goes (nairaReads.ts)
-  const past = (i.past || []).slice(-16);
+  const past = (i.past || []).slice(-16), whole = i.past || [];
   const [plans, cards] = takeCards(i.plans || "");
   i = { ...i, plans, text: meaning(i.text, past) };
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
@@ -133,11 +135,12 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (j.action !== "ignore") j.reply = free15Once(cleanSlips(String(j.reply || "")), i.text, past);
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
   if (j.action !== "ignore" && !i.extra) j.reply = numberForCall(String(j.reply || ""), i.text, past, lang === "bn");
-  const known = new Set(designKinds().map((d) => d.key)), shown = past.filter((p) => p.me).map((p) => p.body).join("\n");
-  const designs = (Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k) && !shown.includes(designUrl(k))).slice(0, 1);
+  const known = new Set(designKinds().map((d) => d.key)), shown = whole.filter((p) => p.me).map((p) => p.body).join("\n");
+  const typed = sureShop(i.text)?.key || "", once = (k: string[]) => oncePictures(k, i.text, whole, designUrl, [...known], typed);
+  const designs = once((Array.isArray(j.designs) ? j.designs : []).map(String).filter((k: string) => known.has(k)));
   // 🔒 Dec 27 2026 21:20: she wrote the shop's name but forgot its picture card → the card still goes (never twice in a chat)
   const sk = sureShop(i.text);
-  if (sk && !designs.length && j.action === "reply" && !shown.includes(designUrl(sk.key)) && (String(j.reply).includes(sk.name) || /নমুনা|ডেমো/.test(String(j.reply)))) {
+  if (sk && !designs.length && j.action === "reply" && once([sk.key]).length > 0 && (String(j.reply).includes(sk.name) || /নমুনা|ডেমো/.test(String(j.reply)))) {
     designs.push(sk.key);
     if (lang === "bn" && !String(j.reply).includes(sk.name)) j.reply = `${String(j.reply).trim()}\n\nআপনার পণ্যের জন্য আমাদের ${sk.name} দোকানটা মানাবে।`; // the name is always said
   }
@@ -149,6 +152,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && lang === "bn") o.reply = wordSlips(oneAsk(o.reply, i.text, past)); // 🔒 Dec 31 2026 23:17: one question at a time
   if (o.action === "ask_owner" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = showMeNumber(o.reply, i.text, past, lang === "bn");
   if (o.action === "reply" && !i.extra) o.reply = nextStep(o.reply, i.text, past, lang === "bn", designs.length > 0 || !!sk || designKinds().some((d) => shown.includes(designUrl(d.key))));
+  if (o.action !== "ignore") o.reply = onceLinks(o.reply, i.text, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   return o;
 }
