@@ -115,7 +115,7 @@ export function sift(rows: Row[], a: Ask, time = ''): Row {
   const s = a.sort || time;
   if (s) l = [...l].sort((x, y) => { const p = num(x[s]), q = num(y[s]); const c = !Number.isNaN(p) && !Number.isNaN(q) ? p - q : String(x[s] ?? '').localeCompare(String(y[s] ?? '')); return a.newest_first ? -c : c; });
   const n = Math.min(60, Math.max(1, Number(a.limit) || 60));
-  return { ok: true, ...add(l), ...(l.length > n ? { shown: n } : {}), rows: l.slice(0, n).map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null && v !== '').map(([k, v]) => [k, iso(v) ? dhaka(v) : typeof v === 'object' ? JSON.stringify(v).slice(0, 300) : typeof v === 'string' ? v.slice(0, 260) : v]))) };
+  return { ok: true, ...add(l), ...(l.length > n ? { shown: n } : {}), ...(l.length > 12 ? { note: 'count is the number of ALL rows here. To know how many of them fit something, ask this list again with where / group_by; do not count rows by eye.' } : {}), rows: l.slice(0, n).map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null && v !== '').map(([k, v]) => [k, iso(v) ? dhaka(v) : typeof v === 'object' ? JSON.stringify(v).slice(0, 300) : typeof v === 'string' ? v.slice(0, 260) : v]))) };
 }
 
 export async function readSite(a: Ask, role: Role): Promise<Row> {
