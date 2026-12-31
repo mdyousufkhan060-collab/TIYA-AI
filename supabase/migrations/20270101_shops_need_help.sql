@@ -1,0 +1,1 @@
+-- Jan 1 2027 01:59 (owner). Applied: shop_products_told.help_at, _shops_need_help() (server only), cron shops-need-help 10:11, 14:11, 18:11 Dhaka. A shop 1 to 14 days old without one product of its own → one notice, once, only to our admins (number, or Gmail when there is none). Undo: cron.unschedule('shops-need-help').

@@ -27,4 +27,4 @@ Updated Dec 28 2026.
 - [x] Dec 30 22:45: 16 demo shops have the same front page as a real shop, with the line "আপনার দোকানও এরকম দেখা যাবে"
 - [x] Dec 31: first-products card + SEND ON WHATSAPP live. Left: look Jan 3 how many new shops have own products
 - [x] Dec 31 16:13: ADD MANY and the big hand live; left: he looks on his phone
-- [x] Jan 1 2027: team notification when a shop adds products. [ ] Offered, waits for his word: notice when a new shop has added nothing for a day; helper per shop; shop steps list
+- [x] Jan 1 2027: team notification when a shop adds products. [x] notice when a new shop has added nothing for a day. [ ] Offered: one helper per shop, first 5 products put in by the team
