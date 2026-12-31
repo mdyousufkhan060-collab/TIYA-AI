@@ -303,3 +303,5 @@
 # done Dec 31 14:15: live-lab (exam 20)
 # exam 23 (Dec 31 14:58)
 # done Dec 31 15:32: fb-ad-create --no-verify-jwt
+# voices for a film (Dec 31 19:12)
+live-lab --no-verify-jwt

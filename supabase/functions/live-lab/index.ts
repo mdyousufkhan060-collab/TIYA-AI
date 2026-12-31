@@ -3,6 +3,7 @@
 // anyone, and never returns a key. One short talk per call. Own function.
 import { shopFacts, talkSetup, talkWords } from "../_shared/shopTalkBrain.ts";
 import { writeLab } from "./write.ts"; // Dec 30 2026
+import { ttsLab } from "./tts.ts"; // Dec 31 2026 19:10
 import { exam } from "./exam.js"; // Dec 31 2026: the real mind with real data (scripts/mind-exam/pack.mjs)
 import { MIND } from "./mind.ts"; // Dec 31 2026: the same words and tools as src/lib/agentMind.ts (made by scripts/mind-lab.test.mjs)
 import { noiseGate } from "../_shared/noiseGate.ts";
@@ -68,6 +69,7 @@ Deno.serve(async (req) => {
   }
   if (!key) return json({ error: "no key" }, 500);
   // 🔒 Dec 28 2026 14:10: {"think":{"system":"…","user":"…","models":["…"]}} = her second brain (deepThink.ts) asked once on his own free key: which mind answers, how fast, what
+  if (b.tts && b.own) return json(await ttsLab(db, key, b.tts)); // Dec 31 2026 19:10: voices for a film, own free key only
   // Dec 31 2026 11:35: {"own":true,"exam":[{"role":"admin","q":"…","talk":"","shop":"iyabd"}],"tag":"…"} = the whole mind, as in the app, on his own free key. Answers at once; the results
   // come one by one into system_logs (source mind_lab, only the admin reads it), so no timer waits for it. It only reads.
   if (b.exam && b.own) {
