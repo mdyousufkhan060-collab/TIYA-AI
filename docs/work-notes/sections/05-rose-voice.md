@@ -33,3 +33,5 @@ Updated Dec 28 2026.
 - [x] Dec 31 11:55 facts go to the mind first (2026-12-31-facts-go-to-the-mind.md)
 - [ ] his voice test of both, after closing and reopening ROSE
 - [x] Dec 31 12:20 right answers: samples, ad messages, courier, old look (2026-12-31-right-answers.md)
+- [x] Dec 31 12:45 stops in the middle (2026-12-31-stops-in-the-middle.md)
+- [ ] his voice: a long answer to the end, "থামো" in the middle

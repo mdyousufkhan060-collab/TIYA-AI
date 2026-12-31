@@ -3,7 +3,7 @@ import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
 import { vtrace } from '../lib/voiceTrace';
 import { CaptionPacer } from '../lib/captionPacer';
-import { herSound, herStop } from '../lib/bargeIn'; // 🔒 Dec 30 2026: he speaks → she is quiet
+import { herShift, herSound, herStop } from '../lib/bargeIn'; // 🔒 Dec 30 2026: he speaks → she is quiet
 import { SameStart } from '../lib/sameStart'; // 🔒 Dec 30 2026 12:20: one sentence is not begun twice
 import { ECHO_ALL, noteEcho } from '../lib/echoAll';
 import { startMicTap, type MicTap } from '../lib/micTap';
@@ -124,6 +124,15 @@ export function useTiyaLiveVoice({
   const processorRef = useRef<MicTap | null>(null);
   const activeSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const nextStartTimeRef = useRef<number>(0);
+  // 🔒 Dec 31 2026 12:30 (falseStop.ts): a sound over her → she holds; nobody there → she goes on from the same place
+  const holdRef = useRef<{ at: number; t: ReturnType<typeof setTimeout> } | null>(null);
+  const goOn = useCallback((play: boolean) => {
+    const h = holdRef.current; if (!h) return;
+    holdRef.current = null; clearTimeout(h.t);
+    const w = window as unknown as { __roseSpeakUntil?: number }, ms = Date.now() - h.at;
+    if (play) { herShift(h.at, ms); w.__roseSpeakUntil = (w.__roseSpeakUntil || 0) + ms; }
+    void outputCtxRef.current?.resume().catch(() => undefined);
+  }, []);
   const connectWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const currentUserTurnRef = useRef<string>('');
@@ -198,6 +207,7 @@ export function useTiyaLiveVoice({
     }
 
     stopPlaybackQueue();
+    if (holdRef.current) { clearTimeout(holdRef.current.t); holdRef.current = null; }
 
     if (processorRef.current) {
       try {
@@ -261,7 +271,7 @@ export function useTiyaLiveVoice({
     const ctx = outputCtxRef.current;
     const gainNode = gainNodeRef.current;
     if (!ctx || !gainNode) return;
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined); // 🔒 Dec 22 2026: phone paused the speaker → wake it
+    if (ctx.state === 'suspended' && !holdRef.current) void ctx.resume().catch(() => undefined); // 🔒 Dec 22 2026: phone paused the speaker → wake it
 
     if (float32.length === 0) return;
 
@@ -678,11 +688,16 @@ export function useTiyaLiveVoice({
             setVoiceState('speaking');
             playPcmChunk(msg.data);
           }
+        } else if (msg.type === 'hold_on') {
+          if (!holdRef.current && outputCtxRef.current) { holdRef.current = { at: Date.now(), t: setTimeout(() => goOn(true), 2500) }; void outputCtxRef.current.suspend().catch(() => undefined); }
+        } else if (msg.type === 'go_on') {
+          goOn(true);
         } else if (msg.type === 'interrupted') {
           herStop();
           sameStart().cut(); // before the queue is emptied: how much he has heard
           pacerRef.current?.flush();
           stopPlaybackQueue();
+          goOn(false);
           try { (window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil = 0; } catch { /* ignore */ } // 🔒 Dec 10 2026: she is quiet now
           setVoiceState('listening');
         } else if (msg.type === 'turn_complete') {

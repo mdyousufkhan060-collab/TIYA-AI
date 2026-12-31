@@ -86,6 +86,7 @@ import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox
 import { buildBillTool, runBillTool } from './billTool';
 import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
 import { mindOn } from './agentMind';
+import { FalseStop, deadMic } from './falseStop'; // 🔒 Dec 31 2026 12:30: she is not stopped by her own voice
 import { asksFact, mindAsked, mindNote, waitNote } from './mindTurn'; // 🔒 Dec 31 2026 11:34: a question about facts goes to the mind first
 import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan, watchLook } from './businessKnow'; // 🔒 Dec 31 2026: everything real of his business
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
@@ -1140,6 +1141,7 @@ export class LocalLiveSocket {
   private echoLvl = 0.02;
   private loudRun = 0;
   private herOn = false;
+  private soft = new FalseStop(); private softMic = ''; private softAt = 0;
   private bargedIn = false; // he talked over her: her remaining audio of this turn is dropped
   private turnAudio = 0; // 🔒 Dec 22 2026: her audio pieces this turn (agent-silent check)
   private herAt = 0;
@@ -1182,6 +1184,16 @@ export class LocalLiveSocket {
       // speaker came back into the mic (garbled words in his chat, and it cut her off). While she is talking, only a
       // clearly louder voice — him talking over her — passes; her echo is sent as silence. ECHO GUARD, LOCKED.
       const speakUntil = (globalThis as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0;
+      const held = this.soft.active;
+      if (held) { // 🔒 Dec 31 2026 12:30 (falseStop.ts): she holds; was it him?
+        this.dRms = rms; this.dHer = false; this.dBar = threshold; this.softMic += bin;
+        const r = this.soft.hear(rms, n / 16000, this.gateFloor, now);
+        if (!r) return '';
+        const mic = this.softMic; this.softMic = ''; this.herOn = false; this.loudRun = 0;
+        if (r === 'he') { this.gateOpenUntil = now + 900; this.gap.stop(); this.emit({ type: 'interrupted' }); }
+        else { this.bargedIn = false; this.gateOpenUntil = 0; this.barge.hear(0.0005, false, 0); this.echoLvl = Math.max(this.echoLvl, 0.05); this.gap.shift(now - this.softAt); vtrace('false_stop', `${now - this.softAt} ms`); this.emit({ type: 'go_on' }); }
+        return btoa(mic);
+      }
       const herVoice = now < speakUntil;
       this.dRms = rms; this.dHer = herVoice; this.dBar = threshold;
       // 🔒 Dec 9 2026 16:17 (owner: "দুইবার বলেছি, ভয়েস ৬-৭ বার উঠছে"): the guard now LEARNS how loud her echo is in
@@ -1208,7 +1220,7 @@ export class LocalLiveSocket {
         if (pc) threshold = Math.max(threshold, 0.05, this.echoLvl * 2.6);
         const loud = rms > threshold;
         // learn her echo: follows it up quickly when it is not him, comes down slowly
-        this.echoLvl += (rms - this.echoLvl) * (loud ? 0.03 : rms > this.echoLvl ? 0.3 : 0.02);
+        if (!deadMic(rms)) this.echoLvl += (rms - this.echoLvl) * (loud ? 0.03 : rms > this.echoLvl ? 0.3 : 0.02);
         this.echoLvl = Math.min(0.2, Math.max(0.01, this.echoLvl));
         const learning = now - this.herAt < 500 && rms < 0.15; // her first half second: learn, let only a shout through
         const overHer = this.barge.hear(rms, true, herLoud(now)); // 🔒 Dec 30 2026 12:20 (bargeIn.ts): he speaks in a normal voice over her
@@ -1217,7 +1229,7 @@ export class LocalLiveSocket {
           this.loudRun += n / 16000; // seconds of loud voice (16 kHz frames)
           if (this.loudRun >= (pc ? 0.45 : 0.25)) {
             this.gateOpenUntil = now + 900;
-            if (!this.bargedIn) { this.bargedIn = true; diag.barge(); this.emit({ type: 'interrupted' }); }
+            if (!this.bargedIn) { this.bargedIn = true; diag.barge(); this.soft.begin(now); this.softAt = now; this.softMic = bin; this.emit({ type: 'hold_on' }); return ''; }
             return out(b64);
           }
         } else this.loudRun = 0;
@@ -2042,11 +2054,11 @@ export class LocalLiveSocket {
     // 🔒 Dec 10 2026 16:25 (owner screen: ROSE said "আমি মিরাকে ডেকে দিচ্ছি" 3 times and nothing came): her OWN words
     // "…কে ডেকে দিচ্ছি" bring the agent on screen too
     for (const part of content?.modelTurn?.parts ?? []) {
-      if (part.inlineData?.data && !this.turnMuted && !this.bargedIn) { const d = part.inlineData.data; this.turnAudio++; this.gap.audio(String(d)); vlHold(() => this.emit({ type: 'audio', data: d })); }
+      if (part.inlineData?.data && !this.turnMuted && (!this.bargedIn || this.soft.active)) { const d = part.inlineData.data; this.turnAudio++; this.gap.audio(String(d)); vlHold(() => this.emit({ type: 'audio', data: d })); }
     }
-    if (content?.interrupted) { this.gap.stop(); this.emit({ type: 'interrupted' }); }
+    if (content?.interrupted) { this.soft.end(); this.softMic = ''; this.gap.stop(); this.emit({ type: 'interrupted' }); }
     if (content?.outputTranscription?.text || content?.modelTurn) this.modelBusy = true;
-    if (content?.interrupted || content?.turnComplete) this.bargedIn = false;
+    if (content?.interrupted || (content?.turnComplete && !this.soft.active)) this.bargedIn = false;
     if (this.noRepeatNote && (content?.generationComplete || content?.turnComplete)) this.sendNoRepeat(); // 🔒 Dec 28 2026
     if (content?.turnComplete && this.halfTurn) {
       // 🔒 Dec 28 2026 13:34: he had only paused; nothing was said and nothing is done yet, his words run on into the next part

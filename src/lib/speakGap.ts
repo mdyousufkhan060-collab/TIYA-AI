@@ -26,6 +26,8 @@ export class SpeakGap {
   audio(b64: string): void { this.until = Math.max(Date.now(), this.until) + ((b64.length * 3) / 4 / 2 / 24000) * 1000; }
   /** he spoke into it: nothing is playing any more */
   stop(): void { this.until = 0; }
+  /** she held for a moment and goes on (falseStop.ts) */
+  shift(ms: number): void { if (this.until) this.until += ms; }
   playing(): boolean { return Date.now() < this.until + 250; }
   /** a new line (start, another speaker, healed): what still waits goes to this one */
   wrap<T extends Line>(line: T): T {
@@ -47,7 +49,7 @@ export class SpeakGap {
   tick(now = Date.now()): void {
     if (!this.q.length) { if (this.timer) clearInterval(this.timer); this.timer = null; return; }
     const age = now - this.q[0].at;
-    if (((this.busy() || this.playing()) && age < 15000) || age < 450) return; // 0.45 s: two results of one question meet
+    if ((this.busy() && age < 15000) || (this.playing() && age < 60000) || age < 450) return; // 🔒 Dec 31 2026: a long answer (over 15 s) was cut by the next note // 0.45 s: two results of one question meet
     const list = this.q.map((x) => x.t);
     this.q = [];
     this.go(joinNotes(list));
