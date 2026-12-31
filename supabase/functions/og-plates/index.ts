@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       // 🔒 Dec 14 2026 20:36 (owner: "প্রথম যে ব্যানারটা আপলোড দিবো ওই ব্যানারটাই যাবে"): the shop's FIRST banner is the
       // shared-link picture (made a 1200×630 PNG so WhatsApp shows it); no banner → the name plate below.
       const banner = String(((s.banners || []).find((b: any) => b && /^https?:\/\//.test(String(b.img || ""))) || {}).img || "");
-      const key = banner ? hash([banner, "b3"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 1 : 0, sells, host, "v1"].join("|"));
+      const key = banner ? hash([banner, "b3"].join("|")) : hash([s.name, s.tagline, s.logo_url, color, s.verified ? 2 : 0, sells, host, "v1"].join("|"));
       const seo = (s.seo || {}) as Record<string, unknown>;
       if (seo.og_plate && seo.og_plate_key === key && !body?.force) continue;
       made++;
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
       let y = ly + 120;
       if (s.verified) {
         x.font = "30px PopS"; const t = "Verified shop", w = x.measureText(t).width + 36;
-        x.fillStyle = "#16a34a"; x.fillRect(tx, y - 4, w, 46); x.fillStyle = "#fff"; x.fillText(t, tx + 18, y + 30); y += 70;
+        x.fillStyle = "#e11d48"; x.fillRect(tx, y - 4, w, 46); x.fillStyle = "#fff"; x.fillText(t, tx + 18, y + 30); y += 70;
       } else y += 20;
       if (s.tagline) { x.fillStyle = "rgba(255,255,255,0.85)"; fit(String(s.tagline), tw, 40, "PopS"); x.fillText(String(s.tagline), tx, y + 22); }
       x.fillStyle = "rgba(255,255,255,0.75)"; const line = `${sells ? sells + " · " : ""}Cash on delivery`; fit(line, 760, 32, "PopS"); x.fillText(line, 90, 545);

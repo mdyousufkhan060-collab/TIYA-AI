@@ -1,0 +1,1 @@
+-- Jan 1 2027 01:57 (owner). Applied: shop_verifications.doc also takes 'driving'; submit_shop_licence(): 1 month (was 6), only nid / passport / driving; signed-in people only.

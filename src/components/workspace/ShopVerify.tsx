@@ -31,18 +31,19 @@ async function scanPhoto(f: File): Promise<Blob> {
 }
 
 type V = { status: string; doc: string; path: string; note: string | null } | null;
-const DOCS: Array<[string, string]> = [['licence', 'Trade licence'], ['nid', 'NID (voter ID)'], ['passport', 'Passport']];
+// 🔒 Jan 1 2027 01:57 (owner): any one of these three; opens after 1 month (was 6)
+const DOCS: Array<[string, string]> = [['nid', 'NID (voter ID)'], ['passport', 'Passport'], ['driving', 'Driving licence']];
 
 export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = ({ storeId, verified }) => {
   const [v, setV] = useState<V>(null);
-  const [doc, setDoc] = useState('licence');
+  const [doc, setDoc] = useState('nid');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const load = () => void supabase.from('shop_verifications').select('status,doc,path,note').eq('store_id', storeId).maybeSingle().then(({ data }) => setV(data as V));
   useEffect(load, [storeId]);
-  // Dec 13 2026 (owner): the badge opens only after the shop has run 6 months
+  // Dec 13 2026 (owner): the badge opens only after the shop has run 1 month (Jan 1 2027, was 6)
   const [waitDays, setWaitDays] = useState(0);
-  useEffect(() => { void supabase.from('stores').select('created_at').eq('id', storeId).maybeSingle().then(({ data }) => { const c = (data as { created_at?: string } | null)?.created_at; if (c) { const open = new Date(c); open.setMonth(open.getMonth() + 6); setWaitDays(Math.max(0, Math.ceil((open.getTime() - Date.now()) / 864e5))); } }); }, [storeId]);
+  useEffect(() => { void supabase.from('stores').select('created_at').eq('id', storeId).maybeSingle().then(({ data }) => { const c = (data as { created_at?: string } | null)?.created_at; if (c) { const open = new Date(c); open.setMonth(open.getMonth() + 1); setWaitDays(Math.max(0, Math.ceil((open.getTime() - Date.now()) / 864e5))); } }); }, [storeId]);
   const demo = storeId === 'demo-store';
   const [shot, setShot] = useState<{ blob: Blob; url: string; pdf?: File } | null>(null);
   const pick = async (f: File) => {
@@ -72,22 +73,22 @@ export const ShopVerifyBox: React.FC<{ storeId: string; verified?: boolean }> = 
     <div className="mt-4 border-t border-white/10 pt-3" data-testid="shop-verify">
       <p className="text-[12px] font-extrabold tracking-wider text-teal-300">VERIFIED SHOP</p>
       {st === 'approved'
-        ? <p className="mt-1 text-[13px] font-bold text-emerald-400">✓ Your shop is Verified. Customers see the badge.</p>
+        ? <p className="mt-1 text-[13px] font-bold text-[#f43f5e]"><VerifiedTick size={15} /> Your shop is Verified. Customers see the badge.</p>
         : st === 'pending'
           ? <p className="mt-1 text-[13px] text-amber-300">Sent · waiting for MY ROSE BD to check.</p>
           : waitDays > 0 && !demo
             ? (
-              // 🔒 Dec 18 2026 (owner): explain what Verified is while the 6 months run — the tick it brings, and that the
+              // 🔒 Dec 18 2026 (owner): explain what Verified is while the month runs — the tick it brings, and that the
               // photo / scanner buttons appear here by themselves when the time is up (nothing to do now)
               <div className="mt-1 space-y-1.5 text-[12.5px] leading-snug text-slate-300" data-testid="shop-verify-wait">
-                <p>Verified করতে চাইলে দোকান <b>৬ মাস</b> চালানোর পর করতে পারবেন। তখন আপনার দোকানের নামের পাশে এরকম চিহ্ন আসবে:</p>
+                <p>Verified করতে চাইলে দোকান <b>১ মাস</b> চালানোর পর করতে পারবেন। তখন আপনার দোকানের নামের পাশে এরকম চিহ্ন আসবে:</p>
                 <p className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-black/30 px-2.5 py-1 text-[13.5px] font-bold text-white">আপনার দোকানের নাম <VerifiedTick size={16} /></p>
-                <p>৬ মাস পূর্ণ হলে এখানে নিজে থেকেই ট্রেড লাইসেন্স / NID-এর ছবি তোলার (ক্যামেরা ও স্ক্যানার) বোতাম চলে আসবে। আর <b>{String(waitDays).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])}</b> দিন বাকি।</p>
+                <p>১ মাস পূর্ণ হলে এখানে নিজে থেকেই NID, পাসপোর্ট বা ড্রাইভিং লাইসেন্সের ছবি তোলার (ক্যামেরা ও স্ক্যানার) বোতাম চলে আসবে। আর <b>{String(waitDays).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])}</b> দিন বাকি।</p>
               </div>
             )
           : (
             <>
-              <p className="mt-1 text-[12px] leading-snug text-slate-300">ট্রেড লাইসেন্স, অথবা মালিকের NID বা পাসপোর্টের ছবি দিন। শুধু MY ROSE BD দেখবে, কাস্টমার দেখবে না। যাচাইয়ের পর ছবিটা মুছে ফেলা হয়।</p>
+              <p className="mt-1 text-[12px] leading-snug text-slate-300">মালিকের NID, পাসপোর্ট বা ড্রাইভিং লাইসেন্স, যেকোনো একটার ছবি দিন। শুধু MY ROSE BD দেখবে, কাস্টমার দেখবে না। যাচাইয়ের পর ছবিটা মুছে ফেলা হয়।</p>
               {v?.status === 'rejected' && <p className="mt-1 text-[12px] text-rose-400">Not accepted{v.note ? `: ${v.note}` : ''}. Please send a clear photo again.</p>}
               {!shot ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -139,7 +140,7 @@ export const AdminShopVerify: React.FC<{ storeId: string; box: string }> = ({ st
     if (path) await supabase.storage.from('shop-licences').remove([path]);
     setV({ ...v, status: ok ? 'approved' : 'rejected', path: '' }); setUrl(''); setDone(ok ? 'Approved ✓ · photo deleted' : 'Rejected · photo deleted');
   };
-  const docName = DOCS.find(([k]) => k === v.doc)?.[1] || 'Document';
+  const docName = DOCS.find(([k]) => k === v.doc)?.[1] || (v.doc === 'licence' ? 'Trade licence' : 'Document');
   return (
     <div className={box} data-testid="admin-shop-verify">
       <p className="mb-1 flex text-[11px] font-bold tracking-wider text-teal-300"><span className="flex-1">VERIFIED SHOP · {docName.toUpperCase()}</span><span>{v.status.toUpperCase()}</span></p>

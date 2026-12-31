@@ -56,7 +56,7 @@ export async function ensureNamePlate(s: S): Promise<void> {
     let y = ly + 120;
     if (s.verified) {
       x.font = '700 30px system-ui, Arial'; const t = '✓ Verified shop', w = x.measureText(t).width + 36;
-      x.fillStyle = '#16a34a'; x.beginPath(); x.roundRect(tx, y - 4, w, 46, 23); x.fill(); x.fillStyle = '#fff'; x.fillText(t, tx + 18, y + 30); y += 70;
+      x.fillStyle = '#e11d48'; x.beginPath(); x.roundRect(tx, y - 4, w, 46, 23); x.fill(); x.fillStyle = '#fff'; x.fillText(t, tx + 18, y + 30); y += 70;
     } else y += 20;
     if (s.tagline) { x.fillStyle = 'rgba(255,255,255,0.85)'; fit(x, s.tagline, tw, 40, 600); x.fillText(s.tagline, tx, y + 22); }
     // bottom line: what it sells · cash on delivery, and the address
