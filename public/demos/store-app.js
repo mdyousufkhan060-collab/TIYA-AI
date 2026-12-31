@@ -592,7 +592,7 @@ function start(S, P, liveId) {
   var slideTimer;
   function home() {
     var DR = !S.live && window.__demoReal ? window.__demoReal(id, S, P) : null; /* Dec 30 2026 (owner 22:26): demo shops = the same page as a real shop (demoreal.js) */
-    if (!DR && !S.live && window.__human && window.__human.has(id)) return window.__human.home({ key: id, S: S, P: P, pic: pic, tk: tk, card: card, bimg: bimg, trust: LOOK2 ? trust2 : null, recent: window.__recent ? window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }) : '' }); /* 🔒 Dec 16 2026: human-made look for demo shops (humanlook.js) */
+    if (!DR && !S.live && window.__human && window.__human.has(id)) return window.__human.home({ key: id, S: S, P: P, pic: pic, tk: tk, card: card, bimg: bimg, trust: LOOK2 ? trust2 : null, recent: window.__forYou ? window.__forYou.row(S.slug || S.name, P, { pic: pic, tk: tk, off: off }) : '' }); /* 🔒 Dec 16 2026: human-made look for demo shops (humanlook.js) */
     var b = DR ? DR.banners : S.banners;
     // Dec 4 2026 (owner, LOCKED): a banner with a photo = the whole photo fills the banner; the two optional words
     // (big h, small sub) sit on the photo with a soft shade and Shop Now. Old title/badge are not shown on photos.
@@ -602,8 +602,8 @@ function start(S, P, liveId) {
         (x.h || x.sub ? '<span class="ptx">' + (x.h ? '<b>' + esc(x.h) + '</b>' : '') + (x.sub ? '<i>' + esc(x.sub) + '</i>' : '') + '<em>Shop Now ' + IC.arrow + '</em></span>' : '') + '</a>';
       return '<div class="slide ' + (i ? '' : 'on') + '" style="background:' + x.bg + '"><div style="flex:1;min-width:0"><h2>' + esc(x.title) + '</h2><span class="badge">' + esc(x.badge) + '</span><div style="margin-top:14px"><a class="btn" style="width:auto;padding:10px 20px;border-radius:999px;background:color-mix(in srgb,var(--c) 75%,#000)" href="#/categories">Shop Now ' + IC.arrow + '</a></div></div>' + (x.img ? '<img class="bpic" src="' + bimg(x.img) + '" alt="' + esc(x.title || S.name) + '" onerror="this.style.display=\'none\'">' : '<div class="big">' + x.icon + '</div>') + '</div>';
     }).join('') + '<div class="dots">' + b.map(function (x, i) { return '<b class="' + (i ? '' : 'on') + '"></b>'; }).join('') + '</div></div>';
-    if (window.__recent) html += window.__recent.row(S.slug || S.name, P, null, { lang: LANG, pic: pic, tk: tk }); /* 🔒 Dec 14 2026: RECENTLY VIEWED under the banner (recent.js) */
     html = html + catTiles(true);
+    if (window.__forYou) html += window.__forYou.row(S.slug || S.name, P, { pic: pic, tk: tk, off: off }); /* 🔒 Dec 31 2026: FOR YOU under the categories (foryou.js), in place of Recently viewed on the home */
     if (!LOOK2) html += '<div class="trust">' + S.trust.map(function (t) { var x = t.replace(/^[^A-Za-z0-9]+/, ''), sp = x.indexOf(' '); return '<div>' + trustIcon(x) + '<span>' + esc(sp > 0 ? x.slice(0, sp) : x) + '<br>' + esc(sp > 0 ? x.slice(sp + 1) : '') + '</span></div>'; }).join('') + '</div>';
     html += '<div class="head"><h3>' + IC.bolt + esc(DR ? 'Popular Products' : S.sectionTitle) + '</h3><a href="#/all">See All →</a></div><div class="grid">' + (DR ? DR.top : P).slice(0, 8).map(card).join('') + '</div>';
     html += '<div class="head"><h3>New Arrivals</h3><a href="#/all">See All →</a></div><div class="grid">' + (DR ? DR.fresh : P.slice(-4)).map(card).join('') + '</div>';
@@ -893,7 +893,7 @@ function start(S, P, liveId) {
   function product(p) {
     var PK = prodKind(p);
     if (p.lite && S.live && window.__liteFill) window.__liteFill(p, sb, PREVIEW_TOK); /* 🔒 Dec 18 2026 (owner: big shops): a light row gets its full details when opened (litefill.js) */
-    if (window.__recent) window.__recent.see(S.slug || S.name, p); /* 🔒 Dec 14 2026: remember it on this phone (recent.js) */
+    if (window.__recent) window.__recent.see(S.slug || S.name, p); if (window.__forYou) window.__forYou.see(S.slug || S.name, p); /* 🔒 Dec 14 2026: remember it on this phone (recent.js) */
     track('ViewContent', { value: p.price, ids: [String(p.id)], items: [{ id: p.id, name: p.name, price: p.price, q: 1 }] });
     var O = p.opts && p.opts.length ? { label: p.optLabel || 'Option', values: p.opts } : S.options;
     var isSize = O && /size|সাইজ/i.test(O.label) && PK.tabs.some(function (x) { return x[0] === 'size'; });
