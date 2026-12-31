@@ -19,7 +19,8 @@ export const LISTS: Record<string, List> = {
   left_orders: { say: 'people who began an order and did not finish', cols: `${S},district,items,total,created_at,updated_at`, from: 'store_checkout_drafts', time: 'updated_at' },
   reviews: { say: 'product reviews', cols: `${S},stars,body,reply,approved,created_at`, from: 'store_reviews', time: 'created_at' },
   site_visitors: { say: 'visits of myrosebd.com itself, one row a page (count different "visitor" for people)', cols: 'visitor,ev,path,source,ad,device,created_at', from: 'site_visits', time: 'created_at' },
-  shop_visitors: { say: 'visitors of each shop: now, today, 7 days, orders', cols: 'name,published,now,today,week,orders', load: async () => ((await supabase.rpc('admin_site_visitors')).data as Row[]) || [] },
+  shop_visits: { say: 'visits in the shops, one row a look (days and hours, which product, from where, city; count different "visitor" for people); last 30 days, or from from_day', cols: 'shop,visitor,ev,product_name,source,ad,device,city,created_at', from: 'rpc:shop_visit_rows', time: 'created_at' },
+  shop_visitors: { say: 'visitors of each shop in short: now, today, 7 days, orders', cols: 'name,published,now,today,week,orders', load: async () => ((await supabase.rpc('admin_site_visitors')).data as Row[]) || [] },
   payments: { say: 'money requests for websites', cols: `${U},plan,months,amount,method,status,created_at,reviewed_at`, from: 'store_payment_requests', time: 'created_at' },
   rose_payments: { say: 'money requests for ROSE itself', cols: `${U},plan_name,amount_bdt,method,status,created_at,reviewed_at`, from: 'payment_requests', time: 'created_at' },
   bills: { say: 'bills of MY ROSE BD', cols: 'no,name,items,total,discount,paid,status,method,period_from,period_to,paid_at,sent_at,created_at', from: 'admin_invoices', time: 'created_at' },
@@ -94,13 +95,15 @@ export function sift(rows: Row[], a: Ask, time = ''): Row {
 
 export async function readSite(a: Ask): Promise<Row> {
   const l = LISTS[String(a.list)];
+  if (/^(site_visitors|shop_visits)$/.test(String(a.list)) && !a.different && !a.sum) a = { ...a, different: 'visitor' }; // people, not page views (its first try counted pages, Dec 31 10:10)
   if (!l) return { ok: false, error: `lists: ${Object.keys(LISTS).join(', ')}` };
   try {
     if (l.load) return sift(await l.load(), a, l.time);
     const rows: Row[] = [];
     for (let i = 0; i < 6; i++) { // at most 6000 rows, the newest first
-      let q = supabase.from(l.from!).select(l.cols).order('created_at', { ascending: false }).range(i * 1000, i * 1000 + 999);
-      if (a.from_day && l.time && /^\d{4}-\d\d-\d\d$/.test(a.from_day)) q = q.gte(l.time, `${a.from_day}T00:00:00+06:00`);
+      const rpc = /^rpc:/.test(l.from!), okDay = /^\d{4}-\d\d-\d\d$/.test(a.from_day || '');
+      let q = (rpc ? supabase.rpc(l.from!.slice(4), okDay ? { p_from: `${a.from_day}T00:00:00+06:00` } : {}).select(l.cols) : supabase.from(l.from!).select(l.cols)).order('created_at', { ascending: false }).range(i * 1000, i * 1000 + 999);
+      if (okDay && l.time) q = q.gte(l.time, `${a.from_day}T00:00:00+06:00`);
       const { data, error } = await q;
       if (error) return { ok: false, error: error.message.slice(0, 120) };
       rows.push(...((data || []) as unknown as Row[]));

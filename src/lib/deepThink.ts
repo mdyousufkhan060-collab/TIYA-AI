@@ -19,7 +19,7 @@ import { vtrace } from './voiceTrace';
 
 export const THINKERS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 
-const MIND_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest']; // quick ones first: it asks several times
+const MIND_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-4-hydrogen']; // quick ones first: it asks several times. Measured Dec 31 10:07: the strong free ones are used up by noon-time (429 in 0.2 s), hydrogen / helium hang 20 s and more → the lite ones come before them
 export function buildDeepThinkTool(): Record<string, unknown> {
   return {
     name: 'think_deeply',
