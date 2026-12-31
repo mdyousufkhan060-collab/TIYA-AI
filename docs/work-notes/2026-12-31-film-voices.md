@@ -1,0 +1,6 @@
+# Real voices for the two morning cartoons (owner Dec 31 18:58: women as women, men deep and beautiful)
+- live-lab {"own":true,"tts":{film,parts,models}} (supabase/functions/live-lab/tts.ts): Google voice models on his OWN free key; saved in guide/film-voice/<film>/. {"join":[…]} makes one file to listen to.
+- Works on the free key: gemini-2.5-flash-preview-tts (two speakers), gemini-3.8-flash-tts (one speaker; two need speech_metadata). gemini-3.5-flash-tts does not exist.
+- People: Kader Orus, Rahela Kore, Tuhin Leda, fish seller Fenrir, Dada Algenib, Arian Charon, Mehjabin Sulafat.
+- This workspace cannot reach our storage: he opens the listen file, hears it, sends the file here. Then: cut into lines (ear program), v_golper / v_islam .npy, audio2.py, render2.py (kit in /home/claude/animora-chars/kit/s1), films again.
+- Left: his word on the voices, the two films, the same voices in RIYAN's engine (its own free key).

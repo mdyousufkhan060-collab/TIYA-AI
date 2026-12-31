@@ -306,4 +306,4 @@
 # voices for a film (Dec 31 19:12)
 # done
 # film voices, join (Dec 31 19:20)
-live-lab --no-verify-jwt
+# done Dec 31 19:05: live-lab (film voices, join)
