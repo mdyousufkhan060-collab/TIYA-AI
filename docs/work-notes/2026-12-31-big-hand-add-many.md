@@ -1,0 +1,5 @@
+# Dec 31 2026 16:11 / 16:13 · THE BIG HAND and ADD MANY (owner)
+1. BIG HAND for a new shop owner, five steps: public/demos/bighand.js (dim page, bright button, 112 px hand, big words). Steps 1–3 from ownerdoor.js (Account → admin app → admin), install page public/shop-admin-hand.js, steps 4–5 src/lib/bigHand.ts, started by FirstProducts.tsx (name → CHOOSE PHOTOS). Shown once per phone (localStorage rose_tip_*); a press on the bright button or "বুঝেছি / পরে" ends it; the dim part never catches a press. Customers never get it (same owner check as the door). Voice only where a recording exists (steps 1, 3).
+2. ADD MANY: PRODUCTS › ADD MANY, src/components/workspace/AddMany.tsx, up to 20 photos = 20 products, name + price each, one category, stock 10. Demo admin, customers' admin and ROSE admin alike (one StorePanel).
+Tested in a browser at 390 and 1280 px: every step, seen only once, four products saved in the demo admin. Not tested on a real phone.
+Undo: take the hand( … ) block out of ownerdoor.js, the two script lines out of shop-admin.html, the pointNewShop line out of FirstProducts.tsx; ADD MANY = two places in StorePanel.tsx.

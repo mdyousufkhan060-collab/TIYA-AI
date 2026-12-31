@@ -30,6 +30,7 @@ import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
 import { FirstProducts } from './FirstProducts'; // 🔒 Dec 31 2026
+import { AddMany } from './AddMany'; // 🔒 Dec 31 2026
 import { FirstShopCard, LoginGmailNote } from './FirstShopCard'; // 🔒 Dec 25 2026
 import { StoreOwnerTop } from './StoreOwnerTop';
 import { ShopSupport } from './ShopSupport';
@@ -3405,6 +3406,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   const [msg, setMsg] = useState('');
   const [uploading, setUploading] = useState(false);
   const [importing, setImporting] = useState(false); // ImportProducts.tsx
+  const [many, setMany] = useState(false); // 🔒 Dec 31 2026: AddMany.tsx
   const [zNote, setZNote] = useState(''); // ZAYAN photo fix line (src/lib/productPhoto.ts)
   const fixedRef = useRef<FixedPhoto[]>([]); // Dec 24 2026: photos fixed in one pick (ProductPhotos.tsx)
   const [newPost, setNewPost] = useState<NewPost | null>(null); // 🔒 Dec 14 2026: ZAYAN Facebook post after a NEW product
@@ -3634,9 +3636,10 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
       )}
       {/* Dec 7 2026 23:03 (owner OK, products_mockup): international look — title + small ADD on one line, 4 small number
           cards in one row, search + filters in one row, products as a table (picture · name · STOCK · PRICE · ON · EDIT). LOCKED. */}
-      <div className="flex items-center gap-2">
-        <p className="flex-1 px-1 text-[17px] font-extrabold text-white">Products</p>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <p className="flex-1 basis-full px-1 text-[17px] font-extrabold text-white sm:basis-0">Products</p>
         {canEdit && <button type="button" onClick={() => { setMsg(''); setImporting(true); }} className="h-9 border border-slate-400 bg-slate-500/10 px-3 text-[12px] font-extrabold text-slate-100" data-testid="product-import">IMPORT</button>}
+        {canEdit && <button type="button" onClick={() => { setMsg(''); setMany((v) => !v); }} className="flex h-9 items-center gap-1 border-2 border-teal-600 px-3 text-[12px] font-extrabold text-teal-300" data-testid="product-many"><Plus className="h-4 w-4" /> ADD MANY</button>}
         {canEdit ? (
           <button type="button" onClick={() => { setMsg(''); setEdit({ ...emptyProd(), options_label: optOf(kind).labels[0] }); }} className="flex h-9 items-center gap-1 bg-teal-700 px-3 text-[12px] font-extrabold text-white" data-testid="product-add">
             <Plus className="h-4 w-4" /> ADD PRODUCT
@@ -3645,6 +3648,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
           <p className="text-[11.5px] font-bold text-amber-300">View only</p>
         )}
       </div>
+      {many && canEdit && <AddMany storeId={store.id} cats={catTree(cats).map((x) => ({ id: x.c.id, name: x.label }))} count={prods.length} onClose={() => setMany(false)} onSaved={(n) => { setQTick((t) => t + 1); setMsg(`${toBn(n)}টা পণ্য দোকানে উঠেছে।`); void load(); }} />}{/* 🔒 Dec 31 2026 (owner OK, Add-Many-Mockup) */}
       {newPost && <ZayanPostCard store={store} post={newPost} onClose={() => setNewPost(null)} />}{/* 🔒 Dec 14 2026: ZAYAN post (ZayanPostCard.tsx) */}
       <div className="grid grid-cols-4 gap-1.5">
         {stats.map(([l, n], i) => (

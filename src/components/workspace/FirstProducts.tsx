@@ -9,6 +9,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { BIZ_CONTACT } from '../../lib/businessLock';
+import { pointNewShop } from '../../lib/bigHand';
 import { loadDemos, slugify, uploadImage } from './StorePanel';
 
 type S = { id: string; slug: string; name: string; template?: string; created_at?: string };
@@ -41,6 +42,8 @@ export const FirstProducts: React.FC<{ store: S }> = ({ store }) => {
     }).catch(() => undefined);
     return () => { stop = true; };
   }, [store.id, store.created_at, store.template]);
+  const empty = Boolean(samples) && !done;
+  useEffect(() => (empty ? pointNewShop(store.id) : undefined), [empty, store.id]); // 🔒 Dec 31 2026 16:11: the big hand
   if (!samples && !done) return null;
 
   const add = (list: FileList | null) => {

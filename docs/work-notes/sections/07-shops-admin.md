@@ -26,4 +26,4 @@ Updated Dec 28 2026.
 - [x] third owner: old database lock out Dec 30 21:11
 - [x] Dec 30 22:45: 16 demo shops have the same front page as a real shop, with the line "আপনার দোকানও এরকম দেখা যাবে"
 - [x] Dec 31: first-products card + SEND ON WHATSAPP live. Left: look Jan 3 how many new shops have own products
-- [ ] Dec 31 16:07 (owner: products must be saved one by one): ADD MANY beside ADD PRODUCT, one photo = one product, one category for all, one press; mockup Add-Many-Mockup.png waits for his OK. Same table and same code way as FirstProducts.tsx
+- [x] Dec 31 16:13: ADD MANY and the big hand live; left: he looks on his phone
