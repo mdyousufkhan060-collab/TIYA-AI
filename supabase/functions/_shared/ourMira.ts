@@ -30,6 +30,7 @@ import { withVideo } from "./giveVideo.ts"; // 🔒 Dec 27 2026 16:36: "দে�
 import { guideVideo } from "./guideVideo.ts"; // 🔒 Dec 26 2026 10:32: "how is it done" → our YouTube guide
 import { ANY_QUESTION, dropStray, strayScript, trueWords } from "./anyQuestion.ts"; // 🔒 Dec 27 2026: any kind of question, honestly
 import { helpSteps } from "./helpSteps.ts"; // 🔒 Dec 27 2026 10:52: videos, support, no computer, no goods, address: one part at a time
+import { landingTalk } from "./landingTalk.ts"; // 🔒 Dec 31 2026 20:48: landing pages come with every website
 import { newToWeb } from "./newToWeb.ts"; // 🔒 Dec 29 2026 18:14: people who never had a website
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
 import { nextStep } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
@@ -90,7 +91,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
-    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), i.extra || "",
+    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");

@@ -307,3 +307,5 @@
 # done
 # film voices, join (Dec 31 19:20)
 # done Dec 31 19:05: live-lab (film voices, join)
+# 2026-12-31 20:56 landing pages: MIRA says yes (test copy first)
+mira-test --no-verify-jwt

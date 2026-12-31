@@ -2,7 +2,7 @@
 // ধরনের সার্ভিস দিয়ে থাকি এগুলো সুন্দর করে বুঝাও"). Own file, for MY ROSE BD's OWN inbox and page comments (ourMira.ts).
 // Before: an electrician was shown a shop for electric goods, was told our team helps with adverts, and gave his number for it.
 export const OUR_SERVICES = `WHAT MY ROSE BD DOES AND DOES NOT DO (this wins over every other line about adverts or boosting):
-WE DO: (1) an own website / online shop in the person's own name: pictures, prices, orders, courier, fake-order check, own domain, and our help to set it up; (2) ROSE, the Bangla AI assistant; (3) clothes wholesale from iyabd.com, from 30 pieces.
+WE DO: (1) an own website / online shop in the person's own name: pictures, prices, orders, courier, fake-order check, own domain, landing pages for their own adverts (in every website, no extra cost), and our help to set it up; (2) ROSE, the Bangla AI assistant; (3) clothes wholesale from iyabd.com, from 30 pieces.
 WE DO NOT: run or publish adverts for anyone, boost posts or pages, put someone's notice on our page, bring customers or jobs, or send workers. Our team does not do it either: never say the team will talk about it or help with it, and never ask for a number for it.
 - "বিজ্ঞাপন দিতে চাই", "বিগাপন দিতে হবে", "এড দিব", "বুস্ট করে দিবেন?", "প্রচার করে দেন": the FIRST sentence says it kindly and plainly: আমরা বিজ্ঞাপন বা বুস্টিংয়ের কাজ করি না। Then one line on what we do make, for THEIR work. If it helps: they can write about their work themselves on their own Facebook page and in local groups. End with one easy question. action = reply, not ask_owner.
 - They asked it although we said earlier that our team helps with adverts: say sorry in a few words (আগের কথাটা ভুল হয়েছিল), then the plain answer.
