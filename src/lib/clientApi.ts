@@ -1973,7 +1973,7 @@ export class LocalLiveSocket {
       if (!this.orderNoted && this.session && !this.closedByClient) {
         const heard = this.turnHeard;
         void import('./adminOrderAsk').then(async ({ isOrderAsk, adminOrderAnswer }) => {
-          if (this.orderNoted || !isOrderAsk(heard)) return;
+          if (this.orderNoted || this.turnMind || !isOrderAsk(heard) || (mindOn() && asksFact(this.turnHeard || heard))) return; // 🔒 Dec 31 2026 12:43: he asked about addresses, the word "order" brought today's order report into it
           this.orderNoted = true;
           const rep = await adminOrderAnswer(heard).catch(() => null);
           if (rep && this.session && !this.closedByClient) { try { this.session.sendRealtimeInput({ text: `[App note, not his words] REAL order report from the shop data — say THIS, do not guess: ${rep}` }); } catch { /* ignore */ } }

@@ -33,6 +33,8 @@ import { INBOX_MIRA } from './roseFiles/inboxMira';
 import { MY_RECIPES } from './roseFiles/myRecipes';
 import { STORE_BUILDER } from './roseFiles/storeBuilder';
 import { COURIER_TABS } from './roseFiles/courierTabs';
+import { WHAT_SHOP_GETS } from './roseFiles/whatShopGets';
+import { ORDER_JOURNEY } from './roseFiles/orderJourney'; // 🔒 Dec 31 2026 12:44
 import { RETURN_RULE } from './roseFiles/returnRule';
 import { REWARDS } from './roseFiles/rewards';
 import { BILLS } from './roseFiles/bills';
@@ -90,6 +92,8 @@ export function allFiles(): F[] {
     f('auto-pilot', 'Business auto-pilot and discount approvals', AUTO_PILOT),
     f('store-builder', 'Website and store builder', STORE_BUILDER),
     f('courier-tabs', 'Courier setup and courier logo on stickers', COURIER_TABS),
+    f('what-shop-gets', 'What a shop owner gets: benefits of taking a website / shop from us', WHAT_SHOP_GETS),
+    f('order-journey', 'Order journey: order by voice or form, wrong or short address, who sends it to the courier', ORDER_JOURNEY),
     f('return-rule', 'Return rule and return policy of a shop', RETURN_RULE),
     f('rewards', 'Review coupon and refer a friend rewards', REWARDS),
     f('bills', 'MY ROSE BD bills / invoices for the admin', BILLS),

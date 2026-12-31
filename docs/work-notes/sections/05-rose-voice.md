@@ -35,3 +35,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 12:20 right answers: samples, ad messages, courier, old look (2026-12-31-right-answers.md)
 - [x] Dec 31 12:45 stops in the middle (2026-12-31-stops-in-the-middle.md)
 - [ ] his voice: a long answer to the end, "থামো" in the middle
+- [x] Dec 31 13:00 the right page first (2026-12-31-the-right-page-first.md)
