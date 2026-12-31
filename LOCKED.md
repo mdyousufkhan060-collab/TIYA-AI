@@ -1766,3 +1766,5 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Jan 1 2027 01:57 (owner) VERIFIED SIGN = ROSE red #e11d48 everywhere (replaces the blue of Dec 29), never blue or green; opens after 1 month; NID, passport or driving licence; only the main admin approves.
 - 🔒 Jan 1 2027 02:01 (owner: "এই কালার কখনো পরিবর্তন হবে না") VERIFIED SIGN COLOUR: scripts/verify-colour.mjs runs in every build; another colour = no build. Never take it out of the build and never change #e11d48. SHOPS NEED HELP (_shops_need_help): only our admins, once a shop.
 - 🔒 Jan 1 2027 02:04 Shop admin first page: the Verified sign after the shop's name (StoreOwnerTop.tsx), only when verified. Admin header rose is black in light (index.css).
+- 🔒 Jan 1 2027 02:35 MIRA FOCUS (_shared/focus.ts): price, safety and honesty rules are always read; only how / goods / ads / any chapters may be left out. Compare on the golden set (mira-test, whole:true) before any change.
+- 🔒 Jan 1 2027 02:08 (owner) VERIFIED SIGN IN TWO PLACES for every verified shop: its website and after its name in its admin; verify-colour.mjs refuses a build without the admin one.

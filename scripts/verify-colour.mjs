@@ -6,6 +6,9 @@ const ROSE = '#e11d48', SHAPE = 'M12 1.5l2.4 1.8 3-.2 1 2.8'; // the outline of 
 const MUST = ['src/components/site/VerifiedTick.tsx', 'public/demos/vtick.js', 'public/fashion/tick.js'];
 const bad = [];
 for (const f of MUST) if (!readFileSync(f, 'utf8').includes(SHAPE)) bad.push(`${f}: our sign is gone`);
+// 🔒 Jan 1 2027 02:08 (owner): the sign comes in both places for every verified shop: its website and its own admin. Only stores.verified decides.
+const BOTH = [['src/components/workspace/StoreOwnerTop.tsx', /store\.verified && [^\n]{0,120}VerifiedTick/]];
+for (const [f, has] of BOTH) if (!has.test(readFileSync(f, 'utf8'))) bad.push(`${f}: the sign after the shop's name in the admin is gone`);
 const files = execSync('git ls-files src public supabase/functions api', { encoding: 'utf8', maxBuffer: 1e8 }).split('\n').filter((f) => /\.(tsx?|jsx?|mjs|html|css|svg)$/.test(f) && !/public\/edit\//.test(f));
 for (const f of files) {
   let t; try { t = readFileSync(f, 'utf8'); } catch { continue; }

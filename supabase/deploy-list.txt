@@ -341,4 +341,7 @@
 # 2027-01-01 02:05 the Verified words in the link picture are rose red (owner 01:57)
 # done Jan 1 02:07: og-plates --no-verify-jwt
 # 2027-01-01 02:30 test copy: focus.ts
-mira-test --no-verify-jwt
+# mira-test done
+# 2027-01-01 02:35 MIRA focus live + practice judge knows our videos
+fb-webhook --no-verify-jwt
+mira-practice --no-verify-jwt

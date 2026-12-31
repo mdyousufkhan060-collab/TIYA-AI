@@ -63,3 +63,4 @@ Updated Dec 28 2026.
 - [x] Dec 30 22:30: MIRA live (his word 22:27): next step, voices of every phone, Helium. [x] 23:00 four pictures of the sample shop in one message; [ ] see the first real one arrive
 
 - [x] Jan 1 2027: night line, English letters, once-only links and pictures, own name later: live
+- [x] Jan 1 02:35 focus.ts live; [ ] same for ROSE, ARIN, ZAYAN and shop MIRA; [ ] look at the first real chats
