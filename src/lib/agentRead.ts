@@ -104,6 +104,7 @@ export function sift(rows: Row[], a: Ask, time = ''): Row {
     return w.is === 'has' ? (typeof x === 'object' ? JSON.stringify(x) : t).toLowerCase().includes(v.toLowerCase()) : w.is === '!=' ? c !== 0 : w.is === '>' ? c > 0 : w.is === '<' ? c < 0 : w.is === '>=' ? c >= 0 : w.is === '<=' ? c <= 0 : c === 0;
   }));
   const add = (x: Row[]) => ({ count: a.different ? new Set(x.map((r) => String(r[a.different!]))).size : x.length, ...(a.sum ? { sum: Math.round(x.reduce((s, r) => s + (num(r[a.sum!]) || 0), 0) * 100) / 100 } : {}) });
+  if (a.group_by && a.group_by === time) a = { ...a, group_by: 'day' }; // "per created_at" means per day (tried Dec 31 10:21)
   if (a.group_by) {
     const by = (r: Row) => { const t = dhaka(r[time]); return a.group_by === 'day' ? t.slice(0, 10) : a.group_by === 'month' ? t.slice(0, 7) : a.group_by === 'hour' ? t.slice(11, 13) : a.group_by === 'weekday' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${t.slice(0, 10)}T00:00Z`).getUTCDay()] : dhaka(r[a.group_by!]); };
     const g = new Map<string, Row[]>(); l.forEach((r) => g.set(by(r), [...(g.get(by(r)) || []), r]));
@@ -113,7 +114,7 @@ export function sift(rows: Row[], a: Ask, time = ''): Row {
   }
   const s = a.sort || time;
   if (s) l = [...l].sort((x, y) => { const p = num(x[s]), q = num(y[s]); const c = !Number.isNaN(p) && !Number.isNaN(q) ? p - q : String(x[s] ?? '').localeCompare(String(y[s] ?? '')); return a.newest_first ? -c : c; });
-  const n = Math.min(60, Math.max(1, Number(a.limit) || 40));
+  const n = Math.min(60, Math.max(1, Number(a.limit) || 60));
   return { ok: true, ...add(l), ...(l.length > n ? { shown: n } : {}), rows: l.slice(0, n).map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null && v !== '').map(([k, v]) => [k, iso(v) ? dhaka(v) : typeof v === 'object' ? JSON.stringify(v).slice(0, 300) : typeof v === 'string' ? v.slice(0, 260) : v]))) };
 }
 

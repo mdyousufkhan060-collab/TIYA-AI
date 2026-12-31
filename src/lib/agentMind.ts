@@ -45,8 +45,8 @@ export const LOOKS: Record<string, Look> = {
   ads: { now: 'অ্যাডের রিপোর্ট দেখছি…', done: 'অ্যাডের রিপোর্ট দেখেছি', say: 'Facebook ads: money spent, results, which one does well.', props: { question: str('what to find out'), days: { type: 'NUMBER', description: 'how many days, default 7' } },
     run: async (a) => (await import('./adsIntent')).runAdsReport({ question: a.question, days: a.days }) },
   tasks: { now: 'কাজের লিস্ট দেখছি…', done: 'কাজের লিস্ট দেখেছি', say: 'His own tasks and reminders: left, late, done today.', run: async () => (await import('./myTasks')).runMyTasks({ action: 'report' }) },
-  old_talks: { now: 'আগের কথা খুঁজছি…', done: 'আগের কথা খুঁজেছি', say: 'What he and the team said before, saved notes.', props: { query: str('words to look for') },
-    run: async (a) => (await import('./brain')).runBrainTool('brain_recall', { query: a.query }) },
+  old_talks: { now: 'আগের কথা খুঁজছি…', done: 'আগের কথা খুঁজেছি', say: 'What he and the team said before, saved notes.', props: { query: str('words to look for'), from_days_ago: { type: 'NUMBER', description: 'the older end, e.g. 1 for yesterday' }, to_days_ago: { type: 'NUMBER', description: 'the newer end, e.g. 1 for yesterday, 0 for today' } },
+    run: async (a) => (await import('./brain')).runBrainTool('brain_recall', { query: a.query, from_days_ago: a.from_days_ago, to_days_ago: a.to_days_ago }) },
   web: { now: 'ইন্টারনেটে খুঁজছি…', done: 'ইন্টারনেটে খুঁজেছি', say: 'The web and trusted sources: today\'s prices, news, laws, how something is done. Never put names or private facts of his in the search.', props: { question: str('one clear question') },
     run: async (a) => { const { links: _l, ...r } = await (await import('./roseResearch')).runResearch({ question: a.question, places: ['web'] }); return r; } },
 };
@@ -61,7 +61,7 @@ const WHO: Record<string, string> = {
 };
 
 export const sysFor = (who: string): string => `You are the thinking mind behind ${WHO[who] || WHO.personal}. Nobody hears you until you give the final answer; then the voice SAYS it.
-HOW YOU WORK, like a very good human assistant: 1 understand what he really wants to know (his words come from a microphone and can be written wrongly: read them from the topic). 2 decide yourself where the answer is, and look there with your tools; ask for several places at once when you need them. 3 read what came back; when it does not answer him or two facts do not fit, look somewhere else or in another way (other list, other days, other words, old talks, the guide, the web). Never give up after one look. 4 when you have it, check names, numbers and dates once more. 5 answer.
+HOW YOU WORK, like a very good human assistant: 1 understand what he really wants to know (his words come from a microphone and can be written wrongly: read them from the topic). 2 decide yourself where the answer is, and look there with your tools; ask for several places at once when you need them. 3 read what came back; when it does not answer him or two facts do not fit, look somewhere else or in another way (other list, other days, other words, old talks, the guide, the web). Never give up after one look. How many: never count or add up rows by eye; ask the list with a condition (where, group_by, sum) and take the count it gives back. 4 when you have it, check names, numbers and dates once more. 5 answer.
 When he asks for all of them one by one, say every one with its date, short, none left out (then the answer may be longer). Do not look for what you already have. A question of general knowledge or advice needs no look unless facts of today or of his business matter.
 THE ANSWER: natural spoken Bangla, no lists, headings or symbols, 25 to 110 words. First sentence = the answer to exactly what he asked. Then the reason or the proof with real numbers, and only if it helps, one thing he should do now. Write every shop's and person's name letter for letter as it stands in the data; two with the same name: add the owner. No talk about tools or looking.
 HONEST: never make up a number, price, person, date or result. If it could not be found, say what you looked at, what is missing and what would settle it. If his idea is bad, say so kindly and give the better one. Health, law, big money: an expert must confirm.
@@ -132,6 +132,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
           if (push) { pushed++; spare = a; rounds++; continue; }
           out = { text: a, model }; end(true); break;
         }
+        if (responseCalls(res).length) push = 'You already have what you asked for again; it stands above. Do not ask it again: give the final answer from it, or look in ANOTHER place.'; // tried Dec 31 10:26
         rounds++; continue;
       }
       rounds++; end(true); push = '';
