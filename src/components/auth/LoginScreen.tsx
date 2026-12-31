@@ -8,12 +8,14 @@ import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } fr
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 import { FacebookLogo, facebookSignIn, returnedSignInError, useFacebookOn } from './FacebookSignIn'; // 🔒 Dec 20 2026 (owner OK)
 import { ShopLogin } from './ShopLogin'; // 🔒 Dec 31 2026 23:19: a shop's admin has its own short login
+import { doorShop, NATIVE, SHOP_DOOR } from '../../lib/twoDoors';
 import { appSignInReturn } from '../../lib/signInReturn';
 
 type AuthTab = 'signin' | 'signup';
 
 /** The person came from a shop's STORE ADMIN link: keep that through Google's return address */
 function storeIntent(): boolean {
+  if (!NATIVE) return SHOP_DOOR; // 🔒 Dec 31 2026: the address says it, not the memory (twoDoors.ts)
   try {
     if (window.sessionStorage.getItem('rose_open') === 'store') return true;
     const saved = JSON.parse(window.localStorage.getItem('rose_open') || 'null');
@@ -46,7 +48,7 @@ export const LoginScreen: React.FC = () => {
   const [fbLoading, setFbLoading] = useState(false);
   const handleFacebookSignIn = async () => {
     setErrorBn(''); setInfoBn(''); setFbLoading(true);
-    const err = await facebookSignIn((window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`);
+    const err = await facebookSignIn((window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? `?open=store${doorShop() ? `&store=${doorShop()}` : ''}` : ''}`);
     if (err) { setErrorBn(mapAuthErrorToBengali(err)); setFbLoading(false); }
   };
 
@@ -62,7 +64,7 @@ export const LoginScreen: React.FC = () => {
           queryParams: { prompt: 'select_account' },
           // ROSE Android app: Google sign-in runs in Chrome and comes back through com.myrosebd.rose://auth
           // Chrome shows a small ROSE page with an OPEN ROSE APP button (Chrome only opens the app after a tap)
-          redirectTo: (window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? '?open=store' : ''}`,
+          redirectTo: (window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? `?open=store${doorShop() ? `&store=${doorShop()}` : ''}` : ''}`,
         },
       });
       if (error) {

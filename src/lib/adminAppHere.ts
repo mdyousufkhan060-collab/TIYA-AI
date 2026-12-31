@@ -36,5 +36,5 @@ export async function askAdminApp(storeId: string, slug: string): Promise<void> 
     const proof = `rose_adminapp_proof_${storeId}`;
     if (yes) { localStorage.setItem(proof, '1'); localStorage.setItem(`rose_adminapp_open_${storeId}`, String(Date.now())); }
     else if (localStorage.getItem(proof)) [proof, `rose_adminapp_open_${storeId}`, `rose_adminapp_${storeId}`].forEach((k) => localStorage.removeItem(k));
-  } catch { /* this browser does not say: the 30-day rule stays */ } finally { if (window.location.pathname === `/shop-app/${storeId}` && !here.startsWith('/shop-app/')) window.history.replaceState(window.history.state, '', here); link.href = old; asking = false; }
+  } catch { /* this browser does not say: the 30-day rule stays */ } finally { if (window.location.pathname === `/shop-app/${storeId}` && !here.startsWith('/shop-app')) window.history.replaceState(window.history.state, '', here); link.href = old; asking = false; }
 }

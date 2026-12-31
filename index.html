@@ -6,16 +6,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#090B10" />
-    <!-- 🔒 Dec 31 2026 22:09 (owner: OPEN asked for the sign-in again): the ROSE Android app takes over every tapped link to myrosebd.com/app, and there the shop's Gmail is
-         not signed in. /shop-door is the same page under a name ROSE does not take, so the person stays in the browser where he signed in; the address becomes /app at once -->
-    <script>try{if(location.pathname==='/shop-door')history.replaceState(null,'','/app' +location.search+location.hash)}catch(e){}</script>
-    <!-- 🔒 Dec 31 2026 23:35: one shop's installed admin app lives at /shop-app/<shop id>; when Google or a link brings it back to /app, it takes its own address again (no browser bar on top) -->
-    <script>try{(function(){var p=location.pathname,m=p.match(/^\/shop-app\/([0-9a-f-]{36})$/),st=matchMedia('(display-mode: standalone)').matches;if(m){if(st)sessionStorage.setItem('rose_shop_app',m[1]);return}var i=sessionStorage.getItem('rose_shop_app')||'';if(p==='/app'&&/^[0-9a-f-]{36}$/.test(i))history.replaceState(null,'','/shop-app/'+i+location.search+location.hash)})()}catch(e){}</script>
+    <!-- 🔒 Dec 31 2026 23:55 (owner): TWO DOORS (src/lib/twoDoors.ts). /shop-app/<shop id> = a shop's admin, /app = ROSE. /shop-door and /app?open=store become the shop's own address
+         at once, so one never opens inside the other, a refresh stays where it was, and the ROSE Android app (it takes tapped /app links) does not take the admin over.
+         Inside the ROSE Android app nothing changes. An admin app installed before today keeps /app but remembers in its own window that it is a shop's. -->
+    <script>try{(function(){if(window.TiyaNative)return;var L=location,p=L.pathname,q=new URLSearchParams(L.search),o=q.get('open')||'',S=sessionStorage,id=/^[0-9a-f-]{36}$/,st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,m=p.match(/^\/shop-app\/([0-9a-f-]{36})$/);
+if(m){S.setItem('rose_door','shop');if(st)S.setItem('rose_shop_app',m[1]);return}
+if(o==='rose'){S.setItem('rose_door','rose');S.removeItem('rose_shop_app');return}
+if(p==='/shop-door'||(p==='/app'&&o==='store')){S.setItem('rose_door','shop');var i=S.getItem('rose_shop_app')||'';if(st&&!i&&p==='/app')return;i=i||q.get('store')||'';if(!id.test(i)){try{i=String((JSON.parse(localStorage.getItem('rose_pick_store')||'null')||{}).id||'')}catch(e){i=''}}history.replaceState(null,'','/shop-app'+(id.test(i)?'/'+i:'')+L.search+L.hash);return}
+if(p==='/app'&&!st)S.setItem('rose_door','rose')})()}catch(e){}</script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- 🔒 Dec 29 2026 17:43 (owner): a shop's admin app carries that shop's own name, not ROSE's, so a new shop name reaches the app on the phone -->
     <script>(function(){try{var q=new URLSearchParams(location.search),i=q.get('store')||'';if(q.get('from')!=='adminapp'||!/^[0-9a-f-]{36}$/.test(i))return;localStorage.setItem('rose_adminapp_open_'+i,Date.now());var s=localStorage.getItem('rose_adminapp_'+i)||'';document.querySelector('link[rel=manifest]').href='/api/admin-manifest?'+(/^[a-z0-9-]+$/.test(s)?'s='+s+'&':'')+'i='+i}catch(e){}})()</script>
     <!-- 🔒 Dec 31 2026 23:45: a shop's admin asks for its big files all at once (scripts/shop-app-files.ts fills the list in) -->
-    <script>try{if(/^\/shop-app\//.test(location.pathname)||/[?&]open=store/.test(location.search))[/*SHOP_APP_FILES*/].forEach(function(f){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=f;document.head.appendChild(l)})}catch(e){}</script>
+    <script>try{if(/^\/shop-app(\/|$)/.test(location.pathname)||/[?&]open=store/.test(location.search))[/*SHOP_APP_FILES*/].forEach(function(f){var l=document.createElement('link');l.rel='modulepreload';l.crossOrigin='';l.href=f;document.head.appendChild(l)})}catch(e){}</script>
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/rose-favicon-32.png?v=1" />
     <link rel="icon" type="image/png" sizes="192x192" href="/brand/rose-favicon-192.png?v=1" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png?v=4" />

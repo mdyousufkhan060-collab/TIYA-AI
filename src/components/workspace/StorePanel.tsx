@@ -26,6 +26,7 @@ import { StaffJobs } from './StaffJobs';
 import { ShopCalendar } from './ShopCalendar';
 import { ShopInsights } from './ShopInsights';
 import { openRose } from '../../lib/openRose';
+import { SHOP_DOOR } from '../../lib/twoDoors'; // 🔒 Dec 31 2026
 import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
@@ -403,7 +404,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     </div>
   );
 
-  if (asked && !stores.length) return <WrongGmail shop={asked} onNew={() => setAsked('')} />;
+  if ((asked || (SHOP_DOOR && !isAdmin && !forceStoreId)) && !stores.length) return <WrongGmail shop={asked} onNew={() => { if (SHOP_DOOR) window.location.href = '/start'; else setAsked(''); }} />; // 🔒 Dec 31 2026: at the admin's own door never ROSE's pages
 
   // ---------- no access: demos, free trial, plans ----------
   if (!active) {
@@ -2083,7 +2084,7 @@ const AdminFrame: React.FC<{
 }> = ({ store, bars, current, light, onTheme, onPick, onExit, extra, children, planLabel }) => {
   const frameRef = useRef<HTMLDivElement>(null), [lang, swapLang] = useAdminLang(frameRef, store.slug === 'my-rose-fashion' ? 'en' : ''); // 🔒 Dec 28 2026 23:42: adminLang.ts
   // opened inside the ROSE app / ROSE site (/app): only ROSE's own users (owner, admin, monitor, manager…) get here
-  const inRoseApp = typeof window !== 'undefined' && /^\/app/.test(window.location.pathname);
+  const inRoseApp = typeof window !== 'undefined' && !SHOP_DOOR && /^\/app/.test(window.location.pathname); // 🔒 Dec 31 2026: twoDoors.ts
   const [open, setOpen] = useState(false);
   // 🔒 Dec 24 2026: reopening the page brings the admin back, not ROSE's home (lib/stayInAdmin.ts)
   useEffect(() => { stayInAdmin(store.id); const t = window.setInterval(() => stayInAdmin(store.id), 60000); return () => { window.clearInterval(t); leftAdmin(); }; }, [store.id]);

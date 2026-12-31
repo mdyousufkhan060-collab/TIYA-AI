@@ -4,6 +4,7 @@ import { SettingsBar } from '../settings/SettingsShell';
 import { AllShopsBanner } from './AllShopsBanner';
 import { openRose } from '../../lib/openRose';
 import { adminAppHere, askAdminApp } from '../../lib/adminAppHere';
+import { NATIVE, STANDALONE } from '../../lib/twoDoors';
 
 /**
  * STORE OWNER TOP (owner OK, Dec 1 2026 10:40 AM · mockup site_owner_flow_plan_v2) — own file. LOCKED.
@@ -28,7 +29,9 @@ export const StoreOwnerTop: React.FC<{ store: ShopLite; demo: boolean; url: stri
       setMe({ email: data.user?.email || store.email || '', pic: md.avatar_url || md.picture || '' });
     });
   }, [demo, store.email]);
-  const [appHere, setAppHere] = useState(() => !demo && adminAppHere(store.id));
+  const inApp = !demo && (STANDALONE || NATIVE); // 🔒 Dec 31 2026 23:58 (owner): inside an installed app (the shop's or ROSE's) there is nothing to install
+  const [appHereNow, setAppHere] = useState(() => !demo && adminAppHere(store.id));
+  const appHere = inApp || appHereNow;
   useEffect(() => { // asks again when the person comes back to the page (he may have deleted the app meanwhile)
     if (demo) return;
     let on = true;

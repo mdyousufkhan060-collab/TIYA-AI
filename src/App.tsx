@@ -201,7 +201,8 @@ import { openInChrome, pcJobBusy } from './lib/pcAgent';
 import { watchPhone } from './lib/workNow'; // 🔒 Dec 27 2026: WORKING NOW card
 import { isPcApp } from './lib/pcVad';
 import { WEATHER_Q, weatherNow } from './lib/weatherNow';
-import { wasInAdmin } from './lib/stayInAdmin'; // 🔒 Dec 24 2026
+import { pickDoorShop } from './lib/stayInAdmin'; // 🔒 Dec 24 2026
+import { NATIVE, SHOP_DOOR } from './lib/twoDoors'; // 🔒 Dec 31 2026: ROSE and a shop's admin never open into each other
 
 function makeId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -237,10 +238,10 @@ export default function App() {
   const fromOtherDeviceRef = useRef<Set<string>>(new Set());
   const [memories, setMemories] = useState<MemoryItem[]>(() => loadMemories());
   const [errorLog, setErrorLog] = useState<ErrorLogEntry[]>(() => loadErrorLog());
-  const [activeTab, setActiveTab] = useState<MainTab>('home');
-  const [settingsPage, setSettingsPage] = useState<SettingsPageId>('hub');
+  const [activeTab, setActiveTab] = useState<MainTab>(SHOP_DOOR ? 'settings' : 'home');
+  const [settingsPage, setSettingsPage] = useState<SettingsPageId>(SHOP_DOOR ? 'workspace' : 'hub');
   const [dailyFrom, setDailyFrom] = useState<string | null>(null); // 🔒 Dec 12 2026: MY DAY → a page → back to MY DAY
-  const [settingsSubpage, setSettingsSubpage] = useState<string | null>(null);
+  const [settingsSubpage, setSettingsSubpage] = useState<string | null>(SHOP_DOOR ? 'store' : null);
   const [showAdminScreen, setShowAdminScreen] = useState(false);
   const [chatPeek, setChatPeek] = useState(false); // 🔒 Dec 18 2026: floating ball tapped → chat box shows over ADMIN / shop
   useEffect(() => {
@@ -503,6 +504,7 @@ export default function App() {
 
   const handleNavigateBack = useCallback(() => {
     const cur = navStateRef.current;
+    if (SHOP_DOOR) { if (cur.page !== 'workspace' || cur.subpage !== 'store') navigateTo('settings', 'workspace', 'store'); return; } // the admin's Back never ends in ROSE
     if (cur.tab === 'settings' && cur.subpage) {
       setSettingsSubpage(null);
       return;
@@ -523,7 +525,7 @@ export default function App() {
     setActiveTab('home');
     setSettingsPage('hub');
     setSettingsSubpage(null);
-  }, []);
+  }, [navigateTo]);
 
   // Store admin link from a shop page (/app?open=store): kept through login, then the website owner's 6-bar page opens
   // (MY DETAILS · MYROSEBD.COM BUSINESS · WEBSITE ADMIN · MY SHOP · CUSTOMER VIEW · MY STAFF)
@@ -531,6 +533,7 @@ export default function App() {
   // so a sign-in that comes back in another tab or after a reload still opens the store admin.
   const [openAfterLogin] = useState<string | null>(() => {
     try {
+      if (SHOP_DOOR) pickDoorShop();
       const v = new URLSearchParams(window.location.search).get('open');
       // Dec 1 2026 12:24 PM (owner OK): OPEN ROSE from a website admin (lib/openRose.ts)
       if (v === 'rose') {
@@ -547,10 +550,11 @@ export default function App() {
         window.history.replaceState(null, '', window.location.pathname + window.location.hash);
         return v;
       }
+      if (SHOP_DOOR) return 'store';
+      if (!NATIVE) return null; // /app is ROSE, whatever was open before (twoDoors.ts)
       if (window.sessionStorage.getItem('rose_open') === 'store') return 'store';
       const saved = JSON.parse(window.localStorage.getItem('rose_open') || 'null');
       if (saved?.v === 'store' && Date.now() - Number(saved.t || 0) < 15 * 60 * 1000) return 'store';
-      if (wasInAdmin()) return 'store'; // 🔒 Dec 24 2026: the admin was open → it opens again (lib/stayInAdmin.ts)
       return null;
     } catch {
       return null;
@@ -558,7 +562,7 @@ export default function App() {
   });
   const adminOpening = useRef(false); // Dec 28 2026: the PC's "no page → 01 ABOUT" rule waits this once
   // OPEN ROSE from a website admin is on its way (lib/openRose.ts)
-  const [wantRose, setWantRose] = useState(() => wantsRose());
+  const [wantRose, setWantRose] = useState(() => !SHOP_DOOR && wantsRose());
   // while the store admin is on its way, a plain admin-coloured screen covers ROSE's home
   const [openingAdmin, setOpeningAdmin] = useState(() => openAfterLogin === 'store');
   useEffect(() => { if (!openingAdmin) (window as unknown as { __shopBootOff?: () => void }).__shopBootOff?.(); }, [openingAdmin]); // 🔒 Dec 31 2026: the app's first picture (public/shop-boot.js)
@@ -599,6 +603,7 @@ export default function App() {
   // LOCKED (owner OK, Dec 1 2026 10:40 AM): OPEN ROSE (from the admin) → ROSE home; STORE ADMIN (Settings) → the admin
   useEffect(() => {
     const home = () => {
+      if (SHOP_DOOR) return;
       setWantRose(wantsRose());
       setDesktopTab('dashboard'); // Dec 28 2026: OPEN ROSE on a computer → ROSE's home
       navigateTo('home');
@@ -819,6 +824,8 @@ export default function App() {
   // a website but no ROSE plan opens straight in the website admin, once per visit (OPEN ROSE still takes it to ROSE)
   useEffect(() => {
     const uid = session?.user?.id;
+    // 🔒 Dec 31 2026 23:55 (owner: "একটা ওপেন করলে আরেকটা না আসে"): this automatic way from ROSE into the admin (Dec 1) is closed; the admin has its own door (twoDoors.ts)
+    if (NATIVE || !SHOP_DOOR) return;
     if (!uid || !profileLoaded || isAdmin || isProfilePremium(profile) || openAfterLogin === 'store' || wantsRose()) return;
     // Dec 7 2026 16:29 (owner: APK + Gmail login opened the WEBSITE ADMIN plan page first): in the ROSE Android app a
     // login always opens ROSE's home; the website admin opens only from its own bar. LOCKED.
@@ -3072,6 +3079,7 @@ export default function App() {
   }, [session?.user?.id]);
   // Admin goes straight in. Everyone else picks Personal/Student/Business (+ age) once.
   const baseNeedsOnboarding =
+    !SHOP_DOOR && // ROSE's own questions belong to ROSE
     Boolean(session?.user) &&
     profileLoaded &&
     !isAdmin &&
@@ -3096,11 +3104,13 @@ export default function App() {
   // ROSE"): until the account checks are back, a new user sees a short loading screen — never the app first and the
   // mode / age questions later. At most 8 s (a slow network never blocks the app).
   const gateWaiting =
+    !SHOP_DOOR &&
     Boolean(session?.user) &&
     !isAdmin &&
     !gateTimedOut &&
     (!profileLoaded || isShopStaff === null || isSiteOwner === null);
   const needsAgeCheck =
+    !SHOP_DOOR &&
     Boolean(session?.user) &&
     profileLoaded &&
     !isAdmin &&
@@ -3141,6 +3151,8 @@ export default function App() {
   }, []);
   // Dec 2 2026 11:21 (owner): after a refresh the PC page you were on comes back (admin page too)
   const [desktopTab, setDesktopTab] = useState<DesktopTab>(() => {
+    if (SHOP_DOOR) return 'app';
+    try { if ((localStorage.getItem('rose_pc_set') || '') === '["workspace","store"]' && localStorage.getItem('rose_pc_tab') === 'app') return 'dashboard'; } catch { /* ignore */ } // the admin was the last page → ROSE's home
     try { const v = localStorage.getItem('rose_pc_tab') as DesktopTab | null; if (v && ['dashboard', 'pc', 'writer', 'team', 'admin', 'app'].includes(v)) return v; } catch { /* ignore */ }
     return 'dashboard';
   });
@@ -3152,7 +3164,7 @@ export default function App() {
   }, []);
   // Dec 3 2026 10:23 PM (owner OK): the ROSE bar in the shop admin menu → back to ROSE home (PC dashboard too)
   useEffect(() => {
-    const home = () => { setDesktopTab('dashboard'); navigateTo('home'); };
+    const home = () => { if (SHOP_DOOR) return; setDesktopTab('dashboard'); navigateTo('home'); };
     window.addEventListener('rose-go-home', home);
     return () => window.removeEventListener('rose-go-home', home);
   }, [navigateTo]);
@@ -3161,14 +3173,14 @@ export default function App() {
   const PC_SIDE_LISTS = false; // Dec 2 2026: the old 2nd-column bar lists (admin / settings) — replaced by PcMenu
   const [writerInbox, setWriterInbox] = useState<string | null>(null);
   const [adminView, setAdminView] = useState<string>(() => { try { return localStorage.getItem('rose_pc_admin_view') || 'dashboard'; } catch { return 'dashboard'; } });
-  useEffect(() => { try { localStorage.setItem('rose_pc_tab', desktopTab); localStorage.setItem('rose_pc_admin_view', adminView); } catch { /* ignore */ } }, [desktopTab, adminView]);
+  useEffect(() => { if (SHOP_DOOR) return; try { localStorage.setItem('rose_pc_tab', desktopTab); localStorage.setItem('rose_pc_admin_view', adminView); } catch { /* ignore */ } }, [desktopTab, adminView]);
   // Dec 2 2026 11:27 (owner): a refresh brings back the same ROSE / BUSINESS page too
-  useEffect(() => { if (desktopTab === 'app') try { localStorage.setItem('rose_pc_set', JSON.stringify([settingsPage, settingsSubpage])); } catch { /* ignore */ } }, [desktopTab, settingsPage, settingsSubpage]);
+  useEffect(() => { if (desktopTab === 'app' && !SHOP_DOOR) try { localStorage.setItem('rose_pc_set', JSON.stringify([settingsPage, settingsSubpage])); } catch { /* ignore */ } }, [desktopTab, settingsPage, settingsSubpage]);
   // Dec 2 2026 (owner OK): phone — an admin bar picked inside Settings › ADMIN opens straight to its page
   const [adminPick, setAdminPick] = useState<string | null>(null);
   // 🔒 Dec 12 2026 (owner): the phone's back button steps back one place in ROSE (sub-page → page → menu → home),
   // the same as the ‹ BACK on screen; only from ROSE home does it leave the app (lib/backStack.ts). LOCKED.
-  const notRoot = notifOpen || showMotivationScreen || showAdminScreen || activeTab !== 'home';
+  const notRoot = notifOpen || showMotivationScreen || showAdminScreen || (SHOP_DOOR ? settingsPage !== 'workspace' || settingsSubpage !== 'store' : activeTab !== 'home'); // on the admin's first page the phone's back leaves the app
   useBackHandler(notRoot, () => {
     if (notifOpen) { setNotifOpen(false); return; }
     if (showMotivationScreen) { setShowMotivationScreen(false); if (isAdmin && adminPick !== null) setShowAdminScreen(true); return; }
@@ -3240,13 +3252,14 @@ export default function App() {
   useEffect(() => {
     // Dec 4 2026 21:44 (owner: "বিজনেস যারা নিবে … রোজের ভিতরে প্রথমে এটা দেখা যাবে"): every time ROSE opens (each new
     // window / app start), whatever page was open last time — admin page included — the shop owner lands here first
-    if (!desktopMode || !hasShop) return;
+    if (!SHOP_DOOR) return; // 🔒 Dec 31 2026 23:55 (owner): ROSE opens as ROSE, also for a shop owner; his SHOP DASHBOARD is one press away in the menu
+    if (!desktopMode || !hasShop || openAfterLogin === 'store') return;
     try { if (sessionStorage.getItem('rose_pc_shop_landed')) return; sessionStorage.setItem('rose_pc_shop_landed', '1'); } catch { return; }
     pcSetRestored.current = true;
     setShowAdminScreen(false); setPcSection('automation'); setDesktopTab('app'); navigateTo('settings', 'workspace', 'shop_analytics');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [desktopMode, hasShop]);
-  const pcSetRestored = useRef(false);
+  const pcSetRestored = useRef(SHOP_DOOR);
   // Dec 2 2026: a refreshed PC that was on an admin page opens it again (admins only)
   useEffect(() => {
     if (desktopMode && desktopTab === 'admin') {
@@ -3256,7 +3269,7 @@ export default function App() {
       pcSetRestored.current = true;
       try {
         const [pg, sub] = JSON.parse(localStorage.getItem('rose_pc_set') || '[]') as Array<string | null | undefined>;
-        if (pg) navigateTo('settings', pg as SettingsPageId, sub ?? null);
+        if (pg && !(pg === 'workspace' && sub === 'store')) navigateTo('settings', pg as SettingsPageId, sub ?? null); // never by itself into the admin
       } catch { /* ignore */ }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
