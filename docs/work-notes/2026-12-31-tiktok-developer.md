@@ -11,3 +11,4 @@ New Facebook ad: he voices it himself (at home); script given in the chat, then 
 info@myrosebd.com, Technology Company, 4 services, 4 verticals, APAC, yearly TikTok revenue 0, no mutual clients. Review: up to 3 days.
 Create New App form filled at 18:29, he presses Submit: name "MY ROSE BD Ads"; redirect https://www.myrosebd.com/app/tiktok-connect (answers 200 today; the real page is built after approval, like /app/fb-connect); scopes: Ad account information, Ads management, Reporting, Creative management. NOT Business Center (it can move money), not Audience, not Accounts.
 Left: approval of profile and app → page tiktok-connect + sign-in → ads only PAUSED, on Upgraded Smart+.
+18:31: app MY ROSE BD Ads SENT by him, list shows Verification Status: Pending. Look again Jan 3 (portal/apps in tab of the built-in browser, or the mail at info@myrosebd.com). The Secret is never copied into chat, notes or the repo.
