@@ -24,6 +24,7 @@ Updated Dec 28 2026.
 - [x] Dec 30 19:26 (owner 18:50): ARIN thinks and explains by herself; note 2026-12-30-arin-thinks.md
 - [ ] The same by voice; target / end / undo on a real ad with his yes
 - [x] Dec 31 15:25: ARIN chooses the people for an ad (groups, interests, cities), note 2026-12-31-ad-target-brain.md
+- [x] Dec 31 22:23: new video ad published on his word (post 122120397189562344, chat template 12/24/26), old "Page owners…" ad set turned off. Look Jan 1 evening: messages and cost per message
 - [ ] NEW AD (owner 20:05: stop the old one, start the new one with his voice film): draft ad set 120254508007260216, 365 Tk a day till Jan 5 20:30; waits for the film on the Page
 - [ ] First real ad with an audience made by ARIN
 
