@@ -236,7 +236,7 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
       return { ...sift(full, { ...a, group_by: 'day' }, l.time), per_source: per('source'), ...(a.list === 'shop_visits' ? { per_shop: per('shop'), per_product: per('product_name') } : { per_page: per('path') }) };
     }
     if (a.list === 'accounts') { // 🔒 Dec 31 2026 14:55 (exam 22: "27, and 7 more", there were 21): who stays away is counted here, with the names, never by the mind
-      const gone = (n: number) => { const x = full.filter((r) => Number(r.days_not_seen) >= n).sort((x1, x2) => Number(x2.days_not_seen) - Number(x1.days_not_seen)); return { people: x.length, names: x.slice(0, 60).map((r) => `${r.full_name || 'no name'} (${r.days_not_seen})`).join(', ') }; };
+      const gone = (n: number) => { const x = (full as Row[]).filter((r) => Number(r.days_not_seen) >= n).sort((x1, x2) => Number(x2.days_not_seen) - Number(x1.days_not_seen)); return { people: x.length, names: x.slice(0, 60).map((r) => `${r.full_name || 'no name'} (${r.days_not_seen})`).join(', ') }; };
       return { ...sift(full, a, l.time), stayed_away_counted: { all_accounts: full.length, days_7_or_more: gone(7), days_14_or_more: { people: gone(14).people }, days_30_or_more: { people: gone(30).people }, note: 'counted over ALL accounts, take this number and these names as they stand; (n) = days' } };
     }
     return sift(full, a, l.time);
