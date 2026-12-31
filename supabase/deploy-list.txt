@@ -274,3 +274,4 @@
 # 2026-12-31 11:28 lab: sum of the promised profit put right
 # 2026-12-31 11:40 lab: the whole mind with real data
 live-lab --no-verify-jwt
+# 2026-12-31 11:55 exam room 2

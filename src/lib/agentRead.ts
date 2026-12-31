@@ -15,9 +15,9 @@ const S = 'store_id', U = 'user_id';
 export const LISTS: Record<string, List> = {
   shops: { who: 'business', say: 'every shop: when it was taken / opened, owner, open or closed, domain, plan, plan start and end, products, orders', cols: 'shop,owner,taken_on,open,domain,plan,plan_start,plan_end,days_left,products,orders,last_order,online_shop,verified', time: 'taken_on', load: shops },
   plans: { who: 'admin', say: 'website plans and free days, also of people who have not made a shop', cols: 'person,shop,plan,months,start,end,amount,given_on', time: 'start', load: plans },
-  accounts: { who: 'admin', say: 'people with a ROSE account', cols: 'full_name,account_mode,plan,paid_until,business_access,is_blocked,created_at,last_seen_at,tokens_used_voice,tokens_used_text', from: 'profiles', time: 'created_at' },
+  accounts: { who: 'admin', say: 'people with a ROSE account; days_not_seen = whole days since they last used it (or since they signed up, when they never came back)', cols: 'full_name,account_mode,plan,paid_until,business_access,is_blocked,created_at,last_seen_at,tokens_used_voice,tokens_used_text', from: 'profiles', time: 'created_at' },
   orders: { who: 'business', say: 'orders of the shops', cols: `${S},order_no,district,items,total,delivery,discount,status,payment_method,payment_status,paid_amount,courier,created_at,updated_at,courier_sent_at`, from: 'store_orders', time: 'created_at' },
-  products: { who: 'business', say: 'products of the shops', cols: `${S},name,price,old_price,cost_price,stock,active,on_offer,created_at,updated_at`, from: 'store_products', time: 'created_at' },
+  products: { who: 'business', say: 'products of the shops', cols: `${S},name,short_description,price,old_price,cost_price,stock,active,on_offer,created_at,updated_at`, from: 'store_products', time: 'created_at' },
   left_orders: { who: 'business', say: 'people who began an order and did not finish', cols: `${S},district,items,total,created_at,updated_at`, from: 'store_checkout_drafts', time: 'updated_at' },
   reviews: { who: 'business', say: 'product reviews', cols: `${S},stars,body,reply,approved,created_at`, from: 'store_reviews', time: 'created_at' },
   site_visitors: { who: 'admin', say: 'visits of myrosebd.com itself, one row a page (count different "visitor" for people)', cols: 'visitor,ev,path,source,ad,device,created_at', from: 'site_visits', time: 'created_at' },
@@ -110,7 +110,7 @@ export function sift(rows: Row[], a: Ask, time = '', now = Date.now()): Row {
     const g = new Map<string, Row[]>(); l.forEach((r) => g.set(by(r), [...(g.get(by(r)) || []), r]));
     const out: Row[] = [...g.entries()].map(([k, x]) => ({ [a.group_by!]: k, ...add(x) }));
     out.sort((x, y) => (/day|month|hour/.test(a.group_by!) ? String(x[a.group_by!]).localeCompare(String(y[a.group_by!])) : Number(y.count) - Number(x.count)));
-    const back = (n: number) => dhaka(new Date(now - n * 864e5).toISOString()).slice(0, 10), part = (f: number, t: number) => add(l.filter((r) => day(r) >= back(f) && day(r) <= back(t)));
+    const back = (n: number) => dhaka(new Date(now - n * 864e5).toISOString()).slice(0, 10), part = (f: number, t: number) => ({ from: back(f), to: back(t), ...add(l.filter((r) => day(r) >= back(f) && day(r) <= back(t))) });
     return { ok: true, ...add(l), ...(a.group_by === 'day' ? { today_and_6_days_before: part(6, 0), the_7_days_before_that: part(13, 7) } : {}), groups: out.slice(-60) };
   }
   const s = a.sort || time;
@@ -145,6 +145,7 @@ export async function readSite(a: Ask, role: Role): Promise<Row> {
     }
     const st = rows.some((r) => r[S]) ? new Map(((await supabase.from('stores').select('id,name').limit(1000)).data || []).map((x) => [x.id as string, x.name as string])) : null;
     const pp = rows.some((r) => r[U]) ? (await people()).byId : null;
+    if (a.list === 'accounts') rows.forEach((r) => { r.days_not_seen = Math.floor((Date.now() - +new Date(String(r.last_seen_at || r.created_at))) / 864e5); r.last_seen_at = r.last_seen_at || 'never came back'; }); // an empty date was counted wrong (exam Dec 31 11:17)
     const full = rows.map((r) => { const { [S]: s, [U]: u, ...o } = r; return { ...(s ? { shop: st?.get(String(s)) || 'a shop' } : {}), ...(u ? { person: pp?.get(String(u)) || 'someone' } : {}), ...o }; });
     if (a.different === 'visitor' && !a.group_by) { // single looks say nothing: per day, and what / where from
       const per = (g: string) => (sift(full, { ...a, group_by: g }, l.time).groups as Row[] | undefined)?.slice(g === 'day' ? -31 : 0, g === 'day' ? undefined : 15);

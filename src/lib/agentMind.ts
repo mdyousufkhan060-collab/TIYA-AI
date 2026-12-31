@@ -11,7 +11,7 @@ import { loadSettings } from '../utils/storage';
 import { supabase } from './supabase';
 import { askProps, readSite, type Ask, type Role } from './agentRead'; // 🔒 Dec 31 2026 10:00: every list of the site
 import { onlyRose } from './onlyRose';
-import { buildRoseGuideTool } from '../utils/roseFiles/guideOnDemand';
+import { buildRoseGuideTool, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { businessFacts, hideNumbers } from './businessKnow';
 import { generateContent, responseCalls, responseText, type ApiError } from './geminiRest';
 import { modelFailed, modelsNow, refuseThinking, refuseTools, thinkingRefused, toolsRefused } from './ownKeyModels';
@@ -33,10 +33,21 @@ const guideProps = () => (buildRoseGuideTool() as { parameters: { properties: Re
 const SHOP_READS = ['summary', 'list_orders', 'products', 'payments', 'incomplete', 'risky_ips', 'setup_status'];
 
 /** every place it may look. Nothing here writes. */
+/** by topic, or by words through ALL guide files: the place of a button often stands in another file than one thinks (the logo, exam Dec 31 11:17) */
+async function guideLook(a: Args, admin: boolean): Promise<unknown> {
+  const find = String(a.find || '').toLowerCase().split(/[\s,/|]+/).filter((x) => x.length > 2);
+  const topics = Array.isArray(a.topics) ? a.topics : a.topics ? [a.topics] : [];
+  const read = topics.length ? runRoseGuide({ topics }, admin) : null;
+  if (!find.length) return read || { ok: false, error: 'give topics, or find = words to look for in every guide' };
+  const all = ((guideProps().topics as { items: { enum: string[] } }).items.enum).filter((t) => admin || !/^admin_/.test(t));
+  const hits = all.flatMap((t) => runRoseGuide({ topics: [t] }, admin).guide.split(/\n+|(?<=[.;।])\s+/).map((x) => ({ t, x: x.trim(), n: find.filter((w) => x.toLowerCase().includes(w)).length }))).filter((h) => h.n && h.x.length > 12).sort((x, y) => y.n - x.n).slice(0, 14);
+  return { ok: hits.length > 0 || Boolean(read?.ok), found_in_all_guides: hits.map((h) => `[${h.t}] ${h.x.slice(0, 420)}`), ...(read?.ok ? { guide: read.guide.slice(0, 4500) } : {}) };
+}
+
 export const LOOKS: Record<string, Look> = {
   site: { now: 'সাইটের তালিকা দেখছি…', done: 'সাইটের তালিকা দেখেছি', say: 'THE WHOLE SITE myrosebd.com and every shop on it, straight from its own lists: you choose the list, conditions, days, order, counting. Who took a shop when, whose plan ends, visitors per day, orders per district, which products, bills, payments, accounts, problems … anything of who / when / how many / which. Try this first for the site and the shops.', run: (a) => readSite(a as Ask, mindRole()) },
-  guide: { now: 'গাইড পড়ছি…', done: 'গাইড পড়েছি', say: 'How ROSE and myrosebd.com work: plans, prices, rules, which button is where, what ROSE can do.', props: guideProps(),
-    run: async (a) => (await import('../utils/roseFiles/guideOnDemand')).runRoseGuide(a, mindRole() === 'admin') },
+  guide: { now: 'গাইড পড়ছি…', done: 'গাইড পড়েছি', say: 'How ROSE and myrosebd.com work: plans, prices, rules, which button is where, what ROSE can do.', props: { find: str('English and Bangla words of the thing or button to find in EVERY guide, e.g. "logo upload লোগো"; best for "where do I …"'), ...guideProps() },
+    run: async (a) => guideLook(a, mindRole() === 'admin') },
   shop: { now: 'দোকানের হিসাব দেখছি…', done: 'দোকানের হিসাব দেখেছি', say: 'His shop websites in detail: summary (sales, orders of N days), list_orders, products (prices, stock), payments (bKash / Nagad), incomplete (left without ordering), risky_ips, setup_status.',
     props: { action: str('what to read', SHOP_READS), shop: str('shop name; empty = every shop'), status: str('for list_orders: new, confirmed, packed, shipped, delivered, cancelled, returned, pending, all'), days: { type: 'NUMBER', description: 'for summary: 1, 7, 30 or 90' } },
     run: async (a) => (!a.action || SHOP_READS.includes(String(a.action)) ? (await import('./shopTool')).runShopTool({ action: a.action || 'summary', shop: a.shop, status: a.status, days: a.days }) : { ok: false, error: 'only reading is possible here' }) },
@@ -114,10 +125,10 @@ const GAVE_UP = /(দেখতে|খুঁজে|জানতে|বের ক�
 const FALSE_HOPE = /অবশ্যই (সফল|ভালো|জমবে|হবে)|সফলতা আসবেই|(কেবল|শুধু) সময়ের ব্যাপার|সেল হবেই|বিক্রি হবেই|(?<!\p{L})(সোনা|বাবু|বস)(?=[\s,!।])/u;
 /** before he hears it: did it give up too early, or say a number that stands nowhere? '' = good */
 export function secondLook(answer: string, looks: number, source: string): string {
-  const a = latin(answer.normalize('NFC')), s = latin(source);
+  const a = latin(answer.normalize('NFC')), has = new Set((latin(source).match(/\d+(?:\.\d+)?/g) || []).flatMap((x) => [x, String(Number(x)), String(Math.round(Number(x)))])); // whole numbers only: "95" does not stand in "1950"
   if (GAVE_UP.test(answer.normalize('NFC')) && looks < 2) return `You were about to answer: "${answer.slice(0, 500)}". That is giving up too early. Look in at least one more place (another list, other days, old talks, the guide, the web), then answer.`;
   if (FALSE_HOPE.test(answer.normalize('NFC'))) return `You were about to answer: "${answer.slice(0, 900)}". Say it again without promising success and without pet names or titles: what goes well with its number, what is still open or risky with its number, one small thing for today.`;
-  const odd = [...new Set(a.match(/\d+(?:\.\d+)?/g) || [])].filter((n) => n.length > 1 && !s.includes(n));
+  const odd = [...new Set(a.match(/\d+(?:\.\d+)?/g) || [])].filter((n) => n.length > 1 && !has.has(n) && !has.has(String(Number(n))));
   return odd.length && looks ? `You were about to answer: "${answer.slice(0, 900)}". These numbers stand nowhere in what was looked up: ${odd.slice(0, 6).join(', ')}. If you calculated them, calculate again step by step; if not, look them up or leave them out. Then give the final answer.` : '';
 }
 
@@ -129,7 +140,7 @@ const quick = <T,>(p: Promise<T>, ms: number, or: T): Promise<T> => Promise.race
 export async function runMind(key: string, user: string, models: string[], who: string, d: MindDeps = LIVE): Promise<{ text: string; model: string } | null> {
   const t0 = d.now(), LIMIT = 45000, left = () => LIMIT - (d.now() - t0);
   const card = d.card(who);
-  const found: string[] = [], asked = new Set<string>(mindRole() === 'me' ? ['my_account', 'my_tasks', 'my_routine'].map((x) => `site${JSON.stringify({ list: x })}`) : []); // these stand above already
+  const found: string[] = [], asked = new Set<string>(mindRole() === 'me' ? ['my_account', 'my_tasks', 'my_routine'].map((x) => `site${JSON.stringify({ list: x })}`) : [`site${JSON.stringify({ list: 'shops' })}`]); // these stand above already
   const role = mindRole(), sys = sysFor(role === 'me' ? (getTiyaMode() === 'student' ? 'student' : 'personal') : role), tools = toolsFor(role), names = new Set(tools[0].functionDeclarations.map((t) => t.name));
   const q = (user.split('HIS QUESTION:').pop() || '').trim(), ways: string[] = [];
   if (d === LIVE) wasWrong(q);
