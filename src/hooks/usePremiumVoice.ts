@@ -48,7 +48,7 @@ import { buildShowShopsTool, runShowShops } from '../lib/shopShow';
 import { buildManageAdsTool, runManageAds } from '../lib/manageAds'; // 🔒 Dec 28 2026
 import { buildMyTasksTool, runMyTasks } from '../lib/myTasks'; // 🔒 Dec 28 2026
 import { buildResearchTool, runResearch } from '../lib/roseResearch'; // 🔒 Dec 28 2026 14:53
-import { buildDeepThinkTool, runDeepThink } from '../lib/deepThink'; // 🔒 Dec 28 2026 13:57
+import { buildDeepThinkTool, mindFirst, runDeepThink } from '../lib/deepThink'; // 🔒 Dec 28 2026 13:57
 import { buildBoardTool, chartToo, drawIfMissed, runBoard, wantsBoard } from '../lib/roseBoard'; // 🔒 Dec 28 2026
 import { buildPcAgentTool, runPcAgent } from '../lib/pcAgent';
 import { runPcJob } from '../lib/phonePc'; // 🔒 Dec 27 2026
@@ -561,11 +561,12 @@ export function usePremiumVoice(opts: Options) {
       // Dec 2 2026: save_item → save it, then ROSE says the result in her own words (same "[App result]" turn as phone steps)
       // Dec 2 2026 14:40 (owner): shop_control → read / run his shop website, then ROSE says the result
       { const cs = !note ? res.calls || [] : [], d = cs.find((c) => c.name === 'draw_board'); if (d && cs.length > 1) void runBoard(d.args as Record<string, unknown>); else { cs.forEach((c) => chartToo(input, c.name)); if (!note && !cs.length) void drawIfMissed(input, Date.now()).catch(() => null); } } // 🔒 Dec 28 2026: drawn beside another job (roseBoard.ts)
+      const mindTalk = () => history.slice(-14).map((h) => `${h.role === 'user' ? 'HIM' : 'ROSE'}: ${String(h.content).slice(0, 500)}`).join('\n') + `\nHIM: ${input}`;
       const shopCall = !action && !note ? (res.calls || []).find((c) => c.name === 'take_screenshot' || c.name === 'shop_control' || c.name === 'customer_inbox' || c.name === 'make_bill' || c.name === 'pc_control' || c.name === 'pc_task' || c.name === 'phone_task') : undefined;
       if (shopCall) {
         // 🔒 Dec 24 2026 (owner): she says she heard him while the job runs (ackFirst.ts), then the result
         const heard = getReplyMode() === 'text' ? Promise.resolve() : Promise.resolve(speakRef.current?.(ackLine(shopCall.name, shopCall.args))).catch(() => undefined);
-        const r = shopCall.name === 'take_screenshot' ? await runShotTool(shopCall.args) : shopCall.name === 'customer_inbox' ? await runCustomerInbox(shopCall.args) : shopCall.name === 'make_bill' ? await runBillTool(shopCall.args) : shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcJob('pc_task', shopCall.args as any) : shopCall.name === 'pc_control' ? await runPcJob('pc_control', shopCall.args as any) : await runShopTool(shopCall.args);
+        const r = (shopCall.name === 'shop_control' && await mindFirst('shop_control', shopCall.args as Record<string, unknown>, input, mindTalk())) || (shopCall.name === 'take_screenshot' ? await runShotTool(shopCall.args) : shopCall.name === 'customer_inbox' ? await runCustomerInbox(shopCall.args) : shopCall.name === 'make_bill' ? await runBillTool(shopCall.args) : shopCall.name === 'phone_task' ? await runPhoneAgent(shopCall.args) : shopCall.name === 'pc_task' ? await runPcJob('pc_task', shopCall.args as any) : shopCall.name === 'pc_control' ? await runPcJob('pc_control', shopCall.args as any) : await runShopTool(shopCall.args));
         await heard;
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`${shopCall.name} result: ${JSON.stringify(r)}`, true);
@@ -582,7 +583,7 @@ export function usePremiumVoice(opts: Options) {
       if (!note && res.calls?.length) toolRan();
       const blCall = !note ? (res.calls || []).find((c) => c.name === 'business_look') : undefined;
       if (blCall) { // 🔒 Dec 31 2026 (businessKnow.ts)
-        const r = await runBusinessLook({ question: input, ...(blCall.args as Record<string, unknown>) });
+        const r = (await mindFirst('business_look', blCall.args as Record<string, unknown>, input, mindTalk())) || await runBusinessLook({ question: input, ...(blCall.args as Record<string, unknown>) });
         if (talkAtAsk !== talkRef.current || !activeRef.current) return;
         await runTurn(`business_look result: ${JSON.stringify(r).slice(0, 8000)}`, true);
         return;

@@ -19,7 +19,7 @@ import { talkNote, talkRecap, teamLogToday, type TalkLine } from './handoffNote'
 import { buildResearchTool, researchIfAsked, runResearch } from './roseResearch'; // 🔒 Dec 28 2026 14:53: real sources
 import { heardNames, wordsRefused } from './hearWords'; // 🔒 Dec 30 2026: the names he may say
 import { strayInJob } from './jobWords'; // 🔒 Dec 30 2026 21:12
-import { buildDeepThinkTool, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
+import { buildDeepThinkTool, mindFirst, runDeepThink, THINK_RULE } from './deepThink'; // 🔒 Dec 28 2026 13:57: her second brain
 import { shortForLive } from './liveShort'; // 🔒 Dec 28 2026 13:57
 import { liveWindow, noteBase } from './liveWindow'; // 🔒 Dec 28 2026 13:34: she remembers the whole talk
 import { clearWords, notAgainNote, pauseWait, startsTelling, TalkGate, wentQuietNote, wordsIn } from './talkGate'; // 🔒 Dec 28 2026 13:34: she lets him finish
@@ -84,6 +84,7 @@ import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 D
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
 import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
+import { mindOn } from './agentMind';
 import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan, watchLook } from './businessKnow'; // 🔒 Dec 31 2026: everything real of his business
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
 import { detectAdsAsk, adsAnswer, buildAdsReportTool, runAdsReport } from './adsIntent';
@@ -539,11 +540,13 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
             let needsMotivation = false;
             let remembered = false;
             let savedLine = '';
+            const chatTalk = () => history.slice(-14).map((h) => `${h.role === 'user' ? 'HIM' : 'ROSE'}: ${h.text.slice(0, 500)}`).join('\n') + `\nHIM: ${message.slice(0, 900)}`;
             for (const call of responseCalls(res)) {
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
               if (call.name === 'take_screenshot' || call.name === 'shop_control' || call.name === 'customer_inbox' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
                 chartToo(message, call.name); // 🔒 Dec 28 2026 (roseBoard.ts)
-                const r = call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcJob('pc_task', call.args as any) : call.name === 'pc_control' ? await runPcJob('pc_control', call.args as any) : await runShopTool(call.args);
+                const r = call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcJob('pc_task', call.args as any) : call.name === 'pc_control' ? await runPcJob('pc_control', call.args as any) : (call.name === 'shop_control' && await mindFirst('shop_control', call.args, message, chatTalk())) || await runShopTool(call.args);
+                if (call.name === 'shop_control' && (r as { answer?: string }).answer) { savedLine = String((r as { answer?: string }).answer); continue; } // 🔒 Dec 31 2026: the mind's own answer
                 try {
                   const again = await generateContent(key, model, {
                     contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] ${call.name} ${JSON.stringify(call.args || {})} → ${JSON.stringify(r).slice(0, 4000)}` }] }],
@@ -558,6 +561,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               }
               toolRan();
               if (call.name === 'business_look') { // 🔒 Dec 31 2026 (businessKnow.ts)
+                const md = await mindFirst('business_look', call.args, message, chatTalk()); if (md?.answer) { savedLine = String(md.answer); continue; } // 🔒 Dec 31 2026 10:00
                 const r = await runBusinessLook({ question: message, ...(call.args || {}) });
                 savedLine = responseText(await generateContent(key, model, { contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] business_look → ${JSON.stringify(r).slice(0, 8000)}` }] }], systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine || (r.ok ? '' : 'তথ্যটা এখন আনতে পারলাম না, একটু পরে আবার বলুন।');
                 continue;
@@ -576,7 +580,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 continue;
               }
               if (call.name === 'think_deeply') { // 🔒 Dec 28 2026 13:57 (deepThink.ts): in the chat the thought itself is the answer
-                const th = await runDeepThink(call.args as Record<string, unknown>, history.slice(-14).map((h) => `${h.role === 'user' ? 'HIM' : 'ROSE'}: ${h.text.slice(0, 500)}`).join('\n') + `\nHIM: ${message.slice(0, 900)}`);
+                const th = await runDeepThink(call.args as Record<string, unknown>, chatTalk());
                 savedLine = th.answer || responseText(await generateContent(key, model, { contents, systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine;
                 continue;
               }
@@ -1403,6 +1407,7 @@ export class LocalLiveSocket {
   private ourNoted = false; // 🔒 Dec 27 2026 19:34 (ourNews.ts)
   private lastBy = ''; // who said the last line (promptOnce.ts)
   private promptAgain(said: string): boolean { return dropPrompt(said, this.lastReply.text, Date.now() - this.lastReply.at, this.lastBy === this.speakerName, this.turnHeard, this.swapWanted && Boolean(this.lastReply.text)); }
+  private talkNow(): string { return [...this.talkLog.slice(-16).map((l) => `${l.who}: ${l.text.slice(0, 500)}`), this.turnHeard.trim() && `HIM: ${this.turnHeard.trim()}`].filter(Boolean).join('\n'); }
   private jobAnswer(id: string | undefined, name: string, job: Promise<unknown>, onResult?: (r: Record<string, unknown>) => void) {
     ackThenRun(name, job as Promise<Record<string, unknown>>, !!this.turnSaid.trim(), {
       spoke: () => this.spokenTotal, lastSpokeAt: () => this.lastSpokeAt, alive: () => !!this.session && !this.closedByClient,
@@ -2253,14 +2258,15 @@ export class LocalLiveSocket {
         void runSaveItem(call.args).then((resp) => this.sendTool(id, 'save_item', savedForLive(resp, before || told()))); // 🔒 Dec 28 2026: told once (remindOnce.ts)
       } else if (call.name === 'business_look') {
         const id = call.id;
-        void runBusinessLook({ question: this.turnHeard, ...(call.args || {}) }).then((x) => this.sendTool(id, 'business_look', x)); // 🔒 Dec 31 2026
+        if (mindOn()) this.jobAnswer(id, 'think_deeply', mindFirst('business_look', call.args, this.turnHeard, this.talkNow()).then((m) => m || runBusinessLook({ question: this.turnHeard, ...(call.args || {}) }))); // 🔒 Dec 31 2026 10:00
+        else void runBusinessLook({ question: this.turnHeard, ...(call.args || {}) }).then((x) => this.sendTool(id, 'business_look', x)); // 🔒 Dec 31 2026
       } else if (call.name === 'make_bill') {
         const id = call.id;
         this.jobAnswer(id, 'make_bill', runBillTool(call.args || {}));
       } else if (call.name === 'shop_control') {
         chartToo(this.turnHeard || '', 'shop_control'); // 🔒 Dec 28 2026 (roseBoard.ts)
         const id = call.id;
-        this.jobAnswer(id, 'shop_control', runShopTool(call.args));
+        this.jobAnswer(id, 'shop_control', mindFirst('shop_control', call.args, this.turnHeard, this.talkNow()).then((m) => m || runShopTool(call.args))); // 🔒 Dec 31 2026 10:00
       } else if (call.name === 'take_screenshot') {
         const id = call.id;
         this.jobAnswer(id, 'take_screenshot', strayInJob(this.turnHeard) ? Promise.resolve({ ok: false, message: 'NOT DONE: that was not his voice. Say nothing, the comment job goes on.' } as Awaited<ReturnType<typeof runShotTool>>) : runShotTool(call.args), (r) => { const show = shotChatLine(r); if (show) this.emit({ type: 'notice', text: show }); });
@@ -2292,7 +2298,7 @@ export class LocalLiveSocket {
         this.jobAnswer(id, 'look_in_sources', runResearch(call.args as Record<string, unknown>).then(({ links: _l, ...r }) => r)); // 🔒 Dec 28 2026 14:53 (roseResearch.ts)
       } else if (call.name === 'think_deeply') {
         const id = call.id; // 🔒 Dec 28 2026 13:57 (deepThink.ts): she says she is thinking, the answer comes a moment later
-        this.jobAnswer(id, 'think_deeply', runDeepThink(call.args as Record<string, unknown>, [...this.talkLog.slice(-16).map((l) => `${l.who}: ${l.text.slice(0, 500)}`), this.turnHeard.trim() && `HIM: ${this.turnHeard.trim()}`].filter(Boolean).join('\n')));
+        this.jobAnswer(id, 'think_deeply', runDeepThink(call.args as Record<string, unknown>, this.talkNow()));
       } else if (call.name === 'draw_board') {
         const id = call.id;
         void runBoard(call.args as Record<string, unknown>).then((r) => this.sendTool(id, 'draw_board', r)); // 🔒 Dec 28 2026 (roseBoard.ts)

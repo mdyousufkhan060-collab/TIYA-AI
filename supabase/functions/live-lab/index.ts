@@ -70,9 +70,9 @@ Deno.serve(async (req) => {
     const out: Ev[] = [];
     for (const model of (b.think.models || ["gemini-3.8-flash"]).slice(0, 3)) {
       const t = Date.now();
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: String(b.think.user).slice(0, 9000) }] }], systemInstruction: { parts: [{ text: String(b.think.system).slice(0, 6000) }] }, generationConfig: { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: "medium" } }, ...(b.think.web ? { tools: [{ google_search: {} }] } : {}) }), signal: AbortSignal.timeout(40000) }).catch(() => null);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: String(b.think.user).slice(0, 60000) }] }], systemInstruction: { parts: [{ text: String(b.think.system).slice(0, 6000) }] }, generationConfig: { maxOutputTokens: 8000, thinkingConfig: { thinkingLevel: String(b.think.level || "medium") } }, ...(b.think.tools ? { tools: b.think.tools } : {}), ...(b.think.web ? { tools: [{ google_search: {} }] } : {}) }), signal: AbortSignal.timeout(40000) }).catch(() => null);
       const d = await r?.json().catch(() => null);
-      out.push({ model, status: r?.status, ms: Date.now() - t, text: (d?.candidates?.[0]?.content?.parts || []).filter((x: any) => !x.thought).map((x: any) => x.text || "").join("") || String(d?.error?.message || "").slice(0, 160) });
+      out.push({ model, status: r?.status, calls: (d?.candidates?.[0]?.content?.parts || []).filter((x: any) => x.functionCall).map((x: any) => x.functionCall), ms: Date.now() - t, text: (d?.candidates?.[0]?.content?.parts || []).filter((x: any) => !x.thought).map((x: any) => x.text || "").join("") || String(d?.error?.message || "").slice(0, 160) });
     }
     return json({ log: out });
   }
