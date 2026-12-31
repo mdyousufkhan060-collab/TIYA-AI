@@ -4,7 +4,7 @@ import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, em
 import * as player from './player.js';
 import * as ops from './deskops.js';
 import { hasCurve, srcOf, avgRate } from './speedcurve.js';
-import { frameAt, clearWants } from './strip.js';
+import { frameAt, clearWants } from './strip.js'; import { before } from './stripanchor.js';
 import { kfMarks, kfShift } from './keyframes.js';
 import { endingBlock, endingWidth, bindEnding, fullDur } from './ending.js';
 import { peaks, RATE } from './deskwave.js';
@@ -76,8 +76,8 @@ function draw() {
   const row = (k, r) => rows.find(q => q.kind === k && q.r === r), sp = c => (hasCurve(c) ? ' · Curve' : c.speed !== 1 ? ` · ${+(+c.speed).toFixed(2)}x` : '') + (c.reverse ? ' · ⟲' : '');
   const main = row('clip', 0);
   L.forEach((l, i) => {
-    const c = l.clip; h.push(blk('clip', c, X(l.start), l.dur * pps - 1, main, c.gap ? 'gap' : 'v', c.gap ? '' : `<div class="nm">${c.mt || (c.volume ?? 1) === 0 ? ico('mute', 11) : ''}${c.sub ? ico('doc', 11) : ''}<span>${esc(nameOf(c))}</span><small>${tm(l.dur)}${sp(c)}</small></div><div class="fs"></div>${c.type === 'image' ? '' : '<canvas class="wv"></canvas>'}`));
-    if (i < L.length - 1 && !c.gap && !L[i + 1].clip.gap) { const on = c.trans && c.trans.type !== 'none', w = on ? Math.max(18, (l.transOut || 0) * pps) : 18; h.push(`<button class="dt-tr${on ? ' on' : ''}" data-tr="${c.id}" title="Transition" style="top:${main.y + 26}px;left:${X(on ? L[i + 1].start : l.end) - (on ? 0 : 9)}px;width:${w}px">${ico('transitions', 12)}</button>`); }
+    const c = l.clip; h.push(blk('clip', c, X(l.start + shiftL), l.dur * pps - 1, main, c.gap ? 'gap' : 'v', c.gap ? '' : `<div class="nm">${c.mt || (c.volume ?? 1) === 0 ? ico('mute', 11) : ''}${c.sub ? ico('doc', 11) : ''}<span>${esc(nameOf(c))}</span><small>${tm(l.dur)}${sp(c)}</small></div><div class="fs"></div>${c.type === 'image' ? '' : '<canvas class="wv"></canvas>'}`));
+    if (i < L.length - 1 && !c.gap && !L[i + 1].clip.gap) { const on = c.trans && c.trans.type !== 'none', w = on ? Math.max(18, (l.transOut || 0) * pps) : 18; h.push(`<button class="dt-tr${on ? ' on' : ''}" data-tr="${c.id}" title="Transition" style="top:${main.y + 26}px;left:${X((on ? L[i + 1].start : l.end) + shiftL) - (on ? 0 : 9)}px;width:${w}px">${ico('transitions', 12)}</button>`); }
   });
   const end = L.length ? L[L.length - 1].end : 0;
   h.push(`<div class="dt-e" style="top:${main.y}px;height:${main.h}px">${endingBlock(P, X(end) + 2, pps)}</div>`);
@@ -92,6 +92,7 @@ function draw() {
   inner.querySelectorAll('[data-mk]').forEach(b => { b.onpointerdown = e => e.stopPropagation(); b.onclick = e => O.onMark(+b.dataset.mk, e); b.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); O.onMark(+b.dataset.mk, e); }; });
   rulerStep = st; placeHead(); paint(true);
 }
+let shiftL = 0; // 🔒 Dec 31 2026 14:55 (owner): while the left handle of a main clip is pulled, the video stays where it is and only the handle moves
 let rulerStep = 1, rulerKey = '';
 function paintRuler() {
   const tk = inner.querySelector('.tk'); if (!tk) return; const st = rulerStep, a = Math.max(0, Math.floor(T(sc.scrollLeft - 300) / st)), b = Math.ceil(T(sc.scrollLeft + sc.clientWidth + 300) / st), key = [a >> 2, b >> 2, st, pps].join(); if (key === rulerKey) return; rulerKey = key;
@@ -115,8 +116,8 @@ function paintNow(force) {
   inner.querySelectorAll('.blk.v,.blk.a').forEach(b => {
     const it = findItem(b.dataset.id); if (!it) return; const m = media.get(it.media) || {}, left = b.offsetLeft, bw = b.offsetWidth, fs = b.querySelector('.fs'), wv = b.querySelector('.wv');
     if (left > x1 || left + bw < x0) { if (fs) fs.innerHTML = ''; b._k = ''; return; }
-    const tall = fs ? b.offsetHeight - 17 - (wv ? 15 : 0) : 0, tw = Math.max(14, Math.round(tall * ((m.w || 9) / (m.h || 16)))), a = Math.max(0, Math.floor((x0 - left) / 160) * 160), z = Math.min(bw, Math.ceil((x1 - left) / 160) * 160), key = [a, z, bw, tw].join(); if (!force && b._k === key) return; b._k = key;
-    if (fs) { let h = ''; for (let k = Math.floor(a / tw); k * tw < z; k++) h += `<i style="left:${k * tw}px;width:${tw}px;background-image:url('${(m.kind === 'image' ? m.thumb : frameAt(m, srcOf(it, (k * tw + tw / 2) / pps))) || ''}')"></i>`; fs.innerHTML = h; }
+    const tall = fs ? b.offsetHeight - 17 - (wv ? 15 : 0) : 0, tw = Math.max(14, Math.round(tall * ((m.w || 9) / (m.h || 16)))), a = Math.max(0, Math.floor((x0 - left) / 160) * 160), z = Math.min(bw, Math.ceil((x1 - left) / 160) * 160), off = before(it, m, pps), key = [a, z, bw, tw, Math.round(off)].join(); if (!force && b._k === key) return; b._k = key;
+    if (fs) { let h = ''; for (let k = Math.floor((a + off) / tw); k * tw - off < z; k++) h += `<i style="left:${(k * tw - off).toFixed(1)}px;width:${tw}px;background-image:url('${(m.kind === 'image' ? m.thumb : frameAt(m, off ? Math.min(m.dur || 1e9, (k * tw + tw / 2) / pps * (it.speed || 1)) : srcOf(it, (k * tw + tw / 2) / pps))) || ''}')"></i>`; fs.innerHTML = h; }
     if (wv) {
       const pk = peaks(it.media); if (!pk) return; const w = Math.max(1, Math.round(z - a)), hh = fs ? 15 : b.offsetHeight - 18; wv.width = w; wv.height = hh; wv.style.left = a + 'px'; const g = wv.getContext('2d'); g.fillStyle = ink; const v = Math.min(1.4, (it.volume ?? 1)), same = !hasCurve(it), r = it.reverse ? -1 : 1, s0 = srcOf(it, a / pps), per = (it.speed || 1) / pps * r;
       for (let x = 0; x < w; x += 2) { const i = Math.floor((same ? s0 + x * per : srcOf(it, (a + x) / pps)) * RATE), q = Math.max(1, Math.min(hh, (pk[i] || 0) * v * hh)); g.fillRect(x, hh - q, 1.4, q); }
@@ -182,8 +183,8 @@ function trim(e, id, kind, side) {
     else if (it.type === 'image') { const n = Math.max(0.1, orig.out - orig.in + (side === 'l' ? -d : d) * sp); it.in = 0; it.out = n; if (side === 'l' && kind !== 'clip') it.start = Math.max(0, orig.start + d0 - n / sp); }
     else if ((side === 'l') !== !!orig.reverse) { const n = Math.max(0, Math.min(orig.out - 0.05, orig.in + (side === 'l' ? d : -d) * sp)); it.in = n; if (side === 'l' && kind !== 'clip') it.start = Math.max(0, orig.start + (n - orig.in) / sp); }
     else { it.out = Math.max(orig.in + 0.05, Math.min(mdur, orig.out + (side === 'l' ? -d : d) * sp)); if (side === 'l' && kind !== 'clip') it.start = Math.max(0, orig.start + (orig.out - it.out) / sp); }
-    renderSoon(); player.refresh(); emit('live');
-  }, () => { if (snapd) { scheduleSave(); emit('edit'); } });
+    shiftL = kind === 'clip' && side === 'l' ? d0 - lenOf(it) : 0; renderSoon(); player.refresh(); emit('live');
+  }, () => { shiftL = 0; if (snapd) { scheduleSave(); emit('edit'); const a = ops.startOf(it); player.seek(Math.max(0, side === 'l' ? a : a + lenOf(it) - 1 / 30)); render(); } }); // the line stands on the place of the cut
 }
 const zone = (y, kind) => { // the track under the mouse for this kind of thing
   const m = rows.find(q => q.kind === 'clip'), K = rows.filter(q => q.kind === kind), hit = K.find(q => y >= q.y - 3 && y < q.y + q.h + 3); if (kind !== 'text' && kind !== 'audio' && kind !== 'fx' && y >= m.y && y < m.y + m.h + 8) return { main: true, y: m.y, h: m.h };

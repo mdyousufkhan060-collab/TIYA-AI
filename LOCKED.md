@@ -1739,3 +1739,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 31 2026 14:25 · EDITOR, A FILTER COVERS THE WHOLE CLIP, THE LINE GOES TO THE CUT: public/edit/js/fxpiece.js lay / spanAt, fxspan.js, timeline.js toEdge.
 - 🔒 Dec 31 2026 15:00 · EDITOR ADJUST ON THE PHONE: looksheet.js / looksheet.css (one slider, three tabs, sheet under the play bar). Computer: filteradjust.js as before.
 - 🔒 Dec 31 2026 15:00 · MIND: teacherLate (agentMind), stayed_away_counted + website sign-ins (agentRead).
+- 🔒 Dec 31 2026 14:55 · EDITOR, PULLING THE EDGE: stripanchor.js, timeline.js edgeAt / trimming, desktl.js shiftL, white line over the video; freshedit.js + scripts/edit-version.mjs.

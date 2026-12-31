@@ -4,7 +4,7 @@ import { S, media, layout, clipDur, totalDur, select, snapshot, scheduleSave, em
 import * as player from './player.js';
 import { frameAt, clearWants } from './strip.js';
 import { kfMarks, kfShift } from './keyframes.js';
-import { lanesOf } from './lanes.js'; import { fxLabel } from './fxpiece.js'; import { getFilter } from './render.js'; import { peaks, RATE } from './deskwave.js'; // 🔒 Dec 26 2026 15:42
+import { before } from './stripanchor.js'; import { lanesOf } from './lanes.js'; import { fxLabel } from './fxpiece.js'; import { getFilter } from './render.js'; import { peaks, RATE } from './deskwave.js'; // 🔒 Dec 26 2026 15:42
 import { multiOn } from './multi.js'; import * as ops from './deskops.js'; // 🔒 Dec 26 2026 15:53: several pieces chosen
 import { initHold, held, later } from './holdmove.js'; // 🔒 Dec 25 2026 18:16: press, then take a piece to another place
 import { endingBlock, endingWidth, bindEnding, edgeTick, endLen } from './ending.js';
@@ -123,17 +123,18 @@ export function paintStrips(force) {
     inner.querySelectorAll('.blk.v,.blk.o').forEach(b => {
       const c = findItem(b.dataset.id), fs = b.firstElementChild, th = b.classList.contains('o') ? SUB : ROW - 2; if (!c || !fs) return;
       const m = media.get(c.media) || {}, left = b.offsetLeft, bw = b.offsetWidth;
-      const tw = phone() && !b.classList.contains('o') ? ROW : Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16)))) /* phone: square pictures, one a second (Dec 30 2026 14:22) */, n = Math.ceil(bw / tw);
-      const k0 = Math.max(0, Math.floor((x0 - left) / tw)), k1 = Math.min(n - 1, Math.floor((x1 - left) / tw));
-      if (k1 < k0) { if (fs._k) { fs.innerHTML = ''; fs._k = ''; } return; }
-      const key = (k0 >> 3) + '|' + (k1 >> 3) + '|' + tw; if (!force && fs._k === key) return; fs._k = key;
-      const a = Math.max(0, (k0 >> 3) << 3), z = Math.min(n - 1, ((k1 >> 3) << 3) + 7);
+      const tw = phone() && !b.classList.contains('o') ? ROW : Math.max(16, Math.round(th * ((m.w || 9) / (m.h || 16)))) /* phone: square pictures, one a second (Dec 30 2026 14:22) */;
+      const off = before(c, m, pps), fi = fs.firstElementChild || fs.appendChild(document.createElement('b')); fi.className = 'fi'; fi.style.transform = `translateX(${-off}px)`; // the pictures stay with the video (stripanchor.js)
+      const k0 = Math.floor((Math.max(0, x0 - left) + off) / tw), k1 = Math.floor((Math.min(bw, x1 - left) - 1 + off) / tw);
+      if (k1 < k0) { if (fs._k) { fi.innerHTML = ''; fs._k = ''; } return; }
+      const plain = off || !(c.reverse || hasCurve(c)), key = (k0 >> 3) + '|' + (k1 >> 3) + '|' + tw + (plain ? '' : '|' + c.in + '|' + c.out); if (!force && fs._k === key) return; fs._k = key;
+      const a = (k0 >> 3) << 3, z = ((k1 >> 3) << 3) + 7;
       let h = '';
       for (let k = a; k <= z; k++) {
-        const lt = (k * tw + tw / 2) / pps, src = m.kind === 'image' ? m.thumb : frameAt(m, srcOf(c, lt));
+        const lt = (k * tw + tw / 2 - off) / pps, src = m.kind === 'image' ? m.thumb : frameAt(m, plain ? Math.min(m.dur || 1e9, (k * tw + tw / 2) / pps * (c.speed || 1)) : srcOf(c, lt));
         h += `<i style="left:${k * tw}px;width:${tw}px;background-image:url('${src || ''}')"></i>`;
       }
-      fs.innerHTML = h;
+      fi.innerHTML = h;
     });
     inner.querySelectorAll('.blk.a').forEach(b => wave(b, x0, x1, force));
   });
@@ -147,7 +148,7 @@ function wave(b, x0, x1, force) {
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 export function syncScroll() {
-  if (!sc || player.isScrubbing()) return;
+  if (!sc || trimming || player.isScrubbing()) return;
   const want = Math.round(S.t * pps);
   if (Math.abs(sc.scrollLeft - want) >= 1) { sc.scrollLeft = want; setAt = sc.scrollLeft; }
 }
@@ -190,9 +191,9 @@ function bind() {
         const p = pad();
         if (kind === 'clip') { const nw = Math.max(6, clipDur(it) * pps), dw = nw - w0; cut = dw; const lb = b.querySelector('.lb'); if (lb) lb.textContent = clipDur(it).toFixed(1) + 's'; b.style.width = nw + 'px'; if (mode === 'l') b.style.left = l0 - dw + 'px'; for (const q of side) q.style.transform = `translateX(${mode === 'l' ? -dw : dw}px)`; paintStrips(); }
         else { b.style.left = (p + it.start * pps) + 'px'; b.style.width = Math.max(6, (kind === 'text' ? it.dur : clipDur(it)) * pps) + 'px'; }
-        renderLive();
+        if (mode === 'm') renderLive(); else { trimming = true; edgeAt(id, kind, mode, player.scrub); emit('live'); } // the picture shows the place of the cut, the timeline stands still
       };
-      const upf = () => { b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', upf); b.removeEventListener('pointercancel', upf); if (snapped) { scheduleSave(); emit('edit'); if (mode !== 'm') toEdge(id, kind, mode); renderTimeline(); } };
+      const upf = () => { trimming = false; b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', upf); b.removeEventListener('pointercancel', upf); if (snapped) { scheduleSave(); emit('edit'); if (mode !== 'm') toEdge(id, kind, mode); renderTimeline(); } };
       b.addEventListener('pointermove', move); b.addEventListener('pointerup', upf); b.addEventListener('pointercancel', upf);
     };
     b.querySelector('.hl').addEventListener('pointerdown', e => startDrag(e, 'l'));
@@ -209,9 +210,11 @@ function bind() {
   inner.querySelectorAll('[data-addrow]').forEach(b => b.addEventListener('click', () => onSide && onSide(b.dataset.addrow)));
 }
 /** 🔒 Dec 31 2026 14:04 (owner: after a cut "যে দিকে কাটছে ওইখানে যেন আসবে"): when the finger lets go, the white line stands on the edge that was cut; it stayed in the middle of nowhere */
-function toEdge(id, kind, mode) {
+const toEdge = (id, kind, mode) => edgeAt(id, kind, mode, player.seek);
+let trimming = false;
+function edgeAt(id, kind, mode, go) {
   let a, z; if (kind === 'clip') { const l = layout(S.P).find(q => q.clip.id === id); if (!l) return; a = l.start; z = l.end; } else { const it = findItem(id); if (!it) return; a = it.start; z = a + (kind === 'text' ? it.dur : clipDur(it)); }
-  player.seek(Math.max(0, mode === 'l' ? a : Math.max(a, z - 1 / 30))); // the last picture of the piece, not the first of the next
+  go(Math.max(0, mode === 'l' ? a : Math.max(a, z - 1 / 30))); // the last picture of the piece, not the first of the next
 }
 let liveRaf = 0;
 function renderLive() { cancelAnimationFrame(liveRaf); liveRaf = requestAnimationFrame(() => { player.refresh(); emit('live'); }); }

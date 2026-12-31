@@ -243,6 +243,7 @@ $('installBtn').onclick = async () => {
   if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; }
   else toast('Open the browser menu (⋮) and tap "Install app" or "Add to Home screen"', 3500);
 };
+import('./freshedit.js'); // 🔒 Dec 31 2026
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 meInit({ tab: showTab, toast, projects: listProjects, newVideo: () => $('newVideo').onclick(), open: async id => { const P = await openProject(id); if (P) openEditor(P, true); else toast('Could not open the project'); } });
