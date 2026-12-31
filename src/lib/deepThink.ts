@@ -9,6 +9,7 @@
  */
 import { mindDesc, mindOn, mindRule, runMind } from './agentMind'; // 🔒 Dec 31 2026: it looks by itself
 import { AGENTS } from './agents';
+import { postReviewText } from './dailyReview';
 import { askPool } from './aiPool';
 import { brainContextNow } from './brain';
 import { companionNow } from './companionMemory';
@@ -107,27 +108,33 @@ export function firstMind(strong: string[], light: string[], go: (m: string) => 
 
 let lastQ = ''; let lastA: Thought | null = null; let lastAt = 0;
 /** 🔒 Dec 31 2026 10:00: on the owner's account every question about the business goes through the mind, whichever tool the quick voice picked (09:58: she took "products" for "who took a shop when"). null = not for the mind */
-export async function mindFirst(tool: string, args: Record<string, unknown> | undefined, asked: string, talk = ''): Promise<Record<string, unknown> | null> {
+export async function mindFirst(tool: string, args: Record<string, unknown> | undefined, asked: string, talk = '', typed = false): Promise<Record<string, unknown> | null> {
   asked = String(asked || args?.question || '').trim();
   if (!mindOn() || asked.length < 6) return null;
   if (tool === 'shop_control' && !/^(summary|products|list_orders|order_report|payments|incomplete|)$/.test(String(args?.action || ''))) return null;
-  const t = await runDeepThink({ question: asked }, talk);
+  const t = await runDeepThink({ question: asked }, talk, typed);
   return t.ok ? (t as unknown as Record<string, unknown>) : null;
 }
 
 let going: { at: number; p: Promise<Thought> } | null = null;
-export function runDeepThink(args: Record<string, unknown> | undefined, talk = ''): Promise<Thought> {
+/** 🔒 Dec 31 2026 11:10: what is to be read or copied (<<< … >>>) goes on his screen, only the rest is spoken */
+export function splitWritten(t: string): { say: string; written: string } {
+  const w: string[] = [];
+  const say = t.replace(/<<<+\s*\n?([\s\S]*?)(?:\n?\s*>>>+|$)/g, (_m, x: string) => { w.push(x.replace(/^```\w*\n?|\n?```$/g, '').trim()); return ' '; }).replace(/[ \t]+\n/g, '\n').trim();
+  return { say, written: w.filter(Boolean).join('\n\n') };
+}
+export function runDeepThink(args: Record<string, unknown> | undefined, talk = '', typed = false): Promise<Thought> {
   if (mindOn() && going && Date.now() - going.at < 5000) return going.p; // 🔒 Dec 31 2026: the voice asked two tools for one question → one thought, one answer
-  const p = think(args, talk); going = { at: Date.now(), p };
+  const p = think(args, talk, typed); going = { at: Date.now(), p };
   return p;
 }
-async function think(args: Record<string, unknown> | undefined, talk: string): Promise<Thought> {
+async function think(args: Record<string, unknown> | undefined, talk: string, typed: boolean): Promise<Thought> {
   const q = String(args?.question || '').trim();
   if (q.length < 6) return { ok: false, instruction: 'There was no question in it. Answer him yourself, short.' };
   if (lastA && q === lastQ && Date.now() - lastAt < 120000) return lastA; // the same question called twice in a row is thought once
   const user = thinkAsk(args, talk, [companionNow(), brainContextNow()].filter(Boolean).join('\n'));
   const t0 = Date.now(); const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
-  const done = (a: string, by: string): Thought => { vtrace('deep_think', by, Date.now() - t0); lastQ = q; lastAt = Date.now(); lastA = { ok: true, answer: a.replace(/[*#_`]+/g, '').trim().slice(0, 3500), instruction: NOTE }; return lastA; };
+  const done = (a: string, by: string): Thought => { vtrace('deep_think', by, Date.now() - t0); const { say, written } = splitWritten(a); if (written && !typed) postReviewText(written.slice(0, 7000)); a = say || 'লিখে দিয়েছি, স্ক্রিনে দেখুন।'; lastQ = q; lastAt = Date.now(); lastA = { ok: true, answer: a.replace(/[*#_`]+/g, '').trim().slice(0, 3500) + (written && typed ? `\n\n${written}` : ''), instruction: written && !typed ? `${NOTE} The finished text itself already stands on his screen in the chat: do not read it out, only say that it is there.` : NOTE }; return lastA; };
   if (key && mindOn()) { // 🔒 Dec 31 2026 (agentMind.ts)
     let id = 'rose'; try { id = (JSON.parse(localStorage.getItem('rose_talk_agent') || 'null') as { id?: string } | null)?.id || 'rose'; } catch { /* ROSE */ }
     const m = await runMind(key, user, MIND_MODELS, id === 'iris' ? 'RAFI' : AGENTS.find((x) => x.id === id)?.name || 'ROSE').catch(() => null);

@@ -6,8 +6,9 @@
  * was wrong, that way is thrown away. Own file, used by agentMind.ts.
  */
 import type { Role } from './agentRead';
+import { LIFE_LESSONS } from './mindLessonsLife'; // part 2: what people really ask
 
-type Lesson = { for: Array<'admin' | 'business' | 'student' | 'personal'>; kind: string; how: string };
+export type Lesson = { for: Array<'admin' | 'business' | 'student' | 'personal'>; kind: string; how: string };
 const BIZ: Lesson['for'] = ['admin', 'business'], LIFE: Lesson['for'] = ['student', 'personal'], ALL: Lesson['for'] = [...BIZ, ...LIFE];
 export const LESSONS: Lesson[] = [
   { for: ALL, kind: 'MORE OR LESS, up or down, "বাড়ছে না কমছে", "বেশি হয়ে গেছে?"', how: 'One number says nothing. Ask the SAME list twice in one go: this period and the period of the same length before it (from_day, to_day), counted or summed. When this period is not over yet, compare only as many days of the earlier one. Answer: both numbers, the difference, up or down. Nothing in the earlier one → say there is nothing to compare with yet.' },
@@ -30,7 +31,7 @@ export const LESSONS: Lesson[] = [
   { for: BIZ, kind: 'A NAME or WORD that finds nothing', how: 'The lists hold names partly in English, partly in Bangla (হুডি = hoodie). Try the other script or a shorter part of the word before you say it is not there.' },
 ];
 /** the lessons for one kind of user, for the system words */
-export const lessonsFor = (who: string): string => `\n\nLESSONS (how a very good assistant does each KIND of question; find the kind that fits, also when his words are different):\n${LESSONS.filter((l) => (l.for as string[]).includes(who)).map((l) => `- ${l.kind}: ${l.how}`).join('\n')}
+export const lessonsFor = (who: string): string => `\n\nLESSONS (how a very good assistant does each KIND of question; find the kind that fits, also when his words are different):\n${[...LESSONS, ...LIFE_LESSONS].filter((l) => (l.for as string[]).includes(who)).map((l) => `- ${l.kind}: ${l.how}`).join('\n')}
 HOW A GOOD ANSWER DIFFERS: weak = "ভিজিটর তেরো জন, ভালো চলছে।" good = "ভিজিটর কমেছে। গত সাত দিনে ৭০ জন, তার আগের সাত দিনে ৯৫ জন। ফেসবুক থেকে আসা মানুষই কমেছে, কারণ ২৬ তারিখের পর নতুন পোস্ট হয়নি।" The good one answers the question, shows the proof, finds the cause. (Its numbers are only an example, never use them.)`;
 
 // ---------- experience ----------

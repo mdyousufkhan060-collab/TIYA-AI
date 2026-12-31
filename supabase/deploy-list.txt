@@ -269,3 +269,5 @@
 # 2026-12-31 10:55 lab: lesson book
 # done Dec 31 11:10: live-lab --no-verify-jwt
 # 2026-12-31 11:10 lab: honest comfort, no pet names
+# 2026-12-31 11:15 lab: what people really ask
+live-lab --no-verify-jwt

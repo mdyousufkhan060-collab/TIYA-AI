@@ -545,7 +545,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               // Dec 2 2026 14:40 (owner): ROSE reads / runs his shop website; she then says the result in her own words
               if (call.name === 'take_screenshot' || call.name === 'shop_control' || call.name === 'customer_inbox' || call.name === 'make_bill' || call.name === 'pc_control' || call.name === 'pc_task' || call.name === 'phone_task') {
                 chartToo(message, call.name); // 🔒 Dec 28 2026 (roseBoard.ts)
-                const r = call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcJob('pc_task', call.args as any) : call.name === 'pc_control' ? await runPcJob('pc_control', call.args as any) : (call.name === 'shop_control' && await mindFirst('shop_control', call.args, message, chatTalk())) || await runShopTool(call.args);
+                const r = call.name === 'take_screenshot' ? await runShotTool(call.args) : call.name === 'customer_inbox' ? await runCustomerInbox(call.args) : call.name === 'make_bill' ? await runBillTool(call.args) : call.name === 'phone_task' ? await runPhoneAgent(call.args) : call.name === 'pc_task' ? await runPcJob('pc_task', call.args as any) : call.name === 'pc_control' ? await runPcJob('pc_control', call.args as any) : (call.name === 'shop_control' && await mindFirst('shop_control', call.args, message, chatTalk(), true)) || await runShopTool(call.args);
                 if (call.name === 'shop_control' && (r as { answer?: string }).answer) { savedLine = String((r as { answer?: string }).answer); continue; } // 🔒 Dec 31 2026: the mind's own answer
                 try {
                   const again = await generateContent(key, model, {
@@ -561,7 +561,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
               }
               toolRan();
               if (call.name === 'business_look') { // 🔒 Dec 31 2026 (businessKnow.ts)
-                const md = await mindFirst('business_look', call.args, message, chatTalk()); if (md?.answer) { savedLine = String(md.answer); continue; } // 🔒 Dec 31 2026 10:00
+                const md = await mindFirst('business_look', call.args, message, chatTalk(), true); if (md?.answer) { savedLine = String(md.answer); continue; } // 🔒 Dec 31 2026 10:00
                 const r = await runBusinessLook({ question: message, ...(call.args || {}) });
                 savedLine = responseText(await generateContent(key, model, { contents: [...contents, { role: 'user', parts: [{ text: `[App result, not his words] business_look → ${JSON.stringify(r).slice(0, 8000)}` }] }], systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine || (r.ok ? '' : 'তথ্যটা এখন আনতে পারলাম না, একটু পরে আবার বলুন।');
                 continue;
@@ -580,7 +580,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
                 continue;
               }
               if (call.name === 'think_deeply') { // 🔒 Dec 28 2026 13:57 (deepThink.ts): in the chat the thought itself is the answer
-                const th = await runDeepThink(call.args as Record<string, unknown>, chatTalk());
+                const th = await runDeepThink(call.args as Record<string, unknown>, chatTalk(), true);
                 savedLine = th.answer || responseText(await generateContent(key, model, { contents, systemInstruction: { parts: [{ text: system }] } }, 14000).catch(() => null)) || savedLine;
                 continue;
               }
