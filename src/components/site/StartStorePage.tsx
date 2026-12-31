@@ -251,7 +251,7 @@ export default function StartStorePage() {
       <div className="w-full flex-1 bg-[linear-gradient(180deg,#fbd3e3_0,#fde8f0_260px)] px-[clamp(14px,3vw,48px)] pt-[18px]">
         <a href="/demos" onClick={(e) => { if (card && !existing.length && !done) { e.preventDefault(); toDesigns(); } }} className="inline-block py-1 text-[14px] font-bold text-[#c21f66]">‹ All designs</a>
         <h1 className="mb-0.5 mt-2 text-[clamp(24px,3vw,38px)] font-extrabold tracking-tight text-[#6d0f3f]">নিজের অনলাইন দোকান খুলুন</h1>
-        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">{card ? '১৫ দিন ফ্রি' : 'আপনার দোকান মোবাইলে এমন দেখাবে · পছন্দেরটায় চাপ দিন'}</p>
+        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">{card ? '১৫ দিন ফ্রি' : 'আপনার দোকান কম্পিউটারে আর মোবাইলে এমন দেখাবে · পছন্দেরটায় চাপ দিন'}</p>
         <InAppBar design={key} />
         {body}
         <p className="mt-7 pb-3.5 text-center text-[12.5px] text-[#6b5160]">ROSE · myrosebd.com · Help: WhatsApp 01719188777 · <a className="underline" href="/policies.html">Policies</a></p>

@@ -333,4 +333,4 @@
 # 00:52 the domain price
 # 00:58 own name said surely
 # 01:06 links
-mira-test --no-verify-jwt
+# done 01:07: mira-test

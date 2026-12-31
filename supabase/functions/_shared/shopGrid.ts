@@ -8,7 +8,7 @@ type Shop = { key: string; name: string; url: string; start: string };
 
 export function gridMessage(d: Shop, allUrl: string, en = false) {
   if (!SHOTS.includes(d.key)) return null;
-  const images = [1, 2, 3, 4].map((n) => ({ url: `${SITE}/demo-shots/${d.key}-${n}.jpg?v=1`, action: { type: "web_url", url: d.url } }));
+  const images = [1, 2, 3, 4].map((n) => ({ url: `${SITE}/demo-shots/${d.key}-${n}.jpg?v=2`, action: { type: "web_url", url: d.url } }));
   return { attachment: { type: "template", payload: { template_type: "image_grid", elements: [{
     title: `${d.name} · ${en ? "sample shop" : "নমুনা দোকান"}`.slice(0, 45),
     subtitle: (en ? "Your shop will look like this, and buyers will see it this way" : "আপনার দোকানও এরকম হবে, মানুষও এভাবেই দেখবে").slice(0, 80),
