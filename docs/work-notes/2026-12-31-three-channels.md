@@ -1,0 +1,5 @@
+# HubSpot Marketing, Ahrefs, Higgsfield AI (looked at Dec 31 2026; 30 newest titles each, 8 transcripts read)
+How they are built: HubSpot 10-18 min, a presenter in a small box beside a clean re-drawn screen; opens with a result or number, one free guide per video, ends with "watch this next". Ahrefs 8-19 min, dark ground, moving diagrams of logos and lines; own data; a promise of what you can do at the end. Higgsfield 10-30 min, shows finished clips in the first seconds, tests and scores, gives prompts free, sells its tool all through.
+What drew views: Ahrefs "My Last Ahrefs Video" 199K (a personal story, usual 7-20K), "Learn 80% of ... in N minutes" 112K / 182K. HubSpot: Claude + one platform (Instagram 49K, Facebook ads 35K) against 3-6K.
+For MY ROSE BD: result first; one video = one job; real screen; a small free gift on WhatsApp; next video at the end; three openings of one ad; story before product; honest small batches for IYABD; a page that answers in its first line (AI search).
+Careful: income figures are theirs, unchecked. No made-up reviewers for our shops.
