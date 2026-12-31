@@ -78,6 +78,18 @@ async function people(): Promise<{ byId: Map<string, string>; byMail: Map<string
   const l = (data || []) as Array<{ id: string; email: string; full_name: string | null }>;
   return { byId: new Map(l.map((p) => [p.id, p.full_name || 'নাম দেয়নি'])), byMail: new Map(l.map((p) => [String(p.email).toLowerCase(), p.id])) };
 }
+/** "since midnight" given as a condition instead of from_day → the counted list of people all the same (10 were counted by eye, it was 8; exam Dec 31 12:18) */
+export function plainMessages(a: Ask): Ask {
+  const o: Ask = { ...a, where: [] };
+  for (const w of a.where || []) {
+    const d = /^\d{4}-\d\d-\d\d/.exec(String(w.value ?? ''))?.[0];
+    if (w.col === 'created_at' && d && /^>=?$/.test(String(w.is))) o.from_day = o.from_day || d;
+    else if (w.col === 'created_at' && d && /^<=?$/.test(String(w.is))) o.to_day = o.to_day || d;
+    else if (w.col === 'created_at' && d) { o.from_day = d; o.to_day = d; }
+    else if (!(w.col === 'direction' && /^in/i.test(String(w.value)))) o.where!.push(w);
+  }
+  return o;
+}
 const okFrom = (a: Ask) => /^\d{4}-\d\d-\d\d$/.test(a.from_day || '');
 const RANK: Role[] = ['me', 'business', 'admin'];
 export const mayRead = (role: Role, list: string): boolean => Boolean(LISTS[list]) && RANK.indexOf(LISTS[list].who) <= RANK.indexOf(role);
@@ -153,6 +165,7 @@ export function sift(rows: Row[], a: Ask, time = '', now = Date.now()): Row {
 export async function readSite(a: Ask, role: Role): Promise<Row> {
   const l = LISTS[String(a.list)];
   if (/^(site_visitors|shop_visits)$/.test(String(a.list)) && !a.different && !a.sum) a = { ...a, different: 'visitor' }; // people, not page views (its first try counted pages, Dec 31 10:10)
+  if (a.list === 'messages') a = plainMessages(a);
   if (!l || !mayRead(role, String(a.list))) return { ok: false, error: `lists: ${Object.keys(LISTS).filter((k) => mayRead(role, k)).join(', ')}` };
   try {
     const { data: ses } = await supabase.auth.getSession(), me = ses.session?.user;

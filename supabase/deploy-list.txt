@@ -288,4 +288,4 @@
 # done Dec 31 12:18: fb-page
 # done Dec 31 12:18: live-lab (exam 8)
 # 2026-12-31 13:00 exam room 9: people counted also when the day is a condition
-live-lab --no-verify-jwt
+# done: live-lab (exam 9)
