@@ -1,0 +1,10 @@
+# Editor on the phone: Adjust with one slider (Dec 31 2026 14:50)
+Asked with two recordings and two pictures (our Adjust page crossed out).
+- `public/edit/js/looksheet.js` + `css/looksheet.css` (new, phone only): tabs Filters · Adjust · Video quality always together; Smart | Customize; one icon row; one slider; Reset, Apply to all. The sheet begins under the play bar.
+- Wired in `filterpanel.js`; `filteradjust.js` and `paneladjust.js` only export what it needs. The computer is unchanged.
+- A filter and an adjustment are two pieces on the timeline. Auto adjust, Color match, Color correction and Video quality work on the main clip under the white line. Apply to all on a piece = over the whole video.
+- LUT, HSL, Curves, Color wheel stand at the end of the row. Save as preset is only on the computer now.
+Tested in a phone-size browser. Undo: remove the phone() branches in filterpanel.js.
+# Mind, exams 21-23
+- Strong free minds needed 36-40 s at 14:15: `master` waits 7 s at most, and after one late answer all rest 15 minutes.
+- "Who stays away": website sign-ins count too (admin_customers), and the number and names are counted in agentRead (`stayed_away_counted`). Exam 23: 21, equal to the database.

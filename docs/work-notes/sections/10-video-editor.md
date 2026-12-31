@@ -18,4 +18,5 @@ Updated Dec 28 2026.
 - [x] Dec 30 14:3x: wide video fills the width (old projects too), timeline pictures one a second, two fingers in Resize · [ ] his test on his phone
 - [x] Dec 30 14:4x: Resize: made smaller stays smaller, inside the frame · [ ] his test on his phone
 - [x] Dec 31 14:25: filter / effect / adjust over the whole clip up to the cut, line goes to the cut edge · [ ] his test on his phone
-- [ ] Sizes, order, colours next to CapCut: waits for his CapCut screen recording
+- [x] Dec 31 15:00: Adjust page with one slider, three tabs · [ ] his test on his phone
+- [ ] Finished video next to the other app: waits for its exported film

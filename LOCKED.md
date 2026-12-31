@@ -1737,3 +1737,5 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 31 2026 14:00 · STOPPED ONLY BY HIS WORDS, NO LONG SILENCE, CLOCK TIMES, GOODBYE: falseStop.ts, clientApi toMind / gateNoise, timeWords.ts, agentRead oldNames / from_time, mindTurn saysBye. His voice test first, then change.
 - 🔒 Dec 31 2026 14:15 · AN OPEN ROSE LOADS NEW VERSIONS ITSELF: freshWhileOpen.ts (idle 90 s, nothing written, no sound, no editor), started by autoUpdate.ts.
 - 🔒 Dec 31 2026 14:25 · EDITOR, A FILTER COVERS THE WHOLE CLIP, THE LINE GOES TO THE CUT: public/edit/js/fxpiece.js lay / spanAt, fxspan.js, timeline.js toEdge.
+- 🔒 Dec 31 2026 15:00 · EDITOR ADJUST ON THE PHONE: looksheet.js / looksheet.css (one slider, three tabs, sheet under the play bar). Computer: filteradjust.js as before.
+- 🔒 Dec 31 2026 15:00 · MIND: teacherLate (agentMind), stayed_away_counted + website sign-ins (agentRead).
