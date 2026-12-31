@@ -25,4 +25,4 @@ Updated Dec 28 2026.
 - [x] Dec 30: three owners (OWNERS in STAFF), Groq writing + Gemini voice, SILKZO photo search + stock alert
 - [x] third owner: old database lock out Dec 30 21:11
 - [x] Dec 30 22:45: 16 demo shops have the same front page as a real shop, with the line "আপনার দোকানও এরকম দেখা যাবে"
-- [ ] Dec 31: new shops stay empty after the first day; first-product card (mockup First-Product-Mockup.png) waits for his OK
+- [x] Dec 31: first-products card + SEND ON WHATSAPP live. Left: look Jan 3 how many new shops have own products

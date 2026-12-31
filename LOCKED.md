@@ -1743,3 +1743,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 31 2026 15:40 · EDITOR EFFECTS AND VIDEO QUALITY: fxlook.js, bgfx.js, looksheet.js lookQuality, line after delete. Never a flat colour coat or hard contrast in an effect; never move the section numbers in ccfx.js.
 - 🔒 Dec 31 2026 15:20 · APPS AND DOWNLOADS: use_counts, count_use, admin_use_counts, public/use-count.js, edit/js/usecount.js, AdminUse.tsx.
 - 🔒 Dec 31 2026 (owner 15:06) · HOMEPAGE TEAM GUIDE (public/home-new/team-guide.js, .css) and THE BALL WEARS THE COLOUR OF THE ONE ON THE HOME (src/lib/ballColor.ts → pc-bubble.html, pc-frame.html; six members, three colours each) · note 2026-12-31-team-guide-ball-colour-shop-start.md
+- 🔒 Dec 31 2026 (owner OK 15:20) · FIRST PRODUCTS card for empty new shops: src/components/workspace/FirstProducts.tsx (samples only hidden, never deleted; SEND ON WHATSAPP) · note 2026-12-31-first-products-card.md

@@ -30,6 +30,7 @@ export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab: (t:
     // his own first product = one made more than 2 minutes after the shop (the design's sample products came with it)
     void supabase.from('store_products').select('id', { count: 'exact', head: true }).eq('store_id', store.id).gt('created_at', new Date(new Date(store.created_at).getTime() + 120000).toISOString()).then(({ count, error }) => setAdded(!error && Boolean(count)));
   }, [isNew, closed, store.id, store.created_at]);
+  useEffect(() => { const on = () => setAdded(true); window.addEventListener('rose-first-products', on); return () => window.removeEventListener('rose-first-products', on); }, []);
   if (!isNew || closed) return null;
 
   const save = async () => {
@@ -58,7 +59,7 @@ export const FirstShopCard: React.FC<{ store: S; onSaved: () => void; onTab: (t:
   const inp = 'mt-1 h-12 w-full border border-white/20 bg-black/30 px-3 text-[16px] font-semibold text-white';
   const steps: Array<[string, boolean, () => void]> = [
     ['দোকানের নাম আর নম্বর', !unnamed && Boolean(store.whatsapp || store.phone), () => setLater(false)],
-    ['প্রথম পণ্যের ছবি আর দাম দিন', added, () => onTab('products')],
+    ['প্রথম পণ্যের ছবি আর দাম দিন', added, () => { const f = document.getElementById('first-products'); if (f) f.scrollIntoView({ behavior: 'smooth' }); else onTab('products'); }],
     ['লোগো বসান', Boolean(store.logo_url), () => onTab('mydetails')],
   ];
   const left = steps.filter((x) => !x[1]);
