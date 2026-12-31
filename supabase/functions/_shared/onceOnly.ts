@@ -1,5 +1,5 @@
 // 🔒 Jan 1 2027 00:41 (owner: "বারবার ওয়েবসাইটের লিংক কেন দেওয়া হয় বারবার ছবি কেন দেওয়া হয়"). Own file, MY ROSE BD's own inbox only.
-// Mousumi Begum got the pictures of Poshakmela twice (the rule looked only at the last 16 lines), Suriaya two different shops in one minute.
+// One person got the pictures of the same shop twice (the rule looked only at the last 16 lines), another two different shops in one minute.
 // Now the WHOLE chat counts: one sample shop with pictures per person. Again or another one only when they ask to see, or type other goods themselves.
 type Line = { me: boolean; body?: string };
 const n = (s: unknown) => String(s || "").normalize("NFC");
