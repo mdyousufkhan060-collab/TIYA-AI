@@ -72,11 +72,13 @@ Deno.serve(async (req) => {
   // come one by one into system_logs (source mind_lab, only the admin reads it), so no timer waits for it. It only reads.
   if (b.exam && b.own) {
     const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
+    const { data: gk } = await db.rpc("_user_agent_keys", { p_user: o?.owner_id }); // his own Groq key for the checker, never logged
+    const groq = String((Array.isArray(gk) ? gk[0] : gk)?.groq || "");
     const run = async () => {
       for (const x of b.exam.slice(0, 6)) {
         let uid = o?.owner_id;
         if (x.role === "business") uid = (await db.from("stores").select("owner_id").eq("slug", String(x.shop || "iyabd")).maybeSingle()).data?.owner_id;
-        const r = await exam(db, key, String(x.role), uid, "", String(x.q), String(x.talk || "")).catch((e: Error) => ({ q: x.q, error: String(e?.message || e).slice(0, 300) }));
+        const r = await exam(db, key, String(x.role), uid, "", String(x.q), String(x.talk || ""), groq).catch((e: Error) => ({ q: x.q, error: String(e?.message || e).slice(0, 300) }));
         await db.from("system_logs").insert({ level: "info", source: "mind_lab", message: String(b.tag || "exam").slice(0, 80), detail: r });
       }
     };

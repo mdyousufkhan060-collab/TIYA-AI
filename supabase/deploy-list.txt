@@ -282,3 +282,5 @@
 # done Dec 31 11:48: live-lab
 # 2026-12-31 12:00 exam room 5: people not rows, how is it going
 # done Dec 31 11:52: live-lab (exam 5)
+# 2026-12-31 12:20 exam room 6: samples are not his work, the careful colleague
+live-lab --no-verify-jwt
