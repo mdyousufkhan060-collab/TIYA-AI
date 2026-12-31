@@ -12,7 +12,7 @@ function rig(answers: Array<object | Error>) {
 describe('the mind looks by itself', () => {
   it('looks, looks again elsewhere, then answers; numbers hidden, steps shown', async () => {
     const r = rig([call(['shop', { action: 'summary' }], ['ads', {}]), call(['customers', { action: 'waiting' }]), text('আজ বিক্রি কমেছে কারণ তিনজন উত্তর পায়নি।')]);
-    const o = await runMind('k', 'কেন বিক্রি কম?', ['a', 'b'], 'MIRA', r.d);
+    const o = await runMind('k', 'কেন বিক্রি কম?', ['a-lite', 'b-lite'], 'MIRA', r.d);
     expect(o?.text).toContain('তিনজন'); expect(r.seen.length).toBe(3);
     const last = r.seen[2].b.contents[0].parts[0].text;
     expect(last).toContain('"got":"shop"'); expect(last).toContain('"got":"customers"'); expect(last).not.toContain('01712345678'); expect(last).not.toContain('SAY IT');
@@ -31,6 +31,13 @@ describe('the mind looks by itself', () => {
   it('somebody asks for his code: answered at once, no look first', async () => {
     const r = rig([text('না, দেবেন না। ফোনটা কেটে দিন।')]); await runMind('k', 'HIS QUESTION:\nবিকাশ থেকে ফোন দিয়া ওটিপি চাইতেছে, দিবো?', ['otp1'], 'ROSE', r.d);
     expect(r.seen.length).toBe(1); expect(r.seen[0].b.tools).toBeUndefined();
+  });
+  it('the strong one gives the last word once; when it is used up the first answer stays', async () => {
+    const r = rig([call(['tasks', {}]), text('আজ দুইটা কাজ বাকি আছে।'), text('আজ আপনার দুইটা কাজ বাকি, আগে ওষুধটা কিনুন।')]);
+    const o = await runMind('k', 'HIS QUESTION:\nকি বাকি?', ['big1', 'm1-lite'], 'ROSE', r.d);
+    expect(r.seen.map((s: any) => s.m)).toEqual(['m1-lite', 'm1-lite', 'big1']); expect(o?.text).toContain('ওষুধ'); expect(r.seen[2].b.tools).toBeUndefined();
+    const u = rig([text('আজ কোনো কাজ বাকি নেই।'), Object.assign(new Error('quota per day'), { status: 429 })]);
+    expect((await runMind('k', 'HIS QUESTION:\nকি বাকি?', ['big2', 'm2-lite'], 'ROSE', u.d))?.text).toContain('নেই');
   });
   it('a student or personal user has no business tool', () => {
     const n = (r: any) => toolsFor(r)[0].functionDeclarations; expect((n('me') as any[]).map((t) => t.name)).toEqual(['site', 'guide', 'old_talks', 'web']);

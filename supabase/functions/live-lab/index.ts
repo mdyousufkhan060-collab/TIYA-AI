@@ -3,6 +3,7 @@
 // anyone, and never returns a key. One short talk per call. Own function.
 import { shopFacts, talkSetup, talkWords } from "../_shared/shopTalkBrain.ts";
 import { writeLab } from "./write.ts"; // Dec 30 2026
+import { exam } from "./exam.js"; // Dec 31 2026: the real mind with real data (scripts/mind-exam/pack.mjs)
 import { MIND } from "./mind.ts"; // Dec 31 2026: the same words and tools as src/lib/agentMind.ts (made by scripts/mind-lab.test.mjs)
 import { noiseGate } from "../_shared/noiseGate.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -67,6 +68,22 @@ Deno.serve(async (req) => {
   }
   if (!key) return json({ error: "no key" }, 500);
   // 🔒 Dec 28 2026 14:10: {"think":{"system":"…","user":"…","models":["…"]}} = her second brain (deepThink.ts) asked once on his own free key: which mind answers, how fast, what
+  // Dec 31 2026 11:35: {"own":true,"exam":[{"role":"admin","q":"…","talk":"","shop":"iyabd"}],"tag":"…"} = the whole mind, as in the app, on his own free key. Answers at once; the results
+  // come one by one into system_logs (source mind_lab, only the admin reads it), so no timer waits for it. It only reads.
+  if (b.exam && b.own) {
+    const { data: o } = await db.from("businesses").select("owner_id").eq("id", "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88").maybeSingle();
+    const run = async () => {
+      for (const x of b.exam.slice(0, 6)) {
+        let uid = o?.owner_id;
+        if (x.role === "business") uid = (await db.from("stores").select("owner_id").eq("slug", String(x.shop || "iyabd")).maybeSingle()).data?.owner_id;
+        const r = await exam(db, key, String(x.role), uid, "", String(x.q), String(x.talk || "")).catch((e: Error) => ({ q: x.q, error: String(e?.message || e).slice(0, 300) }));
+        await db.from("system_logs").insert({ level: "info", source: "mind_lab", message: String(b.tag || "exam").slice(0, 80), detail: r });
+      }
+    };
+    // deno-lint-ignore no-explicit-any
+    (globalThis as any).EdgeRuntime.waitUntil(run());
+    return json({ started: Math.min(6, b.exam.length) });
+  }
   // Dec 31 2026: {"mind":"student","think":{"user":…}} = one step of the looking mind for that kind of user
   if (b.think && b.mind && b.own) { const m = (MIND as Record<string, { sys: string; tools: unknown }>)[String(b.mind)]; b.think.system = m.sys; if (!b.think.last) b.think.tools = m.tools; }
   if (b.think && b.own) {
