@@ -289,3 +289,5 @@
 # done Dec 31 12:18: live-lab (exam 8)
 # 2026-12-31 13:00 exam room 9: people counted also when the day is a condition
 # done: live-lab (exam 9)
+# 2026-12-31 13:20 exam room 10: the right page first
+live-lab --no-verify-jwt
