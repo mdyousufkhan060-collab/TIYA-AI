@@ -50,10 +50,16 @@ export function talkAgent(): string | null {
 
 export function setTalkAgent(id: string | null) {
   if (id && id !== 'rose' && onlyRose()) return;
-  if (id === talkAgentRaw()) { try { localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); } catch { /* */ } return; } // same agent again: stay, no new intro / restart
+  // 🔒 Dec 31 2026 11:35: compared with the one who really talks NOW. A name left from an hour ago is nobody (callComes.ts)
+  if (id ? id === talkAgent() : !talkAgentRaw()) { if (!id) return; try { localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); } catch { /* */ } return; } // same agent again: stay, no new intro / restart
   try { if (id) localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now() })); else localStorage.removeItem(KEY); } catch { /* blocked storage */ }
   window.dispatchEvent(new CustomEvent('rose-agent-stage', { detail: { id } }));
 }
+
+/** she is still talking: her half hour starts again (or she turned into ROSE in the middle of a long talk) */
+export function keepTalkAgent(): void { const id = talkAgent(); if (id) setTalkAgent(id); }
+/** a new talk begins and the last one was long ago: the screen shows ROSE too, not the one of then */
+export function dropStaleAgent(): void { if (talkAgentRaw() && !talkAgent()) setTalkAgent(null); }
 
 /** "মিরাকে ডাকো" → MIRA comes; "রোজকে ডাকো" → back to ROSE. Returns the line to say, or null (not a call). */
 export function agentCall(message: string): string | null {

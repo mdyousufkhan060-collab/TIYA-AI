@@ -1,0 +1,3 @@
+# "মিরাকে ডেকে দিচ্ছি", but ROSE stays (Dec 31 2026, 11:30)
+Cause: localStorage rose_talk_agent still held mira from 09:58 (older than 30 min = nobody talks as her), setTalkAgent compared with that saved name → "already here", no event, no swap; ROSE went on and said "মিরা চলে এসেছে". Then his lone "মিরা" was muted as a noise.
+Now: compared with the one talking now; every turn renews her half hour (she also turned into ROSE after 30 min of one talk); a new talk clears an old name; ROSE's own words "…কে ডেকে দিচ্ছি" without the change → it is made; a lone name is a call. Test: src/lib/callComes.test.ts. Undo: revert this commit.

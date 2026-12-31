@@ -26,7 +26,8 @@ import { clearWords, notAgainNote, pauseWait, startsTelling, TalkGate, wentQuiet
 import { buildRoseGuideTool, promptForLive, promptForTurns, runRoseGuide } from '../utils/roseFiles/guideOnDemand';
 import { AGENTS as TEAM } from './agents';
 const AGENTS_NAME = (id: string) => TEAM.find((x) => x.id === id)?.name || 'ROSE';
-import { agentPersona, agentTop, agentCallRule, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine } from './agentTalk';
+import { agentPersona, agentTop, agentCallRule, buildSwitchSpeakerTool, runSwitchSpeaker, switchLine, talkAgent, voiceNow, workLine, dropStaleAgent, keepTalkAgent, setTalkAgent } from './agentTalk';
+import { saidCall } from './callComes'; // 🔒 Dec 31 2026: who is called really comes
 import { needsName, wakeOk, wakeFilter, strayWhileBusy, garbled } from './pcWake';
 import { roomTalk } from './roomTalk';
 import { lastTalkAt, touchTalk } from './talkClock'; // 🔒 Dec 30 2026 18:19: she never goes quiet in the middle of a talk
@@ -78,7 +79,7 @@ import { buildShopTool, runShopTool } from './shopTool';
 import { ackThenRun, isJob } from './ackFirst'; // 🔒 Dec 24 2026: answer first, then work, then the result
 import { heardNow, staleJob } from './freshAsk'; // 🔒 Dec 26 2026 21:36: only what he said NOW is done
 import { watchShot } from './shotRescue'; // 🔒 Dec 25 2026: said = done
-import { myTools } from './onlyRose'; // 🔒 Dec 30 2026
+import { myTools, onlyRose } from './onlyRose'; // 🔒 Dec 30 2026
 import { buildLookTool, runLookTool, lookFromWords, lookLine } from './roseLook'; // 🔒 Dec 25 2026: her colour / the look by voice
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
@@ -2076,6 +2077,7 @@ export class LocalLiveSocket {
         note: (text) => { try { this.session?.sendRealtimeInput({ text }); } catch { /* the call ended */ } },
         show: (text) => this.emit({ type: 'notice', text }),
       });
+      { keepTalkAgent(); const c = !this.turnMuted && !this.swapWanted && !this.swapping && !onlyRose() ? saidCall(this.turnSaid, talkAgent() || 'rose') : null; if (c) { vtrace('said_call', c); setTalkAgent(c); } } // 🔒 Dec 31 2026 (callComes.ts): she said she calls her → it happens
       if (heard || this.turnSaid.trim()) {
         if (heard) { this.talkLog.push({ who: 'HIM', text: heard, at: Date.now() }); heardNow(heard); }
         if (this.turnSaid.trim() && !this.turnMuted) this.talkLog.push({ who: this.speakerName, text: this.turnSaid.trim(), at: Date.now() });
@@ -2361,6 +2363,7 @@ export class LocalLiveSocket {
           : [primary];
       this.language = String(msg.language || 'Bengali');
       this.startArgs = { apiKey: String(msg.apiKey || '').trim(), models: candidates, baseVoice: String(msg.baseVoice || msg.voiceName || 'Zephyr'), sys: msg.systemInstruction || 'You are ROSE.', name: String(msg.yourName || '') };
+      dropStaleAgent();
       this.speakerName = AGENTS_NAME(talkAgent() || 'rose');
       this.watchSpeaker();
       void this.connect(String(msg.apiKey || '').trim(), candidates, msg.voiceName || 'Zephyr', msg.systemInstruction || 'You are ROSE.');

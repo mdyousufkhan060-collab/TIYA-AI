@@ -1726,3 +1726,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 2026-12-31 (owner 10:39) · LESSON BOOK of the mind: src/lib/mindLessons.ts. Lessons are methods by kind of question, never ready answers; add, do not shorten; exam in live-lab before going live.
 - 🔒 2026-12-31 (owner 10:56) · LESSON BOOK part 2: src/lib/mindLessonsLife.ts; written things on the screen (splitWritten); danger answered at once. Never a medicine dose, never a share / coin / app tip, helpline numbers only after looking them up.
 - 🔒 2026-12-31 (owner 11:10) · EXAM ROOM (scripts/mind-exam, live-lab exam) and master() in agentMind.ts. After any change of the mind: pack, deploy live-lab, exam, compare with the database, only then main.
+- 🔒 2026-12-31 (owner 11:30) · WHO IS CALLED COMES: src/lib/callComes.ts, setTalkAgent / keepTalkAgent / dropStaleAgent in agentTalk.ts. Never compare with the saved name alone: it can be hours old.
