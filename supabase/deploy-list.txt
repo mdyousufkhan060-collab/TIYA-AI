@@ -343,5 +343,5 @@
 # 2027-01-01 02:30 test copy: focus.ts
 # mira-test done
 # 2027-01-01 02:35 MIRA focus live + practice judge knows our videos
-fb-webhook --no-verify-jwt
-mira-practice --no-verify-jwt
+# fb-webhook done Jan 1 02:17
+# mira-practice done
