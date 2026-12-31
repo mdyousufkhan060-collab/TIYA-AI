@@ -12,6 +12,7 @@ export function pointNewShop(id: string): () => void {
     const name = document.querySelector<HTMLElement>('[data-testid="first-shop-card"] input'), pics = () => document.querySelector('#first-products button');
     const kN = `rose_tip_name_${id}`, kP = `rose_tip_prod_${id}`;
     const products = () => { if (!stop && !seen(kP)) w().__bigHand?.({ key: kP, step: 5, title: 'পণ্যের ছবি দিন', words: 'এখানে চাপ দিয়ে গ্যালারি থেকে একটা বা অনেক ছবি বাছুন। তারপর প্রতিটার নাম আর দাম লিখুন।', target: pics }); };
+    // Dec 31 2026 22:12: the new look has no words and no skip button: first the name, when that was pressed the photos
     if (name && !seen(kN)) w().__bigHand?.({ key: kN, step: 4, title: 'দোকানের নাম লিখুন', words: 'নাম আর WhatsApp নম্বর লিখে SAVE চাপুন।', skip: 'পরে লিখব', onSkip: products, target: () => name });
     else if (!name) products();
   };
@@ -19,7 +20,7 @@ export function pointNewShop(id: string): () => void {
   tm = window.setTimeout(() => {
     if (stop) return;
     if (w().__bigHand) return go();
-    const s = document.createElement('script'); s.src = '/demos/bighand.js?v=1'; s.onload = go; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = '/demos/bighand.js?v=2'; s.onload = go; document.head.appendChild(s);
   }, 900);
   return () => { stop = true; window.clearTimeout(tm); bigHandOff(); };
 }
