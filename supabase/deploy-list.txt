@@ -299,4 +299,4 @@
 # exam room 16
 # exam room 18
 # done Dec 31 13:58: live-lab (exam 19)
-live-lab --no-verify-jwt
+# done Dec 31 14:15: live-lab (exam 20)

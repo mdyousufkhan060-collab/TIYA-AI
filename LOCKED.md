@@ -1735,3 +1735,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Dec 31 2026 13:10 · THE CHECK DOES NOT KEEP HIM WAITING: teacher (master) and checker (mindDoubt) read at the same time in agentMind.ts; exam before any change.
 - 🔒 Dec 31 2026 13:55 · THE MIND, EXAMS 13-18: priceFacts, peoplePer, shopLines, shopHow.ts, plainNames, DENIES / SENDS_AWAY, livePrices refresh. Exam in live-lab before any change.
 - 🔒 Dec 31 2026 14:00 · STOPPED ONLY BY HIS WORDS, NO LONG SILENCE, CLOCK TIMES, GOODBYE: falseStop.ts, clientApi toMind / gateNoise, timeWords.ts, agentRead oldNames / from_time, mindTurn saysBye. His voice test first, then change.
+- 🔒 Dec 31 2026 14:15 · AN OPEN ROSE LOADS NEW VERSIONS ITSELF: freshWhileOpen.ts (idle 90 s, nothing written, no sound, no editor), started by autoUpdate.ts.
