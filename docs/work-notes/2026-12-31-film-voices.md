@@ -6,3 +6,5 @@
 - Left: his word on the voices, the two films, the same voices in RIYAN's engine (its own free key).
 - **RULE (owner Dec 31 19:11): never use his own free key (ROSE's) for film voices.** Films use RIYAN's own free key (islambolche) only. The lab `tts` door is not to be called again without his word.
 - 19:11 he heard the voices: "ভয়েস ঠিক আছে". Waits for the file listen.wav from him.
+- 19:13 he: both voices very good, make it ready for tomorrow's films. Built: riyan/poribar/gvoice.py (RIYAN's own key, 2 people per request, cut into lines by the ear program, older voices when Google gives nothing), wired in film.py + story.py. Cutting tested with 22 lines: all right. NOT yet tested: Google's sound itself with RIYAN's key.
+- The built-in browser is signed in to GitHub as islambolche. Saved there 19:20: video.yml (cache + tools), poribar-test.yml. The code folder waits in E:\ROSE Studio\RIYAN Upload\riyan : he drags it on github.com/islambolche/RIYAN-Video-Agent/upload/main and Commit changes. Then run "RIYAN family film test" (Telegram only). Daily run 05:41.
