@@ -1,0 +1,1 @@
+-- Jan 1 2027 01:53 (owner): the verified sign after SILKZO's name. tick.js was ready since Dec 29, but fashion_start did not send stores.verified. Applied: 'verified' added to its list.
