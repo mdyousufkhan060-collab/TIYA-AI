@@ -1772,3 +1772,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Jan 1 2027 11:15 A NOTE PER PERSON (customer_notes, _shared/personNotes.ts): server only, five fields, never numbers / mails / passwords; one person's note is read only in that person's chat.
 - 🔒 2027-01-01 12:54 (owner 12:46, his standing word of Dec 31 23:56) · MIRA: THE SAME LINE ONCE (_shared/saidBelow.ts) and ONE JOB WHEN THEY ASK TO BE SHOWN (_shared/oneHelp.ts), our own inbox only. Note: docs/work-notes/2027-01-01-team-teacher.md
 - 2027-01-01 · TIKTOK PIXEL IN ALL SHOPS: TiktokAnalyticsObject and q._i[id]._u must stay in public/demos/store-app.js and public/fashion/pixels.js, else TikTok gets nothing
+- 2027-01-01 · MIXED GOODS (mixedGoods.ts, one line in ourMira.ts): goods of 3+ kinds → one shop for all, the demo is only a sample

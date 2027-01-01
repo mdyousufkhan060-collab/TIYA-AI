@@ -7,6 +7,15 @@ How: read what MIRA really wrote on OUR OWN Page, find what a good salesman woul
 `_shared/oneHelp.ts`: one job, the number; the voice as a small second way; no video to somebody who says he cannot do it by the video.
 Undo: take the two lines out of ourMira.ts, fb-webhook in deploy-list.
 Mistake on the way: I first wrote over the existing `onceOnly.ts` here (never pushed); brought back from git at once. Look whether a name is free before writing.
+## Lesson 3 · many kinds of goods (real chat 14:38) · LIVE 14:54
+`_shared/mixedGoods.ts`: three or more kinds in one message → "one shop takes them all, each its own category; the demo is only a sample". Undo: its line out of ourMira.ts.
+## Seen in real chats
+- 14:06 "আমাকে দেখিয়ে দিন" → only the number was asked (lesson 2 works).
+- 14:35 first quiet nudge; the person answered after 3 minutes.
+## Read on the web (14:48)
+- Zipchat study, 4.2 million shop chats: people who ask the price buy 1.53x as often as the shop's average; talks of 5+ messages convert 12.6 %, one message 6.6 %; handed to a person 11.4 % against 8.2 %. (Linked, not proof of cause.)
+- Berkeley (Apr 2026): say back what was understood, say what the bot can do, easy way to a person, never pretend to be a person.
+- Advice "hide the price first" (dev.to): no numbers given; not done, his rule is open prices.
 ## Next lessons (open)
 - [ ] first real chats with lessons 1 and 2
 - [ ] people who ask only the price and go silent (3 of 5 today): shorter first answer? compare before changing (the long list is his own design of Dec 30)
