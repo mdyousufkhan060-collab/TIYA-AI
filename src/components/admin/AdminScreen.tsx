@@ -6,6 +6,7 @@ import AdminBills from './AdminBills';
 import AdminStudyBrain from './AdminStudyBrain';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { runDeeperBack, useBackHandler } from '../../lib/backStack';
+import { useKeepPlace } from '../../lib/keepPlace'; // 🔒 Jan 1 2027
 import {
   Bell,
   ChevronLeft,
@@ -183,6 +184,8 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const vHist = useRef<string[]>([]);
   const prevV = useRef<string>(view);
   const backing = useRef(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  useKeepPlace(scrollRef, view, backing); // 🔒 Jan 1 2027 (owner): Back lands where the page was left, not on its top (before the effect below: it clears `backing`)
   useEffect(() => {
     const was = prevV.current;
     prevV.current = view;
@@ -269,7 +272,6 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
   const [allStatus, setAllStatus] = useState('');
 
   // Pull-to-refresh touch tracking (only triggers manual refresh when pulled at scrollTop === 0)
-  const scrollRef = useRef<HTMLDivElement | null>(null);
   const pullStartYRef = useRef<number | null>(null);
   const [pullDistance, setPullDistance] = useState(0);
 

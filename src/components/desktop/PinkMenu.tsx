@@ -6,6 +6,7 @@
  *   SUPPORT · POLICY · PLAN. A bar that holds bars opens them right under it, the same size. Same bars and actions as
  *   buildMenuTree (PcMenu.tsx) — only the look changed. Own file.
  */
+import { holdPlace } from '../../lib/keepPlace';
 import { innerOpen, innerToggle } from '../../lib/menuOpen';
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, Home, Star, Store } from 'lucide-react';
@@ -134,8 +135,9 @@ export function PinkMenu({ tree, activeKey = '', values = {}, shopOwner = false,
   useEffect(() => {
     const y = Number(sessionStorage.getItem('rose_pk_y') || 0);
     if (!y) return;
-    const t = setTimeout(() => { const sc = scroller(); if (sc) sc.scrollTop = y; }, 60);
-    return () => clearTimeout(t);
+    let stop = () => {}; // 🔒 Jan 1 2027: held until the menu is long enough (keepPlace.ts)
+    const t = setTimeout(() => { stop = holdPlace(scroller(), y); }, 60);
+    return () => { clearTimeout(t); stop(); };
   }, []);
   const keepY = () => { const sc = scroller(); try { sessionStorage.setItem('rose_pk_y', String(sc?.scrollTop || 0)); } catch { /* ignore */ } };
   const { shop } = useMyShop(shopOwner || showHome);

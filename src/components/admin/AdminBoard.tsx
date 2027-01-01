@@ -25,11 +25,15 @@ export type Board = {
 export const PLACES: Array<[string, string, string]> = [['facebook', 'Facebook', '#1877f2'], ['google', 'Google', '#34a853'], ['tiktok', 'TikTok', '#8b5cf6'], ['youtube', 'YouTube', '#ff0033'], ['whatsapp', 'WhatsApp', '#25d366'], ['direct', 'Direct', '#94a3b8']];
 export const PlaceLogo: React.FC<{ k: string; size: number }> = ({ k, size }) => (k && k !== 'direct' ? <BrandLogo k={k} size={size} /> : <span className="ab-dt" style={{ width: size, height: size, fontSize: size * 0.46 }}>{k ? '🔗' : '?'}</span>);
 
+// 🔒 Jan 1 2027 (owner: Back went to the very first page): the open bar and the last numbers stay while the app is open, so Back is the same page at once
+const kept: { tab: Tab; days: number; b: Board | null } = { tab: 'dash', days: 30, b: null };
+
 export const AdminBoard: React.FC<{ onOpen: (view: string) => void; people: (part: BoardPart) => React.ReactNode; rest?: React.ReactNode }> = ({ onOpen, people, rest }) => {
-  const [tab, setTab] = useState<Tab>('dash');
-  const [days, setDays] = useState(30);
-  const [b, setB] = useState<Board | null>(null);
+  const [tab, setTab] = useState<Tab>(kept.tab);
+  const [days, setDays] = useState(kept.days);
+  const [b, setB] = useState<Board | null>(kept.b);
   const [err, setErr] = useState('');
+  useEffect(() => { kept.tab = tab; kept.days = days; if (b) kept.b = b; }, [tab, days, b]);
   // Back (on-screen and phone): an open Gmail → its list → DASHBOARD → out
   useBackHandler(tab !== 'dash', () => setTab('dash'), 6);
   useEffect(() => {

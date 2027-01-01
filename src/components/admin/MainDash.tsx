@@ -74,12 +74,14 @@ const Lines: React.FC<{ rows: Array<[string, number, string?]>; c?: string; hi?:
 
 const KIND: Record<string, string> = { shop: 'Website', premium: 'ROSE Premium', business: 'ROSE Business' };
 
+const kept: { w: Board['daily'] | null; d: Dash | null; s: Home | null } = { w: null, d: null, s: null }; // 🔒 Jan 1 2027: Back shows the same page at once
+
 export const MainDash: React.FC<{ b: Board | null; span: number; setSpan: (n: number) => void; onOpen: (view: string) => void; onTab: (t: BoardPart) => void }> = ({ b, span, setSpan, onOpen, onTab }) => {
-  const days = span === 1 ? 0 : span; const [week, setWeek] = useState<Board['daily'] | null>(null); const [d, setD] = useState<Dash | null>(null); const [s, setS] = useState<Home | null>(null); const [vc, setVc] = useState<Voice | null>(null); const [err, setErr] = useState(''); const [by, setBy] = useState<'Shops' | 'Income'>('Shops');
+  const days = span === 1 ? 0 : span; const [week, setWeek] = useState<Board['daily'] | null>(kept.w); const [d, setD] = useState<Dash | null>(kept.d); const [s, setS] = useState<Home | null>(kept.s); const [vc, setVc] = useState<Voice | null>(null); const [err, setErr] = useState(''); const [by, setBy] = useState<'Shops' | 'Income'>('Shops');
   const load = useCallback(async () => {
     const [a, h, w] = await Promise.all([supabase.rpc('admin_dash', { p_days: days }), supabase.rpc('admin_home_stats', { p_days: 7 }), days ? Promise.resolve(null) : supabase.rpc('admin_board', { p_days: 7 })]);
     if (a.error || h.error) { setErr((a.error || h.error)!.message); return; }
-    setErr(''); setD(a.data as Dash); setS(h.data as Home); setWeek((w?.data as Board | undefined)?.daily || null); // one day alone makes no picture: Today shows the last 7 days as bars
+    setErr(''); setD(a.data as Dash); setS(h.data as Home); setWeek((w?.data as Board | undefined)?.daily || null); kept.d = a.data as Dash; kept.s = h.data as Home; kept.w = (w?.data as Board | undefined)?.daily || null; // one day alone makes no picture: Today shows the last 7 days as bars
   }, [days]);
   useEffect(() => { void load(); const again = () => void load(); window.addEventListener('rose-admin-refresh', again); const t = window.setInterval(() => { if (!document.hidden) void load(); }, 30000); return () => { window.clearInterval(t); window.removeEventListener('rose-admin-refresh', again); }; }, [load]);
   useEffect(() => { void supabase.rpc('admin_voice_cost').then(({ data }) => setVc((data as Voice) || null)); }, []);
