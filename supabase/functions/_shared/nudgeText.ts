@@ -19,6 +19,8 @@ const norm = (t: string) => String(t || "").replace(/\u09A1\u09BC/g, "\u09DC").r
 const LIST = GOODS.map(([re, w]) => [new RegExp(norm(re.source), re.flags), w] as const);
 const NUM = /(?:\+?88|৮৮)?[0০][1১][3-9৩-৯][0-9০-৯]{8}/;
 const NO = /^\s*(না|নাহ|no|লাগবে না|লাগবো না|দরকার নাই|দরকার নেই|প্রয়োজন নেই|করব না|করবো না|আর মেসেজ (দিবেন|দেবেন) না)\s*[।.!]*\s*$|লাগবে না|দরকার না[ইেি]|মেসেজ (দিবেন|দেবেন|দিয়েন) না|বিরক্ত/i;
+// Jan 1 2027: she had said "আমি দুঃখিত, আপনাদের সেবা নিতে পারছি না" and "তোতাপাখির মত কথা বলছেন", and the next day the reminder came all the same
+const GONE = new RegExp("নিতে পারছি না|দুঃখিত|(নিব|নেব|নিবো|নেবো) না|তোতা|কম খরচে|বেশি দাম|আগ্রহী না|not interested", "i");
 const SAD = /মারা (গেছে|গেছেন|গিয়েছে|যান)|ইন্তেকাল|অসুস্থ|হাসপাতাল|দুর্ঘটনা|এক্সিডেন্ট/;
 
 /** newest message first; "" = not known for sure */
@@ -34,7 +36,7 @@ export function nudgeFor(text: string, theirs: string[], lastAt: string, now = D
   if (h < 9 || h >= 21.5) return null;
   if (day(now).toISOString().slice(0, 10) === day(Date.parse(lastAt)).toISOString().slice(0, 10)) return null; // "কাল" would be untrue
   const flat = theirs.map(norm);
-  if (flat.some((t) => NUM.test(t.replace(/[\s-]/g, "")) || SAD.test(t)) || NO.test(flat[0] || "") || flat.some((t) => /লাগবে না|দরকার না[ইে]|(দিবেন|দেবেন) না/.test(t))) return null;
+  if (flat.some((t) => NUM.test(t.replace(/[\s-]/g, "")) || SAD.test(t) || GONE.test(t)) || NO.test(flat[0] || "") || flat.some((t) => /লাগবে না|দরকার না[ইে]|(দিবেন|দেবেন) না/.test(t))) return null;
   const g = goodsWord(theirs);
   return g ? text.replace(/\{পণ্য\}/g, g) : null;
 }

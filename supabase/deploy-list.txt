@@ -371,3 +371,5 @@
 # fb-webhook done Jan 1 14:54
 # 2027-01-01 15:05 live: quiet nudge asks the open question again (owner 15:00)
 # fb-webhook done Jan 1 15:02
+# 2027-01-01 17:15 test copy: lesson 4, how a good seller talks
+mira-test --no-verify-jwt

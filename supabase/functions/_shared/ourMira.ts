@@ -43,6 +43,8 @@ import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { saidBelow } from "./saidBelow.ts"; // 🔒 Jan 1 2027 12:27
 import { oneHelp } from "./oneHelp.ts"; // 🔒 Jan 1 2027 13:05
 import { mixedGoods } from "./mixedGoods.ts"; // 🔒 Jan 1 2027 14:38
+import { SHOW_SAMPLE_WELL, TALK_WELL } from "./goodTalk.ts"; // 🔒 Jan 1 2027 16:57
+import { afterNumber, mendStart, monthFirst } from "./chatMend.ts"; // 🔒 Jan 1 2027 17:10
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
@@ -59,7 +61,8 @@ export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not t
 - "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said.
 - Several short messages are one thought. A ready button and a typed line together: answer the typed line.
 - "মিলনা / মিল না / মিলে নাই" after we showed something = it does NOT fit what they want (never a name): say sorry in one word and ask what is different, or show the next fitting shop. "লাগবো না" = no need.
-- Never correct their spelling and never say you did not understand before you tried the most likely meaning. Really unclear: one short question with two choices.`;
+- Never correct their spelling and never say you did not understand before you tried the most likely meaning. Really unclear: one short question with two choices.
+${TALK_WELL}`;
 
 const ANSWER = `HOW TO ANSWER:
 1. First line = the answer to what they asked NOW, plain and complete. Two questions asked = answer both. Never start with a link, never "see this page" in place of an answer.
@@ -95,7 +98,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner (the 1-YEAR OFFER, if WEBSITE PLANS has it, is the owner's own).",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
-    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, COURAGE, ch.how ? guideVideo(i.now) : HOW_SHORT, ch.how ? helpSteps(i.now) : "", VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", ch.ads ? LEAD_TALK : "", OUR_SHOP_TALK, OUR_SERVICES, ch.any ? ANY_QUESTION : "", HEART_TALK,
+    READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, SHOW_SAMPLE_WELL, COURAGE, ch.how ? guideVideo(i.now) : HOW_SHORT, ch.how ? helpSteps(i.now) : "", VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", ch.ads ? LEAD_TALK : "", OUR_SHOP_TALK, OUR_SERVICES, ch.any ? ANY_QUESTION : "", HEART_TALK,
     !ch.goods ? DESIGN_SHORT : `DESIGNS: when they tell what they sell (or ask to see a design), put the ONE best matching key in "designs"; the app adds its picture card with a button under your reply, so do not write that link yourself, but always write that shop's NAME in the reply, letter by letter in English as in the list (Oshudhghor, never your own Bangla spelling of it), and ALWAYS say in one sentence, naming their own products, that they can add and sell them there ("আপনার পাটের জিনিসের জন্য আমাদের Furniturebari দোকানটা দেখুন, এখানে পাটের জিনিস তুলতে আর বিক্রি করতে পারবেন"). Then write no other link in that reply. Leave it empty when they ask about price or plans, when they have not said what they sell, when they asked something else, when it was already shown in this chat, or when nothing fits (they said they sell many different things = the shop of the main one, or "fashionhub"). Keys and what each shop can sell: ${designKinds().map((d) => `${d.key} = ${d.name}: ${d.sells}`).join("; ")}.\n${RANGE_RULE} "[ছবি] …" = they sent a photo of that product: say what you see in a few words and that such products can be sold in that shop.`,
     at >= 0 ? human.slice(at, at + 3500) : "", NO_REPEAT, HUMAN_LINE,
     "ask_owner when: they gave a phone number / e-mail, want a call or a person, want us to set it up, want a special price, complain, are angry, have a payment problem, or the answer is not written here. ignore only for adverts to us.",
@@ -163,6 +166,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && lang === "bn") o.reply = askOnce(o.reply, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
+  if (o.action !== "ignore" && !i.extra) o.reply = monthFirst(mendStart(afterNumber(o.reply, i.text, past, lang === "bn")), i.text, `${i.plans || ""}\n${Object.values(cards).join("\n")}`, lang === "bn");
   if (o.action === "reply" && !i.extra) o.reply = mixedGoods(o.reply, i.text, nm, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = oneHelp(o.reply, i.text, lang === "bn");
   if (o.action !== "ignore") o.reply = saidBelow(airy(o.reply)); // 🔒 Jan 1 2027 10:17: short paragraphs
