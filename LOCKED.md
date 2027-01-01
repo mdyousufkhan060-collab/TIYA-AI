@@ -1783,3 +1783,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · SHOP CHARTS (dash/ShopCharts.tsx, shopCharts.css): only real orders, never a sample number; one component for all shops. Note: 2027-01-01-shop-charts.md
 - LOCKED 2027-01-01 · MAIN ADMIN DASHBOARD (MainDash.tsx, mainDash.css, AdminBoard.tsx): income never counts the admins' own Gmails; the six bars on top stay. Note: 2027-01-01-main-dashboard.md
 - LOCKED 2027-01-01 · BACK KEEPS THE PLACE (src/lib/keepPlace.ts, used by AdminScreen / PinkMenu). Note: 2027-01-01-back-keeps-place.md
+- LOCKED 2027-01-01 · SHOP DASHBOARD ROUND 2 (ShopSteps.tsx, MixHome.tsx, ShopCharts.tsx, .rose-adm dark = black). Only real numbers; no navy. Note: 2027-01-01-shop-charts.md

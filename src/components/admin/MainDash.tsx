@@ -13,6 +13,7 @@ import { PLACES, PlaceLogo, type Board, type BoardPart } from './AdminBoard';
 import { AdminUse } from './AdminUse';
 import { bn, num, taka } from '../workspace/dash/parts';
 import { axis, line, Mix, Roll, roof, useBox, type Row } from '../workspace/dash/ShopCharts';
+import { Wave } from '../workspace/dash/MixHome';
 import '../workspace/dash/mixHome.css';
 import './mainDash.css';
 
@@ -77,7 +78,8 @@ const KIND: Record<string, string> = { shop: 'Website', premium: 'ROSE Premium',
 const kept: { w: Board['daily'] | null; d: Dash | null; s: Home | null } = { w: null, d: null, s: null }; // 🔒 Jan 1 2027: Back shows the same page at once
 
 export const MainDash: React.FC<{ b: Board | null; span: number; setSpan: (n: number) => void; onOpen: (view: string) => void; onTab: (t: BoardPart) => void }> = ({ b, span, setSpan, onOpen, onTab }) => {
-  const days = span === 1 ? 0 : span; const [week, setWeek] = useState<Board['daily'] | null>(kept.w); const [d, setD] = useState<Dash | null>(kept.d); const [s, setS] = useState<Home | null>(kept.s); const [vc, setVc] = useState<Voice | null>(null); const [err, setErr] = useState(''); const [by, setBy] = useState<'Shops' | 'Income'>('Shops');
+  const days = span === 1 ? 0 : span; const [week, setWeek] = useState<Board['daily'] | null>(kept.w); const [two, setTwo] = useState<{ n: number; b: Board } | null>(null); const [d, setD] = useState<Dash | null>(kept.d); const [s, setS] = useState<Home | null>(kept.s); const [vc, setVc] = useState<Voice | null>(null); const [err, setErr] = useState(''); const [by, setBy] = useState<'Shops' | 'Income'>('Shops');
+  useEffect(() => { if (span < 2 || span > 180) return undefined; let on = true; void supabase.rpc('admin_board', { p_days: span * 2 }).then(({ data }) => { if (on && data) setTwo({ n: span, b: data as Board }); }); return () => { on = false; }; }, [span]);
   const load = useCallback(async () => {
     const [a, h, w] = await Promise.all([supabase.rpc('admin_dash', { p_days: days }), supabase.rpc('admin_home_stats', { p_days: 7 }), days ? Promise.resolve(null) : supabase.rpc('admin_board', { p_days: 7 })]);
     if (a.error || h.error) { setErr((a.error || h.error)!.message); return; }
@@ -104,7 +106,10 @@ export const MainDash: React.FC<{ b: Board | null; span: number; setSpan: (n: nu
   }, [d, s, b, week, days]);
 
   const word = days === 0 ? 'today' : days === 365 ? 'in 1 year' : `in ${days} days`;
-  const card = (Ic: React.FC<{ size?: number }>, c: string, l: string, n: React.ReactNode, sub: string, go: () => void, solid = false) => <button type="button" className={`c k md-k ${solid ? 'f' : ''}`} style={css(c)} onClick={go}><span className="ic"><Ic size={19} /></span><u>{l}</u><b className="n">{n}</b><small>{sub}</small></button>;
+  const card = (Ic: React.FC<{ size?: number }>, c: string, l: string, n: React.ReactNode, sub: string, go: () => void, solid = false, w: number[] = [], c2: number | null = null) => <button type="button" className={`c k md-k ${solid ? 'f' : ''}`} style={css(c)} onClick={go}><span className="ic"><Ic size={19} /></span><u>{l}</u><b className="n">{n}</b><small>{c2 !== null && <span className={`ch ${c2 < 0 ? 'd' : ''}`}>{c2 < 0 ? '↓' : '↑'} {Math.abs(c2)}%</span>}{sub}</small><Wave v={w} c={solid ? '#fff' : `var(${c})`} solid={solid} /></button>;
+  // against the same number of days before (two calls of the same function; not for Today, a day that is not over, nor for a year)
+  const up = (k: 'income_now' | 'shops_now' | 'gmails_now') => { if (!b || !two || two.n !== span) return null; const p = two.b[k] - b[k]; const c = p > 0 ? Math.round(((b[k] - p) / p) * 100) : null; return c !== null && c <= 300 ? c : null; }; // almost nothing before = no honest %
+  const wave = (k: 'i' | 's' | 'g') => (span > 1 && b ? b.daily.map((x) => Number(x[k])) : []);
   const state = (r: Shop): [string, string] => { const left = r.ends_at ? (new Date(r.ends_at).getTime() - Date.now()) / 864e5 : 999; return r.suspended ? ['Suspended', 'Returned'] : left < 0 ? ['Ended', 'Returned'] : left < 7 ? [`${Math.ceil(left)} days left`, 'Processing'] : r.plan === 'trial' ? ['Trial', 'New'] : r.published ? ['Live', 'Delivered'] : ['Draft', 'Cancelled']; };
 
   return (
@@ -117,11 +122,11 @@ export const MainDash: React.FC<{ b: Board | null; span: number; setSpan: (n: nu
           {b.pending > 0 && <button type="button" style={css('--p')} onClick={() => onOpen('g_pay')}><CreditCard size={19} /><span><b>{num(b.pending)} {b.pending === 1 ? 'payment' : 'payments'} to approve</b>someone is waiting</span><em>Open</em></button>}
           {s.ending > 0 && <button type="button" style={css('--o')} onClick={() => onOpen('website_access')}><AlarmClock size={19} /><span><b>{num(s.ending)} {s.ending === 1 ? 'plan ends' : 'plans end'} in 7 days</b>call them first</span><em>Open</em></button>}</section>}
         <div className="k4 md-5">
-          {card(Wallet, '--v', 'My Income', <Roll n={b.income_now} f={taka} />, `${word} · ${taka(b.income)} in all`, () => onOpen('g_income'), true)}
-          {card(Store, '--p', 'New Shops', <Roll n={b.shops_now} f={num} />, `${word} · ${num(b.shops)} in all`, () => onTab('shops'))}
+          {card(Wallet, '--v', 'My Income', <Roll n={b.income_now} f={taka} />, `${word} · ${taka(b.income)} in all`, () => onOpen('g_income'), true, wave('i'), up('income_now'))}
+          {card(Store, '--p', 'New Shops', <Roll n={b.shops_now} f={num} />, `${word} · ${num(b.shops)} in all`, () => onTab('shops'), false, wave('s'), up('shops_now'))}
           {card(Star, '--g', 'Active Plans', <Roll n={s.active} f={num} />, `${num(s.trial)} on free trial`, () => onOpen('website_access'))
-          }{card(User, '--blu', 'All Gmails', <Roll n={b.gmails} f={num} />, `+${num(b.gmails_now)} ${word}`, () => onTab('all'))}
-          {card(Eye, '--o', 'Visitors', <Roll n={d.visitors} f={num} />, `today ${num(d.today)} · yesterday ${num(d.yesterday)}`, () => document.getElementById('md-visitors')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}
+          }{card(User, '--blu', 'All Gmails', <Roll n={b.gmails} f={num} />, `+${num(b.gmails_now)} ${word}`, () => onTab('all'), false, wave('g'), up('gmails_now'))}
+          {card(Eye, '--o', 'Visitors', <Roll n={d.visitors} f={num} />, `today ${num(d.today)} · yesterday ${num(d.yesterday)}`, () => document.getElementById('md-visitors')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), false, days ? d.daily.map((x) => Number(x.v)) : [])}
         </div>
         <div className="r r1">
           <section className="c" id="md-visitors"><div className="h"><h3>{days === 0 ? 'Visitors by Hour' : 'Visitors by Day'}</h3><small>each person once a {days === 0 ? 'hour' : 'day'}</small></div><Flow key={days} x={v.fx} v={v.fv} word="Visitors" /></section>

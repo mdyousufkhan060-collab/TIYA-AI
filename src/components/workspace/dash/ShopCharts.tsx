@@ -10,7 +10,7 @@ import { DAY, dayStart, num, taka } from './parts';
 import type { DItem, DOrder } from './ShopDash';
 import './shopCharts.css';
 
-type Period = 'Weekly' | 'Monthly' | 'Yearly';
+type Period = 'Today' | 'Weekly' | 'Monthly' | 'Yearly';
 export type Row = { k: string; n: number; tk: number };
 const COL = ['--v', '--g', '--p', '--o', '--blu'];
 const css = (c: string): React.CSSProperties => ({ ['--c' as string]: `var(${c})` }) as React.CSSProperties;
@@ -19,12 +19,14 @@ export const axis = (v: number) => (v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v >
 export const roof = (m: number, n = 4) => { const u = 10 ** Math.floor(Math.log10(Math.max(m, n) / n)); return n * ([1, 1.5, 2, 2.5, 3, 4, 5, 8, 10].map((k) => k * u).find((k) => k * n >= m) || 10 * u); };
 const pay = (s?: string) => { const k = String(s || 'cod').toLowerCase(); return k.includes('bkash') ? 'bKash' : k.includes('nagad') ? 'Nagad' : k === 'cod' || k.includes('cash') ? 'Cash' : 'Others'; };
 
+export const hr = (h: number) => `${h % 12 || 12}${h % 24 < 12 ? 'am' : 'pm'}`;
 /** the days (or months) of the period, and the same ones just before */
 function days(p: Period): { x: string[]; cur: Array<[number, number]>; prev: Array<[number, number]> } {
   if (p === 'Yearly') {
     const d = new Date(); const m = (k: number) => new Date(d.getFullYear(), d.getMonth() + k, 1).getTime(); const ix = Array.from({ length: 12 }, (_, i) => i - 11);
     return { x: ix.map((i) => new Date(m(i)).toLocaleDateString('en-GB', { month: 'short' })), cur: ix.map((i) => [m(i), m(i + 1)]), prev: ix.map((i) => [m(i - 12), m(i - 11)]) };
   }
+  if (p === 'Today') { const t = dayStart(Date.now()); const H = DAY / 24; const cur = Array.from({ length: Math.max(2, new Date().getHours() + 1) }, (_, i): [number, number] => [t + i * H, t + (i + 1) * H]); return { x: cur.map((_, i) => hr(i + 1)), cur, prev: cur.map(([a, b]) => [a - DAY, b - DAY]) }; } // hour by hour up to now, and yesterday up to the same hour
   const n = p === 'Weekly' ? 7 : 28; const s = dayStart(Date.now()) - (n - 1) * DAY; const cur = Array.from({ length: n }, (_, i): [number, number] => [s + i * DAY, s + (i + 1) * DAY]);
   return { x: cur.map(([a]) => new Date(a).toLocaleDateString('en-GB', n === 7 ? { weekday: 'short' } : { day: 'numeric', month: 'short' })), cur, prev: cur.map(([a, b]) => [a - n * DAY, b - n * DAY]) };
 }
@@ -134,7 +136,7 @@ const Places: React.FC<{ rows: Row[] }> = ({ rows }) => {
 /** the biggest four, the rest together */
 const five = (m: Map<string, Row>, by: 'n' | 'tk', keep = 4): Row[] => { const l = [...m.values()].filter((r) => r[by] > 0).sort((a, b) => b[by] - a[by]); const rest = l.slice(keep); return rest.length > 1 ? [...l.slice(0, keep), rest.reduce((s, r) => ({ k: 'Others', n: s.n + r.n, tk: s.tk + r.tk }), { k: 'Others', n: 0, tk: 0 })] : l; };
 
-export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: DItem) => string }> = ({ orders, period, idOf }) => {
+export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: DItem) => string; /** the category of a sold product, '' = none */ catOf: (i: DItem) => string; onAll: () => void }> = ({ orders, period, idOf, catOf, onAll }) => {
   const [way, setWay] = useState<Way>('Stacked');
   const d = useMemo(() => {
     const D = days(period); const from = D.cur[0][0]; const live = orders.filter((o) => o.status !== 'cancelled'); const sale = live.filter((o) => o.status !== 'returned');
@@ -142,23 +144,26 @@ export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: 
     const run = (r: Array<[number, number]>) => { let s = 0; return r.map((x) => (s += tk(part(sale, x)))); };
     const cur = live.filter((o) => at(o) >= from); const sold = sale.filter((o) => at(o) >= from);
     const mix = new Map<string, Row>(); sold.forEach((o) => (o.items || []).forEach((i) => { const k = idOf(i); const r = mix.get(k) || { k: i.name, n: 0, tk: 0 }; const q = Number(i.q || 1); r.n += q; r.tk += q * Number(i.price || 0); mix.set(k, r); }));
+    // by category when the shop sells from two or more (single products would leave most of the money in "Others")
+    const cat = new Map<string, Row>(); sold.forEach((o) => (o.items || []).forEach((i) => { const k = catOf(i) || 'No category'; const r = cat.get(k) || { k, n: 0, tk: 0 }; const q = Number(i.q || 1); r.n += q; r.tk += q * Number(i.price || 0); cat.set(k, r); }));
+    const byCat = [...cat.keys()].filter((k) => k !== 'No category').length > 1;
     const pl = new Map<string, Row>(); cur.forEach((o) => { const k = String(o.district || '').trim() || 'Not given'; const r = pl.get(k) || { k, n: 0, tk: 0 }; r.n += 1; r.tk += Number(o.total || 0); pl.set(k, r); });
     const is = (...s: string[]) => cur.filter((o) => s.includes(o.status)).length;
-    const wk = period === 'Monthly' ? [0, 1, 2, 3].map((k): [number, number] => [D.cur[k * 7][0], D.cur[k * 7 + 6][1]]) : D.cur;
+    const wk = period === 'Monthly' ? [0, 1, 2, 3].map((k): [number, number] => [D.cur[k * 7][0], D.cur[k * 7 + 6][1]]) : period === 'Today' ? Array.from({ length: 8 }, (_, k): [number, number] => [from + (k * DAY) / 8, from + ((k + 1) * DAY) / 8]) : D.cur;
     const ways = ['Cash', 'bKash', 'Nagad', 'Others'].map((k) => ({ k, v: wk.map((r) => tk(part(sale, r).filter((o) => pay(o.payment_method) === k))) })).filter((r) => r.v.some((x) => x > 0));
-    return { D, n: cur.length, a: run(D.cur), b: run(D.prev), mix: five(mix, 'tk'), pl: five(pl, 'n', 5), ways, wx: period === 'Monthly' ? ['Week 1', 'Week 2', 'Week 3', 'Week 4'] : D.x,
+    return { D, n: cur.length, a: run(D.cur), b: run(D.prev), mix: five(byCat ? cat : mix, 'tk'), byCat, fresh: is('new'), work: is('confirmed', 'packed', 'shipped'), pl: five(pl, 'n', 5), ways, wx: period === 'Monthly' ? ['Week 1', 'Week 2', 'Week 3', 'Week 4'] : period === 'Today' ? Array.from({ length: 8 }, (_, k) => hr(k * 3)) : D.x,
       road: [['Confirmed', '--v', is('confirmed', 'packed', 'shipped', 'delivered', 'returned')], ['Sent', '--blu', is('shipped', 'delivered', 'returned')], ['Delivered', '--g', is('delivered')], ['Returned', '--p', is('returned')]] as Array<[string, string, number]> };
-  }, [orders, period, idOf]);
+  }, [orders, period, idOf, catOf]);
   if (!d.n) return null; // no order in this time: the cards above already say so
   const no = (t: string) => <p className="em">{t}</p>;
   return (
     <>
       <div className="r r1" data-testid="shop-charts">
-        <section className="c"><div className="h"><h3>Now and Before</h3><small>{period === 'Weekly' ? 'this 7 days and the 7 before' : period === 'Monthly' ? 'this 4 weeks and the 4 before' : 'this year and the year before'}</small></div>{d.a[d.a.length - 1] > 0 ? <Running key={period} x={d.D.x} a={d.a} b={d.b} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
-        <section className="c"><div className="h"><h3>Product Mix</h3><small>what brings the money</small></div>{d.mix.length ? <Mix key={period} rows={d.mix} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
+        <section className="c"><div className="h"><h3>Now and Before</h3><small>{period === 'Today' ? 'today and yesterday, same hours' : period === 'Weekly' ? 'this 7 days and the 7 before' : period === 'Monthly' ? 'this 4 weeks and the 4 before' : 'this year and the year before'}</small></div>{d.a[d.a.length - 1] > 0 ? <Running key={period} x={d.D.x} a={d.a} b={d.b} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
+        <section className="c"><div className="h"><h3>Product Mix</h3><small>{d.byCat ? 'money by category' : 'what brings the money'}</small></div>{d.mix.length ? <Mix key={period} rows={d.mix} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
       </div>
       <div className="r r2">
-        <section className="c"><div className="h"><h3>Order Journey</h3><small>how far they got</small></div><Journey key={period} all={d.n} rows={d.road} /></section>
+        <section className="c"><div className="h"><h3>Order Journey</h3><button type="button" className="a" onClick={onAll}>View all</button></div><Journey key={period} all={d.n} rows={d.road} /><div className="two in"><div>New<b className="n">{num(d.fresh)}</b></div><div>Processing<b className="n">{num(d.work)}</b></div></div></section>
         <section className="c"><div className="h"><h3>How They Pay</h3><div className="sc-sg">{(['Side', 'Stacked', '100%'] as Way[]).map((k) => <button key={k} type="button" className={k === way ? 'on' : ''} aria-pressed={k === way} onClick={() => setWay(k)}>{k}</button>)}</div></div>{d.ways.length ? <Pays key={period} x={d.wx} s={d.ways} way={way} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
         <section className="c col"><div className="h"><h3>Where Buyers Live</h3><small>orders · taka</small></div><Places key={period} rows={d.pl} /></section>
       </div>

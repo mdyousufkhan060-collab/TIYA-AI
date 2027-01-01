@@ -39,3 +39,5 @@
 .mx .sc-pc u{display:block;height:9px;border-radius:5px!important;background:var(--bar2);overflow:hidden;text-decoration:none}
 .mx .sc-pc i{display:block;height:100%;border-radius:5px!important;background:var(--v);transition:width .8s cubic-bezier(.25,.8,.25,1)}
 @media(prefers-reduced-motion:reduce){.mx .sc-arc,.mx .sc-bar,.mx .sc-pc i,.mx .on .sc-a,.mx .on .sc-area,.mx .on .sc-b{transition:none}}
+.mx .sc-st p{grid-template-columns:minmax(0,1fr) auto 44px}
+.mx .sc-say{margin:0 16px 16px;padding:10px 12px;border-radius:10px!important;background:var(--soft);font-size:12.5px;line-height:1.55;color:var(--ink2)}

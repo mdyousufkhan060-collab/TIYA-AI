@@ -300,10 +300,16 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 
 /* LOCKED (owner MD YOUSUF KHAN, Dec 3 2026 4:43 PM): WEBSITE ADMIN (demo, customer, ROSE) — dark = navy like the MY ROSE
    panel; ☀️ light = white with dark writing. Menu bars read these vars (AdminMenuBars.tsx). */
-.rose-adm:not(.adm-light), .rose-adm:not(.adm-light) .adm-body, .rose-adm:not(.adm-light) .bg-\[\#05070B\] { background-color: #0b0f1c !important; }
-.rose-adm:not(.adm-light) .bg-\[\#0B0E14\] { background-color: #0d1222 !important; }
-.rose-adm:not(.adm-light) .bg-\[\#11151E\], .rose-adm:not(.adm-light) .bg-\[\#11151e\], .rose-adm:not(.adm-light) .bg-white { background-color: #141a2b !important; }
-.rose-adm:not(.adm-light) .border-white\/10, .rose-adm:not(.adm-light) .border-\[\#1e293b\] { border-color: #1f2740 !important; }
+/* 🔒 Jan 1 2027 (owner 18:52, after his rule of Dec 19 "black with black, no navy"): the shop admin's dark look is black, no blue. Menu bars too. */
+.rose-adm:not(.adm-light), .rose-adm:not(.adm-light) .adm-body, .rose-adm:not(.adm-light) .bg-\[\#05070B\] { background-color: #000000 !important; }
+.rose-adm:not(.adm-light) .bg-\[\#0B0E14\] { background-color: #0c0c0f !important; }
+.rose-adm:not(.adm-light) .bg-\[\#11151E\], .rose-adm:not(.adm-light) .bg-\[\#11151e\], .rose-adm:not(.adm-light) .bg-white { background-color: #131216 !important; }
+.rose-adm:not(.adm-light) .border-white\/10, .rose-adm:not(.adm-light) .border-\[\#1e293b\] { border-color: #2a2930 !important; }
+.rose-adm:not(.adm-light) { --mb-menu: #000000; --mb-bg: #131216; --mb-on: #2a1422; --mb-bd: #2a2930; }
+.rose-adm:not(.adm-light) .bg-\[\#141a2b\] { background-color: #131216 !important; }
+.rose-adm:not(.adm-light) .border-\[\#1f2740\] { border-color: #2a2930 !important; }
+.rose-adm:not(.adm-light) .rose-bar { background: #131216 !important; border-color: #2a2930 !important; }
+.rose-adm:not(.adm-light) .rose-bar .rb-no { background: #2a1422 !important; }
 .adm-light { --mb-menu: #f4f6f9; --mb-bg: #ffffff; --mb-on: #fdf2f8; --mb-bd: #e2e8f0; --mb-tx: #0f172a; --mb-sub: #475569; --mb-ic: #475569; --mb-nt: #be185d; --mb-nb: #fce7f3; --mb-tag: #db2777; --mb-ch: #94a3b8; }
 .adm-light .bg-\[\#141a2b\] { background-color: #ffffff !important; }
 .adm-light .border-\[\#1f2740\] { border-color: #e2e8f0 !important; }

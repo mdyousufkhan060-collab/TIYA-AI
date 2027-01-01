@@ -29,3 +29,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 16:13: ADD MANY and the big hand live; left: he looks on his phone
 - [x] Jan 1 2027: team notification when a shop adds products. [x] notice when a new shop has added nothing for a day. [ ] Offered: one helper per shop, first 5 products put in by the team
 - [x] Jan 1 18:24 five moving charts on the Dashboard of every shop (2027-01-01-shop-charts.md) · [ ] he looks at it · [ ] main admin too?
+- [x] Jan 1 dashboard round 2 (Today · What They Did · Mix by category · black) · [ ] he looks at it in a real shop

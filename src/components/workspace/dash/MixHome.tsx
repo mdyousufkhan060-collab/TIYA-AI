@@ -12,13 +12,14 @@ import { BrandLogo, BRAND_NAME, type BrandKey } from '../../brand/BrandLogo';
 import { bn, DAY, dayStart, num, Pic, taka } from './parts';
 import type { DOrder } from './ShopDash';
 import './mixHome.css';
-import { ShopCharts } from './ShopCharts'; // 🔒 Jan 1 2027: five moving charts
+import { hr, ShopCharts } from './ShopCharts'; // 🔒 Jan 1 2027: five moving charts
+import { ShopSteps, type Steps } from './ShopSteps'; // 🔒 Jan 1 2027: What They Did
 import { TodaysWork } from './TodaysWork'; // 🔒 Dec 26 2026: what waits right now, first on the page
 
-type P = 'Weekly' | 'Monthly' | 'Yearly';
+type P = 'Today' | 'Weekly' | 'Monthly' | 'Yearly';
 type Span = [number, number];
-type MProd = { id: string; name: string; images?: string[] | null; emoji?: string; cost_price?: number | null };
-type MVisit = { full?: boolean; visitors?: number; prev?: { visitors?: number }; daily?: Array<{ v: number }>; sources?: Array<{ s: string; n: number }> };
+type MProd = { id: string; name: string; images?: string[] | null; emoji?: string; cost_price?: number | null; category_id?: string | null };
+type MVisit = { funnel?: Steps; full?: boolean; visitors?: number; prev?: { visitors?: number }; daily?: Array<{ v: number }>; sources?: Array<{ s: string; n: number }> };
 export type MixProps = {
   storeId: string; seeOrders: boolean; canConfirm: boolean; canPlan: boolean; orders: DOrder[]; products: MProd[]; low: Array<{ name: string; stock: number | null }>;
   fresh: number; stuck: number; waiting: number; drafts: number; busy: boolean; note: string; onConfirm: () => void;
@@ -48,6 +49,7 @@ function spans(p: P): { x: string[]; tip: string[]; cur: Span[]; prev: Span[] } 
     const ix = Array.from({ length: 12 }, (_, i) => i - 11);
     return { x: ix.map((i) => new Date(m(i)).toLocaleDateString('en-GB', { month: 'short' })), tip: ix.map((i) => new Date(m(i)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })), cur: ix.map((i) => [m(i), m(i + 1)]), prev: ix.map((i) => [m(i - 12), m(i - 11)]) };
   }
+  if (p === 'Today') { const w = DAY / 8; const cur = Array.from({ length: 8 }, (_, i): Span => [t0 + i * w, t0 + (i + 1) * w]); return { x: cur.map((_, i) => hr(i * 3)), tip: cur.map((_, i) => `${hr(i * 3)} – ${hr(i * 3 + 3)}`), cur, prev: cur.map(([a, b]): Span => [a - DAY, b - DAY]) }; }
   const n = p === 'Weekly' ? 7 : 4; const w = p === 'Weekly' ? DAY : 7 * DAY; const s = t0 + DAY - n * w;
   const cur = Array.from({ length: n }, (_, i): Span => [s + i * w, s + (i + 1) * w]);
   const dm = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -64,7 +66,7 @@ function useWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   return [ref, w];
 }
 
-const Wave: React.FC<{ v: number[]; c: string; solid?: boolean }> = ({ v, c, solid }) => {
+export const Wave: React.FC<{ v: number[]; c: string; solid?: boolean }> = ({ v, c, solid }) => {
   if (v.length < 2) return null;
   const hi = Math.max(...v); const lo = Math.min(...v, 0); const k = hi - lo || 1;
   const p = v.map((y, i) => [(i * 200) / (v.length - 1), 34 - ((y - lo) / k) * 27]);
@@ -121,7 +123,7 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
   const [visit, setVisit] = useState<MVisit | null | undefined>(undefined);
   const [spent, setSpent] = useState<Array<{ amount: number; spent_on: string }> | null>(null); // null = this person may not see money
   const [stars, setStars] = useState<Map<string, number>>(new Map());
-  const vDays = p === 'Weekly' ? 7 : p === 'Monthly' ? 28 : 90;
+  const vDays = p === 'Today' ? 1 : p === 'Weekly' ? 7 : p === 'Monthly' ? 28 : 90;
 
   useEffect(() => {
     let on = true; setVisit(undefined);
@@ -148,11 +150,14 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
   const prodOf = (i?: { id?: string; name: string }) => (i ? byKey.get(String(i.id || '')) || byKey.get(`n:${i.name}`) : undefined);
 
   const idOf = useCallback((i: { id?: string; name: string }) => (byKey.get(String(i.id || '')) || byKey.get(`n:${i.name}`))?.id || i.name, [byKey]);
+  const [cats, setCats] = useState<Map<string, string>>(new Map());
+  useEffect(() => { let on = true; void Promise.resolve(supabase.from('store_categories').select('id,name').eq('store_id', storeId)).then(({ data }) => { if (on) setCats(new Map(((data as Array<{ id: string; name: string }>) || []).map((c) => [c.id, c.name]))); }, () => undefined); return () => { on = false; }; }, [storeId]);
+  const catOf = useCallback((i: { id?: string; name: string }) => cats.get(String((byKey.get(String(i.id || '')) || byKey.get(`n:${i.name}`))?.category_id || '')) || '', [byKey, cats]);
   const v = useMemo(() => {
     const S = spans(p); const live = orders.filter((o) => o.status !== 'cancelled'); const sale = live.filter((o) => o.status !== 'returned');
     const all: Span = [S.cur[0][0], S.cur[S.cur.length - 1][1]];
     // "was": the same time of the period before, not the whole of it, so a day that is not over yet is compared fairly
-    const back = p === 'Yearly' ? (() => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); return d.getTime(); })() : Date.now() - (p === 'Weekly' ? 7 : 28) * DAY;
+    const back = p === 'Yearly' ? (() => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); return d.getTime(); })() : Date.now() - (p === 'Today' ? 1 : p === 'Weekly' ? 7 : 28) * DAY;
     const was: Span = [S.prev[0][0], back];
     const cur = inSpan(live, all); const old = inSpan(live, was); const sold = inSpan(sale, all);
     const cogs = (o: DOrder) => (o.items || []).reduce((s, i) => s + Number(i.q || 1) * (Number(i.cost || 0) || Number(prodOf(i)?.cost_price || 0)), 0);
@@ -163,7 +168,6 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
     const fine: Span[] = p === 'Monthly' ? Array.from({ length: 14 }, (_, i): Span => [all[0] + i * 2 * DAY, all[0] + (i + 1) * 2 * DAY]) : S.cur;
     const top = new Map<string, { name: string; q: number; tk: number }>();
     sold.forEach((o) => (o.items || []).forEach((i) => { const k = prodOf(i)?.id || i.name; const t = top.get(k) || { name: i.name, q: 0, tk: 0 }; t.q += Number(i.q || 1); t.tk += Number(i.q || 1) * Number(i.price || 0); top.set(k, t); }));
-    const g = (n: string) => cur.filter((o) => GROUP[o.status] === n).length;
     const grid = WD.map(() => HOURS.map(() => 0)); let heatN = 0;
     live.filter((o) => at(o) >= Date.now() - 90 * DAY).forEach((o) => { const d = new Date(o.created_at); const h = d.getHours() - 8; if (h < 0) return; grid[(d.getDay() + 1) % 7][h] += 1; heatN += 1; });
     const byH = HOURS.map((_, i) => grid.reduce((a, r) => a + r[i], 0));
@@ -173,7 +177,6 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
       inn: S.cur.map(inn), out: S.cur.map(out), profit: inn(all) - out(all), coming: cur.filter((o) => ['New', 'Processing'].includes(GROUP[o.status])).length, // no % here: money comes only after delivery
       noCost,
       sW: fine.map((s) => add(inSpan(sale, s))), oW: fine.map((s) => inSpan(live, s).length), pW: fine.map((s) => inn(s) - out(s)),
-      st: [['New', '--v', g('New')], ['Processing', '--o', g('Processing')], ['Delivered', '--g', g('Delivered')], ['Returned', '--p', g('Returned')]] as Array<[string, string, number]>,
       top: [...top].sort((x, y) => y[1].tk - x[1].tk).slice(0, 4), grid, heatN, heatTop: Math.max(1, ...grid.flat()), peak: heatN >= 10 ? 8 + byH.indexOf(Math.max(...byH)) : 0,
       // the goal: 20% over the whole period before; a new shop aims 20% over what it has now
       goal: nice((add(inSpan(sale, [S.prev[0][0], S.prev[S.prev.length - 1][1]])) || add(sold)) * 1.2),
@@ -188,10 +191,10 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
     <button type="button" className={`c k ${solid ? 'f' : ''}`} style={{ ['--c' as string]: `var(${col})` } as React.CSSProperties} onClick={go}><span className="ic"><Ic size={19} /></span><u>{l}</u><b className="n">{n}</b><small>{chip(c)}{s}</small><Wave v={w} c={solid ? '#fff' : `var(${col})`} solid={solid} /></button>
   );
   const dm = (t: number, y = false) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(y ? { year: 'numeric' } : {}) });
-  const sub = p === 'Yearly' ? `${v.S.tip[0]} – ${v.S.tip[11]}` : `${dm(v.all[0])} – ${dm(v.all[1] - DAY, true)}`;
+  const sub = p === 'Today' ? dm(v.all[0], true) : p === 'Yearly' ? `${v.S.tip[0]} – ${v.S.tip[11]}` : `${dm(v.all[0])} – ${dm(v.all[1] - DAY, true)}`;
   const G = v.goal ? Math.round((v.sales / v.goal) * 100) : 0;
   const arc = Array.from({ length: 14 }, (_, i) => { const A = ((180 + (i * 180) / 14 + 1.2) * Math.PI) / 180; const Z = ((180 + ((i + 1) * 180) / 14 - 1.2) * Math.PI) / 180; const Q = (r: number, t: number) => `${(120 + r * Math.cos(t)).toFixed(1)} ${(118 + r * Math.sin(t)).toFixed(1)}`; const on = (i + 0.5) / 14 <= G / 100; const c = on ? 'var(--o)' : 'var(--bar)'; return <path key={i} d={`M${Q(110, A)}A110 110 0 0 1 ${Q(110, Z)}L${Q(78, Z)}A78 78 0 0 0 ${Q(78, A)}Z`} fill={c} stroke={c} strokeWidth="3" strokeLinejoin="round" opacity={on ? 0.55 + 0.45 * (1 - Math.abs(i / 14 - 0.35)) : 1} />; });
-  const C57 = 2 * Math.PI * 57; const nSt = v.st.reduce((a, x) => a + x[2], 0); let off = 0;
+  const steps = visit?.full && visit.funnel?.visited ? visit.funnel : null;
   const src = (visit?.sources || []).filter((s) => s.n > 0); const srcN = src.reduce((a, s) => a + s.n, 0) || 1; const src4 = src.slice(0, 4);
   const srcName = (s: string) => BRAND_NAME[s as BrandKey] || (s === 'direct' ? 'Direct' : 'Other sites');
 
@@ -211,34 +214,32 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
     <div className="mx" data-testid="dash-home">
       <TodaysWork storeId={storeId} seeOrders={seeOrders} canConfirm={canConfirm} orders={orders} low={low} fresh={fresh} waiting={waiting} busy={busy} note={note} onConfirm={onConfirm} onOpen={onOpen} />
       <div className="hd"><div><h2>Sales Overview</h2><p>{sub}</p></div>
-        <div className="seg">{(['Weekly', 'Monthly', 'Yearly'] as P[]).map((k) => <button key={k} type="button" className={k === p ? 'on' : ''} onClick={() => setP(k)} data-testid={`mix-${k}`}>{k}</button>)}</div>
+        <div className="seg">{(['Today', 'Weekly', 'Monthly', 'Yearly'] as P[]).map((k) => <button key={k} type="button" className={k === p ? 'on' : ''} onClick={() => setP(k)} data-testid={`mix-${k}`}>{k}</button>)}</div>
         {seeOrders && <button type="button" className="ex" onClick={save}><Upload size={16} />Export</button>}</div>
 
       <div className="k4">
         {seeOrders && card(ShoppingCart, '--v', 'Total Sales', taka(v.sales), change(v.sales, v.was), v.was ? `was ${short(v.was)}` : 'first sales here', v.sW, () => onView('mon'), true)}
         {seeOrders && card(Truck, '--p', 'Total Orders', num(v.n), change(v.n, v.wasN), v.wasN ? `was ${num(v.wasN)}` : `${num(fresh)} new`, v.oW, () => onView('ord'))}
-        {visit !== null && card(Users, '--o', p === 'Yearly' ? 'Visitors, 90 days' : 'Total Visitors', visit ? num(visit.visitors || 0) : '…', visit ? change(visit.visitors || 0, visit.prev?.visitors || 0) : null, visit?.prev?.visitors ? `was ${num(visit.prev.visitors)}` : 'your website', (visit?.daily || []).map((d) => d.v), () => onView('vis'))}
+        {visit !== null && card(Users, '--o', p === 'Yearly' ? 'Visitors, 90 days' : 'Total Visitors', visit ? num(visit.visitors || 0) : '…', visit && p !== 'Today' ? change(visit.visitors || 0, visit.prev?.visitors || 0) : null, p === 'Today' ? 'today so far' : visit?.prev?.visitors ? `was ${num(visit.prev.visitors)}` : 'your website', (visit?.daily || []).map((d) => d.v), () => onView('vis'))}
         {seeOrders && spent ? card(TrendingUp, '--g', v.profit < 0 ? 'Total Loss' : 'Total Profit', taka(Math.abs(v.profit)), null, v.noCost ? 'add buy prices' : v.coming ? `${num(v.coming)} still to deliver` : 'after costs', v.pW, () => onView('mon')) : card(Package, '--g', 'Products', num(products.length), null, low.length ? `${low.length} low stock` : 'stock is fine', [], () => onView('pro'))}
       </div>
 
       {seeOrders && <div className="r r1">
         <section className="c"><div className="h"><h3>Revenue</h3><div className="lg" style={{ marginLeft: 'auto' }}><span style={{ ['--c' as string]: 'var(--v)' } as React.CSSProperties}><i />Sales</span><span style={{ ['--c' as string]: 'var(--mut)' } as React.CSSProperties}><i className="ln" />Before</span></div></div>
-          <div className="big"><b className="n">{taka(v.sales)}</b>{chip(change(v.sales, v.was))}</div><Bars x={v.S.x} tip={v.S.tip} a={v.a} b={v.b} /></section>
-        <section className="c"><div className="h"><h3>Sales Goal</h3><small>{p === 'Weekly' ? 'This week' : p === 'Monthly' ? '4 weeks' : '12 months'}</small></div>
+          <div className="big"><b className="n">{taka(v.sales)}</b>{chip(change(v.sales, v.was))}</div><Bars x={v.S.x} tip={v.S.tip} a={v.a} b={v.b} at={p === 'Today' ? Math.floor(new Date().getHours() / 3) : undefined} /></section>
+        <section className="c"><div className="h"><h3>Sales Goal</h3><small>{p === 'Today' ? 'Today' : p === 'Weekly' ? 'This week' : p === 'Monthly' ? '4 weeks' : '12 months'}</small></div>
           <div className="gg"><svg viewBox="0 0 240 126" role="img" aria-label={`${G}% of the goal`}>{arc}<text x="120" y="100" textAnchor="middle" className="g1">{G}%</text><text x="120" y="120" textAnchor="middle" className="g2">{v.goal ? `of ${taka(v.goal)}` : 'after your first sales'}</text></svg>
             <div className="two"><div>Done<b className="n">{taka(v.sales)}</b></div><div>Left<b className="n">{taka(Math.max(0, v.goal - v.sales))}</b></div></div></div></section>
       </div>}
 
-      {seeOrders && <ShopCharts orders={orders} period={p} idOf={idOf} />}
+      {seeOrders && <ShopCharts orders={orders} period={p} idOf={idOf} catOf={catOf} onAll={() => onView('ord')} />}
 
-      <div className={`r ${seeOrders && spent ? 'r2' : 'r3'}`}>
-        {seeOrders && <section className="c"><div className="h"><h3>Order Status</h3><button type="button" className="a" onClick={() => onView('ord')}>View all</button></div>
-          <div className="dn"><svg viewBox="0 0 140 140" role="img" aria-label={v.st.map((x) => `${x[0]} ${x[2]}`).join(', ')}><circle cx="70" cy="70" r="57" fill="none" stroke="var(--bar2)" strokeWidth="20" />{v.st.map(([l, c, n]) => { const s = nSt ? (n / nSt) * C57 : 0; const e = n > 0 && <circle key={l} cx="70" cy="70" r="57" fill="none" stroke={`var(${c})`} strokeWidth="20" strokeDasharray={`${Math.max(1, s - (n === nSt ? 0 : 4))} ${C57}`} strokeDashoffset={-off} transform="rotate(-90 70 70)" />; off += s; return e; })}<text x="70" y="72" textAnchor="middle" className="d1">{num(nSt)}</text><text x="70" y="88" textAnchor="middle">orders</text></svg>
-            <div className="ls">{v.st.map(([l, c, n]) => <div key={l} style={{ ['--c' as string]: `var(${c})` } as React.CSSProperties}><i />{l}<b className="n">{num(n)}</b></div>)}</div></div></section>}
+      <div className={`r ${['', 'r3', 'r2'][Number(Boolean(seeOrders && spent)) + Number(Boolean(steps))]}`}>
         <section className="c"><div className="h"><h3>Visitors From</h3><small>{visit?.visitors ? num(visit.visitors) : ''}</small></div>
           {visit === undefined ? <p className="em">Loading…</p> : visit === null ? <p className="em">এই অংশ শুধু মালিক আর ম্যানেজার দেখতে পারেন।</p> : !visit.full ? <div className="em">কোথা থেকে মানুষ আসছে, তা বড় প্ল্যানে দেখা যায়।<br /><button type="button" className="bt" onClick={() => onOpen('visitors')}>See plans</button></div> : !src4.length ? <p className="em">এই সময়ে এখনও কেউ আসেননি।</p> :
             <div className="dn"><svg viewBox="0 0 140 140" role="img" aria-label={src4.map((s) => `${srcName(s.s)} ${Math.round((s.n / srcN) * 100)}%`).join(', ')}>{src4.map((s, i) => { const r = 63 - i * 14; const C = 2 * Math.PI * r; return <g key={s.s}><circle cx="70" cy="70" r={r} fill="none" stroke="var(--bar2)" strokeWidth="10" /><circle cx="70" cy="70" r={r} fill="none" stroke={`var(${SRC_COL[i]})`} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(s.n / srcN) * C} ${C}`} transform="rotate(-90 70 70)" /></g>; })}</svg>
               <div className="ls">{src4.map((s, i) => <div key={s.s} style={{ ['--c' as string]: `var(${SRC_COL[i]})` } as React.CSSProperties}><i /><BrandLogo k={s.s in BRAND_NAME ? s.s : 'website'} size={20} />{srcName(s.s)}<b className="n">{Math.round((s.n / srcN) * 100)}%</b></div>)}</div></div>}</section>
+        {steps && <section className="c col"><div className="h"><h3>What They Did</h3><small>step by step</small></div><ShopSteps key={p} f={steps} /></section>}
         {seeOrders && spent && <section className="c"><div className="h"><h3>Income &amp; Cost</h3><small>delivered orders</small></div><div className="lg" style={{ padding: '8px 16px 0' }}><span style={{ ['--c' as string]: 'var(--v)' } as React.CSSProperties}><i />Income</span><span style={{ ['--c' as string]: 'var(--o)' } as React.CSSProperties}><i />Cost</span></div>
           {v.inn.some(Boolean) || v.out.some(Boolean) ? <UpDown x={v.S.x} a={v.inn} b={v.out} /> : <p className="em">অর্ডার পৌঁছালে আয় আর খরচ এখানে দেখাবে।</p>}
           <div className="two in"><div>Income<b className="n">{taka(v.inn.reduce((a, b) => a + b, 0))}</b></div><div>Cost<b className="n">{taka(v.out.reduce((a, b) => a + b, 0))}</b></div></div></section>}
