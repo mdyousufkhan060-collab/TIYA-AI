@@ -1770,3 +1770,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Jan 1 2027 02:08 (owner) VERIFIED SIGN IN TWO PLACES for every verified shop: its website and after its name in its admin; verify-colour.mjs refuses a build without the admin one.
 - 🔒 Jan 1 2027 10:40 CALL NAME (_shared/callName.ts): only the first real name, never a middle or half name (আব্দুর, উম্মে). SHORT PARAGRAPHS (_shared/airy.ts): changes no word.
 - 🔒 Jan 1 2027 11:15 A NOTE PER PERSON (customer_notes, _shared/personNotes.ts): server only, five fields, never numbers / mails / passwords; one person's note is read only in that person's chat.
+- 🔒 2027-01-01 13:16 (owner 12:46, his standing word of Dec 31 23:56) · MIRA: THE SAME LINE ONCE (_shared/saidBelow.ts) and ONE JOB WHEN THEY ASK TO BE SHOWN (_shared/oneHelp.ts), our own inbox only. Note: docs/work-notes/2027-01-01-team-teacher.md
