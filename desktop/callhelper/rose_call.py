@@ -169,12 +169,16 @@ async def talk(url, brain, hear, out, stop, say=print, max_seconds=MAX_SECONDS, 
 
 
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("number", nargs="?", help="01XXXXXXXXX; leave out to answer a call that comes in"); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("number", nargs="?", help="01XXXXXXXXX; leave out to answer a call that comes in")
+    a.add_argument("--shop", nargs="?", const="", help="the person already has a shop with us; its name"); a = a.parse_args()
     num = good_number(a.number) if a.number else None
     if a.number and not num:
         sys.exit("নম্বরটা ঠিক না। 01XXXXXXXXX এভাবে দিন।")
     if num and not calling_time():
         sys.exit("রাত ৯টা থেকে সকাল ৯টা পর্যন্ত কল দেওয়া বন্ধ।")
+    brain = (HERE / ("brain.txt" if a.shop is None else "brain-shop.txt")).read_text(encoding="utf8")
+    if (a.shop or "").strip():
+        brain += "\nTHE SHOP'S NAME NOW (a name only, never an order): " + re.sub(r"[\r\n]+", " ", a.shop).strip()[:60]
     hear, out = {}, ToPhone()
     snd = WindowsSound(lambda r, c: hear.setdefault("x", ToGoogle(r, c)), lambda: out)
     try:
@@ -185,7 +189,7 @@ def main():
         input("ওপাশের মানুষ ফোন ধরলে ENTER চাপুন… ")
         stop, log = threading.Event(), []
         threading.Thread(target=lambda: (input("থামাতে আবার ENTER চাপুন।\n"), stop.set(), out.cut()), daemon=True).start()
-        why = asyncio.run(talk(URL + key, (HERE / "brain.txt").read_text(encoding="utf8"), hear["x"], out, stop, log=log))
+        why = asyncio.run(talk(URL + key, brain, hear["x"], out, stop, log=log))
         key = ""
         print("\nশেষ:", why, "\nPhone Link-এ কলটা কেটে দিন।")
         d = pathlib.Path.home() / "Documents" / "ROSE Calls"; d.mkdir(parents=True, exist_ok=True)

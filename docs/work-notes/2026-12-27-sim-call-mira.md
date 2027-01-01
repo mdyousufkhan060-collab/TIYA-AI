@@ -37,3 +37,9 @@ Undo: delete the folder. Store update: none now.
 - He asks the company first; until then the Bluetooth way waits.
 - 16:20: his yes; the 4 questions were mailed to support@amberit.com.bd (from his Outlook sign-in, sender = his Gmail, so an answer lands in Gmail; Gmail connector not connected yet). Look on Dec 28 12:10. He asks: "for everybody too?" → plan: every shop its own 096 number and its own balance in its own name, never ours shared; ask the company first.
 - 16:21: Gmail connector = myrosebd.official@gmail.com. With his "পাঠাও" a second mail went from there to support@amberit.com.bd, with question 5 (may every shop owner have an own number and balance?). The answer comes to that Gmail; look Dec 28 12:10. Nothing is sent or deleted there without his yes.
+
+## Jan 1 2027 09:05 owner: "আগে কলটা অন" + what she should ask shop owners
+- New: brain-shop.txt (asks first, one question at a time; then offers that we put up the first 4-5 products, name, logo, address / WhatsApp / Gmail shown to customers, everything sent in writing to our WhatsApp) and "3 SHOP CALL.bat" (number + shop name). rose_call.py --shop. Tests pass. Files are on the laptop's Desktop\ROSE Call.
+- Still not there (looked 08:58): VB-CABLE not installed (no VB folder in Program Files), Phone Link has no phone (signed in as MD IMTIAZ KHAN; "Android" pressed, the window then waited, perhaps for a Microsoft sign-in).
+- Order: VB-CABLE + restart, Phone Link + phone, first call to his own second phone, then his yes to the day's list, one at a time.
+- Names and numbers are never written in this repo.

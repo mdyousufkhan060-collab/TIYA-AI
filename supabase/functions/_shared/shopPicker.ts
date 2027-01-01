@@ -29,7 +29,8 @@ const D: Design[] = [
   { key: "powertech", name: "Machinehaat", bn: "কারখানার মেশিন, পার্টস, টুলস", words: /ইনভার্টার|মেশিন|ফ্যাক্টরি|কারখানা|ইন্ডাস্ট্রিয়াল|পিএলসি|মোটর|বিয়ারিং|সেলাই|vfd|inverter|plc|hmi|servo|machine|factory|industrial|motor|automation|bearing|sewing/i },
 ];
 
-const MIX = /সব ?(?:রকম|ধরনের|কিছু)[^।?]{0,20}(?:পণ্য|জিনিস|প্রোডাক্ট|আইটেম|বিক্রি|বেচি|দোকান|মাল)|(?:অনেক|বিভিন্ন|নানান?|হরেক) ?(?:রকম|রকমের|ধরনের|কিছু|পণ্য|পন্য|প্রোডাক্ট|আইটেম)|মিক্সড|নানা রকম|৯৯ ?টাকার|সুপার ?শপ|variety|marketplace|general store|all kinds|everything|mixed|super ?shop/i;
+// Jan 1 2027: "সকল পণ্য" alone got the spice shop; such a short answer is a mixed shop too
+const MIX = /^[\s\p{P}]*(?:আমি |আমার |আমরা )?(?:সকল|সব|সমস্ত) ?(?:পণ্য|পন্য|প্রোডাক্ট|আইটেম|জিনিস|মাল)(?:ই|গুলো)?(?: ?(?:বিক্রি|বেচ|নিয়ে|রাখ)[^।?]{0,20})?[\s\p{P}]*$|সব ?(?:রকম|ধরনের|কিছু)[^।?]{0,20}(?:পণ্য|জিনিস|প্রোডাক্ট|আইটেম|বিক্রি|বেচি|দোকান|মাল)|(?:অনেক|বিভিন্ন|নানান?|হরেক) ?(?:রকম|রকমের|ধরনের|কিছু|পণ্য|পন্য|প্রোডাক্ট|আইটেম)|মিক্সড|নানা রকম|৯৯ ?টাকার|সুপার ?শপ|variety|marketplace|general store|all kinds|everything|mixed|super ?shop/iu;
 
 /** 🔒 Dec 24 2026: the kinds MIRA may match a customer's photo to (_shared/miraEyes.ts) */
 export const designKinds = () => D.map((d) => ({ key: d.key, name: d.name, bn: d.bn, sells: RANGE[d.key]?.sells || d.bn }));

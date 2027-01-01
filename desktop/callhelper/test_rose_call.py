@@ -47,4 +47,5 @@ async def rude(ws):
     await ws.recv(); await ws.send(json.dumps({"setupComplete": {}})); await ws.recv(); await ws.close(1011, "busy AQ.secretsecretsecret")
 why, took, *_ = asyncio.run(run(limit=20, srv=rude)); assert "broke" in why and "secret" not in why, why
 b = (R.HERE / "brain.txt").read_text(encoding="utf8"); assert "এআই" in b and "1,500" in b
+b = (R.HERE / "brain-shop.txt").read_text(encoding="utf8"); assert all(x in b for x in ("এআই", "1,500", "01719188777", "চার-পাঁচটা", "NEVER"))
 print("ROSE CALL: all checks passed")

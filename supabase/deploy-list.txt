@@ -345,3 +345,6 @@
 # 2027-01-01 02:35 MIRA focus live + practice judge knows our videos
 # fb-webhook done Jan 1 02:17
 # mira-practice done
+# 2027-01-01 09:05 "all products" is a mixed shop
+fb-webhook --no-verify-jwt
+mira-test --no-verify-jwt
