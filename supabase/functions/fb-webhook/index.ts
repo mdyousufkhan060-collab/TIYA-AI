@@ -61,6 +61,7 @@ import { sendQueued } from "../_shared/ownerOutbox.ts"; // 🔒 Dec 24 2026: mes
 import { askPhoto } from "../_shared/askPhoto.ts"; // 🔒 Dec 27 2026
 import { CHECK } from "../_shared/thinkWays.ts"; // 🔒 Dec 27 2026
 import { pickWays } from "../_shared/brainPick.ts"; // 🔒 Dec 28 2026 10:20: the good model is kept for the hard questions
+import { IDEA_RULES, watched } from "../_shared/nextVideo.ts"; // 🔒 Jan 1 2027: the next video from what was really watched
 import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026: MIRA sees customers' photos
 import { runQuietNudge } from "../_shared/quietNudge.ts"; // 🔒 Dec 29 2026 23:04
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
@@ -769,9 +770,9 @@ async function postCheckCron() {
     let j: any = null;
     if (c?.ok) {
       j = jsonOf(await ask(c,
-        "You are NAIRA, ROSE's planner. From a Facebook post's first-day numbers, its check report and the average of the page's last posts, write in Bengali: compare (one honest sentence, no invented numbers), and ONE idea for the NEXT video (what to show first, what to say, how to end), plus a short script of 3-5 lines. " +
+        "You are NAIRA, ROSE's planner. From a Facebook post's first-day numbers, its check report and the average of the page's last posts, write in Bengali: compare (one honest sentence, no invented numbers), and ONE idea for the NEXT video (what to show first, what to say, how to end), plus a short script of 3-5 lines.\n" + IDEA_RULES + "\n" +
         'Return ONLY JSON: {"compare":"","title":"next video idea in one line","body":"what to do","script":"3-5 short lines","why":"why, from the numbers"}',
-        `POST CAPTION: ${String(row.report?.caption || row.message || "").slice(0, 600)}\nREPORT: ${String(row.report?.summary || "")}\nFIRST DAY: ${JSON.stringify(st)}\nAVERAGE OF LAST POSTS: ${JSON.stringify(base)}`));
+        `POST CAPTION: ${String(row.report?.caption || row.message || "").slice(0, 600)}\nREPORT: ${String(row.report?.summary || "")}\nFIRST DAY: ${JSON.stringify(st)}\nAVERAGE OF LAST POSTS: ${JSON.stringify(base)}${watched((await gget(`${row.page_id}/videos?fields=created_time,length,views,description&limit=40`, page.token).catch(() => null))?.data)}`));
     }
     await db.from("fb_page_posts").update({ stats: { ...st, base, compare: String(j?.compare || "").slice(0, 300), idea: j?.title ? { title: String(j.title).slice(0, 200), body: String(j.body || "").slice(0, 600), script: String(j.script || "").slice(0, 1200) } : null } }).eq("id", row.id);
     if (j?.title) {

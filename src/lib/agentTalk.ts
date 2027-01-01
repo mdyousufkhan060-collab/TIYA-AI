@@ -13,6 +13,7 @@ import { ROSE_BRAIN } from './agentBrains/rose';
 import { WORK_METHOD } from './agentBrains/method';
 import { LEARN_FROM_BOSS } from './agentBrains/learnFromBoss'; // 🔒 Dec 18 2026: the team learns from his corrections
 import { planStepsLine } from './planSteps'; // 🔒 Dec 25 2026: website plans step by step, for the whole team
+import { ZAYAN_TEACHES } from './agentBrains/zayanTeaches'; // 🔒 Jan 1 2027: what people really watch
 import { ARIN_TEACHES } from './agentBrains/arinTeaches'; // 🔒 Jan 1 2027: how a good order manager talks
 import { FIELD_CRAFT } from './agentBrains/fieldCraft'; // 🔒 Dec 25 2026: what other teams learned, one part per lane
 import { SHOP_CRAFT } from './agentBrains/shopCraft'; // 🔒 Dec 24 2026: selling craft, one part per lane
@@ -91,7 +92,7 @@ function personaNow(): string {
   return `\n\nNOW SPEAKING: you are ${a.name} (${a.nameBn}), a member of ROSE's team — ${a.role}. ${a.skills} The owner called you to talk directly. Answer as ${a.name} in first person, in Bangla, short and warm, about your own work; for anything outside your work, say ROSE or the right teammate will do it. Never claim you did work you did not do.
 ${BRAINS[a.id] || ''}
 ${SHOP_CRAFT[a.id] || ''}
-${FIELD_CRAFT[a.id] || ''}${a.id === 'arin' ? `\n${ARIN_TEACHES}` : ''}
+${FIELD_CRAFT[a.id] || ''}${a.id === 'arin' ? `\n${ARIN_TEACHES}` : a.id === 'zayan' ? `\n${ZAYAN_TEACHES}` : ''}
 ${WORK_METHOD}
 ${LEARN_FROM_BOSS}
 ${TRUTH_NOW}
