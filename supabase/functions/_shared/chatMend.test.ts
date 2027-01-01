@@ -19,3 +19,8 @@ ok("start", mendStart("আর ওয়েবসাইট বানানো স
 const T = "কাল আপনি {পণ্য} দোকানের কথা বলছিলেন।", now = Date.parse("2027-01-01T05:00:00Z"), y = "2026-12-31T08:00:00Z";
 ok("said no: no reminder", nudgeFor(T, ["ধন্যবাদ", "আমি দুঃখিত, আপনাদের সেবা নিতে পারছি না।", "কাপড়"], y, now) === null);
 ok("others still get it", nudgeFor(T, ["কাপড়"], y, now));
+import { goodsShop } from "./moreGoods.ts";
+r = monthFirst("এর পর প্ল্যান:\n\nপ্রথম ১৫ দিন ফ্রি\n\n🔹 ১ মাস: ১,৫০০ টাকা\n\n🔹 ৩ মাস: ৪,২০০ টাকা", "ফ্রি শেষ হবার পর চার্জ কত", P, true);
+ok("list: number on top", r.startsWith("১৫ দিন ফ্রি শেষ হলে মাসে ১,৫০০ টাকা। বেশি মাস") && /🔹 ৩ মাস/.test(r) && !/এর পর/.test(r), r);
+for (const t of ["আমি পাটের আর মাটির জিনিস নিজে হাতে বানাই", "মাটির জিনিস", "হস্তশিল্প বিক্রি করি"]) ok(t, goodsShop(t) === "thalabati", goodsShop(t));
+ok("jute bag as before", goodsShop("পাটের ব্যাগ") === "homenest", goodsShop("পাটের ব্যাগ"));

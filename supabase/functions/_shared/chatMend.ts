@@ -14,7 +14,10 @@ const AFTER = rx("(ফ্রি|ফ্রী|১৫|15 ?(দিন|din))[^।\\n
 export function monthFirst(r: string, text: string, plans: string, bn: boolean): string {
   if (!bn || !AFTER.test(nf(text))) return r;
   const m = nf(plans).match(rx("১ মাস(?:ের প্ল্যান)?\\s*[:=(]\\s*৳?\\s*([০-৯][০-৯,]{2,6})\\s*(?:টাকা)?"))?.[1];
-  if (!m || nf(r).includes(m)) return r;
+  if (!m) return r;
+  const n = nf(r), list = n.search(/🔹 ১ মাস/u);
+  if (list >= 0) return `১৫ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। বেশি মাস একসাথে নিলে কম পড়ে:\n\n${n.slice(list)}`; // the whole list came: the asked number stands above it
+  if (n.includes(m)) return r;
   return `১৫ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। ভালো না লাগলে নেবেন না, কিছু দিতে হবে না।\n\n${r}`;
 }
 
