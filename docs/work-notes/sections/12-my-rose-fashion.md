@@ -178,7 +178,7 @@ Updated Dec 28 2026.
 - [ ] Page button stays "Send message" while the shop has only sample products; then change to Buy now > silkzo.com
 - [x] YouTube channel open: youtube.com/@silkzo.official (UCdu7NUEcWFlbta1YxD_f_6Q), logo, description, 2 links, contact mail published 13:49
 - [x] YouTube banner and video watermark (Silkzo-Video-Logo, entire video) published 14:47
-- [ ] TikTok he opens on his phone with Continue with Google (not opened yet, Jan 1 2027); after that: own TikTok ads account + Pixel for Silkzo
+- [x] TikTok ID: tiktok.com/@silkzobd (Jan 1 2027), link in the shop; ad account 7725719976547745793 (USD). [ ] Pixel, its token (he), link the ID to the ad account
 - [x] hang tag print file docs/brand/silkzo (50 x 95 mm, CMYK, no ®, empty size/price box); barcode later
 - [x] Reseller video made (39 s, 9:16, music + text, no voice): Downloads > Silkzo > Silkzo-Reseller-Video.mp4; source docs/brand/silkzo/reseller-video (cut.py cuts the clothes from the banners, scene times = T[] in scenes.js)
 - [x] his word 14:43/14:46: schedule both. YouTube Short scheduled for Dec 29 20:00 (GMT+6): youtube.com/shorts/n4J6EgsFno4 (AI use = Yes, not made for kids)
