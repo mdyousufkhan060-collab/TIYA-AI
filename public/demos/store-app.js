@@ -335,11 +335,11 @@ function start(S, P, liveId) {
       add('https://www.googletagmanager.com/gtag/js?id=' + ga); window.gtag('js', new Date()); window.gtag('config', ga, { currency: 'BDT' }); TRK.ga = true;
     }
     if (tt) {
-      var w = window, q = w.ttq = w.ttq || [];
+      var w = window, q = w.ttq = w.ttq || []; w.TiktokAnalyticsObject = 'ttq'; // Jan 1 2027: without this and _u TikTok's own script sends nothing
       q.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie'];
       q.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); }; };
       for (var i = 0; i < q.methods.length; i++) q.setAndDefer(q, q.methods[i]);
-      add('https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=' + tt + '&lib=ttq'); q._i = q._i || {}; q._i[tt] = []; q._t = q._t || {}; q._t[tt] = +new Date(); q._o = q._o || {}; q._o[tt] = {};
+      add('https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=' + tt + '&lib=ttq'); q._i = q._i || {}; q._i[tt] = []; q._i[tt]._u = 'https://analytics.tiktok.com/i18n/pixel/events.js'; q._t = q._t || {}; q._t[tt] = +new Date(); q._o = q._o || {}; q._o[tt] = {};
       w.ttq.page(); TRK.tt = true;
     }
     TRK.on = Boolean(fb || ga || tt);
