@@ -2,7 +2,8 @@
 // Lists, links and short answers stay as they are. Own file, MY ROSE BD's own inbox.
 const MAX = 170;
 export function airy(reply: string): string {
-  return String(reply || "").split("\n").map((line) => {
+  // a sentence stuck behind a link gets its own line, so the link stays alone
+  return String(reply || "").replace(/(https?:\/\/[^\s]+) +(?=[\u0980-\u09FF])/g, "$1\n\n").split("\n").map((line) => {
     if (line.length <= MAX || /^[\s]*[🔹✔️•🔥❌✅👉📌]|https?:\/\//u.test(line)) return line;
     const parts = line.match(/[^।?!]+[।?!]+["'”)]*\s*|[^।?!]+$/g) || [line], out: string[] = [""];
     for (const p of parts) { const last = out[out.length - 1]; if (last && (last + p).trim().length > MAX) out.push(p); else out[out.length - 1] = last + p; }

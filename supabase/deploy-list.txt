@@ -349,4 +349,7 @@
 # fb-webhook done Jan 1 09:05
 # mira-test done
 # 2027-01-01 10:30 test copy: first names, short paragraphs
+# mira-test done
+# 2027-01-01 10:40 live: first names, short paragraphs
+fb-webhook --no-verify-jwt
 mira-test --no-verify-jwt
