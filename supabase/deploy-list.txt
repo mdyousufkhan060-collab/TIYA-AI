@@ -360,4 +360,6 @@
 # 2027-01-01 12:55 test copy: the same line never twice in one answer
 # mira-test done
 # 2027-01-01 13:00 test copy again
+# mira-test done
+# 2027-01-01 13:08 test copy: one job when they say "show me"
 mira-test --no-verify-jwt
