@@ -22,6 +22,8 @@ export function liteProd(p, lite) {
     const slug = p.seo && p.seo.slug;
     o.seo = slug ? { slug } : null;
     o.lite = 1;
+    // 🔒 Jan 1 2027: the minimum order of a product must be known in the cart too (public/demos/minorder.js)
+    if (p.specs && Number(p.specs._min) > 1) { o.specs = {}; for (const k of ['_min', '_minUnit', '_minFor', '_minMix']) if (p.specs[k]) o.specs[k] = p.specs[k]; }
   }
   return o;
 }

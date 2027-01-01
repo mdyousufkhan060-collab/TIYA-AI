@@ -1789,3 +1789,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · FEW WORDS (supabase/functions/_shared/fewWords.ts). Note: 2027-01-01-few-words.md
 - LOCKED 2027-01-01 · BANNERS AT ONCE (src/lib/freshShop.ts; store-app.js adds no made-up banner). Note: 2027-01-01-banners-at-once.md
 - LOCKED 2027-01-01 · GOOGLE LOGIN IN CHROME (src/lib/phoneBrowser.ts) and FACEBOOK BUTTON AWAY until it works. Note: 2027-01-01-google-login-chrome.md
+- LOCKED 2027-01-01 · MINIMUM ORDER (MinOrder.tsx, minorder.js, _min_order_guard) and ONLY FILLED CATEGORIES in real shops. Note: 2027-01-01-minimum-order.md

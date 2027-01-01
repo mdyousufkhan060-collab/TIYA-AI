@@ -169,6 +169,8 @@ if (liveSlug || ownDomain) {
           rating: (4 + ((i * 7) % 10) / 10).toFixed(1), sold: 0, of: !!p.on_offer, kg: +p.weight_kg || 0, sku: p.sku || '', seo: p.seo || {}, vids: p.videos || [], sizeKg: p.size_kg || {}, optPrice: p.option_prices || {}, ret: p.return_days == null ? null : +p.return_days, retNote: p.return_note || '', lite: !!p.lite };
       });
       if (P.some(function (p) { return p.cat === 'Others'; }) && !S.categories.some(function (c) { return c[0] === 'Others'; })) S.categories.push(['Others', '🏷️']);
+      // 🔒 Jan 1 2027 20:37 (owner: the sample categories stayed after the samples were gone): a real shop shows only categories that have a product
+      if (P.length) { var hasP = S.categories.filter(function (c) { return P.some(function (p) { return p.cat === c[0]; }); }); if (hasP.length) S.categories = hasP; }
       start(S, P, r.slug);
     });
   }).catch(function (e) {
@@ -949,7 +951,7 @@ function start(S, P, liveId) {
       opt + '<div style="display:flex;gap:12px;align-items:center"><b style="font-size:14px">' + t('qty') + '</b><div class="qty"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><span style="color:' + (stock ? '#16a34a' : '#dc2626') + ';font-size:13px;font-weight:600">● ' + (stock ? t('inStock') : t('outStock')) + '</span>' + (itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : '')) > 0 ? '<span id="pKg" style="font-size:13px;font-weight:600;color:#475569">⚖️ ' + t('weight') + ': ' + kgT(itemKg(p.id, (p.opts && p.opts[0]) || (S.options ? S.options.values[0] : ''))) + '</span>' : '') + '</div>' +
       (!stock && window.__restock ? window.__restock(p, { lang: LANG, live: S.live, store: S.id }) : '') + /* 🔒 Dec 14 2026: NOTIFY ME when back in stock (restock.js) */
       (retOf(p) != null ? '<div class="retl">↩ ' + retLine(retOf(p)) + ' · 💵 ' + (LANG === 'bn' ? 'ক্যাশ অন ডেলিভারি' : 'Cash on delivery') + '</div>' : '') +
-      '<div class="pbtns"><button class="btn alt" id="addBtn2">' + IC.cart + t('addCart') + '</button><button class="btn" id="buyBtn2">' + t('orderNow') + '</button></div>' +
+      (window.__minOrder ? window.__minOrder.line(p, LANG) : '') + '<div class="pbtns"><button class="btn alt" id="addBtn2">' + IC.cart + t('addCart') + '</button><button class="btn" id="buyBtn2">' + t('orderNow') + '</button></div>' +
       '<button class="linkb" onclick="__rose.wish(' + p.id + ');route()">' + (st.wish.indexOf(p.id) >= 0 ? '❤️ Saved' : '🤍 Save to wishlist') + '</button>' +
       '</div>' +
       '<div class="psec prow">' +
@@ -1110,7 +1112,7 @@ function start(S, P, liveId) {
     return '<div class="head"><h3>' + t('cart') + ' (' + st.cart.length + ')</h3></div>' + (cpx ? window.__cartPlus.hello(cpx) : '') + '<div class="panel">' + rows +
       (cartKg() > 0 ? '<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:#475569"><span>⚖️ ' + t('totWeight') + '</span><b>' + kgT(cartKg()) + '</b></div>' : '') +
       '<div style="display:flex;justify-content:space-between;margin-top:12px;font-size:16px"><span>' + t('subtotal') + '</span><b>' + tk(sub) + '</b></div>' +
-      '<a class="btn" style="margin-top:12px;padding:13px" href="#/checkout">' + t('checkout') + ' →</a>' + (cpx ? window.__cartPlus.below(cpx).split('<div class="cpx-h">')[0] : '') + '</div>' + (cpx ? window.__cartPlus.below(cpx).replace(/^<div class="cpx-note">[\s\S]*?<\/div>/, '') : '');
+      (window.__minOrder ? window.__minOrder.box(st.cart, P, LANG) : '') + '<a class="btn" style="margin-top:12px;padding:13px" href="#/checkout">' + t('checkout') + ' →</a>' + (cpx ? window.__cartPlus.below(cpx).split('<div class="cpx-h">')[0] : '') + '</div>' + (cpx ? window.__cartPlus.below(cpx).replace(/^<div class="cpx-note">[\s\S]*?<\/div>/, '') : '');
   }
   window.cq = function (i, d) { var cp = P[st.cart[i].id]; if (d > 0 && S.live && cp && typeof cp.stock === 'number' && st.cart.reduce(function (a, x) { return a + (x.id === st.cart[i].id ? x.q : 0); }, 0) >= cp.stock) return toast(LANG === 'bn' ? 'আর স্টকে নেই' : 'No more in stock'); /* 🔒 Dec 18 2026 */ st.cart[i].q += d; if (st.cart[i].q <= 0) st.cart.splice(i, 1); save(); route(); };
 
@@ -1130,6 +1132,7 @@ function start(S, P, liveId) {
   function checkout() {
     if (st.cart.length) track('InitiateCheckout', { value: st.cart.reduce(function (a, c) { return a + (P[c.id] ? upr(c) * c.q : 0); }, 0), items: st.cart.map(function (c) { return { id: c.id, name: P[c.id] && P[c.id].name, price: upr(c), q: c.q }; }) });
     if (!st.cart.length) return cartPage();
+    var mo = window.__minOrder ? window.__minOrder.left(st.cart, P, LANG) : ''; if (mo) { toast(mo); setTimeout(function () { location.replace('#/cart'); }, 0); return cartPage(); } /* 🔒 Jan 1 2027: MINIMUM ORDER (minorder.js) */
     var sub = st.cart.reduce(function (a, c) { return a + upr(c) * c.q; }, 0);
     var needRx = st.cart.some(function (c) { return P[c.id].rx; });
     var accBody = cust.email
@@ -1806,7 +1809,7 @@ function start(S, P, liveId) {
     if (h === '/' || h === '') startSlider();
     bindMore();
     if (h.indexOf('/p/') === 0 && P[+h.slice(3)]) bindProduct(+h.slice(3));
-    if (h === '/checkout' && st.cart.length) bindCheckout();
+    if (h === '/checkout' && st.cart.length && !(window.__minOrder && window.__minOrder.left(st.cart, P, LANG))) bindCheckout();
     if (h === '/cart' && st.cart.length && window.__cartPlus) { var cTot = st.cart.reduce(function (a, c) { return a + (P[c.id] ? upr(c) * c.q : 0); }, 0); showBar(window.__cartPlus.bar({ lang: LANG, tk: tk, total: cTot, count: st.cart.reduce(function (a, c) { return a + c.q; }, 0), checkout: t('checkout') })); } /* 🔒 Dec 16 2026: total + Checkout bar (cartplus.js) */
     clearInterval(window.__obT); if (h === '/offers') { var obs = document.querySelector('.obs'); if (obs && obs.children.length > 1) window.__obT = setInterval(function () { if (!document.body.contains(obs)) return clearInterval(window.__obT); var w = obs.clientWidth, n = Math.round(obs.scrollLeft / w) + 1; obs.scrollTo({ left: (n >= obs.children.length ? 0 : n) * w, behavior: 'smooth' }); }, 3500); }
   };

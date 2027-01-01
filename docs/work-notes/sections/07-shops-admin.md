@@ -32,3 +32,4 @@ Updated Dec 28 2026.
 - [x] Jan 1 dashboard round 2 (Today · What They Did · Mix by category · black) · [ ] he looks at it in a real shop
 - [x] Jan 1 who is who in a shop + one Gmail at a time (2027-01-01-one-gmail.md) · [ ] his word about the first admin Gmail in SILKZO's Team
 - [x] Jan 1 banners at once (2027-01-01-banners-at-once.md) · [ ] 8 old addresses out of Vercel · [ ] a way without the limit of 50
+- [x] Jan 1 minimum order (2027-01-01-minimum-order.md) · [ ] order typed by the shop: price of the size · [ ] own-town delivery charge (offered)

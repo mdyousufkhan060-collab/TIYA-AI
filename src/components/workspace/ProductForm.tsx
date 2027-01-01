@@ -8,6 +8,7 @@
  */
 import React, { useState } from 'react';
 import TypeRow from './TypeRow'; // 🔒 Dec 26 2026: one row, pull left and right
+import { MinOrder } from './MinOrder'; // 🔒 Jan 1 2027: minimum order
 import './product-form.css';
 
 type Spec = [string, string, string, string, string?];
@@ -159,6 +160,7 @@ export const ProductForm: React.FC<{
               <F t={f.stock}><input data-testid="pf-stock" value={edit.stock ?? ''} onChange={(e) => set('stock', e.target.value.replace(/[^\d]/g, ''))} placeholder="0" inputMode="numeric" /></F>
               <div className="pf-f"><span>Availability</span><p className="pf-ro">{p.stockText}</p></div>
             </div>
+            <MinOrder specs={specs} setSpec={setSpec} options={edit.options || []} />
           </Sec>
           <Sec n={7} t={f.details} id="product-details">
             <div className="pf-2">{main.map(box)}{rest.map(box)}</div>
