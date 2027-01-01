@@ -92,8 +92,11 @@ async function serve(req, res) {
     if (!Object.hasOwn(api, fn)) { res.statusCode = 404; return res.end('Not found'); }
     if (req.method === 'POST') req.body = await body(req);
     helpers(req, res, t);
+    req.url = url.pathname + t.search; // as on Vercel: the address he typed, with the query of the rewrite (sitemap.js reads feed= from it)
     return api[fn](req, res);
   }
+  // Hostinger's CDN (Mumbai) may keep a page for 5 minutes; the visitor's own browser asks again each time, as now on Vercel
+  if (!res.hasHeader('X-Rose-Cache')) res.setHeader('X-Rose-Cache', 'public, max-age=0, s-maxage=300, must-revalidate');
   req.url = t.pathname + t.search; delete req._parsedUrl;
   files(req, res, () => { res.removeHeader('X-Rose-Cache'); res.statusCode = 404; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(readFileSync(join(DIST, '404.html'))); });
 }

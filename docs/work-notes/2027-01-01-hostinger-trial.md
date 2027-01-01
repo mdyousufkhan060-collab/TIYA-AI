@@ -13,6 +13,9 @@ Faults found, not mended yet:
 3. Demo shops say "This store is not open yet": they know only myrosebd.com / vercel.app addresses by name (only a trial problem).
 4. /api/geo has no city (Vercel's own headers).
 5. The step with 1 to 3 was refused by the privacy check on the computer where it runs; not tried again. Needs his word.
-Not tested: login, orders, admin, many visitors at once, shops' real domains and SSL on Hostinger.
+23:46 (owner: "শেষ কর"): faults 1, 2 and 3 are mended in hosting/server.mjs and hosting/links.py but NOT packed or put up: the package step was refused a second time by the same privacy check. Not worked around. Next: he may allow it, or Imtiaz runs `hosting/pack.sh push` on his own computer.
+Load test from his laptop on /start: 10 at once 0.5 s, 40 at once 1.0 s, 80 at once 1.5 s, no failure; 20 shop pages at once (not kept yet) up to 2.9 s; memory 95 MB; no error in the log.
+Login page and the demo admin open and look right.
+Not tested: signing in, orders, a real shop's admin, shops' real domains and SSL on Hostinger.
 First try failed (503): Hostinger starts the file with require(), which refuses top-level await.
 Undo: delete the trial site in hPanel (his yes) and the branch hostinger-test.
