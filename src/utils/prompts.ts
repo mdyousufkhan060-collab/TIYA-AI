@@ -469,6 +469,7 @@ export function buildTiyaSystemPrompt(
   }
   // 🔒 Dec 28 2026 11:14 (owner): what is open on his screen now (onScreen.ts), so "এটা" and "কেটে দাও" are understood
   { const f = typeof window !== 'undefined' ? (window as unknown as { __roseScreenLine?: () => string }).__roseScreenLine : undefined; const l = f ? f() : ''; if (l) lines.push(`\n${l}`); }
+  { const f = typeof window !== 'undefined' ? (window as unknown as { __rosePcMode?: () => string }).__rosePcMode : undefined; const l = f ? f() : ''; if (l) lines.push(`\n${l}`); } // 🔒 Jan 1 2027: the PC button (lib/pcMode.ts)
   const parcelsContext = getTiyaParcelsContext();
   if (parcelsContext) {
     lines.push(`\n${parcelsContext}`);

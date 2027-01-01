@@ -9,6 +9,7 @@
 import { pcStep, markPcBusy } from './pcAgent';
 import { pcAllowed } from './bizAccess';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
+import { pcModeOn } from './pcMode'; // Jan 1 2027
 
 const R = (re: RegExp) => new RegExp(re.source.normalize('NFC'), re.flags); // ড় / য় are written two ways
 const nfc = (s: string) => String(s || '').normalize('NFC').replace(/[।!?.,]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -44,7 +45,7 @@ let opened: string[] = [];
 export function noteOpened(titles: string[]): void { opened = titles.filter(mayClose).map(appOf).filter((x, i, a) => a.indexOf(x) === i); }
 
 /** his words ask to close everything (or everything she opened); null = something else */
-export function parseCloseAll(text: string, atPc = inRoseDesktop()): CloseAsk | null {
+export function parseCloseAll(text: string, atPc = inRoseDesktop() || pcModeOn()): CloseAsk | null {
   const t = nfc(text);
   if (!t || t.length > 160 || !SHUT.test(`${t} `) || /(কোরো|করো|কর) না( |$)/.test(t)) return null;
   if (/ট্যাব|\btab|নোটিফিকেশন|গান|ভিডিও|মেসেজ|অর্ডার|দোকান/i.test(t)) return null;

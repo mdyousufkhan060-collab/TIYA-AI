@@ -1,3 +1,4 @@
+import { PcButton, PcCard } from '../PcMode'; // 🔒 Jan 1 2027 (owner OK)
 import { BoldText } from '../chat/BoldText'; // 🔒 Jan 1 2027: no ** on the screen
 /**
  * 🔒 Dec 22 2026 (owner MD YOUSUF KHAN, OK on ROSE-phone-home-demo-10 + his reference picture "সেম টু সেম"):
@@ -253,7 +254,7 @@ export const NeonHome: React.FC<Props> = (p) => {
       <header className="relative z-10 flex shrink-0 items-center gap-1.5 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.6rem+env(safe-area-inset-top))]"
         style={{ borderBottom: `2.5px solid ${P}`, boxShadow: `0 6px 14px -8px ${P}` }}>
         <img src={LOGO} alt="MY ROSE BD" width={34} height={34} style={{ width: 34, height: 34, borderRadius: '50%', background: '#fff', flex: 'none', boxShadow: `0 0 8px ${P}88` }} />
-        <b className="text-[18px] font-extrabold tracking-[0.08em]" style={{ marginLeft: 4 }}>{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
+        <b className="min-w-0 overflow-hidden whitespace-nowrap text-[18px] font-extrabold tracking-[0.08em]" style={{ marginLeft: 4 }}>{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
         <i aria-hidden="true" style={{ width: 2, height: 22, background: P, opacity: 0.7, margin: '0 auto 0 8px' }} />
         {p.isAdmin && (
           <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" aria-label="Admin" style={hb}>{emo('👑', 17)}</button>
@@ -277,6 +278,7 @@ export const NeonHome: React.FC<Props> = (p) => {
             {emo('📷')}
           </button>
         )}
+        <PcButton userId={p.userId} style={hb} voiceOn={voiceOn} talk={p.onToggleVoice} tight={p.isAdmin} />
       </header>
 
       {/* TRANSCRIPT */}
@@ -286,6 +288,7 @@ export const NeonHome: React.FC<Props> = (p) => {
           <button type="button" onClick={p.onOpenChat} className="text-[12.5px]" style={{ color: ink }}><span style={{ color: P, animation: still ? undefined : 'nh-glow 1.6s infinite' }}>●</span> Live</button>
         </div>
         <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-1 text-[13.5px] leading-snug">
+          <PcCard light={light} />
           {lines.length === 0 && (
             <div className="m-auto text-center text-[12.5px]" style={{ color: mute }}>বলটা ছুঁয়ে কথা বলুন — এখানে কথাগুলো দেখা যাবে</div>
           )}

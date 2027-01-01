@@ -15,6 +15,7 @@ import { startMorningReport } from './lib/morningReport';
 import { keepFrame, clearFrame } from './lib/cameraLook';
 import { useCameraFirst } from './lib/cameraFirst';
 import { closeByWords } from './lib/onScreen';
+import { PhoneOnPcStrip } from './components/PcMode';
 import { setSettingsDialect } from './utils/roseFiles/dialects';
 import { useMicLevel } from './lib/micLevel';
 import { createPortal } from 'react-dom';
@@ -3449,6 +3450,7 @@ export default function App() {
           <BusinessLockCard onOpenShop={() => navigateTo('settings', 'workspace', 'store')}  />
         </div>
       )}
+      <PhoneOnPcStrip userId={session?.user?.id} />{/* 🔒 Jan 1 2027: his phone talks to this PC (pcMode.ts) */}
       {isAdmin && <AdminBillAsk />}{isAdmin && <BillViewer />}{/* 🔒 Dec 12 2026 (owner OK): 30-min bill ask, admin only */}
       {/* Dec 4 2026 20:46 (owner): the small talking face is removed — the gold orb on ROSE's picture shows the voice now */}
       {false && <RoseTalkingFace

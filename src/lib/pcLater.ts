@@ -5,6 +5,7 @@
  * off, and "শাটডাউন বাতিল করো" stops it. Asked once, unless he says himself that no permission is needed. Own file; pcRoute.ts calls it first.
  */
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
+import { pcModeOn } from './pcMode'; // Jan 1 2027
 import { supabase } from './supabase';
 
 const NUM: Record<string, number> = { 'আধা': 0.5, 'আধ': 0.5, 'এক': 1, 'দেড়': 1.5, 'দুই': 2, 'দু': 2, 'আড়াই': 2.5, 'তিন': 3, 'চার': 4, 'পাঁচ': 5, 'ছয়': 6, 'সাত': 7, 'আট': 8, 'নয়': 9, 'দশ': 10, 'পনেরো': 15, 'পনের': 15, 'বিশ': 20, 'পঁচিশ': 25, 'ত্রিশ': 30, 'তিরিশ': 30, 'চল্লিশ': 40, 'পঁয়তাল্লিশ': 45, 'পঞ্চাশ': 50, 'ষাট': 60, one: 1, two: 2, half: 0.5 };
@@ -40,7 +41,7 @@ export function parseLater(text: string): { kind: string; will: string; secs: nu
   if (!new RegExp(AFTER, 'i').test(t)) return null;
   if (R(/গান|ভিডিও|ওয়াজ|নাটক|ট্যাব|chrome|ক্রোম|ইউটিউব|youtube|অ্যালার্ম|এলার্ম|দোকান|মোবাইল|লাইট|ফ্যান|মনে করি/i).test(t)) return null;
   // the PC must be meant: its name or the word shutdown; at the PC itself a short sentence is enough
-  if (!PC.test(t) && !/[শস]া[টড]\s?ডাউন|shut\s?down/i.test(t) && !(inRoseDesktop() && t.length <= 70)) return null;
+  if (!PC.test(t) && !/[শস]া[টড]\s?ডাউন|shut\s?down/i.test(t) && !((inRoseDesktop() || pcModeOn()) && t.length <= 70)) return null;
   const k = KIND.find(([re]) => R(re).test(t));
   if (!k) return null;
   let secs = 0;

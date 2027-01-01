@@ -105,6 +105,7 @@ import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
 import { routePcMessage, pcFirstAsk } from './pcRoute';
+import { forPc, pcModeLine } from './pcMode'; // 🔒 Jan 1 2027: the PC button
 import { languageAskFile } from '../utils/roseBrainFiles';
 import { isTrackingAsk, trackingAnswer } from './trackingCheck';
 import { lifeAnswer, isLifeAsk } from './lifeAnswer';
@@ -1122,6 +1123,7 @@ export class LocalLiveSocket {
   }
   private turnMuted = false;
   private screenTold = false; // onScreen.ts
+  private pcTold = pcModeLine(); // pcMode.ts
   private turnTasks = false; // myTasks.ts answered this turn → no second summary
   private turnLook = false; // 🔒 Dec 26 2026: this turn was a colour / look change, so no PC or phone job is guessed from it
   private lookAskAt = 0;
@@ -2119,6 +2121,8 @@ export class LocalLiveSocket {
       }
       // 🔒 Dec 28 2026 11:14: what is open on his screen has changed → she is told quietly, between two turns (onScreen.ts)
       { const n = screenNews(!this.screenTold); this.screenTold = true; if (n && this.session && !this.closedByClient) { try { this.session.sendClientContent(`[ROSE's own inner note — not his words, never answer or read it out]\n${n}`); } catch { /* ignore */ } } }
+      // 🔒 Jan 1 2027: PC pressed or ended in the middle of the talk → she is told (pcMode.ts)
+      { const n = pcModeLine(); if (n !== this.pcTold) { this.pcTold = n; try { this.session?.sendClientContent(`[ROSE's own inner note — not his words, never answer or read it out]\n${n || 'PC MODE IS OFF now: jobs without the word পিসি are for the phone again.'}`); } catch { /* ignore */ } } }
       // 🔒 Dec 9 2026 21:45 (owner): said "…দিচ্ছি" on the PC but no job ran → she says so honestly (promiseCheck.ts)
       if (heard && !this.turnMuted) {
         const saidNow = this.turnSaid;
@@ -2263,6 +2267,7 @@ export class LocalLiveSocket {
       if (call.name === 'change_look') { this.turnLook = true; this.lookAskAt = Date.now(); }
       { const wl = workLine(call.name, call.args); const now = Date.now(); if (wl && !(wl === lastWork.t && now - lastWork.at < 20000)) { lastWork.t = wl; lastWork.at = now; this.emit({ type: 'notice', text: wl }); } } // 🔒 Dec 10 2026 17:20: who is doing what, in the chat
       if (call.name === 'pc_control' || call.name === 'pc_task') this.turnPc = true; // call_big_rose: the same job went to the PC twice (21:38)
+      { const job = forPc(call.name, call.args, this.turnHeard); if (job) { this.turnPc = true; this.jobAnswer(call.id, call.name, runPcJob('pc_task', { task: job })); continue; } } // 🔒 Jan 1 2027: PC pressed → a phone tool she picked runs on the PC
       if (call.name === 'trigger_phone_action') this.turnPhone = true;
       // Dec 5 2026 (owner): "ওকে একটা ভয়েস দাও" — a VOICE message, not a text one (voiceNote.ts; his YES first)
       if (call.name === 'trigger_phone_action' && /whatsapp_message|messenger_message/.test(String((call.args as any)?.action || '')) && (isVoiceAsk(this.turnHeard || '') || hasPendingVoiceNote())) {

@@ -1794,3 +1794,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · MEDICINE IN ANY SHOP (store-app.js rxOf). Note: 2027-01-01-medicine-in-any-shop.md
 - LOCKED 2027-01-01 · DASHBOARD CHARTS NEVER HIDDEN (ShopCharts.tsx); never sample numbers in a real shop. Note: 2027-01-01-empty-charts.md
 - LOCKED 2027-01-01 · THE ADDRESS THAT OPENS (src/lib/shopSite.ts): a new link to a shop always goes through it. Note: 2027-01-01-address-that-opens.md
+- LOCKED 2027-01-01 · PC BUTTON (src/lib/pcMode.ts, src/components/PcMode.tsx, _pc_ok, pc_line_*): only Business; the PC stays silent unless TURN ON. Note: 2027-01-01-pc-button.md

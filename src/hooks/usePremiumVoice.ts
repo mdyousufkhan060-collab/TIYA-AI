@@ -2,6 +2,7 @@ import { wakeFilter, strayWhileBusy } from '../lib/pcWake';
 import { voiceOnlyOn, isOwnerWav } from '../lib/voiceLock';
 import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
+import { pcHear } from '../lib/pcMode'; // 🔒 Jan 1 2027
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
 import { setMicLevel } from '../lib/micLevel';
@@ -780,7 +781,7 @@ export function usePremiumVoice(opts: Options) {
       let typingOn = false;
       const streamed = Date.now() > streamBadUntil && (await player.canPlay())
         ? await premiumTtsStream(reply, o.voiceName, (c) => {
-            player.push(c);
+            player.push(c); pcHear(c);
             if (!typingOn) {
               typingOn = true;
               voiceCaptions.startTyping(reply, player.totalMs());
@@ -910,7 +911,7 @@ export function usePremiumVoice(opts: Options) {
         // Nov 28: a line she said before (or made ahead) plays at once
         const kept = await cachedTts(line, o.voiceName);
         if (kept) {
-          for (const c of kept) player.push(c);
+          for (const c of kept) { player.push(c); pcHear(c); }
           voiceCaptions.startTyping(line, player.totalMs());
           await player.end();
           audioRef.current = null;
@@ -921,7 +922,7 @@ export function usePremiumVoice(opts: Options) {
         const got: string[] = [];
         const st = Date.now() < streamBadUntil ? { ok: false, got: 0 } : await premiumTtsStream(line, o.voiceName, (c) => {
           got.push(c);
-          player.push(c);
+          player.push(c); pcHear(c);
           if (!typingOn) {
             typingOn = true;
             voiceCaptions.startTyping(line, player.totalMs());

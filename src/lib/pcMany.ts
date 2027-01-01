@@ -6,6 +6,7 @@
  */
 import { think, pcStep, markPcBusy } from './pcAgent';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
+import { pcModeOn } from './pcMode'; // Jan 1 2027
 import { parsePcCommand } from '../components/desktop/pcCommands';
 import { asksTasks } from './tasksAsk'; // 🔒 Dec 28 2026 16:40: a question about his tasks may stand in the row
 import { mayClose, noteOpened, parseCloseAll } from './pcCloseAll';
@@ -21,7 +22,7 @@ const APPS = R(/ক্রোম|chrome|নোট ?প্যাড|notepad|ক্
 const head = (t: string) => t.split(/[:：]/)[0];
 
 /** cheap look: may this be more than one PC job? */
-export function maybeMany(text: string, atPc = inRoseDesktop()): boolean {
+export function maybeMany(text: string, atPc = inRoseDesktop() || pcModeOn()): boolean {
   const t = nfc(text), h = head(t);
   if (t.length < 12 || t.length > 400 || NOT_PC.test(h) || !(atPc || PC.test(t)) || !JOIN.test(h)) return false;
   if (parseCloseAll(t, atPc) && (h.match(VERB) || []).length < 2) return false; // "সব অ্যাপ আর ব্রাউজার বন্ধ করো" is one job

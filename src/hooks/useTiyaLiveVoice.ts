@@ -1,3 +1,4 @@
+import { pcHear, pcHush } from '../lib/pcMode';
 import { jobResult } from '../lib/sameJob';
 import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
@@ -687,12 +688,14 @@ export function useTiyaLiveVoice({
           if (getReplyMode() !== 'text') {
             setVoiceState('speaking');
             playPcmChunk(msg.data);
+            pcHear(msg.data); // 🔒 Jan 1 2027: also on the PC's speaker when he turned it on (pcMode.ts)
           }
         } else if (msg.type === 'hold_on') {
           if (!holdRef.current && outputCtxRef.current) { holdRef.current = { at: Date.now(), t: setTimeout(() => goOn(true), 6000) }; void outputCtxRef.current.suspend().catch(() => undefined); }
         } else if (msg.type === 'go_on') {
           goOn(true);
         } else if (msg.type === 'interrupted') {
+          pcHush();
           herStop();
           sameStart().cut(); // before the queue is emptied: how much he has heard
           pacerRef.current?.flush();

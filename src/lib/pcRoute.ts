@@ -14,6 +14,7 @@ import { supabase } from './supabase';
 import { parsePcCommand } from '../components/desktop/pcCommands';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { runPcTool } from './pcTool';
+import { pcModeOn, staysOnPhone } from './pcMode'; // 🔒 Jan 1 2027: the PC button on the phone
 import { runPcAgent, profileAsk, clearProfileAsk, pcStep, pcJobBusy, stopPcJob } from './pcAgent';
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
@@ -40,6 +41,8 @@ export const pcFirstAsk = (t: string) => /(ক্রোম|chrome|ব্রা�
 const NOT_PC = /ফোনে|মোবাইলে|কল দাও|কল কর|মেসেজ পাঠা|এসএমএস|রোজের|রোজ অ্যাপ|এই অ্যাপের|অ্যাপের সেটিং|rose app|rose settings/i;
 const MULTI = /(খুলে|খোলার পর|ওপেন করে|open .* and|তারপর|এরপর|then)/i;
 
+/** at the PC itself, or on the phone with PC pressed: his words need no "পিসিতে" */
+const here = () => inRoseDesktop() || pcModeOn();
 let pcCache: { at: number; on: boolean } = { at: 0, on: false };
 let pcNone = false; // no PC at all on this account
 let pending: { cmd: string; single: boolean; at: number; file?: boolean; phone?: boolean; kind?: 'doc' | 'wa' } | null = null;
@@ -111,7 +114,8 @@ async function routePcInner(message: string): Promise<string | null> {
   try {
     const m = String(message || '').trim();
     // 🔒 Dec 27 2026 (owner: the whole PC from the phone): a sentence that names the PC gets the same fast lane and the same brain on the phone
-    const onPc = inRoseDesktop() || (PC_WORD.test(m) && !NOT_PC.test(m));
+    if (pcModeOn() && !PC_WORD.test(m) && !(pending && Date.now() - pending.at < 120000) && (NOT_PC.test(m) || staysOnPhone(m))) return null; // "ফোনে …" stays on the phone
+    const onPc = here() || (PC_WORD.test(m) && !NOT_PC.test(m));
     // Dec 9 2026 20:05: noise heard as words (a playing song: "কোকোওওো") never starts a PC job
     if (m && (await import('./pcWake')).garbled(m)) return null;
     // his YES (or NO) to the PC job ROSE just asked about (within 2 minutes)
@@ -129,7 +133,7 @@ async function routePcInner(message: string): Promise<string | null> {
     if (pending && NO.test(m)) { pending = null; return 'ঠিক আছে, করলাম না।'; }
     // Dec 3 2026 11:14 (owner: everything on the PC app must work from the phone too): "পিসিতে গান বদলাও / অন্য ওয়াজ
     // দাও / থামাও / আবার চালাও" from the phone → the PC's media keys at once (no search, no waiting)
-    if (!inRoseDesktop() && PC_WORD.test(m) && m.length <= 60 && !NOT_PC.test(m)) {
+    if (!inRoseDesktop() && (pcModeOn() || PC_WORD.test(m)) && m.length <= 60 && !NOT_PC.test(m)) {
       const act = NEXT_MEDIA.test(m) && MEDIA_WORD.test(m.replace(PC_WORD, ' ')) ? 'next'
         : STOP_MEDIA.test(m) || RESUME.test(m.replace(/(পিসিতে|পিসির|কম্পিউটারে)\s*/g, '')) ? 'play' : '';
       if (act && !(act === 'next' && /(\S+র)\s+(ওয়াজ|ওয়াজ|গান|গজল)/.test(m) && !/অন্য|পরের|আরেক/.test(m)) && (await pcOnline())) {
@@ -206,13 +210,13 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 3 2026 1:00 PM (owner: "PC-র সব কিছু মোবাইলেও"): a folder / file job in the ROSE Android app (no "পিসি" word)
     // is done on the PHONE in Download/ROSE (phoneFiles.ts, ROSE 28+)
-    if (!inRoseDesktop() && !PC_WORD.test(m) && phoneFilesReady() && FILE_WORDS.test(m) && FILE_ACT.test(m) && !/ইউটিউব|youtube|ওয়েবসাইট|website|প্রোডাক্ট|product|অর্ডার|order/i.test(m)) {
+    if (!here() && !PC_WORD.test(m) && phoneFilesReady() && FILE_WORDS.test(m) && FILE_ACT.test(m) && !/ইউটিউব|youtube|ওয়েবসাইট|website|প্রোডাক্ট|product|অর্ডার|order/i.test(m)) {
       const f = await runPhoneFiles(m);
       if (f.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), phone: true }; return f.result; }
       return f.ok ? `${f.result} ✅` : `ফোনে কাজটা হয়নি: ${f.result}`;
     }
     // Dec 5 2026 (owner, item 10): "সকালের রুটিন" → Gmail, today's news and his shop orders open on the PC at once
-    if (/সকালের রুটিন|মর্নিং রুটিন|morning routine|দিন শুরু কর/i.test(m) && (inRoseDesktop() || PC_WORD.test(m))) {
+    if (/সকালের রুটিন|মর্নিং রুটিন|morning routine|দিন শুরু কর/i.test(m) && (here() || PC_WORD.test(m))) {
       if (!(await pcOnline())) return pcBlocked ? PC_BIZ_ONLY : pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন।';
       const urls = ['https://mail.google.com', 'https://www.prothomalo.com', 'https://www.myrosebd.com/app'];
       let n = 0;
@@ -222,12 +226,12 @@ async function routePcInner(message: string): Promise<string | null> {
     // Dec 4 2026 10:02 AM (owner): "myrosebd.com-এ ঢুকে স্ক্রল করে সব দেখাও" → the real site, section by section (pcTour.ts)
     // Dec 6 2026 (owner): "দোকানগুলো দেখাও" → our 12 designs, "এডমিন প্যানেলে কি কি আছে" → the demo admin (pcTour.ts)
     // Dec 6 2026 (owner): "আমার ফেসবুক পেজ চেক করো / সাজাও" → read the page's About in Chrome, ✅/❌ list (fbPageAudit.ts)
-    if (m.length <= 400 && isFbPageJob(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+    if (m.length <= 400 && isFbPageJob(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) {
       const a = await runFbPageAudit(m);
       return a.result;
     }
     // 🔒 Dec 9 2026 17:20 (owner): admin jobs are understood first (pcUnderstand.ts) — one bar, or the whole tour only if asked
-    if (m.length <= 300 && mentionsAdmin(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+    if (m.length <= 300 && mentionsAdmin(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) {
       const plan = await understandAdmin(m);
       if (plan.mode === 'go' && plan.view) {
         const g = await runAdminGo(plan.view, !!plan.scroll);
@@ -238,39 +242,39 @@ async function routePcInner(message: string): Promise<string | null> {
         return t.ok ? `পিসিতে দোকানের এডমিন প্যানেল (ডেমো) খুলে দেখাচ্ছি:\n${t.result}` : `পিসিতে কাজটা হয়নি: ${t.result}`;
       }
     }
-    if (isScrollJob(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) { // Dec 6 2026: scroll the open Chrome page
+    if (isScrollJob(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) { // Dec 6 2026: scroll the open Chrome page
       const s = await runScroll(m);
       return s.ok ? `${s.result} ✅` : `পিসিতে কাজটা হয়নি: ${s.result}`;
     }
     const one = m.length <= 300 ? oneShopUrl(m) : null; // Dec 6 2026: one shop by name → that shop in Chrome
-    if (one && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+    if (one && (here() || PC_WORD.test(m)) && (await pcOnline())) {
       const o = await openOneShop(one);
       return o.ok ? `${o.result} ✅` : `পিসিতে কাজটা হয়নি: ${o.result}`;
     }
     const tk = m.length > 300 ? null : isShopsJob(m) ? 'shops' : isShopsJob(m) ? 'shops' : isTourJob(m) ? 'site' : null;
-    if (tk && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+    if (tk && (here() || PC_WORD.test(m)) && (await pcOnline())) {
       const t = await runPcTour(tk);
       const head = tk === 'shops' ? 'পিসিতে আমাদের রেডি দোকানগুলো খুলে স্ক্রল করে দেখাচ্ছি' : tk === 'admin' ? 'পিসিতে দোকানের এডমিন প্যানেল (ডেমো) খুলে দেখাচ্ছি' : 'পিসিতে আমাদের ওয়েবসাইট খুলে একটা একটা অংশ দেখাচ্ছি';
       return t.ok ? `${head}:\n${t.result}` : `পিসিতে কাজটা হয়নি: ${t.result}`;
     }
     // Dec 4 2026 9:45 AM (owner): WhatsApp message to a number from the PC (pcWhatsApp.ts) — always asks YES with the exact text first
-    if (m.length <= 1500 && isWaJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+    if (m.length <= 1500 && isWaJob(m) && !NOT_PC.test(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) {
       const w = await runPcWhatsApp(m);
       if (w.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'wa' }; return w.question || 'পাঠাবো?'; }
       return w.ok ? `${w.result} ✅` : w.result;
     }
-    if (m.length <= 1500 && isSheetJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) { // 🔒 Dec 30 2026: Excel (officeJob.ts)
+    if (m.length <= 1500 && isSheetJob(m) && !NOT_PC.test(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) { // 🔒 Dec 30 2026: Excel (officeJob.ts)
       const x = await withPcWork(m, 'Excel', () => makeExcel(m));
       return x.ok ? `${x.result} ✅` : `পিসিতে কাজটা হয়নি: ${x.result}`;
     }
     // Dec 4 2026 12:12 AM (owner): "সিভি লিখে দাও / বিল তৈরি করো" on the PC → a whole Word / Notepad document at once (pcDocs.ts)
-    if (m.length <= 1500 && isDocJob(m) && !NOT_PC.test(m) && (inRoseDesktop() || PC_WORD.test(m)) && (await pcOnline())) {
+    if (m.length <= 1500 && isDocJob(m) && !NOT_PC.test(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) {
       const d = await withPcWork(m, 'Word', () => runPcDoc(m));
       if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'doc' }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
       return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`;
     }
     if (!m || m.length > 300 || NOT_PC.test(m) || (!JOB.test(m) && !LOOK_JOB.test(m))) return null;
-    if (!inRoseDesktop() && !PC_WORD.test(m)) return null;
+    if (!here() && !PC_WORD.test(m)) return null;
     // Dec 5 2026 (owner "2", "অনেক সময় লাগায়"): PC not reachable → say so at once, no slow AI answer
     if (!(await pcOnline())) return pcBlocked ? PC_BIZ_ONLY : pcNone ? 'এই অ্যাকাউন্টে কোনো পিসি যুক্ত নেই। পিসিতে এই অ্যাকাউন্টে ROSE খুলে PC › PC CONTROL থেকে যুক্ত করুন।' : 'পিসিতে ROSE এখন চালু নেই। পিসিতে ROSE অ্যাপ খুলুন (চার্জারে রাখলে ভালো), তারপর আবার বলুন।';
     // Dec 3 12:01 (owner: "অনেক স্লো"): folders & files go the fast way — one AI call, no screen reading (pcFiles.ts)

@@ -23,6 +23,7 @@ const APPS: Array<[RegExp, string]> = [
   [/নগদ|nagad/i, 'Nagad'],
 ];
 
+import { pcModeOn, staysOnPhone } from './pcMode'; // Jan 1 2027
 export function quickOpenApp(input: string): string | null {
   const s = input.replace(/[।!?,.]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s || s.split(' ').length > 7) return null;
@@ -53,6 +54,7 @@ export function quickOpenApp(input: string): string | null {
 export type QuickAction = { action: 'close_opened' } | { action: 'web_search'; site: 'youtube_next'; query: string } | { action: 'open_app'; app: string };
 
 export function quickPhoneCommand(input: string): QuickAction | null {
+  if (pcModeOn() && !staysOnPhone(input)) return null; // Jan 1 2027: PC pressed on the phone → the PC does it (pcMode.ts)
   const s = input.replace(/[।!?,.]/g, ' ').replace(/\s+/g, ' ').trim();
   if (!s || s.split(' ').length > 7) return null;
   // the phone's own home screen is another job (go_home), left to the AI

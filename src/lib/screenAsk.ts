@@ -5,6 +5,7 @@
  * Own file; clientApi.ts asks it first. Voice keeps its own way (take_screenshot action see).
  */
 import { runShotTool } from './shotTool';
+import { pcModeOn } from './pcMode'; // Jan 1 2027
 
 const SCREEN = /স্ক্রিন|স্ক্রীন|পর্দা|screen/i;
 const WANTS = /কী|কি|কোন|কোথায়|কোথায়|দেখ|পড়|পড়|বল|লেখা|what|which|read|see|tell/i;
@@ -15,7 +16,7 @@ export function isScreenAsk(t: string): boolean {
   return s.length > 5 && s.length < 160 && SCREEN.test(s) && WANTS.test(s) && !OTHER.test(s);
 }
 export async function screenTurn(t: string): Promise<string | null> {
-  const where = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i.test(t) ? 'pc' : /ফোন|মোবাইল|phone|mobile/i.test(t) ? 'phone' : undefined;
+  const where = /পিসি|কম্পিউটার|ল্যাপটপ|\bpc\b|computer|laptop/i.test(t) ? 'pc' : /ফোন|মোবাইল|phone|mobile/i.test(t) ? 'phone' : pcModeOn() ? 'pc' : undefined;
   const r = await runShotTool({ action: 'see', where, question: t.slice(0, 300) }).catch(() => null);
   if (!r) return null;
   const s = (r.seen || {}) as Record<string, unknown>;

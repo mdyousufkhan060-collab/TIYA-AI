@@ -15,6 +15,7 @@ import { usePanelLight } from '../../hooks/usePanelLight';
 import { openNewsView } from '../../lib/newsLive';
 import { useRoseLook } from '../../lib/roseLook';
 import { WorkNowCard, useWorkBig } from '../WorkNowCard'; // 🔒 Dec 27 2026 (owner OK)
+import { PcButton, PcCard } from '../PcMode'; // 🔒 Jan 1 2027 (owner OK)
 import { LookBall, LookWave } from './LookBall';
 import { bn, clock, useLookAgent, lookOn, lookText, useLookNews, useLookTasks } from './lookData';
 
@@ -63,7 +64,7 @@ const NewHome: React.FC<P> = (p) => {
   const [short, setShort] = useState(false); // a short phone: no news / tasks row, a smaller ring
   useEffect(() => { const f = () => { const h = window.innerHeight, sh = h < 690; setShort(sh); setSize(Math.round(Math.max(150, Math.min(340, window.innerWidth * 0.76, h * (sh ? 0.32 : 0.36))))); }; f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
 
-  const hb: React.CSSProperties = { width: 36, height: 36, display: 'grid', placeItems: 'center', position: 'relative', flex: 'none', border: `1.5px solid ${c}88`, background: light ? '#fff' : '#0e0e10', transition: 'border-color .5s' };
+  const hb: React.CSSProperties = { width: p.isAdmin ? 32 : 36, height: 36, display: 'grid', placeItems: 'center', position: 'relative', flex: 'none', border: `1.5px solid ${c}88`, background: light ? '#fff' : '#0e0e10', transition: 'border-color .5s' };
   const emo = (e: string, s = 19) => <span aria-hidden="true" style={{ fontSize: s, lineHeight: 1, fontFamily: EMO }}>{e}</span>;
   const cut = <i aria-hidden="true" style={{ position: 'absolute', width: 26, height: 2.5, background: '#e11d48', transform: 'rotate(-45deg)' }} />;
   const card: React.CSSProperties = { border: `1.5px solid ${c}66`, background: light ? '#fff' : '#0e0e10', transition: 'border-color .5s' };
@@ -77,9 +78,9 @@ const NewHome: React.FC<P> = (p) => {
   return (
     <div data-testid="phone-home" className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden"
       style={{ color: ink, background: `radial-gradient(circle at 50% 30%, ${c}${dark ? '66' : '3a'}, transparent 60%), linear-gradient(180deg, transparent 62%, ${c}${dark ? '26' : '2a'}), ${dark ? '#000' : '#fff'}` }}>
-      <header className="relative z-10 flex shrink-0 items-center gap-1.5 px-3 pt-[env(safe-area-inset-top)] [min-height:calc(3.4rem+env(safe-area-inset-top))]">
+      <header className={`relative z-10 flex shrink-0 items-center px-3 ${p.isAdmin ? 'gap-1' : 'gap-1.5'} pt-[env(safe-area-inset-top)] [min-height:calc(3.4rem+env(safe-area-inset-top))]`}>
         <img src={LOGO} alt="MY ROSE BD" width={34} height={34} style={{ width: 34, height: 34, background: '#fff', flex: 'none' }} />
-        <b className="mr-auto text-[18px] font-extrabold tracking-[0.08em]" style={{ marginLeft: 4 }}>{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
+        <b className="mr-auto min-w-0 overflow-hidden whitespace-nowrap text-[18px] font-extrabold tracking-[0.08em]" style={{ marginLeft: 4 }}>{(p.settings.assistantName.trim() || 'ROSE').toUpperCase()}</b>
         {p.isAdmin && <button type="button" onClick={p.onOpenAdmin} data-testid="home-admin-bar" aria-label="Admin" style={hb}>{emo('👑', 17)}</button>}
         {p.isAdmin && <IrisButton icon />}
         <button type="button" onClick={flipLight} aria-label={light ? 'Dark' : 'Light'} style={hb}>{emo(light ? '🌙' : '☀️')}</button>
@@ -88,6 +89,7 @@ const NewHome: React.FC<P> = (p) => {
         </button>
         <button type="button" onClick={() => setVoiceMuted(!micMuted)} data-testid="home-mic-button" aria-label={micMuted ? 'Mic off — ROSE talks, does not hear you. Tap to turn on' : 'Turn my mic off'} style={{ ...hb, ...(micMuted ? { borderColor: '#e11d48' } : {}) }}>{emo('🎙️')}{micMuted && cut}</button>
         {p.onToggleCamera && <button type="button" onClick={p.onToggleCamera} data-testid="home-camera-button" aria-label={p.cameraOn ? 'Turn camera off' : 'Turn camera on'} style={{ ...hb, ...(p.cameraOn ? { borderColor: c, boxShadow: `0 0 0 2px ${c}` } : {}) }}>{emo('📷')}</button>}
+        <PcButton userId={p.userId} style={hb} voiceOn={voiceOn} talk={p.onToggleVoice} tight={p.isAdmin} />
       </header>
 
       <div className="flex shrink-0 flex-col items-center pt-1">
@@ -98,6 +100,7 @@ const NewHome: React.FC<P> = (p) => {
       </div>
 
       <div ref={list} className="mx-3 mt-1.5 min-h-[62px] flex-1 overflow-y-auto px-3 py-2 text-[14px] leading-snug" style={{ ...card, borderLeft: `5px solid ${c}`, background: light ? '#ffffffee' : '#000000b0' }}>
+        <PcCard light={light} className="mb-2" />
         {lines.length === 0 && <p style={{ color: mute }}>ছবিটা ছুঁয়ে কথা বলুন। কথাগুলো এখানে দেখা যাবে।</p>}
         {lines.map((m) => <p key={m.id} className="mb-1.5 whitespace-pre-wrap break-words" style={{ color: m.me ? mute : ink }}><b style={{ color: m.me ? mute : ct }}>{m.who}:</b> {m.text}</p>)}
       </div>
