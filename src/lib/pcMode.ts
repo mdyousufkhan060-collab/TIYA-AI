@@ -1,7 +1,7 @@
 /**
  * 🔒 PC BUTTON ON THE PHONE (owner MD YOUSUF KHAN, Jan 1 2027 22:35, picture ROSE-PC-Button-Demo, "রেডি কর" 22:47; 22:38: only Business, never Student / Personal).
  * Tap PC on the phone's home → his own PC is found → every job he says goes to the PC without the word "পিসিতে" (pcRoute.ts asks pcModeOn()), she answers from the
- * PC's SPEAKER by herself (23:02, no switch to press), then the phone is silent: one place only. The PC's MICROPHONE is off all the time (22:59). "ফোনে …" still means the phone. END on either side ends it.
+ * PC's SPEAKER by herself (23:02, no switch to press), and from the phone too (23:11: heard in both places). The PC's MICROPHONE is off all the time (22:59). "ফোনে …" still means the phone. END on either side ends it.
  * The two sides speak over a private realtime line "pc:<his id>" (only he can join it, and only a Business account: public._pc_ok()). Nothing is stored,
  * no words of his are sent over it: only on / off, a beat every 8 s and, when he turned the PC speaker on, the sound of her voice.
  * Own file; look: components/PcMode.tsx. One ROSE stays one ROSE (oneRose.ts): this only says where the jobs go.
@@ -91,7 +91,7 @@ export async function startPcMode(): Promise<boolean> {
   tell();
   let n = 0;
   beat = setInterval(() => {
-    if (cur.quiet && Date.now() - quietAt > 20000) put({ quiet: false }); // the PC is silent → her voice comes back to the phone
+    if (cur.quiet && Date.now() - quietAt > 20000) put({ quiet: false }); // the PC does not answer: nothing more is sent to it
     tell();
     if (++n % 3 === 0) void findPc().then((x) => { if (mine === run && x.st !== 'on') stopPcMode(true, x); }).catch(() => undefined); // the PC was closed
   }, 8000);
@@ -108,9 +108,8 @@ export function stopPcMode(say = true, left?: { st: PcState['st']; name: string 
 /** PC speaker on / off, from the phone's card */
 export function setPcLoud(on: boolean): void { chosen = true; put({ loud: on }); tell(); }
 
-/** her voice comes from the PC's speaker: the phone itself is silent, so nothing is heard twice */
+/** her voice is heard on the PC too (owner 23:11: "দুই জায়গায় শোনা যাবে": the phone AND the PC) */
 export const soundOnPc = (): boolean => pcModeOn() && cur.loud && cur.quiet;
-export const onPcSound = (f: (v: boolean) => void) => sub(() => f(soundOnPc()));
 /** her voice is playing on the PC now (and 1.5 s after): the phone's microphone would take it for his */
 export const pcDeaf = (): boolean => soundOnPc() && Date.now() < ((window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0) + 1500;
 

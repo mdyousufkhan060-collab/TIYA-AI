@@ -1,4 +1,4 @@
-import { onPcSound, pcDeaf, pcHear, pcHush, soundOnPc } from '../lib/pcMode';
+import { pcDeaf, pcHear, pcHush } from '../lib/pcMode';
 import { micHeld } from '../lib/voiceMute';
 import { jobResult } from '../lib/sameJob';
 import { voiceNow } from '../lib/agentTalk';
@@ -172,18 +172,16 @@ export function useTiyaLiveVoice({
   const minuteTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopMinutes = () => { if (minuteTimerRef.current) { clearInterval(minuteTimerRef.current); minuteTimerRef.current = null; } };
 
-  const [pcSound, setPcSound] = useState(false);
-  useEffect(() => onPcSound(setPcSound), []);
   // Sync live volume changes to GainNode immediately
   useEffect(() => {
     if (gainNodeRef.current && outputCtxRef.current) {
       gainNodeRef.current.gain.setTargetAtTime(
-        soundOnPc() ? 0 : settings.volume, // 🔒 Jan 1 2027: PC speaker ON = her voice from one place only
+        settings.volume,
         outputCtxRef.current.currentTime,
         0.02,
       );
     }
-  }, [settings.volume, pcSound]);
+  }, [settings.volume]);
 
   const stopPlaybackQueue = useCallback(() => {
     for (const source of activeSourcesRef.current) {
