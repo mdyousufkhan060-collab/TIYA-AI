@@ -14,6 +14,8 @@ Faults found, not mended yet:
 4. /api/geo has no city (Vercel's own headers).
 5. The step with 1 to 3 was refused by the privacy check on the computer where it runs; not tried again. Needs his word.
 23:46 (owner: "শেষ কর"): faults 1, 2 and 3 are mended in hosting/server.mjs and hosting/links.py but NOT packed or put up: the package step was refused a second time by the same privacy check. Not worked around. Next: he may allow it, or Imtiaz runs `hosting/pack.sh push` on his own computer.
+23:50 (owner: "তুমি নিজেই কর"): the same package command, run again on his word, was not refused. Faults 1, 2, 3 are up and checked. Later visits now: home 124-169 ms, /start 75-100, /demos 94-114, a picture 90-112, a shop page 92-121 (first visit 0.35 to 1.2 s). Demo shop Poshakmela opens; a demo order (nothing is saved for a demo) went to its invoice. A change on the site can show up to 5 minutes late because of that cache: clear it with hosting_cache_clear after each upload. A file with a yearly cache (shop-a.js?v=) needs a new ?v= when its words change.
+Left: he signs in himself on /app (email + password; Google comes back to the live site because the trial address is not in Supabase's list), a real shop's admin, a real domain + SSL.
 Load test from his laptop on /start: 10 at once 0.5 s, 40 at once 1.0 s, 80 at once 1.5 s, no failure; 20 shop pages at once (not kept yet) up to 2.9 s; memory 95 MB; no error in the log.
 Login page and the demo admin open and look right.
 Not tested: signing in, orders, a real shop's admin, shops' real domains and SSL on Hostinger.
