@@ -357,3 +357,5 @@
 # mira-test done
 # 2027-01-01 11:15 live: a note per person
 # fb-webhook done Jan 1 11:02
+# 2027-01-01 12:55 test copy: the same line never twice in one answer
+mira-test --no-verify-jwt
