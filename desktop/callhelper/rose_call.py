@@ -168,6 +168,31 @@ async def talk(url, brain, hear, out, stop, say=print, max_seconds=MAX_SECONDS, 
     return why["r"]
 
 
+def clean_key(text):
+    """The key only: no Ctrl+V sign, no spaces or quotes round it. "" when it does not look like a Google key."""
+    m = re.search(r"(?:AIza|AQ\.)[\w.-]{20,}", re.sub(r"[^\x21-\x7e]", "", str(text or "")))
+    return m.group(0) if m else ""
+
+
+def clipboard():
+    import subprocess
+    try:
+        return subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], capture_output=True, timeout=15).stdout.decode("utf8", "replace")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def ask_key():
+    """Jan 1 2027 (owner: Ctrl+V did nothing): he copies the key and only presses ENTER; it is read from the clipboard. Never shown, never written."""
+    for _ in range(5):
+        key = clean_key(getpass.getpass("আপনার ফ্রি Gemini কী কপি করুন, তারপর এখানে শুধু ENTER চাপুন (কী দেখা যাবে না, জমা হবে না): ")) or clean_key(clipboard())
+        if key:
+            print("কী পাওয়া গেছে।")
+            return key
+        print("কপি করা লেখাটা Gemini কী না। কী-টা আবার কপি করে ENTER চাপুন।")
+    sys.exit("কী পাওয়া যায়নি।")
+
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("number", nargs="?", help="01XXXXXXXXX; leave out to answer a call that comes in")
     a.add_argument("--shop", nargs="?", const="", help="the person already has a shop with us; its name"); a = a.parse_args()
@@ -182,7 +207,7 @@ def main():
     hear, out = {}, ToPhone()
     snd = WindowsSound(lambda r, c: hear.setdefault("x", ToGoogle(r, c)), lambda: out)
     try:
-        key = getpass.getpass("আপনার ফ্রি Gemini কী বসান (দেখা যাবে না, কোথাও জমা হবে না): ").strip()
+        key = ask_key()
         if num:
             os.startfile("tel:" + num)  # Phone Link opens with the number; HE presses the call button
             print(f"Phone Link-এ {num} এসেছে। কল বোতাম আপনি চাপুন।")
