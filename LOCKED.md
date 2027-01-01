@@ -1777,3 +1777,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2027-01-01 · BANGLADESH AND WORLD GUIDE (src/utils/roseFiles/places, mindLessonsPlaces.ts): LOOK_RULE stays on top of every file; never a fee, hour or road number in them. Note: 2027-01-01-bangladesh-world-guide.md
 - 2027-01-01 17:13 · HOW A GOOD SELLER TALKS (goodTalk.ts, chatMend.ts, GONE in nudgeText.ts): month price first when asked about after the free days; busy people are asked only for a time; no reminder after a refusal
 - 2027-01-01 · ARIN TEACHES (arinTeaches.ts, mindLessonsOrders.ts): knowledge only, unlocks nothing; order lessons never for Student / Personal. Note: 2027-01-01-arin-teacher.md
+- 2027-01-01 · THE LINE IS TAKEN UP AGAIN (quotaPause.ts, clientApi.tryHeal): own key only, twice in 3 minutes; never on a Premium token. Note: 2027-01-01-line-taken-up-again.md

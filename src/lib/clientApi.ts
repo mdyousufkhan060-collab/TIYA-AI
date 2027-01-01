@@ -85,6 +85,7 @@ import { applyLook, buildLookTool, runLookTool, lookFromWords, lookLine } from '
 import { buildShotTool, runShotTool, shotChatLine } from './shotTool'; // 🔒 Dec 24 2026: screenshot by voice (phone / PC)
 import { buildCustomerInboxTool, inboxChatLine, inboxPlainLine, runCustomerInbox } from './customerInboxTool'; // 🔒 Dec 24 2026: ROSE reads / answers the Page's customers
 import { buildBillTool, runBillTool } from './billTool';
+import { goOnNote, QuotaPause } from './quotaPause'; // 🔒 Jan 1 2027: taken up again after a limit of the moment
 import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
 import { mindOn } from './agentMind';
 import { FalseStop, deadMic } from './falseStop'; // 🔒 Dec 31 2026 12:30: she is not stopped by her own voice
@@ -1321,6 +1322,7 @@ export class LocalLiveSocket {
    */
   private startArgs: { apiKey: string; models: string[]; baseVoice: string; sys: string; name: string } | null = null;
   private swapWanted = false;
+  private quotaPause = new QuotaPause(); // 🔒 Jan 1 2027
   private talkLog: TalkLine[] = []; // the last turns, for the hand-off note
   private speakerName = 'ROSE';
   private swapping = false;
@@ -1356,6 +1358,13 @@ export class LocalLiveSocket {
   private tryHeal(reason?: string): boolean {
     if (this.closedByClient || this.turnMode || this.swapping || !this.startArgs) return false;
     vtrace('live_closed', String(reason || 'no reason').slice(0, 120));
+    const hold = this.quotaPause.wait(String(reason || ''), !!this.liveToken); // 🔒 Jan 1 2027 (quotaPause.ts): a limit of the moment does not end the live talk
+    if (hold) {
+      const note = goOnNote(this.turnSaid, this.turnHeard, this.modelBusy);
+      vtrace('quota_wait', `${hold}`); this.swapping = true;
+      window.setTimeout(() => { void this.swapSpeaker(false).then(() => { if (note && this.session && !this.closedByClient) try { this.session.sendRealtimeInput({ text: note }); } catch { /* the line is gone again */ } }); }, hold);
+      return true;
+    }
     if (/quota|exhausted|billing|permission|api[ _]?key|1008|policy/i.test(String(reason || ''))) return false;
     if (/invalid/i.test(String(reason || ''))) this.resume = ''; // 🔒 Dec 31 2026: one refused message ended the whole live talk; now the talk opens again, fresh
     const now = Date.now();

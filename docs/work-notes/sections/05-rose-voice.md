@@ -41,3 +41,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 13:55 exams 13-18: 8 kinds of mistakes mended · [ ] his voice test · [ ] owner: which rule after 12 months (plansGuide line)
 - [x] Dec 31 14:00 stops only at his words, clock times, goodbye, no long silence · [ ] his voice test on the phone (long answer to the end, "থামো", "রাখতে পারো")
 - [x] Jan 1 15:12 Bangladesh and world guide (places/) · [ ] his test: typed and by voice
+- [x] Jan 1 17:39 the line is taken up again after a limit of the moment (2027-01-01-line-taken-up-again.md) · [ ] his voice test
