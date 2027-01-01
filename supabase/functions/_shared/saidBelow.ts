@@ -5,6 +5,7 @@ export function saidBelow(reply: string): string {
   const ps = String(reply || "").split(/\n{2,}/);
   if (ps.length < 2) return reply;
   const b = ps.map(bare);
-  const keep = ps.filter((_, i) => b[i].length < 20 || !b.slice(i + 1).some((y) => ` ${y} `.includes(` ${b[i]} `)));
+  const keep = ps.filter((_, i) => b[i].length < 10 || (b.indexOf(b[i]) === i // the very same paragraph again: the first one stays
+    && (b[i].length < 20 || !b.slice(i + 1).some((y) => y !== b[i] && ` ${y} `.includes(` ${b[i]} `)))));
   return keep.length === ps.length ? reply : keep.join("\n\n").trim();
 }
