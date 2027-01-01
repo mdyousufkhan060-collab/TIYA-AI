@@ -380,3 +380,5 @@ mira-test --no-verify-jwt
 # 2027-01-01 17:12 live: lesson 4 (his 16:57 and standing word Dec 31)
 mira-test --no-verify-jwt
 # fb-webhook done Jan 1 17:13
+# 2027-01-01 18:02 live: next video idea from real views (owner 18:01 "চালু কর")
+fb-webhook --no-verify-jwt
