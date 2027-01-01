@@ -50,4 +50,6 @@ b = (R.HERE / "brain.txt").read_text(encoding="utf8"); assert "এআই" in b a
 b = (R.HERE / "brain-shop.txt").read_text(encoding="utf8"); assert all(x in b for x in ("এআই", "1,500", "01719188777", "চার-পাঁচটা", "NEVER"))
 k = "AIza" + "x" * 35
 assert R.clean_key("\x16 " + k + "\r\n") == R.clean_key(f'"{k}"') == k and not R.clean_key("\x16") and not R.clean_key("01777885978") and not R.clean_key(None)
+a = "AQ." + "Ab8_-" * 9
+assert R.clean_key(k + k) == R.clean_key(k + "\nGemini API Key") == k and R.clean_key(a + a) == R.clean_key(a + " name") == R.clean_key("\x16" + a) == a
 print("ROSE CALL: all checks passed")

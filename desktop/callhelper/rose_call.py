@@ -169,9 +169,22 @@ async def talk(url, brain, hear, out, stop, say=print, max_seconds=MAX_SECONDS, 
 
 
 def clean_key(text):
-    """The key only: no Ctrl+V sign, no spaces or quotes round it. "" when it does not look like a Google key."""
-    m = re.search(r"(?:AIza|AQ\.)[\w.-]{20,}", re.sub(r"[^\x21-\x7e]", "", str(text or "")))
+    """The key only, once: no Ctrl+V sign, no quotes, no words after it, not twice when it was pasted twice. "" when it is no Google key."""
+    t = re.sub(r"[^\x21-\x7e]", " ", str(text or ""))
+    m = re.search(r"AIza[\w-]{35}", t) or re.search(r"AQ\.[\w-]{20,}?(?=AQ\.|AIza|[^\w-]|$)", t)
     return m.group(0) if m else ""
+
+
+def key_works(key):
+    """True / False = Google's answer (only its list of models is asked, costs nothing); None = no internet or busy."""
+    import urllib.error, urllib.request
+    try:
+        urllib.request.urlopen(urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", headers={"x-goog-api-key": key}), timeout=15).read(64)
+        return True
+    except urllib.error.HTTPError as e:
+        return False if e.code in (400, 401, 403) else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def clipboard():
@@ -186,10 +199,11 @@ def ask_key():
     """Jan 1 2027 (owner: Ctrl+V did nothing): he copies the key and only presses ENTER; it is read from the clipboard. Never shown, never written."""
     for _ in range(5):
         key = clean_key(getpass.getpass("আপনার ফ্রি Gemini কী কপি করুন, তারপর এখানে শুধু ENTER চাপুন (কী দেখা যাবে না, জমা হবে না): ")) or clean_key(clipboard())
-        if key:
-            print("কী পাওয়া গেছে।")
+        ok = key_works(key) if key else False
+        if ok is not False:
+            print("কী ঠিক আছে।" if ok else "কী পাওয়া গেছে, কিন্তু Google-এ দেখা গেল না (ইন্টারনেট দেখুন)।")
             return key
-        print("কপি করা লেখাটা Gemini কী না। কী-টা আবার কপি করে ENTER চাপুন।")
+        print("Google বলছে এই কী কাজ করে না। AI Studio থেকে অন্য কী কপি করে ENTER চাপুন।" if key else "কপি করা লেখাটা Gemini কী না। কী-টা আবার কপি করে ENTER চাপুন।")
     sys.exit("কী পাওয়া যায়নি।")
 
 
@@ -214,7 +228,11 @@ def main():
         input("ওপাশের মানুষ ফোন ধরলে ENTER চাপুন… ")
         stop, log = threading.Event(), []
         threading.Thread(target=lambda: (input("থামাতে আবার ENTER চাপুন।\n"), stop.set(), out.cut()), daemon=True).start()
-        why = asyncio.run(talk(URL + key, brain, hear["x"], out, stop, log=log))
+        why = "-"
+        try:
+          why = asyncio.run(talk(URL + key, brain, hear["x"], out, stop, log=log))
+        except Exception as e:  # noqa: BLE001  one plain line instead of a page of errors; the key is never printed
+            why = "MIRA কথা শুরু করতে পারেনি: " + re.sub(r"(AIza|AQ\.)[\w.-]+", "[KEY]", str(e))[:160]
         key = ""
         print("\nশেষ:", why, "\nPhone Link-এ কলটা কেটে দিন।")
         d = pathlib.Path.home() / "Documents" / "ROSE Calls"; d.mkdir(parents=True, exist_ok=True)
