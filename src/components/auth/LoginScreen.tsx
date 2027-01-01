@@ -6,6 +6,7 @@ import { ForgotPasswordFlow } from './ForgotPasswordFlow';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { AuthShell, RedButton, authColors, authBoxStyle, RED, lab, box, inp } from './AuthShell';
 import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
+import { toChrome } from '../../lib/phoneBrowser';
 import { FacebookLogo, facebookSignIn, returnedSignInError, useFacebookOn } from './FacebookSignIn'; // 🔒 Dec 20 2026 (owner OK)
 import { ShopLogin } from './ShopLogin'; // 🔒 Dec 31 2026 23:19: a shop's admin has its own short login
 import { doorShop, NATIVE, SHOP_DOOR } from '../../lib/twoDoors';
@@ -56,6 +57,7 @@ export const LoginScreen: React.FC = () => {
     setErrorBn('');
     setInfoBn('');
     setGoogleLoading(true);
+    if (await toChrome(window.location.href)) { setGoogleLoading(false); return; } // 🔒 Jan 1 2027: phone makers' browsers → Chrome
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',

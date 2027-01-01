@@ -5,6 +5,7 @@ import { openMyShop, TEMP_NAME, TEMP_NAME_BN, tempSlug } from '../../lib/easySho
 import { LifetimeBreakdown } from '../premium/LifetimeBreakdown'; // 🔒 Dec 14 2026
 import { useLifetimeGift } from '../premium/LifetimeGift';
 import React, { useEffect, useRef, useState } from 'react';
+import { toChrome } from '../../lib/phoneBrowser';
 import InAppBar from './InAppBar'; // 🔒 Dec 14 2026: Facebook app browser → OPEN IN CHROME
 import { openOutside } from '../../lib/inAppBrowser';
 import { Loader2 } from 'lucide-react';
@@ -129,7 +130,7 @@ export default function StartStorePage() {
   // 🔒 Dec 31 2026: the design is handed over by the button itself (never the one chosen before)
   const google = async (design: string = key) => {
     if (design) localStorage.setItem(KEY, design);
-    { const u = new URL(window.location.href); if (design) u.searchParams.set('d', design); if (openOutside(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app
+    { const u = new URL(window.location.href); if (design) u.searchParams.set('d', design); if (openOutside(u.toString())) return; if (await toChrome(u.toString())) return; } // 🔒 Dec 14 2026: Google login is blocked inside the Facebook app · Jan 1 2027: makers' browsers → Chrome (phoneBrowser.ts)
     rememberStartTry(design); // 🔒 Dec 31 2026: lib/startAgain.ts
     const { data: now } = await supabase.auth.getSession();
     try { sessionStorage.setItem('rose_start_google', '1'); sessionStorage.setItem('rose_start_before', now.session?.user?.last_sign_in_at || ''); } catch { /* ignore */ }

@@ -7,10 +7,13 @@
 import React, { useEffect, useState } from 'react';
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../lib/supabase';
 
+/** 🔒 Jan 1 2027 (owner): 17 people pressed it since Dec 20, nobody came in. The button stays away until it is seen working; then true (and FBWORKS in store-app.js) */
+const FACEBOOK_WORKS = false;
 /** is Facebook sign-in switched on in Supabase? (public settings, no secret) */
 export function useFacebookOn(): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
+    if (!FACEBOOK_WORKS) return undefined;
     let live = true;
     fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
       .then((r) => r.json()).then((j) => { if (live) setOn(Boolean(j?.external?.facebook)); }).catch(() => undefined);
