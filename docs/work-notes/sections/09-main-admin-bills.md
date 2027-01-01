@@ -19,3 +19,4 @@ Updated Dec 30 2026.
 
 - [x] Dec 30: every main admin page opened on PC; Income = dashboard; CONNECTORS
 - [x] Dec 31: DASHBOARD › Apps and downloads · [ ] look on Jan 2 whether the numbers grow
+- [x] Jan 1 18:41 main admin DASHBOARD new look (2027-01-01-main-dashboard.md) · [ ] he looks at it with real numbers
