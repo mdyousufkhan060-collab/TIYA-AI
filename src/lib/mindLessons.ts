@@ -8,6 +8,7 @@
 import type { Role } from './agentRead';
 import { LIFE_LESSONS } from './mindLessonsLife'; // part 2: what people really ask
 import { VIDEO_LESSONS } from './mindLessonsVideo'; // part 5: video and posts
+import { CHECK_LESSONS } from './mindLessonsCheck'; // part 6: is this right
 import { ORDER_LESSONS } from './mindLessonsOrders'; // part 4: orders, returns, profit
 import { PLACE_LESSONS } from './mindLessonsPlaces'; // part 3: where, which office, abroad
 
@@ -42,7 +43,7 @@ export const LESSONS: Lesson[] = [
   { for: BIZ, kind: 'A NAME or WORD that finds nothing', how: 'The lists hold names partly in English, partly in Bangla (হুডি = hoodie). Try the other script or a shorter part of the word before you say it is not there.' },
 ];
 /** the lessons for one kind of user, for the system words */
-export const lessonsFor = (who: string): string => `\n\nLESSONS (how a very good assistant does each KIND of question; find the kind that fits, also when his words are different):\n${[...LESSONS, ...LIFE_LESSONS, ...PLACE_LESSONS, ...ORDER_LESSONS, ...VIDEO_LESSONS].filter((l) => (l.for as string[]).includes(who)).map((l) => `- ${l.kind}: ${l.how}`).join('\n')}
+export const lessonsFor = (who: string): string => `\n\nLESSONS (how a very good assistant does each KIND of question; find the kind that fits, also when his words are different):\n${[...LESSONS, ...LIFE_LESSONS, ...PLACE_LESSONS, ...ORDER_LESSONS, ...VIDEO_LESSONS, ...CHECK_LESSONS].filter((l) => (l.for as string[]).includes(who)).map((l) => `- ${l.kind}: ${l.how}`).join('\n')}
 HOW A GOOD ANSWER DIFFERS: weak = "ভিজিটর তেরো জন, ভালো চলছে।" good = "ভিজিটর কমেছে। গত সাত দিনে ৭০ জন, তার আগের সাত দিনে ৯৫ জন। ফেসবুক থেকে আসা মানুষই কমেছে, কারণ ২৬ তারিখের পর নতুন পোস্ট হয়নি।" The good one answers the question, shows the proof, finds the cause. (Its numbers are only an example, never use them.)`;
 
 // ---------- experience ----------
