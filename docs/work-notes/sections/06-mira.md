@@ -58,6 +58,7 @@ Updated Dec 28 2026.
 - [x] Dec 30: learns how he answers in Messenger (night study)
 - [x] Jan 1 14:54 many kinds of goods: one shop, demo only a sample (mixedGoods.ts)
 - [x] Jan 1 14:35 first quiet nudges went out, one person answered in 3 min
+- [x] Jan 1 15:02 quiet nudge asks what they sell
 - [ ] first owner lesson seen in chat_insights
 - [x] GET FREE KEY card: he does NOT want it in the shops (Dec 30 17:14)
 - [ ] Dec 30 22:25: next step by code, voices of phones Google refused, Helium for hard questions: ready in the test copy, fb-webhook waits for his word (note 2026-12-30-mira-next-step-voices-helium.md)

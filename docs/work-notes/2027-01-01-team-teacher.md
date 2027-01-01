@@ -19,5 +19,6 @@ Mistake on the way: I first wrote over the existing `onceOnly.ts` here (never pu
 ## Next lessons (open)
 - [ ] first real chats with lessons 1 and 2
 - [x] shorter first price answer? Counted since Dec 28: full list 9 of 14 wrote again, short answer 3 of 5. No difference seen, the list stays.
-- [ ] quiet nudge: 1 of 14 answered; she asks the shop name while "what do you sell" is still open. Idea: ask the open question again. His three lines: only with his OK.
+- [x] 15:02 live (owner 15:00): quiet nudge asks "what do you sell" again when that was never answered (quietNudge.ts goods). Before: 1 of 14 answered.
+- [ ] count the answers to the new line Jan 2 evening
 - [ ] the same way of thinking for ROSE, ARIN, ZAYAN, NAIRA and shop MIRA (focus.ts is only in our inbox)

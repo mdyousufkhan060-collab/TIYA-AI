@@ -370,4 +370,4 @@
 # 2027-01-01 15:10 live: many kinds of goods = one shop (owner's standing word Dec 31 23:56)
 # fb-webhook done Jan 1 14:54
 # 2027-01-01 15:05 live: quiet nudge asks the open question again (owner 15:00)
-fb-webhook --no-verify-jwt
+# fb-webhook done Jan 1 15:02
