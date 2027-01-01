@@ -1785,3 +1785,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · BACK KEEPS THE PLACE (src/lib/keepPlace.ts, used by AdminScreen / PinkMenu). Note: 2027-01-01-back-keeps-place.md
 - LOCKED 2027-01-01 · SHOP DASHBOARD ROUND 2 (ShopSteps.tsx, MixHome.tsx, ShopCharts.tsx, .rose-adm dark = black). Only real numbers; no navy. Note: 2027-01-01-shop-charts.md
 - LOCKED 2027-01-01 · 06 OPEN SHOP ADMIN: the only door into a customer's admin, only with the RS code he gives; stays one bar at the bottom. Note: 2027-01-01-open-shop-admin.md
+- LOCKED 2027-01-01 · ONE GMAIL (src/lib/oneGmail.ts; MY DETAILS: only the owner's Gmail is called STORE OWNER). Note: 2027-01-01-one-gmail.md

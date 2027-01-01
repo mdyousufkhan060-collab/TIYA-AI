@@ -577,7 +577,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const frame = (content: React.ReactNode) => (
     <AdminFrame
       store={store} bars={barsFor(myRole)} current={tab} userName={userName} light={light} onTheme={flipTheme}
-      planLabel={store.slug === 'my-rose-fashion' ? 'OUR OWN SHOP' : isAdmin ? 'ROSE ADMIN' : access ? STORE_PLANS[access.plan]?.label || String(access.plan).toUpperCase() : ''}
+      planLabel={store.owner_id !== userId && roles[store.id] && roles[store.id] !== 'full' ? `YOU ARE ${roles[store.id].toUpperCase()} HERE` /* 🔒 Jan 1 2027: another Gmail's shop says so */ : store.slug === 'my-rose-fashion' ? 'OUR OWN SHOP' : isAdmin ? 'ROSE ADMIN' : access ? STORE_PLANS[access.plan]?.label || String(access.plan).toUpperCase() : ''}
       onPick={(k) => setTab((k === 'dashboard' ? 'home' : k) as typeof tab)}
       onExit={() => { if (tab !== 'home') { setPreviewRole(''); setTab('home'); } else if (onExit) onExit(); else window.dispatchEvent(new Event('rose-admin-exit')); }}
       extra={can('owner') && !forceStoreId && stores.length < limit ? <button type="button" onClick={() => setTab('create')} data-testid="store-new" style={{ ...menuBtn, color: '#059669', borderLeft: '4px solid #059669' }}>＋ NEW STORE</button> : null}
@@ -2770,7 +2770,8 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
   const [pwOpen, setPwOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [own, setOwn] = useState<Store | null | undefined>(undefined);
-  const [staffOf, setStaffOf] = useState<Array<{ name: string; role: string }>>([]);
+  const [staffOf, setStaffOf] = useState<Array<{ id: string; name: string; role: string }>>([]);
+  const [uid, setUid] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [msg, setMsg] = useState('');
@@ -2779,6 +2780,7 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
     void supabase.rpc('my_plans').then(({ data }) => setPlans((data as { rose: RosePlan; website: WebPlan }) || null));
     const { data: u } = await supabase.auth.getUser();
     const md = (u.user?.user_metadata || {}) as Record<string, string>;
+    setUid(u.user?.id || '');
     setMe({ email: u.user?.email || '', name: md.full_name || md.name || '', pic: md.avatar_url || md.picture || '' });
     const [{ data: st }, { data: sf }] = await Promise.all([
       (shopId ? supabase.from('stores').select('*').eq('id', shopId) : supabase.from('stores').select('*').eq('owner_id', userId).order('created_at').limit(1)).then((x) => fillPrivate(x as never)), // Dec 28 2026: the shop that is open, not always the first one
@@ -2789,7 +2791,7 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
     if (rows.length) {
       const { data: names } = await supabase.from('stores').select('id,name').in('id', rows.map((x) => x.store_id));
       const m = new Map(((names as Array<{ id: string; name: string }>) || []).map((x) => [x.id, x.name]));
-      setStaffOf(rows.map((x) => ({ name: m.get(x.store_id) || 'Store', role: x.role })));
+      setStaffOf(rows.map((x) => ({ id: x.store_id, name: m.get(x.store_id) || 'Store', role: x.role })));
     }
   }, [userId, shopId]);
   useEffect(() => { void load(); }, [load]);
@@ -2801,6 +2803,8 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
     setMsg(error ? error.message : 'Password saved.');
   };
   if (!me || own === undefined) return <p className="px-1 text-xs text-slate-400">Loading…</p>;
+  // 🔒 Jan 1 2027 19:11 (owner): only the Gmail that owns the shop is called its owner, and only he sees his plan here; anyone else sees what he is in this shop
+  const mine = Boolean(own && own.owner_id === uid); const part = own ? staffOf.find((x) => x.id === own.id)?.role : '';
   const sid = (own as (Store & { support_code?: string }) | null)?.support_code || '';
   return (
     <div className="space-y-2">
@@ -2810,7 +2814,7 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
           <div className="min-w-0 flex-1">
             {me.name && <p className="truncate text-[15px] font-bold text-white">{me.name}</p>}
             <p className="truncate text-[12px] text-slate-400">{me.email}</p>
-            <p className="mt-0.5 text-[10.5px] font-bold tracking-wider text-teal-300">{own ? 'STORE OWNER' : staffOf.length ? `STAFF · ${staffOf.map((x) => `${x.name} · ${x.role.toUpperCase()}`).join(', ')}` : ''}</p>
+            <p className="mt-0.5 text-[10.5px] font-bold tracking-wider text-teal-300">{mine ? 'STORE OWNER' : own ? (part === 'full' ? 'OWNER (ADDED) · THE SHOP IS ON ANOTHER GMAIL' : part ? `${part.toUpperCase()} · THE SHOP IS ON ANOTHER GMAIL` : 'ROSE ADMIN · THE SHOP IS ON ANOTHER GMAIL') : staffOf.length ? `STAFF · ${staffOf.map((x) => `${x.name} · ${x.role.toUpperCase()}`).join(', ')}` : ''}</p>
           </div>
         </div>
         {sid && (
@@ -2823,7 +2827,7 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
           </button>
         )}
       </div>
-      {plans && <PlansCard rose={plans.rose} web={plans.website} />}
+      {plans && (mine || !own) && <PlansCard rose={plans.rose} web={plans.website} />}
       {own && <CompanyTab store={own} onSaved={() => void load()} />}
       <div className={box}>
         <button type="button" onClick={() => setPwOpen(!pwOpen)} className="flex w-full items-center justify-between text-left">

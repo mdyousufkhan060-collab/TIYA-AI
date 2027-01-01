@@ -10,6 +10,7 @@ import AdminBillAsk from './components/admin/AdminBillAsk';
 import BillViewer from './components/admin/BillViewer';
 import { spokenName } from './utils/spokenName';
 import { useBackHandler } from './lib/backStack';
+import './lib/oneGmail'; // 🔒 Jan 1 2027: another Gmail = the page starts again
 import { startMorningReport } from './lib/morningReport';
 import { keepFrame, clearFrame } from './lib/cameraLook';
 import { useCameraFirst } from './lib/cameraFirst';
