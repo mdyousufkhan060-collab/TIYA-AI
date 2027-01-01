@@ -16,6 +16,7 @@ import { markWake, startWake, stopWake, wakeOff, wakeRunning } from './roseWake'
 import { quietOn, setQuiet } from './quietMode';
 import { isVoiceMuted } from './voiceMute';
 import { talkAgent } from './agentTalk';
+import { micHeld } from './voiceMute'; // 🔒 Jan 1 2027
 import { talkingOnPhone } from './whereHeTalks'; // 🔒 Dec 27 2026: one ROSE, only the device he talks to answers
 
 // 🔒 Dec 13 2026 15:23 (owner: "প্রথমবার রোজ ডাকলে শোনে, কাজের পরে আবার ডাকলে আর শোনে না… মিনিমাইজ করে রাখলেও ডাকলে যেন আসে"):
@@ -73,7 +74,7 @@ function onWake(score: number): void {
 
 /** start / stop the "রোজ" listener now, by the rules (also called by App the moment the voice state changes) */
 export function wakeCheckNow(): void {
-  const want = !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName()))
+  const want = !micHeld() && !wakeOff() && (quietOn() || (inRoseDesktop() && pcMediaPlaying() && (micResting() || needsName()))
     || (inRoseDesktop() && !voiceActive() && !isVoiceMuted() && !wakeSleeping())); // 🔒 Dec 13 2026: ROSE's voice is off → wait for "রোজ" (00:15: not after he switched her off)
   if (want && !wakeRunning()) void startWake(onWake);
   else if (!want && wakeRunning()) stopWake();

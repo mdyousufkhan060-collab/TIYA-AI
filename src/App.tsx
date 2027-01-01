@@ -3450,7 +3450,7 @@ export default function App() {
           <BusinessLockCard onOpenShop={() => navigateTo('settings', 'workspace', 'store')}  />
         </div>
       )}
-      <PhoneOnPcStrip userId={session?.user?.id} />{/* 🔒 Jan 1 2027: his phone talks to this PC (pcMode.ts) */}
+      <PhoneOnPcStrip userId={session?.user?.id} stop={stopVoice} />{/* 🔒 Jan 1 2027: his phone talks to this PC (pcMode.ts) */}
       {isAdmin && <AdminBillAsk />}{isAdmin && <BillViewer />}{/* 🔒 Dec 12 2026 (owner OK): 30-min bill ask, admin only */}
       {/* Dec 4 2026 20:46 (owner): the small talking face is removed — the gold orb on ROSE's picture shows the voice now */}
       {false && <RoseTalkingFace

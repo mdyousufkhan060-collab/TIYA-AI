@@ -21,3 +21,5 @@ Updated Dec 28 2026.
 - [x] ROSE 71 built Dec 30 18:05 (E:\ROSE Studio\ROSE-71.apk, versionCode 71, same certificate)
 - [ ] ROSE 71: his phone first, everybody only when he names 71
 - [x] Jan 1 PC BUTTON on the phone home (2027-01-01-pc-button.md), only Business · [ ] his real phone + laptop · [ ] PC speaker ON with real sound
+- [x] Jan 1 2027 PC button: PC mic off, one voice only, PC speaker by itself
+- [ ] PC button: his test on the real phone + laptop

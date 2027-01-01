@@ -2,7 +2,8 @@ import { wakeFilter, strayWhileBusy } from '../lib/pcWake';
 import { voiceOnlyOn, isOwnerWav } from '../lib/voiceLock';
 import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
-import { pcHear } from '../lib/pcMode'; // 🔒 Jan 1 2027
+import { micHeld } from '../lib/voiceMute';
+import { pcHear, soundOnPc } from '../lib/pcMode'; // 🔒 Jan 1 2027
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
 import { setMicLevel } from '../lib/micLevel';
@@ -774,7 +775,7 @@ export function usePremiumVoice(opts: Options) {
       }
       setState('speaking');
       // fastest: the voice is streamed and starts playing with its first piece (about 0.7 s after the server starts)
-      const player = pcmStreamPlayer(o.volume ?? 1, o.speechSpeed || 1);
+      const player = pcmStreamPlayer(soundOnPc() ? 0 : o.volume ?? 1, o.speechSpeed || 1);
       audioRef.current = player as unknown as HTMLAudioElement;
       // the reply types itself in the chat in step with her voice (voiceCaptions)
       voiceCaptions.waitTyping(reply);
@@ -905,7 +906,7 @@ export function usePremiumVoice(opts: Options) {
     // fastest first (Nov 28: these lines came late): the streamed voice starts with its first piece, and the words
     // type along from that moment; the whole-file voice below is only the backup
     try {
-      const player = pcmStreamPlayer(o.volume ?? 1, o.speechSpeed || 1);
+      const player = pcmStreamPlayer(soundOnPc() ? 0 : o.volume ?? 1, o.speechSpeed || 1);
       if (await player.canPlay()) {
         audioRef.current = player as unknown as HTMLAudioElement;
         // Nov 28: a line she said before (or made ahead) plays at once
@@ -1987,6 +1988,7 @@ export function usePremiumVoice(opts: Options) {
   const start = useCallback(() => {
     if (activeRef.current) return;
     if (roseLocked()) return; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
+    if (micHeld()) return; // 🔒 Jan 1 2027: he talks from his phone (pcMode.ts)
     setErrorText('');
     warmBrainFiles(); // Dec 1: wake the knowledge server now, so the first answer is not slow
     void import('../lib/voiceTrace').then((m) => m.vtrace('step_voice_started', 'ROSE PREMIUM step voice (slow path)')); // 🔒 Dec 12 2026

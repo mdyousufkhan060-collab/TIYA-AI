@@ -2,7 +2,7 @@
  * 🔒 PC BUTTON (owner OK Jan 1 2027 22:47, ROSE-PC-Button-Demo). PcButton = the button beside the camera on the phone's home, only for Business
  * (the same rule as PC control: bizAccess.ts); PcCard = connected / what to do; PhoneOnPcStrip = the thin strip on the PC. Logic: lib/pcMode.ts. Square, ☀/🌙.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { pcAllowed } from '../lib/bizAccess';
 import { inRoseDesktop } from './desktop/DesktopAllow';
 import { pcEnd, pcLoud, setPcLoud, startPcMode, stopPcMode, usePcMode, usePhoneOnPc, waitForPhone } from '../lib/pcMode';
@@ -45,7 +45,7 @@ export const PcCard: React.FC<{ light: boolean; className?: string }> = ({ light
       </div>
       {on ? (
         <div className="mt-1 flex items-center justify-between gap-2" style={{ color: mute }}>
-          <span>Jobs run on the PC</span>
+          <span>PC mic: <b style={{ color: ink }}>{m.quiet ? 'OFF' : '…'}</b></span>
           <button type="button" role="switch" aria-checked={m.loud} onClick={() => setPcLoud(!m.loud)} data-testid="pc-loud" className="shrink-0 py-0.5 font-semibold" style={{ color: mute }}>PC speaker: <b style={{ color: ink }}>{m.loud ? 'ON' : 'OFF'}</b></button>
         </div>
       ) : <p className="mt-1" style={{ color: mute }}>{SAY[m.st]}</p>}
@@ -54,8 +54,10 @@ export const PcCard: React.FC<{ light: boolean; className?: string }> = ({ light
 };
 
 /** on the PC: his phone is talking */
-export const PhoneOnPcStrip: React.FC<{ userId?: string | null }> = ({ userId }) => {
+export const PhoneOnPcStrip: React.FC<{ userId?: string | null; /** ends the talk of the ROSE on this PC */ stop: () => void }> = ({ userId, stop }) => {
   const s = usePhoneOnPc();
+  const end = useRef(stop); end.current = stop;
+  useEffect(() => { if (s.on) end.current(); }, [s.on]);
   const [light] = usePanelLight();
   useEffect(() => (userId && inRoseDesktop() ? waitForPhone() : undefined), [userId]);
   if (!s.on) return null;
@@ -63,7 +65,7 @@ export const PhoneOnPcStrip: React.FC<{ userId?: string | null }> = ({ userId })
     <div data-testid="phone-on-pc" role="status" className="fixed left-1/2 top-2 z-[9990] flex -translate-x-1/2 items-center gap-3 px-4 py-2 text-[14px] font-semibold" style={{ background: light ? '#fff' : '#081420', color: light ? '#0d2436' : '#fff', border: `2px solid ${BLUE}`, boxShadow: `0 0 16px ${BLUE}88` }}>
       <i aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: '#16c172' }} />
       <b className="whitespace-nowrap">TALKING FROM YOUR PHONE</b>
-      <span className="whitespace-nowrap" style={{ color: light ? '#3f6076' : '#9cc3dc' }}>PC speaker: {s.loud ? 'ON' : 'OFF'}</span>
+      <span className="whitespace-nowrap" style={{ color: light ? '#3f6076' : '#9cc3dc' }}>Mic OFF · Speaker {s.loud ? 'ON' : 'OFF'}</span>
       <button type="button" onClick={() => pcLoud(!s.loud)} className="whitespace-nowrap px-3 py-1 text-[12.5px] font-extrabold" style={{ border: `1.5px solid ${BLUE}`, color: light ? '#00719e' : '#6fd0ff' }}>{s.loud ? 'TURN OFF' : 'TURN ON'}</button>
       <button type="button" onClick={pcEnd} className="px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: '#d5133f' }}>END</button>
     </div>

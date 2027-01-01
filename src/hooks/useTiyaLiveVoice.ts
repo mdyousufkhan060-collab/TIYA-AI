@@ -1,4 +1,5 @@
-import { pcHear, pcHush } from '../lib/pcMode';
+import { onPcSound, pcDeaf, pcHear, pcHush, soundOnPc } from '../lib/pcMode';
+import { micHeld } from '../lib/voiceMute';
 import { jobResult } from '../lib/sameJob';
 import { voiceNow } from '../lib/agentTalk';
 import { isVoiceMuted, setVoiceMuted } from '../lib/voiceMute';
@@ -171,16 +172,18 @@ export function useTiyaLiveVoice({
   const minuteTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopMinutes = () => { if (minuteTimerRef.current) { clearInterval(minuteTimerRef.current); minuteTimerRef.current = null; } };
 
+  const [pcSound, setPcSound] = useState(false);
+  useEffect(() => onPcSound(setPcSound), []);
   // Sync live volume changes to GainNode immediately
   useEffect(() => {
     if (gainNodeRef.current && outputCtxRef.current) {
       gainNodeRef.current.gain.setTargetAtTime(
-        settings.volume,
+        soundOnPc() ? 0 : settings.volume, // 🔒 Jan 1 2027: PC speaker ON = her voice from one place only
         outputCtxRef.current.currentTime,
         0.02,
       );
     }
-  }, [settings.volume]);
+  }, [settings.volume, pcSound]);
 
   const stopPlaybackQueue = useCallback(() => {
     for (const source of activeSourcesRef.current) {
@@ -325,6 +328,7 @@ export function useTiyaLiveVoice({
   const startVoice = useCallback(async () => {
     vtrace('start', voiceStateRef.current); // Dec 23 2026: timing check
     if (roseLocked()) return; // 🔒 Dec 14 2026: Business free month over (lib/businessLock.ts)
+    if (micHeld()) return; // 🔒 Jan 1 2027: he talks from his phone, this computer does not listen (pcMode.ts)
     // 🔒 Dec 20 2026 11:01 (owner: "দ্বিতীয়বার শোনে না"): a mic muted in an earlier talk (🎤 tap) stayed muted for every
     // next talk — the phone sent only silence (voice_diag: rms 0). A new talk always starts with the mic ON.
     setVoiceMuted(false);
@@ -598,7 +602,7 @@ export function useTiyaLiveVoice({
             // 🔒 Dec 12 2026 22:48 (owner: "কথা বলেই মাইক বন্ধ করলে ৩৫ সেকেন্ডেও লেখা ওঠে না"): sending NOTHING while muted left
             // Google waiting for the end of his sentence, so the answer hung. Muted now sends SILENCE instead: his last
             // sentence ends at once and is answered, and nothing new (no voice around him) is heard.
-            if (isVoiceMuted()) {
+            if (isVoiceMuted() || pcDeaf()) { // pcDeaf: her voice is on the PC's speaker right now, the phone must not hear it as his
               setAudioLevel(0);
               wsRef.current.send(JSON.stringify({ type: 'audio', data: float32ToPcm16Base64(new Float32Array(channelData.length)) }));
               return;
