@@ -10,5 +10,5 @@ export function mixedGoods(reply: string, text: string, name: string | undefined
   if (/নমুনা/.test(ps[at]) && /আলাদা/.test(ps[at])) return reply;
   const ask = ps[at].match(/[^।!?\n]*\?\s*$/)?.[0]?.trim() || ""; // a question in the same paragraph stays
   ps[at] = `সব পণ্য আপনার একটা দোকানেই রাখতে পারবেন, প্রতিটার আলাদা ক্যাটাগরি থাকবে।\n\n${name} শুধু নমুনা, দোকান দেখতে কেমন হয় সেটা দেখার জন্য। আপনার দোকানে থাকবে আপনার নিজের পণ্য।${ask ? `\n\n${ask}` : ""}`;
-  return ps.join("\n\n");
+  return ps.filter((p, i) => i === at || /\?/.test(p) || !/ক্যাটাগরি|দোকান(?:টা|টি)?\s*(?:একবার )?(?:দেখ|মানাবে)/u.test(p)).join("\n\n"); // the same thing in her own words goes out
 }

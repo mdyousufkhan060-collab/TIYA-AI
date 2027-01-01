@@ -6,3 +6,5 @@ const o = mixedGoods(said, her, "Poshakmela", true);
 ok("mixed", isMixed(her)); ok("sample", /শুধু নমুনা/.test(o) && /একটা দোকানেই/.test(o) && /সাজিয়ে দেব\?$/.test(o));
 for (const t of ["কাপড়", "কাপড়, জুতা, ব্যাগ", "শাড়ি, থ্রি পিস, কসমেটিকস", "হোম মেড নানা ধরনের পিঠা", "ওয়েবসাইটের দাম জানতে চাই"]) ok("same: " + t, mixedGoods(said, t, "Poshakmela", true) === said);
 ok("english", mixedGoods(said, her, "Poshakmela", false) === said);
+const two = mixedGoods("আপু, সবগুলোই আলাদা ক্যাটাগরি করে সাজাতে পারবেন।\n\nআমাদের দোকানটি দেখতে পারেন।\n\nআমাদের Poshakmela দোকানটা মানাবে।\n\nআমাদের সাহায্য লাগবে কি?", "আমি শাড়ি, কসমেটিকস, আচার আর খেলনা বিক্রি করি", "Poshakmela", true);
+ok("said once", two.split("ক্যাটাগরি").length === 2 && /লাগবে কি\?$/.test(two));
