@@ -38,6 +38,7 @@ import { trustTalk } from "./trustTalk.ts"; // 🔒 Dec 31 2026 20:58: how long,
 import { newToWeb } from "./newToWeb.ts"; // 🔒 Dec 29 2026 18:14: people who never had a website
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
 import { nightLine, withMorning } from "./nightHours.ts"; // 🔒 Jan 1 2027: from 23:00 to 09:00 the team looks in the morning
+import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
@@ -158,5 +159,6 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && lang === "bn") o.reply = askOnce(o.reply, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
+  if (o.action !== "ignore") o.reply = airy(o.reply); // 🔒 Jan 1 2027 10:17: short paragraphs
   return o;
 }

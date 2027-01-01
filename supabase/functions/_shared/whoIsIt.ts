@@ -4,6 +4,7 @@
 // name, so it is read from there once and kept in customer_people (server only). No AI, no cost.
 // Not clear from the name → never a guess: only a respectful আপনি. A joke name ("ভদ্র শয়তান") is never said aloud:
 // ready messages call only names that are in the lists below.
+import { firstName } from "./callName.ts";
 // deno-lint-ignore no-explicit-any
 type Db = any;
 export type Person = { name: string; gender: "man" | "woman" | "unsure"; call: string; useName: boolean };
@@ -37,8 +38,8 @@ export function personFromName(raw: string): Person {
   else if (w.some((x) => HIM.has(x))) gender = "man";
   else if (her && (!him || firstHer < firstHim)) gender = "woman";
   else if (him) gender = "man";
-  const call = gender === "woman" ? (/ /.test(her) ? "" : her) : gender === "man" ? (/ /.test(him) ? "" : him) : "";
-  return { name, gender, call, useName: Boolean(call) };
+  const best = firstName(w, MEN, WOMEN, gender); // 🔒 Jan 1 2027: only the first real name is said, never a middle or half name (callName.ts)
+  return { name, gender: best.gender, call: best.call, useName: Boolean(best.call) };
 }
 
 async function nameFromPage(page: { page_id: string; token: string }, psid: string): Promise<string> {
