@@ -24,3 +24,12 @@ Rule: every SEO change must work for EVERY shop (any name / own domain), not onl
 12. AI search (GEO): check monthly whether ChatGPT / Gemini / Google AI answers mention MY ROSE BD or a shop for its main questions ("prompt tracking"); add clear Q&A where they don't.
 13. Brand mentions / digital PR: get MY ROSE BD named on Bangladeshi news, business directories and blogs (owner's job; list of sites to keep).
 14. Measurement: one weekly number sheet per shop — Google clicks, visitors, orders from search — in NAIRA's report (needs Search Console access per domain).
+
+## Monthly gap check — Jan 1 2027 (scheduled task, read-only; ideas only, nothing built)
+Top results seen: DHL Discover, bdtask, desiremarketing, Shiprocket (bn), Future Startup, bitcommerz, webmanza, thezoomit, Clutch, bdstall, WordPress/Shopify fraud-checker plugins. MY ROSE BD / myrosebd.com did not appear in any of the searches, not even for its own name.
+Guide topic ideas (not covered in public/seo/blog.html yet):
+1. Compare ways to make an online shop website in Bangladesh (own website vs Shopify/WooCommerce vs ready platforms) — bitcommerz and webmanza rank for "best ecommerce website builder in Bangladesh".
+2. How to check a customer's delivery record by phone number before sending (courier fraud check, step by step) — plugins and packages rank; we have the tool page but no guide.
+3. Payment gateway on a shop website (bKash/Nagad/card checkout, how it works, costs to ask about).
+4. DBID (Digital Business Identity) registration for online sellers — next to the trade license guide.
+5. How to choose order/courier management software (what to look for, Excel vs software) — thezoomit and bdstall rank for "courier management software Bangladesh".
