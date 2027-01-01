@@ -11,12 +11,12 @@ import type { DItem, DOrder } from './ShopDash';
 import './shopCharts.css';
 
 type Period = 'Weekly' | 'Monthly' | 'Yearly';
-type Row = { k: string; n: number; tk: number };
-const COL = ['--v', '--g', '--p', '--o', '--b'];
+export type Row = { k: string; n: number; tk: number };
+const COL = ['--v', '--g', '--p', '--o', '--blu'];
 const css = (c: string): React.CSSProperties => ({ ['--c' as string]: `var(${c})` }) as React.CSSProperties;
 const at = (o: DOrder) => new Date(o.created_at).getTime();
-const axis = (v: number) => (v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v >= 1000 ? `${+(v / 1000).toFixed(1)}K` : String(Math.round(v)));
-const roof = (m: number, n = 4) => { const u = 10 ** Math.floor(Math.log10(Math.max(m, n * 10) / n)); return n * ([1, 1.5, 2, 2.5, 3, 4, 5, 8, 10].map((k) => k * u).find((k) => k * n >= m) || 10 * u); };
+export const axis = (v: number) => (v >= 1e5 ? `${+(v / 1e5).toFixed(1)}L` : v >= 1000 ? `${+(v / 1000).toFixed(1)}K` : String(Math.round(v)));
+export const roof = (m: number, n = 4) => { const u = 10 ** Math.floor(Math.log10(Math.max(m, n) / n)); return n * ([1, 1.5, 2, 2.5, 3, 4, 5, 8, 10].map((k) => k * u).find((k) => k * n >= m) || 10 * u); };
 const pay = (s?: string) => { const k = String(s || 'cod').toLowerCase(); return k.includes('bkash') ? 'bKash' : k.includes('nagad') ? 'Nagad' : k === 'cod' || k.includes('cash') ? 'Cash' : 'Others'; };
 
 /** the days (or months) of the period, and the same ones just before */
@@ -31,7 +31,7 @@ function days(p: Period): { x: string[]; cur: Array<[number, number]>; prev: Arr
 
 const still = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
 /** the box's width, and true once it has come into view (then the charts grow) */
-function useBox(): [React.RefObject<HTMLDivElement | null>, number, boolean] {
+export function useBox(): [React.RefObject<HTMLDivElement | null>, number, boolean] {
   const ref = useRef<HTMLDivElement>(null); const [w, setW] = useState(320); const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current; if (!el) return undefined;
@@ -44,7 +44,7 @@ function useBox(): [React.RefObject<HTMLDivElement | null>, number, boolean] {
   return [ref, w, seen];
 }
 /** a number that rolls to its new value */
-const Roll: React.FC<{ n: number; f: (n: number) => string }> = ({ n, f }) => {
+export const Roll: React.FC<{ n: number; f: (n: number) => string }> = ({ n, f }) => {
   const [v, setV] = useState(n); const was = useRef(n);
   useEffect(() => {
     const a = was.current; was.current = n; if (a === n || still()) { setV(n); return undefined; }
@@ -53,7 +53,7 @@ const Roll: React.FC<{ n: number; f: (n: number) => string }> = ({ n, f }) => {
   }, [n]);
   return <>{f(v)}</>;
 };
-const line = (p: number[][]) => p.map((a, i) => { if (!i) return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}`; const b = p[i - 1]; const m = ((a[0] + b[0]) / 2).toFixed(1); return `C${m} ${b[1].toFixed(1)} ${m} ${a[1].toFixed(1)} ${a[0].toFixed(1)} ${a[1].toFixed(1)}`; }).join('');
+export const line = (p: number[][]) => p.map((a, i) => { if (!i) return `M${a[0].toFixed(1)} ${a[1].toFixed(1)}`; const b = p[i - 1]; const m = ((a[0] + b[0]) / 2).toFixed(1); return `C${m} ${b[1].toFixed(1)} ${m} ${a[1].toFixed(1)} ${a[0].toFixed(1)} ${a[1].toFixed(1)}`; }).join('');
 
 const Running: React.FC<{ x: string[]; a: number[]; b: number[] }> = ({ x, a, b }) => {
   const [box, w, on] = useBox(); const [q, setQ] = useState<number | null>(null); const n = a.length; const i = q === null || q >= n ? n - 1 : q;
@@ -77,8 +77,9 @@ const Running: React.FC<{ x: string[]; a: number[]; b: number[] }> = ({ x, a, b 
   );
 };
 
-const tone = (r: Row, i: number) => (r.k === 'Others' ? '--ot' : COL[i]); // the rest together is grey, so the real products stand out
-const Mix: React.FC<{ rows: Row[] }> = ({ rows }) => {
+const tone = (r: Row, i: number) => (r.k === 'Others' ? '--rest' : COL[i]); // the rest together is grey, so the real products stand out
+/** f = how a number is written, all = the word in the middle, mark = a small logo instead of the colour square (used by the main admin, MainDash.tsx) */
+export const Mix: React.FC<{ rows: Row[]; f?: (n: number) => string; all?: string; mark?: (r: Row) => React.ReactNode }> = ({ rows, f = taka, all = 'Goods sold', mark }) => {
   const [box, , on] = useBox(); const [q, setQ] = useState<number | null>(null); const sum = rows.reduce((s, r) => s + r.tk, 0) || 1; const C = 2 * Math.PI * 58; let off = 0;
   const now = q !== null && rows[q] ? rows[q] : null;
   return (
@@ -86,9 +87,9 @@ const Mix: React.FC<{ rows: Row[] }> = ({ rows }) => {
       <svg viewBox="0 0 160 160" role="img" aria-label={rows.map((r) => `${r.k} ${Math.round((r.tk / sum) * 100)}%`).join(', ')}>
         <circle cx="80" cy="80" r="58" fill="none" stroke="var(--bar2)" strokeWidth="18" />
         {rows.map((r, i) => { const s = (r.tk / sum) * C; const e = <circle key={r.k} className="sc-arc" cx="80" cy="80" r="58" fill="none" stroke={`var(${tone(r, i)})`} strokeWidth={q === i ? 23 : 18} opacity={q === null || q === i ? 1 : 0.28} strokeDasharray={on ? `${Math.max(1.5, s - (rows.length > 1 ? 3 : 0))} ${C}` : `0 ${C}`} strokeDashoffset={-off} transform="rotate(-90 80 80)" onPointerEnter={() => setQ(i)} onClick={() => setQ(i)} />; off += s; return e; })}
-        <text x="80" y="74" textAnchor="middle" className="sc-s">{now ? now.k.slice(0, 13) : 'Goods sold'}</text><text x="80" y="94" textAnchor="middle" className="sc-l"><Roll n={now ? now.tk : sum} f={taka} /></text>
+        <text x="80" y="74" textAnchor="middle" className="sc-s">{now ? now.k.slice(0, 13) : all}</text><text x="80" y="94" textAnchor="middle" className="sc-l"><Roll n={now ? now.tk : sum} f={f} /></text>
       </svg>
-      <div className="sc-ls">{rows.map((r, i) => <button key={r.k} type="button" className={q === i ? 'on' : ''} style={css(tone(r, i))} onPointerEnter={() => setQ(i)} onClick={() => setQ(q === i ? null : i)}><i /><span>{r.k}</span><b className="n">{taka(r.tk)}</b><em>{Math.round((r.tk / sum) * 100)}%</em></button>)}</div>
+      <div className="sc-ls">{rows.map((r, i) => <button key={r.k} type="button" className={q === i ? 'on' : ''} style={css(tone(r, i))} onPointerEnter={() => setQ(i)} onClick={() => setQ(q === i ? null : i)}><i /><span>{mark?.(r)}{r.k}</span><b className="n">{f(r.tk)}</b><em>{Math.round((r.tk / sum) * 100)}%</em></button>)}</div>
     </div>
   );
 };
@@ -146,7 +147,7 @@ export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: 
     const wk = period === 'Monthly' ? [0, 1, 2, 3].map((k): [number, number] => [D.cur[k * 7][0], D.cur[k * 7 + 6][1]]) : D.cur;
     const ways = ['Cash', 'bKash', 'Nagad', 'Others'].map((k) => ({ k, v: wk.map((r) => tk(part(sale, r).filter((o) => pay(o.payment_method) === k))) })).filter((r) => r.v.some((x) => x > 0));
     return { D, n: cur.length, a: run(D.cur), b: run(D.prev), mix: five(mix, 'tk'), pl: five(pl, 'n', 5), ways, wx: period === 'Monthly' ? ['Week 1', 'Week 2', 'Week 3', 'Week 4'] : D.x,
-      road: [['Confirmed', '--v', is('confirmed', 'packed', 'shipped', 'delivered', 'returned')], ['Sent', '--b', is('shipped', 'delivered', 'returned')], ['Delivered', '--g', is('delivered')], ['Returned', '--p', is('returned')]] as Array<[string, string, number]> };
+      road: [['Confirmed', '--v', is('confirmed', 'packed', 'shipped', 'delivered', 'returned')], ['Sent', '--blu', is('shipped', 'delivered', 'returned')], ['Delivered', '--g', is('delivered')], ['Returned', '--p', is('returned')]] as Array<[string, string, number]> };
   }, [orders, period, idOf]);
   if (!d.n) return null; // no order in this time: the cards above already say so
   const no = (t: string) => <p className="em">{t}</p>;

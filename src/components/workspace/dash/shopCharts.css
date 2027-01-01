@@ -1,6 +1,6 @@
-/* 🔒 Jan 1 2027 18:20: look of the five moving charts (ShopCharts.tsx). Only inside .mx; colours and dark mode come from mixHome.css, --b is the one new colour. */
-.mx{--b:#2f7de8;--ot:#a9a4bd}
-.rose-adm:not(.adm-light) .mx,.dark .mx:not(.adm-light *,.light-zone *){--b:#3d86ee;--ot:#6c6680}
+/* 🔒 Jan 1 2027 18:20: look of the five moving charts (ShopCharts.tsx). Only inside .mx; colours and dark mode come from mixHome.css, --blu and --rest are the two new colours. */
+.mx{--blu:#2f7de8;--rest:#a9a4bd}
+.rose-adm:not(.adm-light) .mx,.dark .mx:not(.adm-light *,.light-zone *){--blu:#3d86ee;--rest:#6c6680}
 .mx .sc-pl{position:relative;padding:8px 0 8px}
 .mx .sc-pl svg{display:block;max-width:100%;touch-action:pan-y;overflow:visible}
 .mx .sc-pl text{font:500 11px var(--mf);fill:var(--mut)}
