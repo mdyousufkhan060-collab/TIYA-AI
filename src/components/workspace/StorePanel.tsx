@@ -2862,11 +2862,13 @@ export const AdminSupportOpen: React.FC = () => {
   const [adminOpen, setAdminOpen] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  const find = async () => {
+  // 🔒 Jan 1 2027 19:01 (owner): the RS code opens the shop's full admin panel at once; EXIT / back returns here, with the owner's details
+  useBackHandler(adminOpen, () => setAdminOpen(false), 8);
+  const find = async (c = code, open = true) => {
     setBusy(true);
     setMsg('');
     setInfoOpen(false);
-    const { data, error } = await supabase.rpc('admin_store_by_code', { p_code: code });
+    const { data, error } = await supabase.rpc('admin_store_by_code', { p_code: c });
     if (error) { setBusy(false); return setMsg(error.message); }
     const d = data as ShopFull;
     if (!d?.ok) { setBusy(false); setShop(null); return setMsg('No shop has this ID. Check the number and try again.'); }
@@ -2874,6 +2876,7 @@ export const AdminSupportOpen: React.FC = () => {
     setRose((rp as RosePlan) || null);
     setShop(d);
     setBusy(false);
+    if (open) setAdminOpen(true);
   };
   const giveLifetime = async () => {
     if (!shop) return;
@@ -2890,7 +2893,7 @@ export const AdminSupportOpen: React.FC = () => {
     setBusy(false);
     if (error) return setMsg(error.message);
     setMsg(`Lifetime ${p.label} plan given to ${shop.owner_email}.`);
-    void find();
+    void find(shop.support_code, false);
   };
   const setFooter = async (show: boolean) => {
     if (!shop) return;
@@ -2904,10 +2907,10 @@ export const AdminSupportOpen: React.FC = () => {
   return (
     <div className="space-y-2">
       <div className="flex gap-2">
-        <input className={input + ' font-mono uppercase tracking-wider'} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Search support ID · RS-123456" onKeyDown={(e) => { if (e.key === 'Enter') void find(); }} />
-        <button type="button" disabled={busy || code.replace(/\D/g, '').length < 6} className={btn + ' shrink-0'} onClick={() => void find()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'SEARCH'}</button>
+        <input className={input + ' font-mono uppercase tracking-wider'} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onPaste={(e) => { const c = e.clipboardData.getData('text').toUpperCase().match(/RS[-\s]?\d{6}|\b\d{6}\b/)?.[0]; if (!c) return; e.preventDefault(); setCode(c); void find(c); }} placeholder="RS-123456" onKeyDown={(e) => { if (e.key === 'Enter') void find(); }} />
+        <button type="button" disabled={busy || code.replace(/\D/g, '').length < 6} className={btn + ' shrink-0'} onClick={() => void find()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'OPEN'}</button>
       </div>
-      {!shop && <p className="px-1 text-[11.5px] text-slate-400">The owner finds the ID under their Gmail in WORKSPACE (MY DETAILS). Only ROSE admin can see a shop with it.</p>}
+      {!shop && <p className="px-1 text-[11.5px] text-slate-400">কাস্টমারের RS কোড দিলে তার পুরো অ্যাডমিন প্যানেল খুলবে। কোডটা থাকে তার দোকানের অ্যাডমিনে, MY DETAILS-এ।</p>}
       {msg && <p className="px-1 text-[12px] text-rose-300">{msg}</p>}
       {shop && (
         <>

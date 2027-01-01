@@ -21,3 +21,4 @@ Updated Dec 30 2026.
 - [x] Dec 31: DASHBOARD › Apps and downloads · [ ] look on Jan 2 whether the numbers grow
 - [x] Jan 1 18:41 main admin DASHBOARD new look (2027-01-01-main-dashboard.md) · [ ] he looks at it with real numbers
 - [x] Jan 1 Back keeps the place (2027-01-01-back-keeps-place.md)
+- [x] Jan 1 06 Open shop admin, by RS code (2027-01-01-open-shop-admin.md) · [ ] he tries it with a real code

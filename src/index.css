@@ -309,7 +309,8 @@ main.pc-admin-page{zoom:.88} /* its left margin is zoomed too: 503px x .88 = 442
 .rose-adm:not(.adm-light) .bg-\[\#141a2b\] { background-color: #131216 !important; }
 .rose-adm:not(.adm-light) .border-\[\#1f2740\] { border-color: #2a2930 !important; }
 .rose-adm:not(.adm-light) .rose-bar { background: #131216 !important; border-color: #2a2930 !important; }
-.rose-adm:not(.adm-light) .rose-bar .rb-no { background: #2a1422 !important; }
+.rose-adm:not(.adm-light) .rose-bar .rb-no { background: #2a1422 !important; color: #f9a8d4 !important; }
+.rose-adm:not(.adm-light) .rose-bar .rb-t { color: #f1f5f9 !important; }
 .adm-light { --mb-menu: #f4f6f9; --mb-bg: #ffffff; --mb-on: #fdf2f8; --mb-bd: #e2e8f0; --mb-tx: #0f172a; --mb-sub: #475569; --mb-ic: #475569; --mb-nt: #be185d; --mb-nb: #fce7f3; --mb-tag: #db2777; --mb-ch: #94a3b8; }
 .adm-light .bg-\[\#141a2b\] { background-color: #ffffff !important; }
 .adm-light .border-\[\#1f2740\] { border-color: #e2e8f0 !important; }

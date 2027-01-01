@@ -27,7 +27,7 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
     ] },
     { k: 'people', t: 'Customers & shops', ic: '🏬', c: '#3a9fc4', items: [
       { v: 'g_customers', ic: '👤', t: 'Customers', s: 'all Gmails · website plans · logins · delete requests' },
-      { v: 'g_shops', ic: '🏪', t: 'Shops', s: 'all stores · alerts · auto-pilot · demos · Support ID · reviews' },
+      { v: 'g_shops', ic: '🏪', t: 'Shops', s: 'all stores · alerts · auto-pilot · demos · reviews' },
       { v: 'wb_orders', ic: '🧾', t: 'Orders', s: 'every shop' },
       { v: 'g_messages', ic: '📥', t: 'INBOX', s: "shops' WhatsApp · Page · email · myrosebd.com chats" },
     ] },
@@ -38,7 +38,6 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'g_track', ic: '🎯', t: 'Tracking & pixels', s: 'myrosebd.com · other sites' },
     ] },
     { k: 'site', t: 'myrosebd.com site', ic: '🎨', c: '#c07ad6', items: [
-      { v: 'site_studio', ic: '🖌️', t: 'Site studio', s: 'ROSE · big changes' },
       { v: 'editor_banners', ic: '🖌️', t: 'Editor banners', s: 'video editor · sizes · upload' }, // 🔒 Dec 24 2026 (owner)
       { v: 'g_site', ic: '🎚️', t: 'Site settings', s: 'switches · info · banner · reviews · developers · other sites' },
     ] },
@@ -48,6 +47,8 @@ export function adminGroups(b: { pay: number; yearly: number; reports: number; h
       { v: 'g_health', ic: '❤️', t: 'Health & releases', s: b.health ? `AI ${b.health} · reports · developer tools · beta · store readiness` : 'AI health · reports · developer tools · beta · store readiness', badge: b.reports },
       { v: 'guide', ic: '📘', t: 'Admin guide', s: 'what is where' },
     ] },
+    // 🔒 Jan 1 2027 19:01 (owner: "এই বাটনটা সিঙ্গেল থাকবে, নিচে … RS কোড দিলে কাস্টমারের অ্যাডমিন প্যানেল পুরো খুলবে"): one bar at the bottom; Site studio is its second tab
+    { k: 'shopdoor', t: 'Open shop admin', ic: '🔑', c: '#3a9fc4', items: [], go: 'support_id', s: 'RS code · the full admin panel · site studio' },
   ];
 }
 

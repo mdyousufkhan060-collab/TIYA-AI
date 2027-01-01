@@ -14,7 +14,7 @@ const IC: Record<string, React.ComponentType<{ size?: number }>> = {
   INCOME: Wallet, 'TO APPROVE': SquareCheck, BILLS: FileText, 'CREDIT PACKAGES': CreditCard, 'PAYMENT NUMBERS': Phone, 'AI MODELS': Bot, 'AI KEY & BILLING': KeyRound, 'GIFT CODES': Gift, 'LIFETIME GIFT': Star,
   ALL: UsersRound, BUSINESS: Wallet, PERSONAL: User, STUDENT: GraduationCap, SHOPS: Store, 'WEBSITE PLANS': Globe, LOGINS: LogIn, 'DELETE REQUESTS': Trash2,
   'ALL GMAIL': UsersRound, 'PAYMENTS TO CHECK': SquareCheck, 'PLAN PRICES': CreditCard, '1-YEAR OFFER': Gift, 'AUTO PAYMENT': MessageSquare,
-  'ALL STORES': Store, ALERTS: Bell, 'AUTO-PILOT': Bot, 'DEMO STORES': Box, 'SUPPORT ID': KeyRound, 'ALL SHOP REVIEWS': Star,
+  'ALL STORES': Store, ALERTS: Bell, 'AUTO-PILOT': Bot, 'DEMO STORES': Box, 'SUPPORT ID': KeyRound, 'OPEN SHOP ADMIN': KeyRound, 'SITE STUDIO': Image, 'ALL SHOP REVIEWS': Star,
   INBOX: Inbox, 'MY ROSE BD · CONNECT': Link2, "SHOPS' INBOXES": MessageSquare, 'MYROSEBD.COM CHATS': MessageCircle, 'LIVE NOW': Activity, 'SHOP VISITORS': Eye, 'MYROSEBD.COM': Globe,
   CAMPAIGNS: Megaphone, LEADS: Users, 'OTHER SITES': Link2, SWITCHES: Settings, 'BUSINESS INFO': Info, 'CONTACT PAGE': Phone, 'SHOPS BANNER': Image, REVIEWS: Star, DEVELOPERS: Code2, 'SETUP CODE': Code2,
   OVERVIEW: Info, ROSE: Star, WEBSITE: Globe, 'AI KEY': KeyRound, PAYMENTS: Wallet, MESSAGE: MessageCircle, CONNECTIONS: Link2,

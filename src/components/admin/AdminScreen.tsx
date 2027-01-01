@@ -805,12 +805,12 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
               brand: 'myrosebd.com',
               site_switches: '9.1 Site Switches',
               ai_key: '05 AI Key & Billing',
-              support_id: '9.2 Support ID',
+              support_id: 'Open shop admin',
               site_reviews: '9.5 Site Reviews',
               admin_sms: '11.2 Admin SMS',
               autopilot: '8.1 Auto-pilot',
               all_inbox: 'All inbox',
-              site_studio: '9.3 Site Studio',
+              site_studio: 'Site Studio',
               guide: '1.2 Admin Guide',
               ext_sites: '6.5 Connected Other Sites',
               ext_code: '6.6 Setup Code & Guide',
@@ -1065,7 +1065,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
           ['Bills', <AdminBills key="b" />]]} />}
         {view === 'g_prices' && <AdminMerged tabs={[['Credit packages', <AdminPlansPage key="p" only="packs" />], ['AI key & billing', <AdminAiKeyPage key="k" />], ['Payment numbers', <AdminPlansPage key="n" only="pay" />], ['AI models', <AdminPlansPage key="m" only="models" />], ['Gift codes', <AdminGiftCodesPage key="g" />], ['Lifetime gift', <AdminAppYearly key="l" mode="gifts" />]]} />}
         {view === 'g_customers' && <AdminCustomersHome people={(p) => customersOf(p)} more={[{ t: 'Website plans', el: <AdminWebsiteAccessPage /> }, { t: 'Logins', el: <AdminLoginGrouped /> }, { t: 'Delete requests', el: <AdminDeletionRequestsPage /> }]} />}
-        {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['Support ID', <AdminSupportOpen key="i" />], ['All shop reviews', <AdminShopReviews key="r" onOpenShop={(id) => { setCustStore(id); setView('customers'); }} />]]} />}
+        {view === 'g_shops' && <AdminMerged tabs={[['All stores', <AdminWebsiteBuilderDemo key="s" startPage="stores" />], ['Alerts', <AdminWebsiteBuilderDemo key="a" startPage="alerts" />], ['Auto-pilot', <AdminAutoPilot key="p" />], ['Demo stores', <AdminWebsiteBuilderDemo key="d" startPage="demos" />], ['All shop reviews', <AdminShopReviews key="r" onOpenShop={(id) => { setCustStore(id); setView('customers'); }} />]]} />}
         {view === 'g_messages' && <AdminMerged tabs={[['INBOX', <AdminInboxHub key="h" />], ['MY ROSE BD · CONNECT', <BusinessInbox key="m" />], ["Shops' inboxes", <AdminInbox key="i" />], ['myrosebd.com chats', <AdminWebsiteBuilderDemo key="c" startPage="chats" />]]} />}
         {view === 'g_visitors' && <AdminMerged tabs={[['Live now', <AdminWebsiteBuilderDemo key="l" startPage="live" />], ['Shop visitors', <AllSiteVisitors key="v" />], ['myrosebd.com', <AdsAnalysis key="a" />]]} />}
         {view === 'g_ads' && <AdminMerged tabs={[['Campaigns', <AdsCampaigns key="c" />], ['Leads', <AdsLeads key="d" />]]} />}
@@ -1081,7 +1081,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({
         {view === 'all_inbox' && <AdminInbox />}
         {view === 'site_studio' && <AdminSiteStudio />}
         {view === 'ai_key' && <AdminAiKeyPage />}
-        {view === 'support_id' && <AdminSupportOpen />}
+        {view === 'support_id' && <AdminMerged tabs={[['Open shop admin', <AdminSupportOpen key="i" />], ['Site studio', <AdminSiteStudio key="s" />]]} />}{/* 🔒 Jan 1 2027 */}
         {view === 'customers' && customersEl}
         {view === 'site_reviews' && <AdminSiteReviews />}
         {view === 'guide' && <AdminGuidePage onOpen={(v) => setView(v as AdminView)} />}
