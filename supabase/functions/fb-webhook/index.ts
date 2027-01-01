@@ -47,6 +47,7 @@ import { VERIFY } from "./verify.ts"; // Meta's one-time webhook check word (own
 import { nairaGate } from "../_shared/sendCheck.ts"; // 🔒 Dec 19 2026 (owner): NAIRA checks every auto reply before it goes out
 import { GUARD_LINE, STRICT_LINE, looksLikeInjection, replyProblem, safeLine } from "../_shared/promptGuard.ts"; // 🔒 Dec 21 2026 security audit
 import { emergencyStop } from "../_shared/emergencyStop.ts"; // 🔒 Dec 22 2026
+import { keepNotes, readNotes } from "../_shared/personNotes.ts"; // 🔒 Jan 1 2027 10:57: what each person sells, kept and known at once
 import { customerCard } from "../_shared/customerCard.ts"; // 🔒 Dec 22 2026
 import { OUR_WORDS, shopWords } from "../_shared/hearWords.ts"; // 🔒 Dec 30 2026
 import { secondLook, worthLook } from "../_shared/secondLook.ts"; // 🔒 Dec 30 2026
@@ -586,9 +587,10 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   const lessons = [await lessonsFor(db, biz.id).catch(() => ""), await insightsFor(db, biz.id).catch(() => "")].filter(Boolean).join("\n");
   const during = ((hist || []) as any[]).some((h) => h.direction === "out" && h.created_at > msg.created_at);
   const whole = isVoice ? text : wholeThought((hist || []) as any[], msg, text); // 🔒 Dec 31 2026 23:17
+  const notes = await readNotes(db, String(page.page_id), psid, past, text);
   const think = async (p: typeof past, extra: string, say = whole) => ourMira({
     data: data.text, plans, text: say, who, past: p, extra, person: personLine(person), lessons, talk: await salesTalk(db), fromAd: ad,
-    style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: await customerCard(db, biz, psid).catch(() => ""),
+    style: data.ai?.reply_style || data.b?.communication_style || "", never: data.ai?.restricted_topics || "", card: (await customerCard(db, biz, psid).catch(() => "")) + notes.text,
   }, async (sy, us) => (await askGemini(sy, us)) || (await askGroq(sy, us)), (sy, us) => askGemini(sy, us, [CHECK])).catch(() => null); // 🔒 Dec 27 2026: NAIRA reads it first
   const num0 = isVoice ? numberBefore(past) : ""; // 🔒 Dec 29 2026 22:15 (owner): the voice we asked for (_shared/voiceKept.ts)
   let o = await think(past, num0 ? VOICE_AFTER_NUMBER : during ? JUST_SAID : "");
@@ -598,6 +600,7 @@ async function answerOurs(page: any, biz: any, data: any, msg: any, text: string
   if (!o) return false;
   if (o.read) console.log("NAIRA made a reply better:", o.read);
   traceIt(db, msg.id, o); // 🔒 Dec 29 2026: MIRA CHECK
+  await keepNotes(db, String(page.page_id), psid, o.about, notes.had).catch(() => {});
   // 🔒 Dec 26 2026: they wrote one more line in the meantime → the newest message answers both, once (a given number is never left to wait)
   if (o.action === "reply" && !isVoice && !gaveNumber(text) && await laterLine(db, biz.id, psid, msg).catch(() => false)) { await db.from("business_messages").update({ status: "merged", handled: true }).eq("id", msg.id); return true; }
   // 🔒 Dec 26 2026 07:40: "আপনাদের সাহায্য লাগবে" and the number 20 s later got two nearly equal answers → the number message answers both and goes to the owner

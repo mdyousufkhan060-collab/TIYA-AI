@@ -38,6 +38,7 @@ import { trustTalk } from "./trustTalk.ts"; // 🔒 Dec 31 2026 20:58: how long,
 import { newToWeb } from "./newToWeb.ts"; // 🔒 Dec 29 2026 18:14: people who never had a website
 import { HEART_TALK } from "./heartTalk.ts"; // 🔒 Dec 28 2026: warmth they can feel
 import { nightLine, withMorning } from "./nightHours.ts"; // 🔒 Jan 1 2027: from 23:00 to 09:00 the team looks in the morning
+import { ABOUT_JSON, ABOUT_RULE, aboutOf, type About } from "./personNotes.ts"; // 🔒 Jan 1 2027 10:57: what each person sells is kept
 import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
@@ -49,7 +50,7 @@ import { calmReply, chatSense } from "./chatSense.ts"; // 🔒 Dec 25 2026 15:37
 /** how people here really write; true for every shop */
 export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not the letters):
 - Many speak into the phone and it writes wrong words that SOUND alike. Say the odd word aloud and take the meaning that fits the chat: "ফ্রি ডায়ালটা যাচ্ছি" = ফ্রি ট্রায়ালটা চাচ্ছি, "বেয়াই / ইয়াই ম্যানেজার" = AI ম্যানেজার, "নাক দিয়েন" = নক দিয়েন, "রিসিটিং" = রিসেলিং, "টাকা দেও লাগবে" = টাকা দেওয়া লাগবে, "কোনটা বেচলে ভালো" while looking at designs = কোনটা বেছে নিলে ভালো.
-- "[ছবি] …" = what is in the photo they sent. Name exactly those goods: packets of আচার, নাড়ু, মসলা = someone who sells food products, not a restaurant.
+- "[ছবি] …" = what is in the photo they sent. Name exactly those goods and add no other (a photo of sarees is only sarees, never bags or shoes too): packets of আচার, নাড়ু, মসলা = someone who sells food products, not a restaurant.
 - Many spell as they speak: পোডাক = প্রোডাক্ট, কাপর = কাপড়, ত্রিপিস = থ্রি পিস, "15 din pora ki tk lagba" = ১৫ দিন পরে কি টাকা লাগবে.
 - One word answers OUR last question ("কাপড়" = that is what they sell). "হুম / জি / ওকে / hmm / ok" = yes to our last question, or just "I read it": then take the next small step, do not ask the same thing again.
 - "দাম?" / "Price" / "কত" after they named their product = what does it cost for THEM. "কি ভাবে" = how do I do the thing we just said.
@@ -80,7 +81,7 @@ export type OurIn = {
   data: string; text: string; who?: string; past?: Array<{ me: boolean; body: string }>; // past = oldest first, without the message being answered
   person?: string; lessons?: string; talk?: string; style?: string; never?: string; card?: string; fromAd?: boolean; extra?: string; plans?: string; whole?: boolean; now?: number; // now = only for the test copy (which guide videos are out) · plans = planTalk() · extra: extra = last rule for this one reply (a public comment, "you just answered")
 };
-export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string; read?: string };
+export type OurOut = { action: "reply" | "ask_owner" | "ignore"; reply: string; designs: string[]; lang: "bn" | "en"; kind: string; percent: number | null; owner_note: string; sure?: number; understood: string; read?: string; about?: About };
 type Ask = (system: string, user: string) => Promise<string | null>;
 
 export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
@@ -100,7 +101,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
     chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), ownName(i.text, i.past || []), nightLine(i.now), i.extra || "",
-    `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE}}`,
+    `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE},${ABOUT_JSON}}\n${ABOUT_RULE}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
 }
@@ -150,7 +151,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   const nm = designKinds().find((d) => d.key === designs[0])?.name; // 🔒 Dec 27 2026: a sample shop never goes without its name
   if (nm && lang === "bn" && j.action === "reply" && !new RegExp(nm, "i").test(rightShopName(String(j.reply), designs[0], nm))) j.reply = String(j.reply).replace(/^([\s\S]*?)(\n*[^।!.\n]*\?\s*)?$/, (_: string, x: string, q = "") => `${x.trim()} আপনার জন্য আমাদের ${nm} দোকানটা মানাবে।${q ? `\n\n${q.trim()}` : ""}`);
   const o: OurOut = { action: ["reply", "ask_owner", "ignore"].includes(j.action) ? j.action : "ask_owner", reply: putCards(sampleAsk(rightShopName(withVoiceAsk(calmReply(dropAsked(noSpeedPromise(noFreeSite(free15(trueWords(String(j.reply || ""))).replace(/\*\*|__/g, "").trim())), past), i.text, past), i.text, lang === "bn"), designs[0], designKinds().find((d) => d.key === designs[0])?.name), designs.length > 0, `${i.text}\n${past.filter((p) => !p.me).map((p) => p.body).join("\n")}`, lang === "bn", /demos\/store\.html/.test(shown)), cards), designs, lang,
-    kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read };
+    kind: String(j.kind || "other"), percent: Number(j.percent) > 0 ? Number(j.percent) : null, owner_note: String(j.owner_note || ""), sure: j.sure == null ? undefined : Number(j.sure), understood: String(j.understood || "").slice(0, 200), read, about: aboutOf(j.about) };
   // 🔒 Dec 30 2026 22:20: a warm talk never ends without the next step (last of all: dropAsked would take the number line out again)
   if (o.action === "reply" && lang === "bn") o.reply = wordSlips(oneAsk(o.reply, i.text, past)); // 🔒 Dec 31 2026 23:17: one question at a time
   if (o.action === "ask_owner" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = showMeNumber(o.reply, i.text, past, lang === "bn");
