@@ -42,6 +42,7 @@ Rules from the owner, MD YOUSUF KHAN. Read this and `LOCKED.md` before any chang
 
 ## 6. Verify before saying done
 - (owner, Dec 29 2026 22:34) Vercel allows 100 website builds a day and every push to `main` is one. When only functions, notes or lists changed: `git push origin HEAD:server` (no website build; functions deploy from there too). They go to `main` together with the next website change.
+- **TWO PLACES (owner, Jan 2 2027 00:20):** the website runs on Vercel AND on Hostinger (three customer shops). Every website change goes to both, else it is not done. Steps: `docs/work-notes/sections/13-hostinger.md`.
 - Run the build (`npm run build`) and fix every error before pushing.
 - After push, check the Vercel deploy state and the live file/page.
 - Report exactly what changed, in Bangla, short (the owner reads on a phone).

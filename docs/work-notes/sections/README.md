@@ -15,3 +15,4 @@ His rule: every section keeps its own list of what is checked and what is left. 
 - [MY ROSE FASHION (new project)](12-my-rose-fashion.md) · left 3
 
 **When Imtiaz writes "what shall I test?"** (owner, Dec 30 2026 16:00): open his voice list (team_checklist, list_name IMTIAZ LIST, sections CHECK A, C, E, G), give him ONE test at a time in simple Bangla, wait for what happened, look at the log of that minute, fix the fault at once, then the next. The typing tests are Claude's own (list_name CLAUDE CHECK).
+- [13 Hostinger: the second place of the website](13-hostinger.md)

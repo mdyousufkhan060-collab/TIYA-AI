@@ -1,0 +1,30 @@
+# 13 HOSTINGER — read this before every website change
+
+## THE RULE (owner, Jan 2 2027 00:20: "দুই জায়গায় আমার করতে হবে পরিবর্তন … বার্সেলও আছে হোস্টিংগারও আছে")
+The website runs in TWO places. A website change is finished only when both have it.
+1. **Vercel** (main): www.myrosebd.com, silkzo.com, iyabd.com and all other shops. `git push` to `main`, wait for success.
+2. **Hostinger** (copy): dokan-44273, moriomfood, dokan-18667 .myrosebd.com, and test.myrosebd.com.
+   - `npm run build`, then `hosting/pack.sh push` (branch hostinger-test), then remove the temp folder that it prints
+   - Hostinger connector: `hosting_git_deploy-website-repository` (domain meteoric-salmon-heron-88.hostingersite.com, repository_url of TIYA-AI, branch hostinger-test, directory pkg)
+   - `hosting_nodejs_start-build` (node 22, app_type other, entry_file server.js, npm, archive pkg/app.zip, a message)
+   - `hosting_cache_clear`, then open https://test.myrosebd.com/_trial and one of the three shops
+Products, prices, orders, login and MIRA come from Supabase: they are the same in both and need nothing. Edge functions: once only (Supabase).
+A new rule in vercel.json, middleware.js or a new file in api/ goes along by itself, except a NEW api file: add its import in hosting/server.mjs.
+
+## What was done (details: ../2027-01-01-hostinger-trial.md)
+- [x] Trial site, server file, package script (Jan 1)
+- [x] Speed, demo shop, demo order, Google login, SILKZO admin, main admin looked at
+- [x] test.myrosebd.com + https; three shops' addresses + https (Jan 2)
+- [x] Redirect URL of the trial added in Supabase by him (take it out when the trial ends)
+
+## Left
+- [ ] 01:20: links of the three shops to their own address (scheduled)
+- [ ] Measure the first visit after a quiet time (Hostinger stops the app after 5 minutes)
+- [ ] Voice on the Hostinger copy
+- [ ] A few days of watching, then ask him about the other shops
+- [ ] CLEAR CACHE does not reach Hostinger; /api/geo gives no city there
+
+## His Hostinger account (looked at Jan 2, nothing changed)
+Plan Business. Sites: myrosebd.com (old, not in use), imtiazcreative.com, modeststyleo.com, the trial.
+Domains and end dates: aurielcanvas.com Jan 27 2027 · iyabd.com Mar 3 2027 · modeststyleo.com Jul 7 · imtiazcreative.com Aug 11 · shadsodai.com Sep 17 · myrosebd.com Nov 16 · silkzo.com Dec 29 2027 · tazumartbd.com EXPIRED Nov 25 2026.
+modeststyleo.com: an older fashion shop of its own (code in another GitHub account, last put up Sep 2 2026, own Supabase project). Opens, slow; the banner says "৳undefined", a category is called LOL, and the home page asks for the orders table without a login (timed out; not looked into). To join us: a shop in ROSE with its products, then the domain is pointed to it. Waits for his word.
