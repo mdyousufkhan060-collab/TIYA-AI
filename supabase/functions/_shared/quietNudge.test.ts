@@ -1,0 +1,15 @@
+import { LINES, quietLine } from "./quietNudge.ts";
+const now = Date.parse("2027-01-01T09:00:00Z"), at = (h: number) => new Date(now - h * 3600e3).toISOString();
+const C = (body: string, h = 2.5) => ({ me: false, body, at: at(h) }), U = (body: string, h = 2.49) => ({ me: true, body, at: at(h), ai: true });
+const list = "প্রথম ১৫ দিন ফ্রি\n🔹 ১ মাস: ১,৫০০ টাকা\n\nআপনি কী বিক্রি করেন?", hi = U("আপনার পেজে কী পণ্য বিক্রি করেন, শুধু এইটুকু লিখুন। বাকিটা আমরা বুঝিয়ে দেব।");
+const t = (n: string, all: Parameters<typeof quietLine>[0], want: string | null) => { const k = quietLine(all, now); if (k !== want) throw new Error(`${n}: ${k}, wanted ${want}`); console.log("ok", n, k); };
+t("price, never said the goods", [U(list), hi, C("ওয়েবসাইটের দাম জানতে চাই")], "goods");
+t("shop owner", [U("দারুণ!\n\nআপনি দোকানে কী ধরনের পণ্য বিক্রি করেন?"), C("আমার দোকান আছে, অনলাইনে আনতে চাই")], "goods");
+t("new or selling", [U("আপনি এখন কী বিক্রি করেন, নাকি নতুন শুরু করবেন?"), C("website চাই")], "goods");
+t("said clothes, then price", [U("১ মাস: ১,৫০০ টাকা। দোকানের নাম কী রাখবেন?"), C("দাম কত?"), U(list, 2.7), C("কাপড়", 2.8)], "price");
+t("clothes in the last message", [U(list), C("কাপড়ের ওয়েবসাইটের দাম কত")], "price");
+t("number asked", [U("আপনার মোবাইল নম্বরটা একটু দিন"), C("আমাকে দেখিয়ে দিন")], "help");
+t("video", [U("ভিডিওটা দেখুন https://youtube.com/shorts/x"), C("কিভাবে করব")], "video");
+t("no", [U(list), C("লাগবে না")], null);
+t("too early", [U(list, 1), C("দাম কত", 1)], null);
+if (!LINES.goods.includes("নমুনা দোকান")) throw new Error("line");
