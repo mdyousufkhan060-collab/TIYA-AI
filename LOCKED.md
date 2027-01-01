@@ -1769,3 +1769,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 🔒 Jan 1 2027 02:35 MIRA FOCUS (_shared/focus.ts): price, safety and honesty rules are always read; only how / goods / ads / any chapters may be left out. Compare on the golden set (mira-test, whole:true) before any change.
 - 🔒 Jan 1 2027 02:08 (owner) VERIFIED SIGN IN TWO PLACES for every verified shop: its website and after its name in its admin; verify-colour.mjs refuses a build without the admin one.
 - 🔒 Jan 1 2027 10:40 CALL NAME (_shared/callName.ts): only the first real name, never a middle or half name (আব্দুর, উম্মে). SHORT PARAGRAPHS (_shared/airy.ts): changes no word.
+- 🔒 Jan 1 2027 11:15 A NOTE PER PERSON (customer_notes, _shared/personNotes.ts): server only, five fields, never numbers / mails / passwords; one person's note is read only in that person's chat.
