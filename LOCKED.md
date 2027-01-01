@@ -1797,3 +1797,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · PC BUTTON (src/lib/pcMode.ts, src/components/PcMode.tsx, _pc_ok, pc_line_*): only Business; while the phone talks the PC's mic is held OFF (holdMic in voiceMute.ts: nothing may lift it, no talk or "রোজ" starts there); her voice is heard on the phone AND from the PC speaker by itself (owner 23:11: both places). Note: 2027-01-01-pc-button.md
 - LOCKED 2027-01-01 · HIS FULL NAME ON HIS CV (src/lib/office/owner.ts) and SCROLL THE OPEN PAPER (pcTour.ts PAPER_WIN). Note: 2027-01-01-cv-full-name.md
 - LOCKED 2027-01-01 · ONE LINE FOR A SMALL PC JOB (oneLine.ts), CLOSE YOUTUBE / COME HOME (pcComeHome.ts). Note: 2027-01-01-pc-double-talk.md
+- LOCKED 2027-01-02 · HOSTINGER COPY (hosting/): three customer shops run on it; after every website change renew it (note 2027-01-01-hostinger-trial.md)

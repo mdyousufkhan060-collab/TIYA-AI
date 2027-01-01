@@ -65,14 +65,16 @@ function body(req) {
 }
 
 async function serve(req, res) {
-  // the trial address acts as www.myrosebd.com; "x-rose-test-host" (our own checks) opens it as a shop's address. It only chooses which PUBLIC page is shown
-  const host = /^[a-z0-9.-]{3,80}$/.test(String(req.headers['x-rose-test-host'] || '')) ? String(req.headers['x-rose-test-host']) : 'www.myrosebd.com';
+  // the two trial addresses act as www.myrosebd.com; "x-rose-test-host" (our own checks) opens them as a shop's address. Any other address is a real one of ours and is served as
+  // what it is (Jan 2 2027, owner's OK: the three shops whose address has no room on Vercel)
+  const asked = String(req.headers.host || '').toLowerCase().split(':')[0], real = /^[a-z0-9-]+\.myrosebd\.com$/.test(asked) && !/^(test|www)\./.test(asked);
+  const want = String(req.headers['x-rose-test-host'] || ''), host = real ? asked : /^[a-z0-9.-]{3,80}$/.test(want) ? want : 'www.myrosebd.com';
   req.headers.host = host; delete req.headers['x-forwarded-host']; delete req.headers['x-forwarded-uri'];
   const url = new URL(req.url, `https://${host}`);
-  if (url.pathname === '/_trial') { res.setHeader('Cache-Control', 'no-store'); return res.end(`ROSE trial OK · memory ${Math.round(process.memoryUsage().rss / 1048576)} MB · up ${Math.round(process.uptime())} s`); }
+  if (url.pathname === '/_trial') { res.setHeader('Cache-Control', 'no-store'); return res.end(`ROSE trial OK · ${asked} · memory ${Math.round(process.memoryUsage().rss / 1048576)} MB · up ${Math.round(process.uptime())} s`); }
   for (const h of headers) if (hit(h, url.pathname, req, host)) for (const { key, value } of h.headers) { res.setHeader(key, value); if (/^cache-control$/i.test(key)) res.setHeader('X-Rose-Cache', value); }
-  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (url.pathname === '/robots.txt') { res.removeHeader('X-Rose-Cache'); return res.end('User-agent: *\nDisallow: /\n'); }
+  if (!real) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  if (!real && url.pathname === '/robots.txt') { res.removeHeader('X-Rose-Cache'); return res.end('User-agent: *\nDisallow: /\n'); }
   for (const r of redirects) { const p = hit(r, url.pathname, req, host); if (p) { res.statusCode = r.permanent ? 308 : 307; res.setHeader('Location', fill(r.destination, p) + (url.search && !r.destination.includes('?') ? url.search : '')); return res.end(); } }
   if (/^\/(apk|models|ad|avatars|edit\/(music|tv|vendor|video|fonts))\//.test(url.pathname)) { res.statusCode = 307; res.setHeader('Location', LIVE + url.pathname); return res.end(); }
   let to = url.pathname + url.search, done = false;

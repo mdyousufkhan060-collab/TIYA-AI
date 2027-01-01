@@ -20,6 +20,10 @@ Jan 2 00:05 (his "ওকে ঠিক আছে"): test.myrosebd.com added as a 
 Seen: the app restarts after a quiet time ("up 21 s"), so a first visitor after a pause may wait a little.
 server.mjs still answers every address as www.myrosebd.com: for real shop addresses it must use the address that was asked.
 Good first real use: the three shops whose own address does not open on Vercel (50 addresses are full). Nothing can break there, they are closed now. Needs his yes.
+Jan 2 00:20 (his "ঠিক আছে ওকে"): server.mjs serves *.myrosebd.com as the address that was asked (only test. and hostingersite are noindex). dokan-44273, moriomfood and dokan-18667 added as parked domains; three ALIAS lines, nothing else in the DNS. All three open with https from his laptop.
+stores.subdomain_ready is still false for them: turned on at 01:20 by a scheduled check, when old DNS answers (wildcard, 1 hour) have run out.
+IMPORTANT: these shops run on the Hostinger COPY. After every website change run hosting/pack.sh push, the git deploy and the build again, else they keep the old website. CLEAR CACHE in the admin does not reach Hostinger (pages renew by themselves after 30 s).
+Hostinger stops the app after 5 minutes without a visitor ("lsnode: no request in 300 seconds"); the next one waits for the start.
 Left: voice, a few days of watching.
 Load test from his laptop on /start: 10 at once 0.5 s, 40 at once 1.0 s, 80 at once 1.5 s, no failure; 20 shop pages at once (not kept yet) up to 2.9 s; memory 95 MB; no error in the log.
 Login page and the demo admin open and look right.
