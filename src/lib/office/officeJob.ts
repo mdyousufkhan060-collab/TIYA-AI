@@ -11,6 +11,7 @@ import { DOC_SYS } from './docRules';
 import { SHEET_SYS } from './sheetRules';
 import { fileName, parseJson, saveOnPc } from './save';
 import type { DocSpec } from './docx';
+import { cvFaults, ownPaper, whoIsHe } from './owner'; // 🔒 Jan 1 2027 23:12: his full name on his own CV
 import type { Book } from './xlsx';
 
 export type Out = { ok: boolean; result: string; needs_yes?: boolean; question?: string; old?: boolean };
@@ -46,7 +47,7 @@ async function notes(task: string): Promise<string> { // his own facts only when
 const bodyOf = (d: DocSpec | null) => n((d?.blocks || []).filter((b) => b.t === 'p').map((b) => (b as { text?: string }).text || '').join(' '));
 /** plain mistakes a reader would see at once ('' = none) */
 export function docFaults(task: string, d: DocSpec | null, old: DocSpec | null = null): string {
-  const all = n(JSON.stringify(d?.blocks || [])), t = n(task), body = bodyOf(d), out: string[] = [];
+  const all = n(JSON.stringify(d?.blocks || [])), t = n(task), body = bodyOf(d), out: string[] = cvFaults(task, d);
   const sub = n((d?.blocks || []).map((b) => (b.t === 'subject' ? b.text : '')).join(' ')).trim();
   if (sub && sub.split(/\s+/).length < 4) out.push('the subject line is too short: it must say who asks what and for which reason');
   if (/কলেজ|college/i.test(t + all) && RE('প্রধান শিক্ষক').test(all) && !RE('স্কুল|প্রধান শিক্ষক').test(t)) out.push('a college has an অধ্যক্ষ (Principal), not a প্রধান শিক্ষক');
@@ -69,10 +70,11 @@ export function sheetFaults(b: Book | null): string {
 export const makeWord = (task: string): Promise<Out> => marked('mira', 'Word কাগজ বানানো', wordFile(task)); // 🔒 Dec 30 2026: Team › SCORES
 export const makeExcel = (task: string): Promise<Out> => marked('naira', 'Excel হিসাব বানানো', excelFile(task));
 async function wordFile(task: string): Promise<Out> {
-  const old = CHANGE.test(n(task)) ? fresh('doc') : null, own = await notes(task), lr = old ? '' : lastReply().slice(0, 2500);
-  const raw = await writeLong(DOC_SYS, `TODAY: ${today()}\nREQUEST: ${task}\n${old ? `OLD DOCUMENT (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${own ? `HIS NOTES (facts about him; use only what belongs in this paper):\n${own}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the content he means):\n${lr}` : ''}`, (t) => Array.isArray(parseJson(t)?.blocks) && parseJson(t).blocks.length > 0, (t) => docFaults(task, parseJson(t), old as DocSpec | null));
-  const j = parseJson(raw) as (DocSpec & { file?: string; blanks?: string[]; say?: string }) | null;
+  const old = CHANGE.test(n(task)) ? fresh('doc') : null, [own, him] = await Promise.all([notes(task), whoIsHe()]), lr = old ? '' : lastReply().slice(0, 2500);
+  const raw = await writeLong(DOC_SYS, `TODAY: ${today()}\nREQUEST: ${task}\n${old ? `OLD DOCUMENT (change this one):\n${JSON.stringify(old).slice(0, 9000)}\n` : ''}${him.name ? `HE (the signed-in person): full name ${him.name}${him.email ? `, email ${him.email}` : ''}. A paper in his own name carries this full name; for another person never use it.\n` : ''}${own ? `HIS NOTES (facts about him; use only what belongs in this paper):\n${own}\n` : ''}${lr ? `ROSE'S LAST REPLY (only if it holds the content he means):\n${lr}` : ''}`, (t) => Array.isArray(parseJson(t)?.blocks) && parseJson(t).blocks.length > 0, (t) => docFaults(task, parseJson(t), old as DocSpec | null));
+  let j = parseJson(raw) as (DocSpec & { file?: string; blanks?: string[]; say?: string; forHim?: boolean }) | null;
   if (!j || !Array.isArray(j.blocks) || !j.blocks.length) return { ok: false, result: 'ডকুমেন্টটা বানাতে পারিনি, আরেকবার বলুন।' };
+  j = { ...j, ...ownPaper(j, j.forHim === true, him, task, `${task}\n${own}\n${lr}\n${old ? JSON.stringify(old) : ''}`) };
   const { makeDocx } = await import('./docx');
   const s = await saveOnPc(fileName(j.file || j.title, 'docx'), makeDocx(j), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   if (!s.ok) return { ok: false, old: true, result: s.text }; // the older way may still save it

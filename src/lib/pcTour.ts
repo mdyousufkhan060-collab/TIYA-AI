@@ -149,9 +149,16 @@ export function stopPcTour() { running++; lastTour = { kind: '', at: 0 }; }
 const SCROLL_WORD = /স্ক্রল|স্ক্রোল|স্ক্রুল|স্কোল|scroll|(ই?স্কুল|স্কল)\s*(করে|করো|কর)|নিচে নামাও|নিচে যাও|নিচে নামো|আরো নিচে|আরও নিচে|উপরে যাও|উপরে ওঠো|page ?down|page ?up/i;
 export const isScrollJob = (m: string) => m.length <= 140 && !isAdminTourJob(m) && !/ফেসবুক|facebook|টিকটক|tiktok|ফোনে|মোবাইলে/i.test(m) && (SCROLL_WORD.test(m) ||
   (/নিচের দিকে|উপরের দিকে|আরো দেখাও|আরও দেখাও/i.test(m) && !/দোকান|ডিজাইন|ওয়েবসাইট|সাইট|myrosebd|এডমিন|অ্যাডমিন|admin|shop|store|website/i.test(m)));
+export const PAPER_WIN = /\.(docx?|xlsx?|pptx?|pdf|txt|rtf)\b(?!.*(chrome|edge|firefox))|(- word|- excel|powerpoint|wps office|wps pdf|acrobat|notepad)\s*$/i;
 export async function runScroll(m: string): Promise<{ ok: boolean; result: string }> {
   stopPcTour();
   const up = /উপরে|উপরের|up\b|page ?up/i.test(m);
+  // 🔒 Jan 1 2027 (his PC log 23:11: the CV was open in WPS, "ওটা স্ক্রল করো" went to Chrome): an open paper in front is the one to scroll
+  const top = await pcStep('read_screen', {});
+  if (PAPER_WIN.test(String(top?.result?.title || ''))) {
+    for (let k = 0; k < 2; k++) await pcStep('scroll', { dir: up ? 'up' : 'down' });
+    return { ok: true, result: up ? 'উপরে নিয়েছি' : 'নিচে নামিয়েছি' };
+  }
   const f = await pcStep('focus_app', { name: 'chrome' });
   if (!f) return { ok: false, result: 'পিসিতে ROSE চালু নেই।' };
   if (f.status !== 'done') return { ok: false, result: 'Chrome খোলা নেই।' };
