@@ -161,6 +161,7 @@ export function waitForPhone(): () => void {
     const l = await join((e, p) => {
       if (e === 'phone') phoneSays(p.on === true, p.loud === true);
       if (e === 'hush') hush();
+      if (e === 'home' && seen.on) void import('./pcBubble').then((b) => b.pcBack());
       if (e === 'sound' && seen.on && seen.loud && typeof p.d === 'string') {
         voice ||= pcmStreamPlayer(1, 1); voice.push(p.d);
         if (voiceT) clearTimeout(voiceT);
@@ -175,6 +176,8 @@ export function waitForPhone(): () => void {
   const back = setInterval(() => { if (joined !== false || !inRoseDesktop()) return; void talkingOnPhone().then((t) => { if (!dead && joined === false) phoneSays(t, false); }); }, 5000);
   return () => { dead = true; clearInterval(back); phoneSays(false, false); void line?.unsubscribe(); line = null; };
 }
+/** from the phone: ROSE's window on the PC comes to the front (pcComeHome.ts) */
+export const pcHome = () => send('home');
 export const pcLoud = (on: boolean) => { show({ ...seen, loud: on }); if (!on) hush(); send('loud', { on }); };
 export const pcEnd = () => { send('end'); phoneSays(false, false); };
 

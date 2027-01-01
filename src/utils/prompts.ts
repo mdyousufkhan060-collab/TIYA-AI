@@ -49,6 +49,7 @@ import {
 } from '../types/tiya';
 import { TIYA_SETTINGS_MAP_DESCRIPTION } from './tiyaNavigation';
 import { brainContextNow } from '../lib/brain';
+import { emptyPrompt } from '../lib/promptOnce'; // 🔒 Jan 1 2027
 import { ourJourneyBlock, startOwnerPing } from './roseFiles/ourJourney';
 // Dec 9 2026 (owner): ROSE remembers the work he puts into her + his working hours (ourJourney.ts)
 startOwnerPing();
@@ -258,6 +259,7 @@ export function buildMemorySummary(
   const fresh = mode === 'voice' ? Date.now() - 40 * 60000 : 0;
   const recent = messages
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && !m.pendingAction && !/^⚙️/.test(m.text) && (m.timestamp || 0) >= fresh)
+    .filter((m) => m.role === 'user' || !emptyPrompt(m.text)) // 🔒 Jan 1 2027 (his log): "জি ইউসুফ, বলো, মনটা ভালো না থাকলে এসেছো?" three times — she copied her own old greeting from this list
     .slice(-maxItems);
 
   if (recent.length > 0) {

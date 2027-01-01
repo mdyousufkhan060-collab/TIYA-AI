@@ -104,7 +104,9 @@ import { dropPrompt, emptyPrompt, weakWords } from './promptOnce'; // 🔒 Dec 2
 import { buildPcTool, runPcTool } from './pcTool';
 import { buildPcAgentTool, runPcAgent } from './pcAgent';
 import { buildPhoneAgentTool, runPhoneAgent } from './phoneAgent';
-import { routePcMessage, pcFirstAsk } from './pcRoute';
+import { routePcMessage, pcFirstAsk, pcAsked } from './pcRoute';
+import { lastReply } from './lastReply';
+import { strayTail } from './oneLine'; // 🔒 Jan 1 2027
 import { forPc, pcModeLine } from './pcMode'; // 🔒 Jan 1 2027: the PC button
 import { languageAskFile } from '../utils/roseBrainFiles';
 import { isTrackingAsk, trackingAnswer } from './trackingCheck';
@@ -1470,8 +1472,11 @@ export class LocalLiveSocket {
       spoke: () => this.spokenTotal, lastSpokeAt: () => this.lastSpokeAt, alive: () => !!this.session && !this.closedByClient,
       answer: (r) => this.sendTool(id, name, r),
       note: (t) => { try { this.session?.sendRealtimeInput({ text: t }); } catch { /* the call ended */ } },
-    }, onResult);
+    }, onResult, this.turnHeard);
   }
+
+  /** her last words in this talk were a question */
+  private askedJustNow(): boolean { return /\?\s*$/.test(lastReply().trim()); }
 
   private sendTool(id: string | undefined, name: string, response: Record<string, unknown>) {
     // 🔒 Dec 20 2026 11:55 (owner: "দ্বিতীয়বার উত্তর দিচ্ছে না" — chat stuck at "⚙️ ROSE · গাইড পড়ে দেখছে…"): on the new Live
@@ -2244,6 +2249,8 @@ export class LocalLiveSocket {
         this.sendTool(call.id, call.name, { ok: false, instruction: 'His words were not heard clearly (noise or music). Do nothing. Say only: "পরিষ্কার শুনিনি, আবার বলবেন?"' });
         continue;
       }
+      // 🔒 Jan 1 2027 (his log 23:21:09): a lone "করো" left over from his last sentence changed the song
+      if (/^(pc_control|pc_task|phone_task|trigger_phone_action)$/.test(call.name) && strayTail(this.turnHeard, pcAsked() || !!profileAsk || this.askedJustNow())) { this.sendTool(call.id, call.name, { ok: false, scheduling: 'SILENT', instruction: 'That was only the end of his last sentence, no new job. Do nothing, say nothing.' }); continue; }
       // Dec 3 12:48: while ROSE's video plays, a PC job heard from the waz itself (no name, no clear order) is not run
       if ((call.name === 'pc_control' || call.name === 'pc_task') && needsName() && !wakeOk(this.turnHeard)) {
         this.turnMuted = true;

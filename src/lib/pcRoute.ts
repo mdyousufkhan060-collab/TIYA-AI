@@ -25,6 +25,9 @@ import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
 import { isFbPageJob, runFbPageAudit } from './fbPageAudit';
 import { mentionsAdmin, understandAdmin } from './pcUnderstand';
 import { runAdminGo } from './pcTour';
+import { parseHome, pcComeHome, stopSong } from './pcComeHome'; // 🔒 Jan 1 2027
+import { strayTail } from './oneLine';
+import { lastReply } from './lastReply';
 import { isAdminTourJob, isScrollJob, isShopsJob, isTourJob, oneShopUrl, openOneShop, runPcTour, runScroll } from './pcTour';
 import { runPhoneFiles, phoneFilesReady } from './phoneFiles';
 import { capturePcShot } from './pcShot';
@@ -82,6 +85,8 @@ export async function routePcMessage(message: string): Promise<string | null> {
   // (Dec 10 2026 16:57: who talks is now decided by the AI itself — switch_speaker tool, agentTalk.ts)
   // Dec 6 2026 (owner OK): "থামো / stop" while ROSE is working on the PC → the job stops before its next step
   if (pcJobBusy() && /^\s*(থামো|থামাও|থাম|থেমে যাও|বন্ধ করো|stop)\s*[।!.]?\s*$/i.test(message || '')) { stopPcJob(); return 'ঠিক আছে, পিসির কাজ থামাচ্ছি।'; }
+  // 🔒 Jan 1 2027 (his log): "YouTube কেটে হোমে আসো" is really done and looked at (pcComeHome.ts)
+  if ((here() || PC_WORD.test(message)) && parseHome(message) && !pcAsked() && (await pcOnline())) { const h = await pcComeHome(message).catch(() => null); if (h) return h; }
   // 🔒 Dec 28 2026 11:23 (owner): "সব অ্যাপ বন্ধ করো" (pcCloseAll.ts) · several jobs in one sentence, one after another (pcMany.ts)
   if (!manyWaits() && !maybeMany(message) && (!pending || Date.now() - pending.at >= 120000)) { const shut = await pcCloseAll(message).catch(() => null); if (shut) return shut; }
   const many = await pcMany(message, oneOfMany, pcAsked).catch(() => null);
@@ -130,6 +135,7 @@ async function routePcInner(message: string): Promise<string | null> {
       const said = String(r?.result || '').trim();
       return r?.ok ? `${said && said !== 'sent' ? said : 'পিসিতে করে দিয়েছি'} ✅` : `পিসিতে কাজটা হয়নি: ${said || 'আবার বলুন'}`;
     }
+    if (strayTail(m, pcAsked() || !!choice || !!profileAsk || /\?\s*$/.test(lastReply().trim()))) return null; // 🔒 Jan 1 2027: a lone "করো" is no job
     if (pending && NO.test(m)) { pending = null; return 'ঠিক আছে, করলাম না।'; }
     // Dec 3 2026 11:14 (owner: everything on the PC app must work from the phone too): "পিসিতে গান বদলাও / অন্য ওয়াজ
     // দাও / থামাও / আবার চালাও" from the phone → the PC's media keys at once (no search, no waiting)
@@ -144,6 +150,7 @@ async function routePcInner(message: string): Promise<string | null> {
           if (/facebook|instagram|tiktok/i.test(String(scr?.result?.title || ''))) r = await pcStep('key', { keys: '{DOWN}' });
         }
         if (!r && act === 'next') { const { ytNextOnce } = await import('./pcYouTube'); const y = await ytNextOnce(); if (y.ok) return 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅'; } // Dec 7: right there on YouTube
+        if (!r && act === 'play' && STOP_MEDIA.test(m) && !RESUME.test(m)) { const s = await stopSong().catch(() => null); if (s) return s; } // 🔒 Jan 1 2027: a stop never starts it again
         if (!r) r = await pcStep('media', { action: act });
         if (r) return r.status === 'done' ? (act === 'next' ? 'পিসিতে পরেরটা চালিয়ে দিয়েছি ✅' : 'পিসিতে করে দিয়েছি ✅') : `পিসিতে কাজটা হয়নি: ${r.text}`;
       }
