@@ -365,3 +365,5 @@
 # mira-test done
 # 2027-01-01 13:15 live: same line once, one job for "show me"
 # fb-webhook done Jan 1 12:54
+# 2027-01-01 15:00 test copy: many kinds of goods = one shop, demo is only a sample
+mira-test --no-verify-jwt

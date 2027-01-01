@@ -42,6 +42,7 @@ import { ABOUT_JSON, ABOUT_RULE, aboutOf, type About } from "./personNotes.ts"; 
 import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { saidBelow } from "./saidBelow.ts"; // 🔒 Jan 1 2027 12:27
 import { oneHelp } from "./oneHelp.ts"; // 🔒 Jan 1 2027 13:05
+import { mixedGoods } from "./mixedGoods.ts"; // 🔒 Jan 1 2027 14:38
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
@@ -162,6 +163,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && lang === "bn") o.reply = askOnce(o.reply, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
+  if (o.action === "reply" && !i.extra) o.reply = mixedGoods(o.reply, i.text, nm, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = oneHelp(o.reply, i.text, lang === "bn");
   if (o.action !== "ignore") o.reply = saidBelow(airy(o.reply)); // 🔒 Jan 1 2027 10:17: short paragraphs
   return o;
