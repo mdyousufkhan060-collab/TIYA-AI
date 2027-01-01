@@ -372,13 +372,15 @@
 # 2027-01-01 15:05 live: quiet nudge asks the open question again (owner 15:00)
 # fb-webhook done Jan 1 15:02
 # 2027-01-01 17:02 test copy: lesson 4, how a good seller talks
-mira-test --no-verify-jwt
+# mira-test done
 # 2027-01-01 17:05 test copy: month price on top, handmade things
-mira-test --no-verify-jwt
+# mira-test done
 # 2027-01-01 17:08 test copy again
-mira-test --no-verify-jwt
+# mira-test done
 # 2027-01-01 17:12 live: lesson 4 (his 16:57 and standing word Dec 31)
-mira-test --no-verify-jwt
+# mira-test done
 # fb-webhook done Jan 1 17:13
 # 2027-01-01 18:02 live: next video idea from real views (owner 18:01 "চালু কর")
 # fb-webhook done Jan 1 18:02
+# 2027-01-01 19:35 test copy: people who write two words ("Parci na"), owner 19:21
+mira-test --no-verify-jwt

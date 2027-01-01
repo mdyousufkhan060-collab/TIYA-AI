@@ -41,6 +41,7 @@ import { nightLine, withMorning } from "./nightHours.ts"; // 🔒 Jan 1 2027: fr
 import { ABOUT_JSON, ABOUT_RULE, aboutOf, type About } from "./personNotes.ts"; // 🔒 Jan 1 2027 10:57: what each person sells is kept
 import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { saidBelow } from "./saidBelow.ts"; // 🔒 Jan 1 2027 12:27
+import { SHORT_RULE, SHORT_WORDS, shortStep, writesShort } from "./shortTalk.ts"; // 🔒 Jan 1 2027 19:21
 import { oneHelp } from "./oneHelp.ts"; // 🔒 Jan 1 2027 13:05
 import { mixedGoods } from "./mixedGoods.ts"; // 🔒 Jan 1 2027 14:38
 import { SHOW_SAMPLE_WELL, TALK_WELL } from "./goodTalk.ts"; // 🔒 Jan 1 2027 16:57
@@ -62,6 +63,7 @@ export const READ_PEOPLE = `HOW PEOPLE WRITE HERE (understand the meaning, not t
 - Several short messages are one thought. A ready button and a typed line together: answer the typed line.
 - "মিলনা / মিল না / মিলে নাই" after we showed something = it does NOT fit what they want (never a name): say sorry in one word and ask what is different, or show the next fitting shop. "লাগবো না" = no need.
 - Never correct their spelling and never say you did not understand before you tried the most likely meaning. Really unclear: one short question with two choices.
+${SHORT_WORDS}
 ${TALK_WELL}`;
 
 const ANSWER = `HOW TO ANSWER:
@@ -106,7 +108,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
-    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), ownName(i.text, i.past || []), nightLine(i.now), i.extra || "",
+    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), ownName(i.text, i.past || []), nightLine(i.now), !i.extra && writesShort(i.text, i.past || []) ? SHORT_RULE : "", i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE},${ABOUT_JSON}}\n${ABOUT_RULE}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
@@ -122,6 +124,9 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   const [plans, cards] = takeCards(i.plans || "");
   i = { ...i, plans, text: meaning(i.text, past) };
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
+  // 🔒 Jan 1 2027 19:21: "Parci na" after the video → where is she stuck, one number answers (shortTalk.ts); no AI needed
+  const st = !i.extra ? shortStep(i.text, past, lang === "bn", i.now) : null;
+  if (st) return { action: st.person ? "ask_owner" : "reply", reply: st.reply, designs: [], lang, kind: "other", percent: null, owner_note: st.note, understood: "writes short, stuck with the shop set-up", read: "short", about: undefined };
   const system = ourSystem(i, lang);
   const user = `${i.card || ""}${past.length ? `CHAT SO FAR:\n${past.map((p) => `${p.me ? "MIRA" : "CUSTOMER"}: ${String(p.body).slice(0, 500)}`).join("\n")}\n` : "This is their first message.\n"}CUSTOMER ${i.who || "Customer"} WROTE NOW: ${i.text}`;
   let j = parse(await ask(system, user));
