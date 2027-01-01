@@ -1,0 +1,9 @@
+import os, sys
+# what stays on the live site (too big for a trial package); server.mjs sends people there
+AWAY = ['apk', 'models', 'ad', 'avatars', 'edit/music', 'edit/tv', 'edit/vendor', 'edit/video', 'edit/fonts']
+src, out = sys.argv[1:3]
+for d, _, fs in os.walk(src):
+    r = os.path.relpath(d, src)
+    if any(r == a or r.startswith(a + '/') for a in AWAY): continue
+    os.makedirs(os.path.join(out, r), exist_ok=True)
+    for f in fs: os.link(os.path.join(d, f), os.path.join(out, r, f))
