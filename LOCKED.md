@@ -1787,3 +1787,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · 06 OPEN SHOP ADMIN: the only door into a customer's admin, only with the RS code he gives; stays one bar at the bottom. Note: 2027-01-01-open-shop-admin.md
 - LOCKED 2027-01-01 · ONE GMAIL (src/lib/oneGmail.ts; MY DETAILS: only the owner's Gmail is called STORE OWNER). Note: 2027-01-01-one-gmail.md
 - LOCKED 2027-01-01 · FEW WORDS (supabase/functions/_shared/fewWords.ts). Note: 2027-01-01-few-words.md
+- LOCKED 2027-01-01 · BANNERS AT ONCE (src/lib/freshShop.ts; store-app.js adds no made-up banner). Note: 2027-01-01-banners-at-once.md

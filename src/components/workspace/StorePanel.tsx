@@ -43,6 +43,7 @@ import { OptionPrices, cleanOptionPrices } from './OptionPrices';
 import ImportProducts from './ImportProducts'; // Dec 26 2026: IMPORT from a website link / Excel
 import { CouponProducts } from './CouponProducts';
 import { OfferBannersBox } from './OfferBannersBox';
+import { freshShop, realBanners } from '../../lib/freshShop'; // 🔒 Jan 1 2027
 import { AdminMenuBar, AdminMenuHead, menuBtn } from './AdminMenuBars';
 import { ShopMenuEnd, ShopMenuRose, ShopMenuSearch, ShopMenuTop, shopMenuBg } from './ShopMenuRows';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
@@ -4113,12 +4114,12 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
     const { error } = await supabase
       .from('stores')
       .update({
-        tagline: s.tagline, logo: s.logo, color: s.color, accent: s.accent, banners: s.banners, trust: s.trust,
+        tagline: s.tagline, logo: s.logo, color: s.color, accent: s.accent, banners: realBanners(s.banners), trust: s.trust,
         updated_at: new Date().toISOString(),
       })
       .eq('id', store.id);
     setMsg(error ? error.message : 'Saved. Open the store to see it.');
-    if (!error) onSaved();
+    if (!error) { setS((x) => ({ ...x, banners: realBanners(x.banners) })); void freshShop(store.id); onSaved(); } // 🔒 Jan 1 2027: shown at once (freshShop.ts)
   };
   const field = (k: keyof Store, ph: string) => (
     <input className={input} value={(s[k] as string) ?? ''} onChange={(e) => set(k, e.target.value)} placeholder={ph} />

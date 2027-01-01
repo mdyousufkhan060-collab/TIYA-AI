@@ -147,10 +147,12 @@ if (liveSlug || ownDomain) {
       cats.forEach(function (c) { var t = c.parent_id && idx[c.parent_id]; byId[c.id] = t ? t.name : c.name; if (t) subOf[c.id] = c.name; });
       var subs = {}, cdesc = {};
       tops.forEach(function (t) { cdesc[t.name] = t.description || ''; subs[t.name] = cats.filter(function (c) { return c.parent_id === t.id; }).map(function (c) { cdesc[t.name + '/' + c.name] = c.description || ''; return [c.name, ICO(c.icon, '🏷️'), c.banner_url || '', c.logo_url || '']; }); });
-      var banners = (r.banners && r.banners.length ? r.banners : [{ title: r.name, badge: r.tagline || 'Shop now', icon: r.logo }]).map(function (b) {
+      // 🔒 Jan 1 2027 19:47 (owner): only the shop's own banners; an empty one is left out, and no made-up second banner is added to a shop that has one
+      var own = (r.banners || []).filter(function (b) { return b && (b.img || b.title || b.h); });
+      var banners = (own.length ? own : [{ title: r.name, badge: r.tagline || 'Shop now', icon: r.logo }]).map(function (b) {
         return { title: b.title, badge: b.badge, h: b.h || '', sub: b.sub || '', icon: ICO(b.icon || r.logo, '🛍️'), img: b.img || '', bg: b.bg ? CSSV(b.bg) : 'linear-gradient(120deg,#ffffff,' + r.color + ')' };
       });
-      if (banners.length < 2) banners.push({ title: 'Best Quality, Best Price', badge: 'Order now', icon: ICO(r.logo, '🛍️'), bg: 'linear-gradient(120deg,#fef3c7,' + r.accent + ')' });
+      if (!own.length) banners.push({ title: 'Best Quality, Best Price', badge: 'Order now', icon: ICO(r.logo, '🛍️'), bg: 'linear-gradient(120deg,#fef3c7,' + r.accent + ')' });
       var S = {
         live: true, id: r.id, seo: r.seo || {}, slug: r.slug, template: r.template, logoUrl: r.logo_url || '', logoFoot: r.logo_footer_url || '', name: r.name, tagline: r.tagline || '', logo: ICO(r.logo, '🛍️'), type: 'Store', color: CSSV(r.color), accent: CSSV(r.accent),
         city: r.city || 'Dhaka', phone: r.phone, email: r.email, address: r.address, licence: r.licence, verified: !!r.verified, verifiedDoc: r.verified_doc || '', nameBn: r.name_bn || '', email2: r.email2 || '', whatsapp: r.whatsapp || '', phone2: r.phone2 || '',
