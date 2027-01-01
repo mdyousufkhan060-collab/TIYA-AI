@@ -1,4 +1,4 @@
-import { afterNumber, mendStart, monthFirst } from "./chatMend.ts";
+import { afterNumber, kindFirst, mendStart, monthFirst } from "./chatMend.ts";
 import { withVoiceAsk } from "./leaveVoice.ts";
 import { nudgeFor } from "./nudgeText.ts";
 const ok = (n: string, c: unknown, x = "") => { if (!c) throw new Error(`${n}\n${x}`); console.log("ok", n); };
@@ -24,3 +24,4 @@ r = monthFirst("এর পর প্ল্যান:\n\nপ্রথম ১৫ �
 ok("list: number on top", r.startsWith("১৫ দিন ফ্রি শেষ হলে মাসে ১,৫০০ টাকা। বেশি মাস") && /🔹 ৩ মাস/.test(r) && !/এর পর/.test(r), r);
 for (const t of ["আমি পাটের আর মাটির জিনিস নিজে হাতে বানাই", "মাটির জিনিস", "হস্তশিল্প বিক্রি করি"]) ok(t, goodsShop(t) === "thalabati", goodsShop(t));
 ok("jute bag as before", goodsShop("পাটের ব্যাগ") === "homenest", goodsShop("পাটের ব্যাগ"));
+ok("kind first", kindFirst("আপনার মোবাইল নম্বরটা এখানে লিখে দিন").startsWith("জি, অবশ্যই") && kindFirst("জি। আপনার মোবাইল নম্বরটা দিন").startsWith("জি। "));

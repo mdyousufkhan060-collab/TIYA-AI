@@ -33,3 +33,6 @@ export function afterNumber(r: string, text: string, past: Past, bn: boolean): s
   const head = r.slice(0, at).split("\n").map((l) => l.split(/(?<=[।!?])\s+/).filter((s) => !/\?\s*$/.test(s)).join(" ")).join("\n").trim();
   return `${head || "নম্বরটা পেয়েছি, অনেক ধন্যবাদ।"}\n\n${ask}\n\n(চাইলে নিচের মাইক 🎤 চেপে এখানেই ভয়েসেও বলে রাখতে পারেন।)`;
 }
+
+/** oneHelp.ts can leave only the request for the number: a cold answer to "আমি পারি না" */
+export const kindFirst = (r: string): string => /^\s*আপনার মোবাইল নম্বরটা/u.test(nf(r)) ? `জি, অবশ্যই দেখিয়ে দেব। নিজে না পারলেও চিন্তার কিছু নেই।\n\n${r.trim()}` : r;
