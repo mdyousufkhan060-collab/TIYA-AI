@@ -18,7 +18,8 @@ A new rule in vercel.json, middleware.js or a new file in api/ goes along by its
 - [x] Redirect URL of the trial added in Supabase by him (take it out when the trial ends)
 
 ## Left
-- [ ] 01:20: links of the three shops to their own address (scheduled)
+- [x] 01:22 links of dokan-44273 and dokan-18667 go to their own address (subdomain_ready=true)
+- [ ] moriomfood: stays on www.myrosebd.com/shop/moriomfood. Turned on twice, turned back: a named shop (not dokan-12345) is sent from its address to www by a 301, Hostinger keeps that 301 longer than 5 minutes and hosting_cache_clear does not throw it away for a parked address → the two addresses send each other round in a circle. First give every redirect in hosting/server.mjs "no-store" (also on X-Rose-Cache), build + deploy there, wait until the old copy is gone (moriomfood.myrosebd.com/ answers without a cached 301), then turn it on and test both addresses. Never turn a named shop on before that.
 - [ ] Measure the first visit after a quiet time (Hostinger stops the app after 5 minutes)
 - [ ] Voice on the Hostinger copy
 - [ ] A few days of watching, then ask him about the other shops

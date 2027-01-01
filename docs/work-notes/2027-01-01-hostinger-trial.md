@@ -30,3 +30,4 @@ Login page and the demo admin open and look right.
 Not tested: signing in, orders, a real shop's admin, shops' real domains and SSL on Hostinger.
 First try failed (503): Hostinger starts the file with require(), which refuses top-level await.
 Undo: delete the trial site in hPanel (his yes) and the branch hostinger-test.
+Jan 2 01:22-01:45: cold start answers 200 at once (app up 1 s). Two dokan shops moved to their own address: 200, own canonical, www goes there. moriomfood went round in a circle for about 12 minutes at night (cached 301 at Hostinger), put back to www, both addresses 200 again. Walls [] and new shop ok. See sections/13.
