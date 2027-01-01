@@ -371,12 +371,12 @@
 # fb-webhook done Jan 1 14:54
 # 2027-01-01 15:05 live: quiet nudge asks the open question again (owner 15:00)
 # fb-webhook done Jan 1 15:02
-# 2027-01-01 17:15 test copy: lesson 4, how a good seller talks
+# 2027-01-01 17:02 test copy: lesson 4, how a good seller talks
 mira-test --no-verify-jwt
-# 2027-01-01 17:35 test copy: month price on top, handmade things
+# 2027-01-01 17:05 test copy: month price on top, handmade things
 mira-test --no-verify-jwt
-# 2027-01-01 17:40 test copy again
+# 2027-01-01 17:08 test copy again
 mira-test --no-verify-jwt
-# 2027-01-01 17:50 live: lesson 4 (his 16:57 and standing word Dec 31)
+# 2027-01-01 17:12 live: lesson 4 (his 16:57 and standing word Dec 31)
 mira-test --no-verify-jwt
-fb-webhook --no-verify-jwt
+# fb-webhook done Jan 1 17:13
