@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, ExternalLink, Home, Star, Store } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { PcNode } from './PcMenu';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 const CSS = `
 .pk{display:flex;flex-direction:column;gap:10px;color:#e5e7eb}
@@ -150,7 +151,7 @@ export function PinkMenu({ tree, activeKey = '', values = {}, shopOwner = false,
   const home2 = home.filter((n) => !inShop.includes(n));
   const homeIn = showHome ? home2 : [];
   const pcRows = [...(showHome ? [] : home2), ...(pc?.children || [])];
-  const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shop.slug}.myrosebd.com`) : '';
+  const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shopSite(shop)}`) : '';
   const head = (icon: React.ReactNode, title: string, right?: React.ReactNode, onClick?: () => void) => (
     <div className="pk-sh" role={onClick ? 'button' : undefined} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
       <span className="pk-hi">{icon}</span><span className="flex-1">{title}</span>{right}

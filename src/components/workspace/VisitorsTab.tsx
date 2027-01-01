@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Lock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 /**
  * LOCKED (owner, Nov 30 — approved mockup "Visitors-pc"): VISITORS for one shop.
@@ -330,7 +331,7 @@ export const AllSiteVisitors: React.FC = () => {
             <span className="min-w-0">
               <span className="block truncate text-[12.5px] font-bold text-slate-100">{r.name}</span>
               <span className="block truncate text-[10.5px] text-slate-500">
-                {r.slug}.myrosebd.com{!r.published ? ' · DRAFT' : ''}{r.business ? ' · BUSINESS' : ''}
+                {shopSite(r)}{!r.published ? ' · DRAFT' : ''}{r.business ? ' · BUSINESS' : ''}
               </span>
             </span>
             <span className={`text-right text-[12.5px] font-bold ${r.now ? 'text-emerald-400' : 'text-slate-500'}`}>{n(r.now)}</span>

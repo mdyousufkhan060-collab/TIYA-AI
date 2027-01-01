@@ -17,6 +17,7 @@ import { supabase } from '../../lib/supabase';
 import type { PcNode } from './PcMenu';
 import { niceTitle } from './PinkMenu';
 import { usePanelLight } from '../../hooks/usePanelLight';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Shop = { name: string; slug: string; custom_domain?: string | null; domain_ready?: boolean | null };
 
@@ -98,7 +99,7 @@ export function RoseNav({ tree, activeKey = '', values = {}, shopOwner = false, 
   const pc = tree.find((n) => n.key === 'pc')?.children || [];
   const bizFolder = tree.find((n) => n.key === 'biz');
   const shopDash = tree.find((n) => n.key === 'ws:shop_analytics');
-  const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shop.slug}.myrosebd.com`) : '';
+  const shopUrl = shop ? 'https://' + (shop.custom_domain && shop.domain_ready ? shop.custom_domain : `${shopSite(shop)}`) : '';
   const bizKids: PcNode[] = [
     ...(shopOwner && onShop ? [{ key: 'shop:admin', title: shop?.name ? `${shop.name} · admin` : 'My shop · admin', icon: <Store size={18} color="#fff" />, color: '#0d9488', note: shopUrl ? `orders · products · domain · ads · ${shopUrl.replace('https://', '')}` : 'orders · products · domain · ads', onPick: onShop } as PcNode] : []),
     ...(shopDash ? [{ ...shopDash, icon: shopDash.icon || <LayoutDashboard size={18} color="#fff" /> }] : []),

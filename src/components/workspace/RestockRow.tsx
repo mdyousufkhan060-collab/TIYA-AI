@@ -7,6 +7,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Wait = { product_id: string; n: number };
 const cache: Record<string, Promise<Record<string, number>> | undefined> = {};
@@ -28,7 +29,7 @@ export const RestockRow: React.FC<{ store: { id: string; name?: string; slug?: s
   const [phones, setPhones] = useState<string[] | null>(null);
   useEffect(() => { if (Number(product.stock) > 0) void waitingOf(store.id).then((m) => setN(m[product.id] || 0)); }, [store.id, product.id, product.stock]);
   if (!n || !(Number(product.stock) > 0)) return null;
-  const base = store.custom_domain ? `${store.custom_domain}` : `${store.slug}.myrosebd.com`;
+  const base = store.custom_domain ? `${store.custom_domain}` : `${shopSite(store)}`;
   const text = `${product.name.slice(0, 60)} আবার স্টকে এসেছে। অর্ডার করুন: ${base}/?p=${product.seo?.slug || product.id} — ${store.name || ''}`.slice(0, 300);
   const finish = async () => { await supabase.rpc('restock_done', { p_store: store.id, p_product: product.id }); delete cache[store.id]; setN(0); };
   const send = async () => {

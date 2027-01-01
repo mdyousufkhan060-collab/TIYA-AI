@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { refreshModeContext } from '../../utils/modeContext';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 const KEY = 'rose_site_sync_at';
 const ago = (t: number) => {
@@ -31,7 +32,7 @@ export const SiteSyncLine: React.FC<{ userId: string; compact?: boolean }> = ({ 
     void supabase.from('stores').select('slug,custom_domain,domain_ready').eq('owner_id', userId).limit(1).maybeSingle().then(({ data }) => {
       const s = data as { slug?: string; custom_domain?: string; domain_ready?: boolean } | null;
       if (!s) return;
-      setSite(s.custom_domain && s.domain_ready ? s.custom_domain : `${s.slug}.myrosebd.com`);
+      setSite(s.custom_domain && s.domain_ready ? s.custom_domain : `${shopSite(s)}`);
       if (!at || Date.now() - at > 10 * 60000) void sync(); // taken by itself when it is older than 10 minutes
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

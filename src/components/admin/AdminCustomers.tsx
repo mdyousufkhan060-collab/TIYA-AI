@@ -28,6 +28,7 @@ import type { BoardPart } from './AdminBoard';
 import { AdminBars } from './AdminBars';
 import { ChannelMini, ConnectionsBody, channelsOn, useCustomerChannels } from './CustomerConnections'; // 🔒 Dec 18 2026 (owner OK, Admin-connections-mockup)
 import { CustomerSummary, MadeWithRose, PaymentsBody, useCustomerMoney } from './CustomerMoney'; // 🔒 Dec 18 2026 (owner OK, PC-admin-customer-mockup) // 🔒 Dec 17 2026: contact + message + stage (own file)
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 export const VOICE_RATE_TK = 8; // 🔒 owner OK Dec 4 2026 12:03: 1 voice minute = 8 Tk (Gemini 3.8 Live ≈ 3.7 Tk + long-talk, VAT, card, bKash, server)
 const TEXT_RATE_TK = 99 / 250; // from the Mini top-up (99 Tk = 250 texts, Dec 7 2026)
@@ -473,7 +474,7 @@ const CustomerCard: React.FC<{
             title={`WEBSITE · ${c.stores[0]?.name?.toUpperCase() || 'SHOP'}`}
             chip={!web ? 'NO WEBSITE' : c.website ? (isLifetime(c.website.ends_at) ? 'LIFETIME' : !live(c.website.ends_at) ? 'ENDED' : /trial/i.test(c.website.plan) ? 'FREE TRIAL' : `${c.website.months} MONTHS · ${String(c.website.plan).toUpperCase()}`) : 'NO PLAN'}
             chipOn={Boolean(c.website && live(c.website.ends_at))}
-            info={c.stores.length ? c.stores.map((s) => `${s.domain || s.slug + '.myrosebd.com'}${s.suspended ? ' (OFF)' : ''}`).join(', ') : web ? 'no shop yet' : 'not taken'}>
+            info={c.stores.length ? c.stores.map((s) => `${s.domain || shopSite(s)}${s.suspended ? ' (OFF)' : ''}`).join(', ') : web ? 'no shop yet' : 'not taken'}>
             {c.website ? (
               <>
                 <Line k="PLAN" v={isLifetime(c.website.ends_at) ? `${String(c.website.plan).toUpperCase()} · LIFETIME` : `${String(c.website.plan).toUpperCase()} · ${c.website.months} months`} to={webPrev?.plan} />
@@ -490,7 +491,7 @@ const CustomerCard: React.FC<{
               </>
             ) : <p className="text-slate-500">No website plan.</p>}
             {c.stores.map((s) => (
-              <Line key={s.id} k="SHOP" v={`${s.name} · ${s.domain || s.slug + '.myrosebd.com'} · ${s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}`} />
+              <Line key={s.id} k="SHOP" v={`${s.name} · ${s.domain || shopSite(s)} · ${s.suspended ? 'OFF' : s.published ? 'LIVE' : 'DRAFT'}`} />
             ))}
             {/* 🔒 Dec 13 2026 (owner): REFERRALS + VERIFIED SHOP under the Gmail, for each of their shops (ShopReferral.tsx, ShopVerify.tsx) */}
             {c.stores.map((s) => (

@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../brand/BrandLogo';
 import { BusinessInbox } from '../workspace/BusinessInbox';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Sum = { fb: boolean; wa: boolean; ms: boolean; ig: boolean; em: boolean };
 let sumP: Promise<Map<string, Sum>> | null = null;
@@ -72,7 +73,7 @@ export const ConnectionsBody: React.FC<{ d: Det | null; userId: string }> = ({ d
     [<BrandLogo key="m" k="messenger" size={26} />, 'Messenger', d.last.messenger ? msgLine('messenger') : 'Meta যাচাইয়ের পর', d.last.messenger ? ok : pill('⏳ AFTER META', '#fef3c7', '#b45309')],
     [<BrandLogo key="i" k="instagram" size={26} />, 'Instagram', d.last.instagram ? msgLine('instagram') : 'লাগানো নেই', d.last.instagram ? ok : no],
     [<BrandLogo key="y" k="youtube" size={26} />, 'YouTube', 'শীঘ্রই', pill('SOON', '#f1f5f9', '#64748b')],
-    [<BrandLogo key="s" k="website" size={26} />, 'Website chat', shop ? `${shop.domain || `${shop.slug}.myrosebd.com`} · এ মাসে ${bn(shop.chats_month)}টা চ্যাট` : 'দোকান নেই', shop ? pill('AUTO ON', '#e0e7ff', '#4338ca') : no],
+    [<BrandLogo key="s" k="website" size={26} />, 'Website chat', shop ? `${shop.domain || `${shopSite(shop)}`} · এ মাসে ${bn(shop.chats_month)}টা চ্যাট` : 'দোকান নেই', shop ? pill('AUTO ON', '#e0e7ff', '#4338ca') : no],
     [<BrandLogo key="e" k="email" size={26} />, 'Email', msgLine('email'), d.last.email ? ok : no],
   ];
   return (

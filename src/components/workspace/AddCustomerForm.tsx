@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, Eye, EyeOff, Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 /**
  * ADD / EDIT CUSTOMER (store admin › Customers). Own file so the rest of the admin never breaks.
@@ -35,7 +36,7 @@ export const AddCustomerForm: React.FC<{ store: { id: string; name: string; slug
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const [done, setDone] = useState<{ text: string; email: string; pw: string; phone: string } | null>(null);
-  const shopUrl = store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : `https://${store.slug}.myrosebd.com`;
+  const shopUrl = store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : `https://${shopSite(store)}`;
 
   const call = async (body: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke('store-customer-login', { body: { ...body, redirect: shopUrl + '/' } });

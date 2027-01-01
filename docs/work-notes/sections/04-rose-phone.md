@@ -20,3 +20,4 @@ Updated Dec 28 2026.
 - [x] Dec 30: comment replies to the last one (web part, works with ROSE 70)
 - [x] ROSE 71 built Dec 30 18:05 (E:\ROSE Studio\ROSE-71.apk, versionCode 71, same certificate)
 - [ ] ROSE 71: his phone first, everybody only when he names 71
+- [ ] PC BUTTON on the phone home (demo Jan 1 23:00): phone keeps the voice, the jobs run on the PC, PC silent with a strip; build after his OK. Owner Jan 1 22:38: ONLY Business sees the button, never Student or Personal

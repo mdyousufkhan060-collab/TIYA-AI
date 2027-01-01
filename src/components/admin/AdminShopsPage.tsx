@@ -17,6 +17,7 @@ import { AdminProductLimit } from './AdminProductLimit';
 import { useCustomerMoney, type MoneyRow } from './CustomerMoney';
 import { GiveWebsiteForEmail } from './AdminCustomers';
 import { AdminBars } from './AdminBars';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 export type ShopRow = {
   id: string; slug: string; name: string; owner_email?: string; published: boolean; suspended: boolean; custom_domain?: string | null;
@@ -30,7 +31,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const day = (d?: string | null) => { if (!d) return '—'; const x = new Date(new Date(d).getTime() + 6 * 3600000); return `${x.getUTCDate()} ${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}`; };
 const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 86400000)) : 0);
 const lifetime = (d?: string | null) => Boolean(d && new Date(d).getUTCFullYear() >= 2090);
-const host = (s: ShopRow) => s.custom_domain || `${s.slug}.myrosebd.com`;
+const host = (s: ShopRow) => s.custom_domain || `${shopSite(s)}`;
 const tk = (n: number) => '৳ ' + Math.round(n).toLocaleString('en-IN');
 const COLORS = ['#7C3AED', '#16A34A', '#111111', '#DB2777', '#0EA5E9', '#EA580C', '#0D9488'];
 const colorOf = (s: string) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];

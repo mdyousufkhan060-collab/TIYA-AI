@@ -8,6 +8,7 @@
  */
 import { supabase } from './supabase';
 import { askAi } from './scanLearn';
+import { shopSite } from './shopSite'; // Jan 1 2027: the address that really opens
 
 type Native = { run: (json: string) => string };
 const native = (): Native | null => { const n = (window as unknown as { TiyaNative?: Native }).TiyaNative; return n && typeof n.run === 'function' ? n : null; };
@@ -37,7 +38,7 @@ async function shopFacts(): Promise<string> {
   if (!s) { facts = ''; factsAt = Date.now(); return ''; }
   const { data: ps } = await supabase.from('store_products').select('name,price,active').eq('store_id', s.id).neq('active', false).limit(40);
   const list = ((ps as Array<{ name: string; price: number }>) || []).map((p) => `${p.name} ৳${p.price}`).join('; ');
-  const site = s.custom_domain ? `https://${s.custom_domain}` : `https://${s.slug}.myrosebd.com`;
+  const site = s.custom_domain ? `https://${s.custom_domain}` : `https://${shopSite(s)}`;
   facts = `Shop: ${s.name}. Website: ${site}. WhatsApp/phone: ${s.whatsapp || s.phone || '—'}. Delivery: Dhaka ৳${s.delivery_inside}, outside ৳${s.delivery_outside}. ${s.note || ''}\nProducts: ${list}`.slice(0, 2500);
   factsAt = Date.now();
   return facts;

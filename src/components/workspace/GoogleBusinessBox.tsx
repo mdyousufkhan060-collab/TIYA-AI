@@ -7,6 +7,7 @@
  * Same in the demo admin, customers' own admin and the admin inside ROSE (one AdminFrame). Own file.
  */
 import React, { useState } from 'react';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Shop = {
   name: string; tagline: string; logo_url: string; color: string; city: string; phone: string; whatsapp?: string;
@@ -29,7 +30,7 @@ const CATEGORY: Array<[RegExp, string]> = [
 ];
 
 export function siteOf(s: Shop): string {
-  return s.custom_domain && s.domain_ready ? `https://${s.custom_domain}` : `https://${s.slug}.myrosebd.com`;
+  return s.custom_domain && s.domain_ready ? `https://${s.custom_domain}` : `https://${shopSite(s)}`;
 }
 
 function categoryOf(s: Shop): string {

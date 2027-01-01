@@ -14,6 +14,7 @@ import { AdminUse } from './AdminUse';
 import { bn, num, taka } from '../workspace/dash/parts';
 import { axis, line, Mix, Roll, roof, useBox, type Row } from '../workspace/dash/ShopCharts';
 import { Wave } from '../workspace/dash/MixHome';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 import '../workspace/dash/mixHome.css';
 import './mainDash.css';
 
@@ -146,7 +147,7 @@ export const MainDash: React.FC<{ b: Board | null; span: number; setSpan: (n: nu
         </div>
         <div className="r r4">
           <section className="c"><div className="h"><h3>Newest Shops</h3><button type="button" className="a" onClick={() => onOpen('website_access')}>View all</button></div>
-            <table><thead><tr><th>Shop</th><th className="w">Plan</th><th className="w">Paid</th><th className="w">Orders today</th><th>State</th></tr></thead><tbody>{s.newest.slice(0, 7).map((r) => { const [t, c] = state(r); return <tr key={r.slug}><td><div className="cu"><div className="tx">{r.name}<span>{r.custom_domain && r.domain_ready ? r.custom_domain : `${r.slug}.myrosebd.com`}</span></div></div></td><td className="w">{r.plan === 'trial' ? 'Free trial' : r.plan || '—'}</td><td className="w n">{r.amount ? taka(Number(r.amount)) : '—'}</td><td className="w n">{num(r.orders_today)}</td><td><span className={`pi ${c}`}>{t}</span></td></tr>; })}</tbody></table></section>
+            <table><thead><tr><th>Shop</th><th className="w">Plan</th><th className="w">Paid</th><th className="w">Orders today</th><th>State</th></tr></thead><tbody>{s.newest.slice(0, 7).map((r) => { const [t, c] = state(r); return <tr key={r.slug}><td><div className="cu"><div className="tx">{r.name}<span>{r.custom_domain && r.domain_ready ? r.custom_domain : `${shopSite(r)}`}</span></div></div></td><td className="w">{r.plan === 'trial' ? 'Free trial' : r.plan || '—'}</td><td className="w n">{r.amount ? taka(Number(r.amount)) : '—'}</td><td className="w n">{num(r.orders_today)}</td><td><span className={`pi ${c}`}>{t}</span></td></tr>; })}</tbody></table></section>
           <section className="c col"><div className="h" style={{ paddingBottom: 5 }}><h3>Live Now</h3><small>new every 30 seconds</small></div><div className="fill">{d.live.slice(0, 7).map((e, i) => { const k = EV[e.ev] || ['--mut', e.ev]; return <div key={i} className="it md-i" style={css(k[0])}><i /><div className="tx">{e.shop || 'myrosebd.com'}<span>{[k[1], src(e.src), place(e.city), e.dev === 'phone' ? 'phone' : 'computer'].filter(Boolean).join(' · ')}</span></div><div className="e n">{new Date(e.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</div></div>; })}</div></section>
         </div>
         <div className="r r2">

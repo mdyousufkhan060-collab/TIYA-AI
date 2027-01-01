@@ -11,6 +11,7 @@ import { photoUrl } from '../../lib/photoUrl'; // 🔒 Dec 18 2026: Google photo
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Shop = { id: string; name: string; slug: string; domain: string | null; suspended: boolean; published: boolean };
 export type PageCust = {
@@ -32,8 +33,8 @@ const seen = (d: string | null) => {
   if (days === 1) return 'গতকাল';
   return `${bnDigits(String(days))} দিন আগে`;
 };
-export const shopUrl = (s: Shop) => (s.domain ? `https://${s.domain}` : `https://${s.slug}.myrosebd.com`);
-export const shopHost = (s: Shop) => s.domain || `${s.slug}.myrosebd.com`;
+export const shopUrl = (s: Shop) => (s.domain ? `https://${s.domain}` : `https://${shopSite(s)}`);
+export const shopHost = (s: Shop) => s.domain || `${shopSite(s)}`;
 
 /** Gmail photo, or the first letter when there is none (or it fails to load) */
 export const GmailPic: React.FC<{ src?: string | null; letter: string; size: number }> = ({ src, letter, size }) => {

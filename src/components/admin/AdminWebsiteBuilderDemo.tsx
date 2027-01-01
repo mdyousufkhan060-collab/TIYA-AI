@@ -3,6 +3,7 @@ import { ChevronLeft, ExternalLink } from 'lucide-react';
 import { SettingsBar } from '../settings/SettingsShell';
 import { supabase } from '../../lib/supabase';
 import { AdminShopsPage } from './AdminShopsPage'; // Dec 19 2026: 2.2 Shops cards + shop page (product limit inside)
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 /**
  * Admin > 07 WEBSITE BUILDER: the full live history of ROSE Store Builder.
@@ -43,7 +44,7 @@ const rowCls = 'rounded-lg bg-black/30 p-2';
 const tk = (n: number) => `৳${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
 const when = (d: string) => new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const daysLeft = (d?: string | null) => (d ? Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 864e5)) : 0);
-const storeUrl = (s: HubStore) => (s.custom_domain ? `https://${s.custom_domain}` : `https://${s.slug}.myrosebd.com`);
+const storeUrl = (s: HubStore) => (s.custom_domain ? `https://${s.custom_domain}` : `https://${shopSite(s)}`);
 const STATUS_COLOR: Record<string, string> = { new: 'text-amber-300', confirmed: 'text-sky-300', packed: 'text-sky-300', shipped: 'text-indigo-300', delivered: 'text-emerald-300', cancelled: 'text-rose-300', returned: 'text-rose-300' };
 
 export type Page = 'stores' | 'orders' | 'signups' | 'payments' | 'chats' | 'alerts' | 'demos';

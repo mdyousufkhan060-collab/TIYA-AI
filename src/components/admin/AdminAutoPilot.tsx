@@ -7,6 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { StorePanel } from '../workspace/StorePanel';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Row = { store_id: string; slug: string; name: string; owner_email: string; plan: string | null; ends_at: string | null; discount_on: boolean; rules: number; pending: number; today: number };
 const box = 'rounded-xl border border-white/[0.08] bg-[#11151E] p-3';
@@ -43,7 +44,7 @@ export const AdminAutoPilot: React.FC = () => {
             <p className="truncate text-[13px] font-bold text-white">{r.name}</p>
             <span className="shrink-0 text-[10.5px] text-slate-400">{(r.plan || '').toUpperCase()}{r.ends_at ? ` · ${new Date(r.ends_at).toLocaleDateString('en-GB')}` : ''}</span>
           </div>
-          <p className="truncate text-[11.5px] text-slate-400">{r.owner_email} · {r.slug}.myrosebd.com</p>
+          <p className="truncate text-[11.5px] text-slate-400">{r.owner_email} · {shopSite(r)}</p>
           <p className="text-[12px] text-slate-200">Rules {r.rules} · waiting <b className={r.pending ? 'text-amber-300' : ''}>{r.pending}</b> · asks today {r.today} · discounts {r.discount_on ? 'ON' : 'OFF'}</p>
           <div className="grid grid-cols-2 gap-1.5">
             <button type="button" className="h-9 rounded-lg bg-teal-600 text-[11px] font-bold text-white" onClick={() => setOpen(r.store_id)}>OPEN</button>

@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { livePrice, useLiveStorePrices } from '../../utils/liveStorePrices';
 import { YearOfferSwitch } from './YearOfferSwitch'; // 🔒 Dec 27 2026: 1-YEAR OFFER
 import { SELL_PLANS, STORE_DURATIONS, STORE_PLANS, STORE_TOTALS, TRIAL_DAYS, tk, type StorePlanId } from '../../utils/storePlans';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 /**
  * Admin > 05 PREMIUM & PLANS › 5.3 WEBSITE PLANS & ACCESS: give the Store Builder to anyone by Gmail
@@ -354,7 +355,7 @@ export const AdminWebsiteAccessPage: React.FC = () => {
         {mine.map((st) => (
           <div key={st.id} className="space-y-1 rounded-lg bg-black/30 p-2">
             <p className="text-[12px] font-bold text-white">{st.name}{st.name_bn ? ` · ${st.name_bn}` : ''} <span className={`text-[10px] ${st.suspended ? 'text-rose-300' : st.published ? 'text-emerald-300' : 'text-amber-300'}`}>{st.suspended ? 'CLOSED' : st.published ? 'LIVE' : 'DRAFT'}</span></p>
-            <a href={st.custom_domain ? `https://${st.custom_domain}` : `https://${st.slug}.myrosebd.com`} target="_blank" rel="noreferrer" className="text-[10.5px] text-teal-300 underline">{st.custom_domain || `${st.slug}.myrosebd.com`}</a>
+            <a href={st.custom_domain ? `https://${st.custom_domain}` : `https://${shopSite(st)}`} target="_blank" rel="noreferrer" className="text-[10.5px] text-teal-300 underline">{st.custom_domain || `${shopSite(st)}`}</a>
             <p className="text-[10.5px] text-slate-400">{st.products ?? 0} products · {st.orders ?? 0} orders · {[st.whatsapp || st.phone, st.address].filter(Boolean).join(' · ')}</p>
             {sw('Store is open', !st.suspended, () => void toggleSuspend(st))}
           </div>

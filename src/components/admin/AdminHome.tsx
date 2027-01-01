@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Day = { day: string; shops: number; income: number };
 type Row = { name: string; slug: string; custom_domain: string | null; domain_ready: boolean; published: boolean; suspended: boolean; created_at: string; plan: string | null; amount: number | null; ends_at: string | null; orders_today: number };
@@ -147,7 +148,7 @@ export const AdminHome: React.FC<{ onOpen?: (view: string) => void; compact?: bo
               <div key={r.slug} className="flex items-center gap-2 border-b border-slate-100 py-2 text-[12.5px] last:border-0">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">{r.name}</p>
-                  <p className="truncate text-[11px] text-slate-500">{r.custom_domain && r.domain_ready ? r.custom_domain : `${r.slug}.myrosebd.com`}</p>
+                  <p className="truncate text-[11px] text-slate-500">{r.custom_domain && r.domain_ready ? r.custom_domain : `${shopSite(r)}`}</p>
                 </div>
                 <span className="w-16 capitalize text-slate-600">{r.plan || '—'}</span>
                 <span className="w-16 text-right">{r.amount ? tk(r.amount) : '—'}</span>

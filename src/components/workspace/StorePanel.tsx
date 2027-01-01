@@ -109,6 +109,7 @@ import { NairaTips } from './NairaTips'; // 🔒 Dec 13 2026 (owner OK): NAIRA �
 import { PasswordRule, pwOk, pwProblem } from '../auth/PasswordRule';
 import { CategoryWrite, newCategoryId } from './CategoryWrite'; // 🔒 Dec 27 2026: write a category, it becomes a section
 import { demoOwn } from '../../lib/demoSeed'; // 🔒 Dec 27 2026: each product's own choices
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 /**
  * Workspace > MY STORE: the ROSE Store Builder for the store owner.
@@ -1139,7 +1140,7 @@ const PixelsTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
       {/* 🔒 Dec 4 2026 12:36 (owner OK, tracking_demo): Pixel IDs + server tokens, ticks while typing, one SAVE (TrackingPixels.tsx) */}
       <TrackingPixels storeId={store.id} pixels={store.pixels as Record<string, string> | null} onSaved={onSaved} />
       {/* Dec 4 2026 (owner OK): everything for ads in one place — Meta business, ad account and the ad report (MetaAdsBox.tsx) */}
-      <MetaAdsBox box={box} input={input} btn={btn} link={store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : `https://${store.slug}.myrosebd.com`} />
+      <MetaAdsBox box={box} input={input} btn={btn} link={store.custom_domain && store.domain_ready ? `https://${store.custom_domain}` : `https://${shopSite(store)}`} />
     </div>
   );
 };
@@ -1899,7 +1900,7 @@ export const AdminDashboardOld: React.FC<{ store: Store; seeOrders: boolean; onO
             ['🏷️', 'Add offer', () => onOpen('offers'), '#ec4899'],
             ['📊', 'Reports', () => onOpen('reports'), '#22c55e'],
             ['📈', 'Ad report', () => onOpen('pixels'), '#f59e0b'],
-            ['↗', 'Open shop', () => openOutside('https://' + (store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`)), '#14b8a6'],
+            ['↗', 'Open shop', () => openOutside('https://' + (store.custom_domain && store.domain_ready ? store.custom_domain : `${shopSite(store)}`)), '#14b8a6'],
           ] as Array<[string, string, () => void, string]>).map(([ic, l, fn, c]) => (
             <button key={l} type="button" onClick={fn} className="flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-3.5 text-[12px] font-extrabold text-white" style={{ background: c }}>
               <span className="text-[18px] leading-none">{ic}</span>{l}
@@ -2125,9 +2126,9 @@ const AdminFrame: React.FC<{
   const shopCard = (
     <div className="min-w-0 flex-1">
       <ShopMenuTop light={light} name={store.name} logo={store.logo} logoUrl={store.logo_url || gpic || undefined} mail={shortMail} plan={planLabel}
-        addr={siteA0.custom_domain && siteA0.domain_ready ? siteA0.custom_domain : `${store.slug}.myrosebd.com`} live={!!(store as Store & { published?: boolean }).published}
+        addr={siteA0.custom_domain && siteA0.domain_ready ? siteA0.custom_domain : `${shopSite(store)}`} live={!!(store as Store & { published?: boolean }).published}
         onShop={() => { setOpen(false); onPick('mydetails'); }}
-        onSite={() => window.open(`https://${siteA0.custom_domain && siteA0.domain_ready ? siteA0.custom_domain : `${store.slug}.myrosebd.com`}`, '_blank', 'noopener')} />
+        onSite={() => window.open(`https://${siteA0.custom_domain && siteA0.domain_ready ? siteA0.custom_domain : `${shopSite(store)}`}`, '_blank', 'noopener')} />
     </div>
   );
   // LOCKED (owner, Dec 1 2026 11:28 AM): Ask ROSE and Support look exactly like the numbered bars above them;
@@ -2226,7 +2227,7 @@ const AdminFrame: React.FC<{
     </>
   );
   const site = (store as Store & { custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean });
-  const addr = site.custom_domain && site.domain_ready ? site.custom_domain : `${store.slug}.myrosebd.com`;
+  const addr = site.custom_domain && site.domain_ready ? site.custom_domain : `${shopSite(store)}`;
   const brand = (
     <>
       {store.logo_url
@@ -2601,7 +2602,7 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
           <textarea className={input + ' mt-1'} rows={3} maxLength={180} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="What you sell, where you deliver, how to pay. Example: Your main products. Home delivery all over Bangladesh, cash on delivery." /></label>
         <div className="rounded-lg bg-[#ffffff] p-2.5">
           <p className="truncate text-[14px] text-[#1a0dab]">{title.trim() || `${store.name}${store.tagline ? ' · ' + store.tagline : ''}`}</p>
-          <p className="truncate text-[11px] text-[#006621]">{store.slug}.myrosebd.com</p>
+          <p className="truncate text-[11px] text-[#006621]">{shopSite(store)}</p>
           <p className="line-clamp-2 text-[11.5px] text-[#545454]">{desc.trim() || `${store.name}: ${store.tagline || 'online shop'}. Home delivery, ${store.city || 'Bangladesh'}.`}</p>
         </div>
         <button type="button" className={btn + ' w-full'} onClick={() => void save()}>SAVE</button>
@@ -2907,7 +2908,7 @@ export const AdminSupportOpen: React.FC = () => {
     setMsg(error ? error.message : show ? 'ROSE footer bar is ON for this website.' : 'ROSE footer bar is OFF for this website.');
   };
   if (shop && adminOpen) return <StorePanel userId="" forceStoreId={shop.id} onExit={() => setAdminOpen(false)} />;
-  const url = shop ? (shop.custom_domain && shop.domain_ready ? `https://${shop.custom_domain}` : `https://${shop.slug}.myrosebd.com`) : '';
+  const url = shop ? (shop.custom_domain && shop.domain_ready ? `https://${shop.custom_domain}` : `https://${shopSite(shop)}`) : '';
   const wa = shop?.whatsapp ? `https://wa.me/88${shop.whatsapp.replace(/\D/g, '').replace(/^88/, '')}` : '';
   return (
     <div className="space-y-2">
@@ -3588,7 +3589,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
         setSeoBusy('');
       }
     };
-    const host = store.custom_domain && store.domain_ready ? store.custom_domain : `${store.slug}.myrosebd.com`;
+    const host = store.custom_domain && store.domain_ready ? store.custom_domain : `${shopSite(store)}`;
     // 🔒 Dec 25 2026 12:43 (owner OK on Demo-shops-1…4): the form itself lives in ProductForm.tsx; each kind of shop asks for its own details
     return (
       <ProductForm edit={edit} setEdit={(fn) => setEdit((e) => fn(e as Record<string, unknown> | null) as Partial<Prod>)} template={store.template} shopName={store.name} host={host} msg={msg} seoBusy={seoBusy}

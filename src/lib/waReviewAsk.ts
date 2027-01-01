@@ -9,6 +9,7 @@
 import { supabase } from './supabase';
 import { sendViaWeb } from './pcWhatsApp';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
+import { shopSite } from './shopSite'; // Jan 1 2027: the address that really opens
 
 type N = { run: (json: string) => string };
 const native = (): N | null => ((window as any).TiyaNative && typeof (window as any).TiyaNative.run === 'function' ? (window as any).TiyaNative : null);
@@ -48,7 +49,7 @@ async function sendWa(number: string, text: string): Promise<{ ok: boolean; text
 type S = { id: string; name: string; slug: string; custom_domain?: string | null; domain_ready?: boolean };
 type O = { id: string; store_id: string; order_no: number; customer_name: string; phone: string; items: Array<{ id?: string; name?: string }> };
 
-const shopUrl = (s: S) => (s.custom_domain && s.domain_ready ? `https://${s.custom_domain}` : `https://${s.slug}.myrosebd.com`);
+const shopUrl = (s: S) => (s.custom_domain && s.domain_ready ? `https://${s.custom_domain}` : `https://${shopSite(s)}`);
 const firstName = (n: string) => String(n || '').trim().split(/\s+/)[0] || '';
 export function reviewMessage(o: O, s: S): string {
   const it = (o.items || [])[0] || {};

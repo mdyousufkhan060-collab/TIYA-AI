@@ -222,6 +222,10 @@
       "destination": "/api/shop?slug=:slug"
     },
     {
+      "source": "/shop/:slug/",
+      "destination": "/api/shop?slug=:slug"
+    },
+    {
       "source": "/shop/:slug/about",
       "destination": "/api/shop?slug=:slug&about=1"
     },

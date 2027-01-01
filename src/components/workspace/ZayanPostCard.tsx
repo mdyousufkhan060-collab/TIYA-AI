@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 export type NewPost = { name: string; price: number; old_price?: number | null; options?: string[]; image?: string; key: string };
 type Page = { page_id: string; name: string };
@@ -23,7 +24,7 @@ export function zayanCaption(p: NewPost, link: string): string {
 }
 
 export const ZayanPostCard: React.FC<{ store: { id: string; slug?: string; custom_domain?: string | null; domain_ready?: boolean; subdomain_ready?: boolean }; post: NewPost; onClose: () => void }> = ({ store, post, onClose }) => {
-  const base = store.custom_domain && store.domain_ready ? `${store.custom_domain}` : `${store.slug}.myrosebd.com`;
+  const base = store.custom_domain && store.domain_ready ? `${store.custom_domain}` : `${shopSite(store)}`;
   const [text, setText] = useState(() => zayanCaption(post, `${base}/?p=${encodeURIComponent(post.key)}`));
   const [pages, setPages] = useState<Page[] | null>(null);
   const [page, setPage] = useState('');

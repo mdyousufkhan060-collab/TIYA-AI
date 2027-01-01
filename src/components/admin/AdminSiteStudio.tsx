@@ -16,6 +16,7 @@ import { STUDIO_SYSTEM, ADMIN_STUDIO_SYSTEM } from '../../utils/roseFiles/siteSt
 import { applyAdminStudio, ADMIN_BARS, type AdminStudio, type AdminBar } from '../../lib/adminStudio';
 import { StorePanel } from '../workspace/StorePanel';
 import { OwnerAdminPreview } from './OwnerAdminPreview';
+import { shopSite } from '../../lib/shopSite'; // Jan 1 2027: the address that really opens
 
 type Studio = Record<string, unknown>;
 type Shop = {
@@ -197,7 +198,7 @@ export const AdminSiteStudio: React.FC = () => {
   const changed = shop ? (mode === 'site' ? !same(draft, live) : !same(adminDraft, adminLive)) : false;
   const base = typeof window !== 'undefined' ? window.location.origin : 'https://www.myrosebd.com';
   const liveUrl = shop ? `${base}/shop/${shop.slug}` : '';
-  const publicUrl = shop ? (shop.custom_domain ? `https://${shop.custom_domain}` : `https://${shop.slug}.myrosebd.com`) : '';
+  const publicUrl = shop ? (shop.custom_domain ? `https://${shop.custom_domain}` : `https://${shopSite(shop)}`) : '';
 
   const ask = async (q0?: string) => {
     const q = (q0 ?? text).trim();
