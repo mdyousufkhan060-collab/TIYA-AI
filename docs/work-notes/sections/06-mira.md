@@ -67,4 +67,4 @@ Updated Dec 28 2026.
 
 - [x] Jan 1 2027: night line, English letters, once-only links and pictures, own name later: live
 - [x] Jan 1 02:35 focus.ts live; [ ] same for ROSE, ARIN, ZAYAN and shop MIRA; [ ] look at the first real chats
-- [x] Jan 1 17:13 lesson 4 live (goodTalk.ts, chatMend.ts); [ ] count Jan 2-4 whether more people write again; [x] ARIN lesson 1 (17:35), his test good 17:43; [x] ZAYAN lesson 1; [ ] nextVideo.ts live (his yes); [x] NAIRA lesson 1, his test left
+- [x] Jan 1 17:13 lesson 4 live (goodTalk.ts, chatMend.ts); [ ] count Jan 2-4 whether more people write again; [x] ARIN lesson 1 (17:35), his test good 17:43; [x] ZAYAN lesson 1; [x] nextVideo.ts live 18:02, [ ] look at the first idea; [x] NAIRA lesson 1, his test left
