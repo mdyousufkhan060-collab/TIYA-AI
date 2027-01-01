@@ -11,5 +11,8 @@ Look again: every 6 months (helplines, divisions, passport rule).
 npx vitest run src/utils/roseFiles/places (22 cases). One test of mindLessons.test.ts ("each kind of user") failed before this work too.
 ## Undo
 Take the lines with "places" out of the six files.
+## Typed test on his PC, 15:19-15:31 (ROSE for Windows, his login)
+1 passport / toys / Saudi: right places, but from the file only, no search, and ** on the screen. 2 → roseResearch.ts: offices and abroad always go to the real sources (placeLook), our guide beside them, SYS_STEPS = steps to read; BoldText in DesktopHub and NeonHome. 3 NID, Saudi, passport: steps, helpline, links. Found with it: our file named a Jatrabari office that moved to Keraniganj (Jhilmil) in 2017 → corrected from dip.gov.bd.
+An answer takes up to about 30 s.
 ## Left
 - [ ] his own test by voice and by typing
