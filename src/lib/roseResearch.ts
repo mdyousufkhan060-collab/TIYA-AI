@@ -9,6 +9,7 @@ import { ApiError, generateContent, responseText } from './geminiRest';
 import { modelFailed, modelsNow, thinkingRefused } from './ownKeyModels';
 import { loadSettings } from '../utils/storage';
 import { supabase } from './supabase';
+import { placeLook } from '../utils/roseFiles/places'; // 🔒 Jan 1 2027: offices of Bangladesh, abroad → always looked up
 import { vtrace } from './voiceTrace';
 
 export type Hit = { source: string; title: string; text: string; url: string; date?: string };
@@ -55,8 +56,9 @@ export async function runResearch(args: Record<string, unknown> | undefined): Pr
   if (q.length < 4) return { ok: false, instruction: 'There was no question. Ask him in one short Bangla line what to look for.' };
   const { data, error } = await supabase.functions.invoke('rose-research', { body: { q_en: args?.search_en, q_bn: args?.search_bn || q.slice(0, 120), places: args?.places } }).catch((e) => ({ data: null, error: e }));
   const hits: Hit[] = (!error && data?.hits) || [];
+  const guide = String(args?.guide || ''); // 🔒 Jan 1 2027: our own guide file stands beside the sources (which office, which site)
   const key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
-  const user = `Now: ${new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh)\n\nSOURCES:\n${sourcesText(hits) || '(none answered)'}\n\nHIS QUESTION:\n${q}`;
+  const user = `Now: ${new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' })} (Bangladesh)\n\nSOURCES:\n${sourcesText(hits) || '(none answered)'}${guide ? `\n\nOUR OWN GUIDE (right for which office / site / helpline; for fee, address, days and rules the sources above count, and when they do not hold it, say so; write for reading: short lines, no more than 130 words):\n${guide}` : ''}\n\nHIS QUESTION:\n${q}`;
   if (key && (hits.length || !error)) {
     const list = modelsNow(THINKERS), strong = THINKERS.filter((m) => list.includes(m) && !/lite/.test(m)), light = THINKERS.filter((m) => list.includes(m) && /lite/.test(m));
     const google = !hits.length || (Array.isArray(args?.places) && args.places.includes('web') && !hits.some((h) => h.source === 'Web')); // no web source for this person → Google Search on his own key
@@ -72,7 +74,8 @@ export async function runResearch(args: Record<string, unknown> | undefined): Pr
 export const RESEARCH_WORD = /রিসার্চ|রিসার্স|গবেষণা|research|উইকিপিডিয়া|উইকিপিডিয়া|wikipedia|আসলেই কি সত্যি|তথ্য খুঁজে/i;
 export async function researchIfAsked(message: string): Promise<string | null> {
   const t = String(message || '').trim(), key = String(loadSettings()?.apiKey || '').split(',')[0].trim();
-  if (!key || t.length < 14 || t.length > 600 || !RESEARCH_WORD.test(t) || /(মেসেজ|মেইল|বিল) পাঠাও/.test(t)) return null;
+  const guide = placeLook(t);
+  if (!key || t.length < 14 || t.length > 600 || (!guide && !RESEARCH_WORD.test(t)) || /(মেসেজ|মেইল|বিল) পাঠাও/.test(t)) return null;
   let args: Record<string, unknown> | undefined;
   for (const m of modelsNow(THINKERS).filter((x) => /lite/.test(x)).slice(0, 2)) { // the light model only picks the words and the places
     try {
@@ -81,6 +84,6 @@ export async function researchIfAsked(message: string): Promise<string | null> {
       if (args) break;
     } catch (e) { modelFailed(m, Number((e as ApiError)?.status || 0), (e as Error)?.message); }
   }
-  const r = await runResearch(args || { question: t, search_en: '', search_bn: t.replace(RESEARCH_WORD, '').slice(0, 120), places: ['web', 'wikipedia'] });
+  const r = await runResearch(guide ? { ...args, question: t, guide, places: ['web', 'wikipedia'] } : args || { question: t, search_en: '', search_bn: t.replace(RESEARCH_WORD, '').slice(0, 120), places: ['web', 'wikipedia'] });
   return r.answer ? r.answer + (r.links || '') : null;
 }

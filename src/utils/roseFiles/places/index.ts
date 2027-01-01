@@ -33,6 +33,12 @@ export function placeTopic(text: string): PlaceTopic | '' {
   if (MAP.test(t)) return 'bd_map';
   return MARKET.test(t) ? 'bd_markets' : '';
 }
+const NOW = rx('আজ|এখন|এখনো|দাম|কত টাকা|খরচ|ফি' + E + '|ঠিকানা|খোলা|বন্ধ|কয়টা|সময়|নম্বর|নাম্বার|নিয়ম|লাগে|লাগবে|কত দিন|কতদিন|latest|price|address');
+/** the guide for a question whose answer changes: it must be looked up in real sources ('' = the file is enough) */
+export function placeLook(text: string): string {
+  const k = placeTopic(text);
+  return k && (k === 'bd_offices' || k === 'world_guide' || NOW.test(nf(text))) ? PLACE_FILES[k].body : '';
+}
 /** goes right next to his question (like canDoHint) */
 export function placeHint(text: string): string {
   const k = placeTopic(text);

@@ -1,3 +1,4 @@
+import { BoldText } from '../chat/BoldText'; // 🔒 Jan 1 2027: no ** on the screen
 /**
  * 🔒 Dec 22 2026 (owner MD YOUSUF KHAN, OK on ROSE-phone-home-demo-10 + his reference picture "সেম টু সেম"):
  * the NEON phone home. Same for Personal, Student and Business. Own file; App.tsx shows it instead of PhoneHome
@@ -294,7 +295,7 @@ export const NeonHome: React.FC<Props> = (p) => {
               border: `1.5px solid ${light ? '#f4b6d4' : '#5b3fa8'}`, borderLeft: m.me ? undefined : `4px solid ${C}`,
               background: light ? '#ffe3f0' : 'rgba(26,14,52,.85)', boxShadow: light ? 'none' : '0 0 10px #7b4dff55',
             }}>
-              <div className="whitespace-pre-wrap break-words">{m.text}</div>
+              <div className="whitespace-pre-wrap break-words"><BoldText text={m.text} /></div>
               <div className="text-[10.5px]" style={{ color: m.me ? mute : C, fontWeight: m.me ? 500 : 700, textAlign: m.me ? 'right' : 'left' }}>{m.who} · {hm(m.at)}</div>
             </div>
           ))}

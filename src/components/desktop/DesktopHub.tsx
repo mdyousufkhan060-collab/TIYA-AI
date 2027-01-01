@@ -1,3 +1,4 @@
+import { BoldText } from '../chat/BoldText'; // 🔒 Jan 1 2027: no ** on the screen
 import { IrisButton } from '../iris/IrisButton';
 import { usePanelLight } from '../../hooks/usePanelLight';
 import { WorkNowCard } from '../WorkNowCard'; // 🔒 Dec 27 2026 (owner OK)
@@ -907,7 +908,7 @@ export const DesktopRosePanel: React.FC<{
           <div className="flex flex-col gap-3.5">
             {recent.map((m) => {
               const ag = (m.agent as string) === 'iris' ? IRIS_INFO : m.agent && m.agent !== 'rose' ? AGENTS.find((x) => x.id === m.agent) : null;
-              const body = m.role !== 'user' && replyMode === 'voice' ? <SpokenOnly text={m.text} /> : m.text;
+              const body = m.role !== 'user' && replyMode === 'voice' ? <SpokenOnly text={m.text} /> : m.role !== 'user' ? <BoldText text={m.text} /> : m.text;
               if (m.role === 'user') {
                 return (
                   <div key={m.id} className="flex justify-end">
