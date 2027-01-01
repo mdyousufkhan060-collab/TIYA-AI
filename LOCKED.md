@@ -1791,3 +1791,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · GOOGLE LOGIN IN CHROME (src/lib/phoneBrowser.ts) and FACEBOOK BUTTON AWAY until it works. Note: 2027-01-01-google-login-chrome.md
 - LOCKED 2027-01-01 · MINIMUM ORDER (MinOrder.tsx, minorder.js, _min_order_guard) and ONLY FILLED CATEGORIES in real shops. Note: 2027-01-01-minimum-order.md
 - LOCKED 2027-01-01 · A SHOP'S LOGIN COMES BACK TO THE SHOP (LoginScreen webReturn). Note: 2027-01-01-shop-login-own-door.md
+- LOCKED 2027-01-01 · MEDICINE IN ANY SHOP (store-app.js rxOf). Note: 2027-01-01-medicine-in-any-shop.md

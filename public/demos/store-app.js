@@ -506,11 +506,12 @@ function start(S, P, liveId) {
     } catch (e) {}
   }
 
+  /* Jan 1 2027 (owner: a clothes shop may sell medicine too): a product added as Medicine has its Rx sign in every shop */ var rxOf = function (p) { return p.rx && (PHARM || (p.specs && p.specs._kind === 'pharmacy')); };
   var PHARM = /medicare|pharm/i.test((S.template || '') + ' ' + (S.type || '') + ' ' + (typeof demoId === 'string' ? demoId : ''));
   function card(p) {
     var w = st.wish.indexOf(p.id) >= 0;
     return '<div class="card"><a href="#/p/' + p.id + '"><div class="img">' + pic(p) + '</div></a>' +
-      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
+      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (rxOf(p) ? '<span class="rx" style="top:40px">Rx</span>' : '') +
       '<button class="heart' + (w ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + IC.heart + '</button>' +
       '<div class="body"><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
       '<div class="price"><b>' + tk(p.price) + '</b>' + (off(p) ? '<s>' + tk(p.old) + '</s>' : '') + '</div>' +
@@ -527,7 +528,7 @@ function start(S, P, liveId) {
     var w = st.wish.indexOf(p.id) >= 0;
     var cnt = p.rc || p.sold || 0;
     return '<div class="card"><a href="#/p/' + p.id + '"><div class="img">' + pic(p) + '</div></a>' +
-      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (p.rx && PHARM ? '<span class="rx" style="top:40px">Rx</span>' : '') +
+      (off(p) ? '<span class="off">-' + off(p) + '%</span>' : '') + cpTag(p) + (rxOf(p) ? '<span class="rx" style="top:40px">Rx</span>' : '') +
       '<button class="heart' + (w ? ' on' : '') + '" aria-label="Wishlist" onclick="__rose.wish(' + p.id + ');route()">' + IC.heart + '</button>' +
       '<div class="body"><span class="cat2">' + esc(p.cat || '') + '</span><a class="t" href="#/p/' + p.id + '">' + esc(p.name) + '</a>' +
       (p.rating && p.rc /* 🔒 Dec 30 2026: stars only from real reviews, never a made-up number */ ? '<div class="rate2">' + stars2(p.rating) + (cnt ? ' <small>(' + cnt + ')</small>' : '') + '</div>' : '') +
@@ -944,7 +945,7 @@ function start(S, P, liveId) {
       (off(p) ? '<div class="offbox"><div class="oh">🔥 ' + (LANG === 'bn' ? 'আজকের অফার' : "Today's offer") + '</div><div class="obx"><b id="mainPrice">' + tk(p.price) + '</b><em>-' + off(p) + '% · Save ' + tk(p.old - p.price) + '</em><s id="mainOld">' + tk(p.old) + '</s></div></div>'
         : '<div class="price"><b id="mainPrice" style="font-size:28px">' + tk(p.price) + '</b></div>') + cpBox(p) +
       (hi.length > 1 ? '<ul class="hil">' + hi.slice(0, 6).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="shortd">' + esc(short(p)) + '</p>') +
-      (p.rx && PHARM ? '<div class="note warn">📄 <b>Prescription required.</b> Upload a doctor’s prescription at checkout. A licensed pharmacist checks it before the order is confirmed.</div>' : '') +
+      (rxOf(p) ? '<div class="note warn">📄 <b>Prescription required.</b> Upload a doctor’s prescription at checkout. A licensed pharmacist checks it before the order is confirmed.</div>' : '') +
       '</div>' +
       (gl[1] ? '<div class="psec"><div class="sh"><b>' + (LANG === 'bn' ? 'ছবি' : 'Photos') + '</b><small>' + (LANG === 'bn' ? 'চাপলে বড় হবে' : 'tap to see') + '</small></div>' + gl[1] + '</div>' : '') +
       '<div class="psec">' +

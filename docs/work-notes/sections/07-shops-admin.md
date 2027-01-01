@@ -33,3 +33,5 @@ Updated Dec 28 2026.
 - [x] Jan 1 who is who in a shop + one Gmail at a time (2027-01-01-one-gmail.md) · [ ] his word about the first admin Gmail in SILKZO's Team
 - [x] Jan 1 banners at once (2027-01-01-banners-at-once.md) · [ ] 8 old addresses out of Vercel · [ ] a way without the limit of 50
 - [x] Jan 1 minimum order (2027-01-01-minimum-order.md) · [ ] order typed by the shop: price of the size · [ ] own-town delivery charge (offered)
+- [x] ONE LOOK (round, violet) for the whole shop admin: shown Jan 1, owner 21:17 said NO, the admin stays as it is. Do not offer again.
+- [x] Jan 1 medicine in any shop (2027-01-01-medicine-in-any-shop.md) · [ ] prescription picture at checkout really reaches the owner (private)
