@@ -5,13 +5,14 @@
  * BELOW the ring, so no text can leave its box (owner's photo 21:43). Every number is the shop's own; nothing is a sample.
  * Loading, rights and the other pages (calendar, money, orders …) stay in ShopDash.tsx. Look: mixHome.css. Own file.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Mail, Package, Plus, ShoppingCart, Tag, TrendingUp, Truck, Upload, Users, Wallet } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { BrandLogo, BRAND_NAME, type BrandKey } from '../../brand/BrandLogo';
 import { bn, DAY, dayStart, num, Pic, taka } from './parts';
 import type { DOrder } from './ShopDash';
 import './mixHome.css';
+import { ShopCharts } from './ShopCharts'; // 🔒 Jan 1 2027: five moving charts
 import { TodaysWork } from './TodaysWork'; // 🔒 Dec 26 2026: what waits right now, first on the page
 
 type P = 'Weekly' | 'Monthly' | 'Yearly';
@@ -146,6 +147,7 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
   const byKey = useMemo(() => { const m = new Map<string, MProd>(); products.forEach((x) => { m.set(x.id, x); m.set(`n:${x.name}`, x); }); return m; }, [products]);
   const prodOf = (i?: { id?: string; name: string }) => (i ? byKey.get(String(i.id || '')) || byKey.get(`n:${i.name}`) : undefined);
 
+  const idOf = useCallback((i: { id?: string; name: string }) => (byKey.get(String(i.id || '')) || byKey.get(`n:${i.name}`))?.id || i.name, [byKey]);
   const v = useMemo(() => {
     const S = spans(p); const live = orders.filter((o) => o.status !== 'cancelled'); const sale = live.filter((o) => o.status !== 'returned');
     const all: Span = [S.cur[0][0], S.cur[S.cur.length - 1][1]];
@@ -226,6 +228,8 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
           <div className="gg"><svg viewBox="0 0 240 126" role="img" aria-label={`${G}% of the goal`}>{arc}<text x="120" y="100" textAnchor="middle" className="g1">{G}%</text><text x="120" y="120" textAnchor="middle" className="g2">{v.goal ? `of ${taka(v.goal)}` : 'after your first sales'}</text></svg>
             <div className="two"><div>Done<b className="n">{taka(v.sales)}</b></div><div>Left<b className="n">{taka(Math.max(0, v.goal - v.sales))}</b></div></div></div></section>
       </div>}
+
+      {seeOrders && <ShopCharts orders={orders} period={p} idOf={idOf} />}
 
       <div className={`r ${seeOrders && spent ? 'r2' : 'r3'}`}>
         {seeOrders && <section className="c"><div className="h"><h3>Order Status</h3><button type="button" className="a" onClick={() => onView('ord')}>View all</button></div>

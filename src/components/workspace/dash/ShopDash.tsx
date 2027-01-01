@@ -20,7 +20,7 @@ import { useBackHandler } from '../../../lib/backStack';
 import { productsOf } from '../../../lib/allProducts';
 
 export type DItem = { id?: string; name: string; q?: number; price?: number; cost?: number; img?: string; opt?: string };
-export type DOrder = { id?: string; order_no: number; customer_name: string; total: number; subtotal?: number; status: string; created_at: string; phone: string; items: DItem[]; payment_method?: string; courier?: string | null; courier_sent_at?: string | null; delivery?: number; courier_cost?: number | null };
+export type DOrder = { id?: string; order_no: number; customer_name: string; total: number; subtotal?: number; status: string; created_at: string; phone: string; items: DItem[]; payment_method?: string; courier?: string | null; courier_sent_at?: string | null; delivery?: number; courier_cost?: number | null; district?: string | null };
 export type DCoupon = { id: string; code: string; active: boolean; ends_at: string | null; created_at: string; source?: string | null };
 type Prod = { id: string; name: string; price: number; stock: number | null; active: boolean; images?: string[] | null; emoji?: string; description?: string | null; cost_price?: number | null; created_at?: string };
 type Visit = { full?: boolean; now?: number; visitors?: number; prev?: { visitors?: number }; funnel?: { visited: number; product: number; cart: number; ordered: number }; daily?: Array<{ day: string; v: number }>; sources?: Array<{ s: string; n: number }> };
@@ -61,7 +61,7 @@ export const ShopDash: React.FC<{ store: ShopLite; seeOrders: boolean; canConfir
     const allOrders = async () => {
       const got: DOrder[] = [];
       for (let i = 0; i < 10; i++) {
-        const { data, error } = await supabase.from('store_orders').select('id,order_no,customer_name,total,subtotal,delivery,courier_cost,status,created_at,phone,items,payment_method,courier,courier_sent_at').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).order('id').range(i * 1000, i * 1000 + 999);
+        const { data, error } = await supabase.from('store_orders').select('id,order_no,customer_name,total,subtotal,delivery,courier_cost,status,created_at,phone,items,payment_method,courier,courier_sent_at,district').eq('store_id', store.id).gte('created_at', since).order('created_at', { ascending: false }).order('id').range(i * 1000, i * 1000 + 999);
         if (error) return { data: got, error };
         got.push(...((data as unknown as DOrder[]) || []));
         if ((data || []).length < 1000) break;

@@ -1780,3 +1780,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2027-01-01 · THE LINE IS TAKEN UP AGAIN (quotaPause.ts, clientApi.tryHeal): own key only, twice in 3 minutes; never on a Premium token. Note: 2027-01-01-line-taken-up-again.md
 - 2027-01-01 · ZAYAN TEACHES (zayanTeaches.ts, mindLessonsVideo.ts, _shared/nextVideo.ts): ideas from what was really watched, never an invented customer, sale or button. Note: 2027-01-01-zayan-teacher.md
 - 2027-01-01 · NAIRA TEACHES (nairaTeaches.ts, mindLessonsCheck.ts): yes / no before any mark, 'not found' is not 'wrong'. Note: 2027-01-01-naira-teacher.md
+- LOCKED 2027-01-01 · SHOP CHARTS (dash/ShopCharts.tsx, shopCharts.css): only real orders, never a sample number; one component for all shops. Note: 2027-01-01-shop-charts.md
