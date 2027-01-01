@@ -34,3 +34,4 @@ Updated Dec 28 2026.
 - [ ] Developer for posting: developers.tiktok.com app (Login Kit, Content Posting), its own review
 - [ ] TikTok ad account (seen Dec 31 21:34): red line "advertising agreement is not effective yet or has expired, contact the sales team"; billing form empty (BIN optional, city, address); phone not verified; no payment method. Nothing filled by me
 - [ ] First TikTok ad: Dokaner Golpo; Ads Manager wants 20 USD a day per ad group; Promote in the app can start lower. His yes to money
+- [x] Jan 1 19:35 Thamen 47s: 396.51 Tk, 23 chats (17.2), 3 numbers; runs to Jan 5 20:30
