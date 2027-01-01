@@ -14,6 +14,7 @@ import { TEAM_REPORT } from './teamReport';
 import { PAGE_INBOX } from './pageInbox';
 import { TEAM_IDEAS } from './teamIdeas';
 import { OWNER_PHONE_RULES } from './ownerPhoneRules';
+import { PLACE_FILES, type PlaceTopic } from './places'; // 🔒 Jan 1 2027 15:06: Bangladesh and the world
 import { DEMO_SHOPS_FILE } from '../../lib/liveShort';
 
 /** Marks the parts of the voice prompt: GUIDE = full files (standard voice only), LIVE = short core (live voice only). */
@@ -42,7 +43,7 @@ const EXTRA: Record<string, string> = {
   website_admin: 'myrosebd.com store admin, products, banners, design, orders', landing_pages: 'shop landing pages for ads (Website › 5.4): designs, edit, order form', rose_brain: 'how ROSE understands PC jobs, WORK HABITS, QUIET MODE, MY VOICE, noise', news: 'world news / AI tools news',
   comment_safety: 'rules for comment work on the phone (no comments, wrong post, safety)', team_work: 'team reports and team ideas (how the helpers report and suggest ideas)', page_inbox: 'PAGE INBOX · LIVE (Facebook Page messages inside ROSE)', speak_to_someone: 'when he asks you to tell or explain something to another person near him', phone_control: 'his phone from ROSE Android: phone settings, screen control, moving inside Facebook/YouTube/TikTok/Instagram, comment replies, reading/replying messages',
 };
-const TOPICS: Record<string, string> = { ...GUIDE_TOPICS, ...EXTRA };
+const TOPICS: Record<string, string> = { ...GUIDE_TOPICS, ...EXTRA, ...Object.fromEntries(Object.entries(PLACE_FILES).map(([k, v]) => [k, v.about])) };
 
 export const GUIDE_INDEX = `ROSE GUIDE FILES (read on demand): your full guide files are NOT in this prompt. Before you explain or do anything about one of these topics, FIRST call read_rose_guide with the topic names, then answer only from what it returns — never guess a button, bar, price or step. Do not say you are reading a file; just answer. Simple talk, feelings, calls, messages, songs and opening apps need no file.
 TOPICS: ${Object.entries(TOPICS).map(([k, v]) => `${k} = ${v}`).join('; ')}.
@@ -67,6 +68,7 @@ export function runRoseGuide(args: unknown, isOwner: boolean): { ok: boolean; gu
   const topics = (Array.isArray(raw) ? raw : [raw]).map((x) => String(x || '').trim()).filter((x) => x in TOPICS).slice(0, 3);
   const mode = getTiyaMode();
   const texts = topics.map((t) => {
+    if (t in PLACE_FILES) return PLACE_FILES[t as PlaceTopic].body;
     if (t === 'facebook' || t === 'youtube' || t === 'instagram' || t === 'tiktok') return socialGuidesFor(t, 'chat');
     if (t === 'website_admin') return websiteGuidesFor('website admin design how');
     if (t === 'demo_shops') return DEMO_SHOPS_FILE;

@@ -78,6 +78,7 @@ import {
 import { useTiyaLiveVoice } from './hooks/useTiyaLiveVoice';
 import { pingCommunity } from './components/site/RoseCommunity';
 import { canDoHint } from './utils/roseFiles/canDoHint';
+import { placeHint } from './utils/roseFiles/places'; // 🔒 Jan 1 2027: Bangladesh and the world
 import { adsHowHint } from './utils/roseFiles/adsHowHint'; // Dec 6 2026: ads how-to → full guide next to the question
 import { getTiyaMode } from './utils/modeContext';
 import { AppUpdatePage, HelpFeedbackPage, UpdatePopup } from './components/beta/BetaPages';
@@ -2416,7 +2417,7 @@ export default function App() {
           userAge,
           memories,
           isOwner,
-        ) + (canDoHint(text) ? `\n\n${canDoHint(text)}` : '') + (adsHowHint(text, isAdmin || getTiyaMode() === 'business') ? `\n\n${adsHowHint(text, isAdmin || getTiyaMode() === 'business')}` : '');
+        ) + (canDoHint(text) ? `\n\n${canDoHint(text)}` : '') + (placeHint(text) ? `\n\n${placeHint(text)}` : '') + (adsHowHint(text, isAdmin || getTiyaMode() === 'business') ? `\n\n${adsHowHint(text, isAdmin || getTiyaMode() === 'business')}` : '');
         // 🔒 Dec 3 2026 8:53 PM (owner's 2nd PC test): Premium chat had no shop tool, so shop numbers / order lists /
         // "open my shop's … page" never ran. They run here first for Premium; free keys run them in clientApi.
         if (usePremiumServer) {

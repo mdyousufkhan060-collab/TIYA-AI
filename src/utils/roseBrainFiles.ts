@@ -7,6 +7,7 @@
  *    they are added next to the words, so ROSE knows exactly what she needs and nothing gets buried.
  * The code files stay the one source; nothing has to be written twice.
  */
+import { PLACE_FILES } from './roseFiles/places'; // 🔒 Jan 1 2027
 import { SHOP_HOW } from './roseFiles/shopHow';
 import { STORE_ADMIN_GUIDE } from './websiteGuides';
 import { supabase } from '../lib/supabase';
@@ -136,6 +137,7 @@ export function allFiles(): F[] {
     f('cleanup-naira', 'Clean-up · NAIRA: error log and AI health (admin)', CLEANUP_NAIRA, 'admin'),
     f('meta-connect', 'Connect Facebook Business, pages and ad accounts to ROSE: map, partner steps and fixes', META_CONNECT),
     // Dec 1 (owner): one file per class, group, diploma technology, BSc subject and personal topic (roseFiles/study/)
+    ...Object.entries(PLACE_FILES).map(([k, x]) => f(k.replace('_', '-'), x.title, x.body)), // 🔒 Jan 1 2027 15:06: Bangladesh and the world
     ...STUDY_FILES.map((x) => f(x.slug, x.title, x.body)),
   ].filter((x) => x.body && x.body.trim());
 }

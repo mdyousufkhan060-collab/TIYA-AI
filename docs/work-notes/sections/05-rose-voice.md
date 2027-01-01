@@ -40,3 +40,4 @@ Updated Dec 28 2026.
 - [x] Dec 31 13:15 typed on his laptop: a lost question is asked again after a new version, Premium questions go to the mind, answers in 2-5 s (exam 12) · [ ] see it once on his laptop across a new version · [ ] his voice test
 - [x] Dec 31 13:55 exams 13-18: 8 kinds of mistakes mended · [ ] his voice test · [ ] owner: which rule after 12 months (plansGuide line)
 - [x] Dec 31 14:00 stops only at his words, clock times, goodbye, no long silence · [ ] his voice test on the phone (long answer to the end, "থামো", "রাখতে পারো")
+- [x] Jan 1 15:20 Bangladesh and world guide (places/) · [ ] his test: typed and by voice

@@ -1774,3 +1774,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - 2027-01-01 · TIKTOK PIXEL IN ALL SHOPS: TiktokAnalyticsObject and q._i[id]._u must stay in public/demos/store-app.js and public/fashion/pixels.js, else TikTok gets nothing
 - 2027-01-01 · MIXED GOODS (mixedGoods.ts, one line in ourMira.ts): goods of 3+ kinds → one shop for all, the demo is only a sample
 - 2027-01-01 15:02 (owner 15:00) · quietNudge.ts has a fourth approved line, goods; the other three unchanged, none changed without his yes
+- 2027-01-01 · BANGLADESH AND WORLD GUIDE (src/utils/roseFiles/places, mindLessonsPlaces.ts): LOOK_RULE stays on top of every file; never a fee, hour or road number in them. Note: 2027-01-01-bangladesh-world-guide.md

@@ -68,6 +68,7 @@ import { offlineAnswer } from './offlineAi';
 import { diag } from './voiceDiag';
 import { vtrace } from './voiceTrace';
 import { buildVoiceLearnTool, runVoiceLearn, voiceCheck, voiceIsMe } from './voicePrint';
+import { placeTopic } from '../utils/roseFiles/places'; // 🔒 Jan 1 2027: office, market, district, abroad → looked up live
 import { PLACE_Q, buildPlaceSearchTool, runPlaceSearch } from './placeSearch'; // 🔒 Dec 14 2026: where-is / viral place answers
 import { classifyGeminiError } from '../utils/errorClassifier';
 import { parsePostCheck, POST_CHECK_PROMPT } from './postCheck';
@@ -458,7 +459,7 @@ async function handle(path: string, key: string, body: any): Promise<ApiResult> 
       const smallTalk = /^(এই |হ্যালো |হাই )?(রোজ,? )?(কী|কি) খবর( তোমার)?[?।!\s]*$|কেমন আছ/i.test(message.trim()) && message.length < 40;
       // Dec 5 2026 (owner test): a link or an install/click job is not a web search ("Get/Install/Update চাপো" waited 30 s)
       const notSearch = /https?:\/\/|www\.|install|ইনস্টল|চাপো|চাপ দাও|ক্লিক|লিংক|লিঙ্ক|link/i.test(message);
-      if (key && !detectAdsAsk(message)?.job && (needsSearch || PLACE_Q.test(message)) && !image && !smallTalk && !notSearch && searchOpen()) {
+      if (key && !detectAdsAsk(message)?.job && (needsSearch || PLACE_Q.test(message) || placeTopic(message)) && !image && !smallTalk && !notSearch && searchOpen()) {
         searchStart(); // 🔒 Dec 30 2026 (searchPace.ts)
         for (const model of modelsNow(await pickChatModels(key, body?.model))) {
           const left = searchLeft(); if (!left) break;
