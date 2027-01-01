@@ -41,7 +41,7 @@ import { nightLine, withMorning } from "./nightHours.ts"; // 🔒 Jan 1 2027: fr
 import { ABOUT_JSON, ABOUT_RULE, aboutOf, type About } from "./personNotes.ts"; // 🔒 Jan 1 2027 10:57: what each person sells is kept
 import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { saidBelow } from "./saidBelow.ts"; // 🔒 Jan 1 2027 12:27
-import { SHORT_RULE, SHORT_WORDS, shortStep, writesShort } from "./shortTalk.ts"; // 🔒 Jan 1 2027 19:21
+import { SHORT_RULE, SHORT_WORDS, shortStep, writesShort } from "./fewWords.ts"; // 🔒 Jan 1 2027 19:21
 import { oneHelp } from "./oneHelp.ts"; // 🔒 Jan 1 2027 13:05
 import { mixedGoods } from "./mixedGoods.ts"; // 🔒 Jan 1 2027 14:38
 import { SHOW_SAMPLE_WELL, TALK_WELL } from "./goodTalk.ts"; // 🔒 Jan 1 2027 16:57
@@ -124,7 +124,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   const [plans, cards] = takeCards(i.plans || "");
   i = { ...i, plans, text: meaning(i.text, past) };
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
-  // 🔒 Jan 1 2027 19:21: "Parci na" after the video → where is she stuck, one number answers (shortTalk.ts); no AI needed
+  // 🔒 Jan 1 2027 19:21: "Parci na" after the video → where is she stuck, one number answers (fewWords.ts); no AI needed
   const st = !i.extra ? shortStep(i.text, past, lang === "bn", i.now) : null;
   if (st) return { action: st.person ? "ask_owner" : "reply", reply: st.reply, designs: [], lang, kind: "other", percent: null, owner_note: st.note, understood: "writes short, stuck with the shop set-up", read: "short", about: undefined };
   const system = ourSystem(i, lang);

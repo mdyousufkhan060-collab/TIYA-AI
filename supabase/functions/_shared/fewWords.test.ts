@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ASK_WHERE, shortStep, writesShort } from "./shortTalk";
+import { ASK_WHERE, shortStep, writesShort } from "./fewWords";
 const now = Date.parse("2027-01-01T19:30:00+06:00");
 const P = (...a: string[]) => a.map((x) => ({ me: x.startsWith("M:"), body: x.replace(/^M:/, "") }));
 const V = "M:এই ভিডিওটা একবার দেখুন\nhttps://youtu.be/HijXMSiW4EA";
