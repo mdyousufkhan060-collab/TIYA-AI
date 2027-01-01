@@ -18,5 +18,6 @@ Mistake on the way: I first wrote over the existing `onceOnly.ts` here (never pu
 - Advice "hide the price first" (dev.to): no numbers given; not done, his rule is open prices.
 ## Next lessons (open)
 - [ ] first real chats with lessons 1 and 2
-- [ ] people who ask only the price and go silent (3 of 5 today): shorter first answer? compare before changing (the long list is his own design of Dec 30)
+- [x] shorter first price answer? Counted since Dec 28: full list 9 of 14 wrote again, short answer 3 of 5. No difference seen, the list stays.
+- [ ] quiet nudge: 1 of 14 answered; she asks the shop name while "what do you sell" is still open. Idea: ask the open question again. His three lines: only with his OK.
 - [ ] the same way of thinking for ROSE, ARIN, ZAYAN, NAIRA and shop MIRA (focus.ts is only in our inbox)
