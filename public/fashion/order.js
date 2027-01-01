@@ -52,7 +52,7 @@
   function checkout() {
     if (!D.chosen().length) { location.hash = '#/cart'; return; }
     return U.lines().then(function (m) {
-      if (location.hash !== '#/checkout') return; if (!D.chosen().length) { location.hash = '#/cart'; return; } goods = m; who(); window.__coStart = Date.now(); D.seen('checkout'); if (!me.email) me.email = (window.MRF_AUTH.user() || {}).email || ''; pay = P.list()[0];
+      if (location.hash !== '#/checkout') return; if (!D.chosen().length) { location.hash = '#/cart'; return; } var mo = window.__minOrder ? window.__minOrder.left(D.chosen(), m, window.MRF_LANG && window.MRF_LANG.en ? 'en' : 'bn') : ''; if (mo) { U.toast(mo); location.hash = '#/cart'; return; } goods = m; who(); window.__coStart = Date.now(); D.seen('checkout'); if (!me.email) me.email = (window.MRF_AUTH.user() || {}).email || ''; pay = P.list()[0];
       U.$('app').innerHTML = '<div class="w pg"><form id="co" class="co2" novalidate><div>' +
         F.html(me) + '<input class="hp" id="fWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<section class="cs1"><h3><i>' + U.bn(3) + '</i>পেমেন্ট</h3>' + P.tiles(pay) + '<div id="trxw"></div></section></div><section class="cs1 sum"><h3><i>' + U.bn(4) + '</i>অর্ডারের সারাংশ</h3><div id="bill"></div><div id="note"></div><button class="bt gr f" id="go">অর্ডার কনফার্ম করুন</button></section></form></div>'; F.bind(me, bill); bill();

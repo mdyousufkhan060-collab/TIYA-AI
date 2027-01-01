@@ -2845,7 +2845,7 @@ export const SiteProfile: React.FC<{ userId: string; shopId?: string }> = ({ use
         )}
         {msg && <p className="mt-2 text-[12px] text-teal-200">{msg}</p>}
       </div>
-      <button type="button" className="h-10 w-full rounded-lg border border-rose-500/40 text-[11px] font-bold text-rose-300" onClick={() => { if (window.confirm('Log out from ROSE on this phone?')) void supabase.auth.signOut(); }}>LOG OUT</button>
+      <button type="button" className="h-10 w-full rounded-lg border border-rose-500/40 text-[11px] font-bold text-rose-300" onClick={() => { if (window.confirm('Log out from this shop on this phone?')) void supabase.auth.signOut({ scope: 'local' }); }}>LOG OUT</button>
     </div>
   );
 };

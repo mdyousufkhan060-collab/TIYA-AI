@@ -26,6 +26,9 @@ function storeIntent(): boolean {
   }
 }
 
+/** 🔒 Jan 1 2027 20:51 (owner: after the shop's Gmail login ROSE opened instead of the shop): the ROSE Android app takes over every myrosebd.com/app link, so a shop's login comes back to the shop's own address, never to /app */
+const webReturn = (): string => (storeIntent() ? `${window.location.origin}${doorShop() ? `/shop-app/${doorShop()}` : '/shop-door?open=store'}` : `${window.location.origin}/app`);
+
 export const LoginScreen: React.FC = () => {
   const [tab, setTab] = useState<AuthTab>('signin');
   const [forShop] = useState(storeIntent); // 🔒 Dec 28 2026 (owner): opened from a shop's admin app → it says so
@@ -49,7 +52,7 @@ export const LoginScreen: React.FC = () => {
   const [fbLoading, setFbLoading] = useState(false);
   const handleFacebookSignIn = async () => {
     setErrorBn(''); setInfoBn(''); setFbLoading(true);
-    const err = await facebookSignIn((window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? `?open=store${doorShop() ? `&store=${doorShop()}` : ''}` : ''}`);
+    const err = await facebookSignIn((window as any).TiyaNative ? appSignInReturn() : webReturn());
     if (err) { setErrorBn(mapAuthErrorToBengali(err)); setFbLoading(false); }
   };
 
@@ -66,7 +69,7 @@ export const LoginScreen: React.FC = () => {
           queryParams: { prompt: 'select_account' },
           // ROSE Android app: Google sign-in runs in Chrome and comes back through com.myrosebd.rose://auth
           // Chrome shows a small ROSE page with an OPEN ROSE APP button (Chrome only opens the app after a tap)
-          redirectTo: (window as any).TiyaNative ? appSignInReturn() : `${window.location.origin}/app${storeIntent() ? `?open=store${doorShop() ? `&store=${doorShop()}` : ''}` : ''}`,
+          redirectTo: (window as any).TiyaNative ? appSignInReturn() : webReturn(),
         },
       });
       if (error) {

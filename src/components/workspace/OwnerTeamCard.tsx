@@ -61,7 +61,7 @@ export const OwnerTeamCard: React.FC<{ storeId: string; onAdd: () => void; onAcc
           </span>
         </button>
         <button type="button" onClick={() => setShow((v) => !v)} aria-label="Show Gmail" className="text-emerald-600">👁</button>
-        <button type="button" onClick={() => void supabase.auth.signOut()} className="shrink-0 rounded-[10px] border-[1.5px] border-rose-200 px-2.5 py-1.5 text-[12px] font-extrabold text-rose-700 dark:border-rose-500/40 dark:text-rose-300">⎋ লগআউট</button>
+        <button type="button" onClick={() => void supabase.auth.signOut({ scope: 'local' })} className="shrink-0 rounded-[10px] border-[1.5px] border-rose-200 px-2.5 py-1.5 text-[12px] font-extrabold text-rose-700 dark:border-rose-500/40 dark:text-rose-300">⎋ লগআউট</button>
       </div>
 
       {onAccount && (

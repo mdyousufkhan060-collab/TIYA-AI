@@ -2841,7 +2841,7 @@ export default function App() {
     } catch {
       /* ignore */
     }
-    await supabase.auth.signOut();
+    await supabase.auth.signOut(SHOP_DOOR ? { scope: 'local' } : undefined); // 🔒 Jan 1 2027: LOG OUT in a shop's admin leaves ROSE signed in
     setShowAdminScreen(false);
     setShowMotivationScreen(false);
     setActiveTab('home');
