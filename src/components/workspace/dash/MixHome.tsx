@@ -232,7 +232,7 @@ export const MixHome: React.FC<MixProps> = ({ storeId, seeOrders, canConfirm, ca
             <div className="two"><div>Done<b className="n">{taka(v.sales)}</b></div><div>Left<b className="n">{taka(Math.max(0, v.goal - v.sales))}</b></div></div></div></section>
       </div>}
 
-      {seeOrders && <ShopCharts orders={orders} period={p} idOf={idOf} catOf={catOf} onAll={() => onView('ord')} />}
+      {seeOrders && <ShopCharts orders={orders} period={p} idOf={idOf} catOf={catOf} names={[...cats.values()]} onAll={() => onView('ord')} />}
 
       <div className={`r ${['', 'r3', 'r2'][Number(Boolean(seeOrders && spent)) + Number(Boolean(steps))]}`}>
         <section className="c"><div className="h"><h3>Visitors From</h3><small>{visit?.visitors ? num(visit.visitors) : ''}</small></div>

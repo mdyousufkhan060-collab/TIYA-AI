@@ -88,8 +88,9 @@ export const Mix: React.FC<{ rows: Row[]; f?: (n: number) => string; all?: strin
     <div className={`sc-mix ${on ? 'on' : ''}`} ref={box} onPointerLeave={() => setQ(null)}>
       <svg viewBox="0 0 160 160" role="img" aria-label={rows.map((r) => `${r.k} ${Math.round((r.tk / sum) * 100)}%`).join(', ')}>
         <circle cx="80" cy="80" r="58" fill="none" stroke="var(--bar2)" strokeWidth="18" />
-        {rows.map((r, i) => { const s = (r.tk / sum) * C; const e = <circle key={r.k} className="sc-arc" cx="80" cy="80" r="58" fill="none" stroke={`var(${tone(r, i)})`} strokeWidth={q === i ? 23 : 18} opacity={q === null || q === i ? 1 : 0.28} strokeDasharray={on ? `${Math.max(1.5, s - (rows.length > 1 ? 3 : 0))} ${C}` : `0 ${C}`} strokeDashoffset={-off} transform="rotate(-90 80 80)" onPointerEnter={() => setQ(i)} onClick={() => setQ(i)} />; off += s; return e; })}
-        <text x="80" y="74" textAnchor="middle" className="sc-s">{now ? now.k.slice(0, 13) : all}</text><text x="80" y="94" textAnchor="middle" className="sc-l"><Roll n={now ? now.tk : sum} f={f} /></text>
+        {!rows.some((r) => r.tk) && rows.map((r, i) => <circle key={`w${r.k}`} cx="80" cy="80" r="58" fill="none" stroke={`var(${COL[i]})`} strokeWidth="18" opacity=".26" strokeDasharray={`${C / rows.length - (rows.length > 1 ? 3 : 0)} ${C}`} strokeDashoffset={-(i * C) / rows.length} transform="rotate(-90 80 80)" />)}
+        {rows.map((r, i) => { if (!r.tk) return null; const s = (r.tk / sum) * C; const e = <circle key={r.k} className="sc-arc" cx="80" cy="80" r="58" fill="none" stroke={`var(${tone(r, i)})`} strokeWidth={q === i ? 23 : 18} opacity={q === null || q === i ? 1 : 0.28} strokeDasharray={on ? `${Math.max(1.5, s - (rows.length > 1 ? 3 : 0))} ${C}` : `0 ${C}`} strokeDashoffset={-off} transform="rotate(-90 80 80)" onPointerEnter={() => setQ(i)} onClick={() => setQ(i)} />; off += s; return e; })}
+        <text x="80" y="74" textAnchor="middle" className="sc-s">{now ? now.k.slice(0, 13) : all}</text><text x="80" y="94" textAnchor="middle" className="sc-l"><Roll n={now ? now.tk : rows.reduce((s, r) => s + r.tk, 0)} f={f} /></text>
       </svg>
       <div className="sc-ls">{rows.map((r, i) => <button key={r.k} type="button" className={q === i ? 'on' : ''} style={css(tone(r, i))} onPointerEnter={() => setQ(i)} onClick={() => setQ(q === i ? null : i)}><i /><span>{mark?.(r)}{r.k}</span><b className="n">{f(r.tk)}</b><em>{Math.round((r.tk / sum) * 100)}%</em></button>)}</div>
     </div>
@@ -101,7 +102,7 @@ const Journey: React.FC<{ all: number; rows: Array<[string, string, number]> }> 
   return (
     <div className={`sc-mix j ${on ? 'on' : ''}`} ref={box} onPointerLeave={() => setQ(null)}>
       <svg viewBox="0 0 160 160" role="img" aria-label={rows.map((r) => `${r[0]} ${r[2]} of ${all}`).join(', ')}>
-        {rows.map(([l, c, n], i) => { const r = 73 - i * 12; const C = 2 * Math.PI * r; return <g key={l} opacity={q === null || q === i ? 1 : 0.28} onPointerEnter={() => setQ(i)} onClick={() => setQ(i)}><circle cx="80" cy="80" r={r} fill="none" stroke="var(--bar2)" strokeWidth="8" />{n > 0 && <circle className="sc-arc" cx="80" cy="80" r={r} fill="none" stroke={`var(${c})`} strokeWidth="8" strokeLinecap="round" strokeDasharray={on ? `${(n / (all || 1)) * C} ${C}` : `0 ${C}`} transform="rotate(-90 80 80)" style={{ transitionDelay: `${i * 90}ms` }} />}</g>; })}
+        {rows.map(([l, c, n], i) => { const r = 73 - i * 12; const C = 2 * Math.PI * r; return <g key={l} opacity={q === null || q === i ? 1 : 0.28} onPointerEnter={() => setQ(i)} onClick={() => setQ(i)}><circle cx="80" cy="80" r={r} fill="none" stroke={all ? 'var(--bar2)' : `var(${c})`} opacity={all ? 1 : 0.24} strokeWidth="8" />{n > 0 && <circle className="sc-arc" cx="80" cy="80" r={r} fill="none" stroke={`var(${c})`} strokeWidth="8" strokeLinecap="round" strokeDasharray={on ? `${(n / (all || 1)) * C} ${C}` : `0 ${C}`} transform="rotate(-90 80 80)" style={{ transitionDelay: `${i * 90}ms` }} />}</g>; })}
         <text x="80" y="83" textAnchor="middle" className="sc-l"><Roll n={now ? now[2] : all} f={num} /></text><text x="80" y="96" textAnchor="middle" className="sc-s xs">{now ? now[0] : 'orders'}</text>
       </svg>
       <div className="sc-ls">{rows.map(([l, c, n], i) => <button key={l} type="button" className={q === i ? 'on' : ''} style={css(c)} onPointerEnter={() => setQ(i)} onClick={() => setQ(q === i ? null : i)}><i /><span>{l}</span><b className="n">{num(n)}</b><em>{all ? Math.round((n / all) * 100) : 0}%</em></button>)}</div>
@@ -130,13 +131,13 @@ const Pays: React.FC<{ x: string[]; s: Array<{ k: string; v: number[] }>; way: W
 
 const Places: React.FC<{ rows: Row[] }> = ({ rows }) => {
   const [box, , on] = useBox(); const hi = Math.max(...rows.map((r) => r.n), 1);
-  return <div className="sc-pc" ref={box}>{rows.map((r, i) => <div key={r.k}><p><span>{r.k}</span><b className="n">{num(r.n)}</b><em className="n">{taka(r.tk)}</em></p><u><i style={{ width: on ? `${Math.max(3, (r.n / hi) * 100)}%` : 0, opacity: r.k === 'Others' ? 0.35 : 1 - i * 0.11, transitionDelay: `${i * 70}ms` }} /></u></div>)}</div>;
+  return <div className="sc-pc" ref={box}>{rows.map((r, i) => <div key={r.k}><p><span>{r.k}</span><b className="n">{num(r.n)}</b><em className="n">{taka(r.tk)}</em></p><u><i style={{ width: on && r.n ? `${Math.max(3, (r.n / hi) * 100)}%` : 0, opacity: r.k === 'Others' ? 0.35 : 1 - i * 0.11, transitionDelay: `${i * 70}ms` }} /></u></div>)}</div>;
 };
 
 /** the biggest four, the rest together */
 const five = (m: Map<string, Row>, by: 'n' | 'tk', keep = 4): Row[] => { const l = [...m.values()].filter((r) => r[by] > 0).sort((a, b) => b[by] - a[by]); const rest = l.slice(keep); return rest.length > 1 ? [...l.slice(0, keep), rest.reduce((s, r) => ({ k: 'Others', n: s.n + r.n, tk: s.tk + r.tk }), { k: 'Others', n: 0, tk: 0 })] : l; };
 
-export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: DItem) => string; /** the category of a sold product, '' = none */ catOf: (i: DItem) => string; onAll: () => void }> = ({ orders, period, idOf, catOf, onAll }) => {
+export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: DItem) => string; /** the category of a sold product, '' = none */ catOf: (i: DItem) => string; /** the shop's own category names, for the empty ring */ names?: string[]; onAll: () => void }> = ({ orders, period, idOf, catOf, names = [], onAll }) => {
   const [way, setWay] = useState<Way>('Stacked');
   const d = useMemo(() => {
     const D = days(period); const from = D.cur[0][0]; const live = orders.filter((o) => o.status !== 'cancelled'); const sale = live.filter((o) => o.status !== 'returned');
@@ -154,18 +155,20 @@ export const ShopCharts: React.FC<{ orders: DOrder[]; period: Period; idOf: (i: 
     return { D, n: cur.length, a: run(D.cur), b: run(D.prev), mix: five(byCat ? cat : mix, 'tk'), byCat, fresh: is('new'), work: is('confirmed', 'packed', 'shipped'), pl: five(pl, 'n', 5), ways, wx: period === 'Monthly' ? ['Week 1', 'Week 2', 'Week 3', 'Week 4'] : period === 'Today' ? Array.from({ length: 8 }, (_, k) => hr(k * 3)) : D.x,
       road: [['Confirmed', '--v', is('confirmed', 'packed', 'shipped', 'delivered', 'returned')], ['Sent', '--blu', is('shipped', 'delivered', 'returned')], ['Delivered', '--g', is('delivered')], ['Returned', '--p', is('returned')]] as Array<[string, string, number]> };
   }, [orders, period, idOf, catOf]);
-  if (!d.n) return null; // no order in this time: the cards above already say so
-  const no = (t: string) => <p className="em">{t}</p>;
+  // Jan 1 2027 22:00 (owner, SILKZO with no sale yet: "ওগুলোর মতন তৈরি কর"): no order in this time = the same five charts, empty (0 everywhere), never away.
+  const none = !d.n; const mix: Row[] = d.mix.length ? d.mix : (names.length ? names.slice(0, 4) : ['Your products']).map((k) => ({ k, n: 0, tk: 0 }));
+  const ways = d.ways.length ? d.ways : ['Cash', 'bKash', 'Nagad'].map((k) => ({ k, v: d.wx.map(() => 0) })); const pl: Row[] = d.pl.length ? d.pl : ['Dhaka', 'Chattogram', 'Other districts'].map((k) => ({ k, n: 0, tk: 0 }));
+  const wait = (t: string) => none && <p className="sc-say">{t}</p>;
   return (
     <>
       <div className="r r1" data-testid="shop-charts">
-        <section className="c"><div className="h"><h3>Now and Before</h3><small>{period === 'Today' ? 'today and yesterday, same hours' : period === 'Weekly' ? 'this 7 days and the 7 before' : period === 'Monthly' ? 'this 4 weeks and the 4 before' : 'this year and the year before'}</small></div>{d.a[d.a.length - 1] > 0 ? <Running key={period} x={d.D.x} a={d.a} b={d.b} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
-        <section className="c"><div className="h"><h3>Product Mix</h3><small>{d.byCat ? 'money by category' : 'what brings the money'}</small></div>{d.mix.length ? <Mix key={period} rows={d.mix} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
+        <section className="c"><div className="h"><h3>Now and Before</h3><small>{period === 'Today' ? 'today and yesterday, same hours' : period === 'Weekly' ? 'this 7 days and the 7 before' : period === 'Monthly' ? 'this 4 weeks and the 4 before' : 'this year and the year before'}</small></div><Running key={period} x={d.D.x} a={d.a} b={d.b} />{wait('অর্ডার এলে দাগটা নিজে নিজে ওপরে উঠবে।')}</section>
+        <section className="c"><div className="h"><h3>Product Mix</h3><small>{d.byCat ? 'money by category' : 'what brings the money'}</small></div><Mix key={period} rows={mix} />{wait('কোন পণ্যে বেশি টাকা আসে, এখানে রঙে রঙে দেখাবে।')}</section>
       </div>
       <div className="r r2">
         <section className="c"><div className="h"><h3>Order Journey</h3><button type="button" className="a" onClick={onAll}>View all</button></div><Journey key={period} all={d.n} rows={d.road} /><div className="two in"><div>New<b className="n">{num(d.fresh)}</b></div><div>Processing<b className="n">{num(d.work)}</b></div></div></section>
-        <section className="c"><div className="h"><h3>How They Pay</h3><div className="sc-sg">{(['Side', 'Stacked', '100%'] as Way[]).map((k) => <button key={k} type="button" className={k === way ? 'on' : ''} aria-pressed={k === way} onClick={() => setWay(k)}>{k}</button>)}</div></div>{d.ways.length ? <Pays key={period} x={d.wx} s={d.ways} way={way} /> : no('এই সময়ে এখনো বিক্রি হয়নি।')}</section>
-        <section className="c col"><div className="h"><h3>Where Buyers Live</h3><small>orders · taka</small></div><Places key={period} rows={d.pl} /></section>
+        <section className="c"><div className="h"><h3>How They Pay</h3><div className="sc-sg">{(['Side', 'Stacked', '100%'] as Way[]).map((k) => <button key={k} type="button" className={k === way ? 'on' : ''} aria-pressed={k === way} onClick={() => setWay(k)}>{k}</button>)}</div></div><Pays key={period} x={d.wx} s={ways} way={way} /></section>
+        <section className="c col"><div className="h"><h3>Where Buyers Live</h3><small>orders · taka</small></div><Places key={period} rows={pl} />{wait('কোন জেলা থেকে অর্ডার আসে, এখানে দেখাবে।')}</section>
       </div>
     </>
   );

@@ -41,3 +41,5 @@
 @media(prefers-reduced-motion:reduce){.mx .sc-arc,.mx .sc-bar,.mx .sc-pc i,.mx .on .sc-a,.mx .on .sc-area,.mx .on .sc-b{transition:none}}
 .mx .sc-st p{grid-template-columns:minmax(0,1fr) auto 44px}
 .mx .sc-say{margin:0 16px 16px;padding:10px 12px;border-radius:10px!important;background:var(--soft);font-size:12.5px;line-height:1.55;color:var(--ink2)}
+/* Jan 1 2027 22:00: on a phone Export stands beside the title, the four times fill their own row (was: Export alone on a line) */
+@media(max-width:759px){.mx .hd>div:first-child{flex:1;min-width:0}.mx .hd .ex{order:1}.mx .hd .seg{order:2;flex:1 0 100%}}
