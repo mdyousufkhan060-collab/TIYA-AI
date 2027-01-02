@@ -36,3 +36,5 @@ Updated Dec 28 2026.
 - [ ] First TikTok ad: Dokaner Golpo; Ads Manager wants 20 USD a day per ad group; Promote in the app can start lower. His yes to money
 - [x] Jan 1 19:35 Thamen 47s: 396.51 Tk, 23 chats (17.2), 3 numbers; runs to Jan 5 20:30
 - [ ] Jan 2 16:34 Thamen 47s: text 15 → 7 days, in review; the video itself still says ১৫ দিন
+- [x] Jan 2 16:55 Thamen 47s passed review, ACTIVE again. Since Dec 31: 698.92 Tk, 40 chats (17.5 each), 6,683 plays; still watching at 3 s 30%, at 24 s 8%, at 36 s (where "free" is said) 4.5%, to the end 2.6%; 7 s on average
+- [ ] New ad film, about 35 s, 7 free days: script given Jan 2 16:58, waits for his voice mp3 (hook = the customer walks into the other shop at once; free days by second 24; last line "কী বিক্রি করেন" as MIRA asks)
