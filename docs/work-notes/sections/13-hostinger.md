@@ -3,7 +3,7 @@
 ## THE RULE (owner, Jan 2 2027 00:20: "দুই জায়গায় আমার করতে হবে পরিবর্তন … বার্সেলও আছে হোস্টিংগারও আছে")
 The website runs in TWO places. A website change is finished only when both have it.
 1. **Vercel** (main): www.myrosebd.com, silkzo.com, iyabd.com and all other shops. `git push` to `main`, wait for success.
-2. **Hostinger** (copy): dokan-44273, moriomfood, dokan-18667 .myrosebd.com, and test.myrosebd.com.
+2. **Hostinger** (copy): dokan-44273, moriomfood, dokan-18667, dokan-34526, dokan-39284 .myrosebd.com, and test.myrosebd.com.
    - `npm run build`, then `hosting/pack.sh push` (branch hostinger-test), then remove the temp folder that it prints
    - Hostinger connector: `hosting_git_deploy-website-repository` (domain meteoric-salmon-heron-88.hostingersite.com, repository_url of TIYA-AI, branch hostinger-test, directory pkg)
    - `hosting_nodejs_start-build` (node 22, app_type other, entry_file server.js, npm, archive pkg/app.zip, a message)
@@ -38,3 +38,10 @@ Jan 2 06:38-06:55 modeststyleo.com DONE (his word). He signed in to Vercel in Ch
 Vercel has 50 of 50 again; 6 old addresses may still go (dokan-37080, 37064, 11867, 43441, 57982, 58634). CAREFUL: the 3-minute timer then takes dokan-79236 and moriomfood at once and marks them ready; moriomfood's DNS points at Hostinger, so settle it first.
 NOT tested: Google login of a customer on modeststyleo.com.
 - Jan 2 08:54: own login per shop is on both (Vercel 32603e78 green, Hostinger build 01a2d451 live)
+
+## Jan 2 2027 12:20 (owner 11:51: "প্রতিদিন একটা দুইটা করে উঠাও, আগে দেখো, স্পিড যেন ঝামেলা না হয়")
+- SPEED measured from the database's server: awake and kept page < 0.2 s, same as Vercel. Asleep (nobody for 5 minutes): 1.5 to 2.2 s. So a timer wakes it: pg_cron job `hostinger-awake`, every 4 minutes, reads test.myrosebd.com/_trial. Undo: select cron.unschedule('hostinger-awake').
+- MOVED TODAY: dokan-34526 and dokan-39284 (both "My Shop", no orders). hosting_websites_add-domain (parked) writes one ALIAS line by itself, every other DNS line the same. https after a few minutes. Their Vercel addresses stay there for now: old DNS answers (1 hour) still open the shop.
+- UNDO one shop: hosting_websites_remove-domain + delete its ALIAS line; the * line sends it to Vercel again.
+- On Hostinger now: dokan-44273, dokan-18667, dokan-34526, dokan-39284 (moriomfood parked, still shown on www).
+- NEXT, one or two a day, no orders first: dokan-82287, dokan-70859. Named shops (rowza, tutul, mst-akhi …) only after moriomfood is settled. Own domains (silkzo, iyabd, shadsodai, modeststyleo) last, each on his word.
