@@ -390,4 +390,6 @@
 # fb-webhook done Jan 1 19:35
 
 # 2027-01-02 09:58 test copy: how to pay is answered (payHow.ts)
-mira-test --no-verify-jwt
+# mira-test done
+# 2027-01-02 10:03 live (owner 09:53 "আমার টিমকেও শিখাও"): who was left without an answer (missedChats.ts), how to pay (payHow.ts)
+fb-webhook --no-verify-jwt
