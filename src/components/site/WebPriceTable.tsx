@@ -43,7 +43,7 @@ export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: bool
   );
   return (
     <div data-testid="web-price-table" className="text-left">
-      <p className={`mb-2 text-[15px] font-bold ${green}`}>প্রথম ১৫ দিন ফ্রি</p>
+      <p className={`mb-2 text-[15px] font-bold ${green}`}>প্রথম ৭ দিন ফ্রি</p>
       <div className={`mb-2 grid grid-cols-2 border-[1.5px] ${dark ? 'border-white' : 'border-[#14141a]'}`} role="tablist">
         {SHOPS.map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={plan === k} onClick={() => setPlan(k)} className={`py-2.5 text-[15px] font-bold ${plan === k ? (dark ? 'bg-white text-black' : 'bg-[#14141a] text-white') : ink}`}>{t}</button>

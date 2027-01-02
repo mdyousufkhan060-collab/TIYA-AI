@@ -101,7 +101,7 @@ async function myShop(want: string): Promise<{ id: string; name: string } | null
 }
 
 const isAdmin = async () => (await supabase.rpc('is_admin')).data === true; // the server decides; every read below has its own rule too
-const PLAN: Record<string, string> = { trial: '১৫ দিন ফ্রি', starter: 'Starter প্ল্যান', business: 'Business প্ল্যান', lifetime: 'Lifetime' };
+const PLAN: Record<string, string> = { trial: 'ফ্রি সময়', starter: 'Starter প্ল্যান', business: 'Business প্ল্যান', lifetime: 'Lifetime' };
 
 /** who took a website from us (admin only: admin_store_list refuses everybody else). Names, time, plan and products; never a phone or an e-mail. */
 async function newWebsites(days: number): Promise<Partial<Board> | string> {

@@ -63,8 +63,8 @@ export function designsReply(text: string): string | null {
   const bn = replyBn(text); // 🔒 Dec 18 2026: Bangla unless clearly English
   const lines = hits.map((d) => `👉 ${d.name} (${d.bn}): ${designUrl(d.key)}`).join("\n");
   return bn
-    ? `আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন — দোকানে ঢুকে নিজে কিনে দেখতে পারবেন, কোনো লগইন লাগবে না 😊\n${lines}\nসব ১৬টা ডিজাইন: ${ALL_DESIGNS_URL}\n১৫ দিন একদম ফ্রি — এই দোকানে নিজের ক্যাটাগরির নাম লিখে যত রকম পণ্য চান তুলতে আর বিক্রি করতে পারবেন। পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।`
-    : `Here are designs that fit your business — open a shop and try it yourself, no login needed 😊\n${lines}\nAll 16 designs: ${ALL_DESIGNS_URL}\n15 days free — tell us here if you like one.`;
+    ? `আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন — দোকানে ঢুকে নিজে কিনে দেখতে পারবেন, কোনো লগইন লাগবে না 😊\n${lines}\nসব ১৬টা ডিজাইন: ${ALL_DESIGNS_URL}\n৭ দিন একদম ফ্রি — এই দোকানে নিজের ক্যাটাগরির নাম লিখে যত রকম পণ্য চান তুলতে আর বিক্রি করতে পারবেন। পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।`
+    : `Here are designs that fit your business — open a shop and try it yourself, no login needed 😊\n${lines}\nAll 16 designs: ${ALL_DESIGNS_URL}\n7 days free — tell us here if you like one.`;
 }
 
 // 🔒 Dec 17 2026 (owner: designs as picture cards in Messenger / WhatsApp, not only links): a picture for each design
@@ -96,11 +96,11 @@ export function designCardsMessenger(text: string, en = false) { // en: 🔒 Dec
   }));
   elements.push({ title: en ? `All ${D.length} designs` : `সব ${bnN(D.length)}টা ডিজাইন`, subtitle: en ? "Look around every shop in one place" : "এক জায়গায় সব দোকান ঘুরে দেখুন", image_url: OUR_ALL.img,
     default_action: { type: "web_url", url: ALL_DESIGNS_URL }, buttons: [{ type: "web_url", url: ALL_DESIGNS_URL, title: en ? "All designs" : "সব ডিজাইন" }] } as any);
-  return { intro: "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 এই পণ্যগুলো আপনি এখানে তুলতে আর বিক্রি করতে পারবেন, নিজের ক্যাটাগরির নামও দিতে পারবেন। ১৫ দিন একদম ফ্রি। পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।",
+  return { intro: "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 এই পণ্যগুলো আপনি এখানে তুলতে আর বিক্রি করতে পারবেন, নিজের ক্যাটাগরির নামও দিতে পারবেন। ৭ দিন একদম ফ্রি। পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।",
     message: { attachment: { type: "template", payload: { template_type: "generic", image_aspect_ratio: "horizontal", elements } } } };
 }
 
 /** for MIRA's instructions when the business is MY ROSE BD */
-export const OUR_DESIGNS_LINE = `MY ROSE BD SELLS WEBSITES: when someone asks about a website / online shop / price and has not said their business, ask in one short friendly line what they sell. When they say it, send 1–3 matching demo designs with links (format: name + link) from this list, plus ${ALL_DESIGNS_URL} for all 16, and say 15 days are free:
+export const OUR_DESIGNS_LINE = `MY ROSE BD SELLS WEBSITES: when someone asks about a website / online shop / price and has not said their business, ask in one short friendly line what they sell. When they say it, send 1–3 matching demo designs with links (format: name + link) from this list, plus ${ALL_DESIGNS_URL} for all 16, and say 7 days are free:
 ${D.map((d) => `- ${d.name} (${d.bn}): ${designUrl(d.key)} — can sell: ${RANGE[d.key]?.sells || d.bn}`).join("\n")}
 ${RANGE_RULE}`;

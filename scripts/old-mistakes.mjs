@@ -54,7 +54,7 @@ const list = [
   ['Dec 25 · MIRA asked through ROSE, MIRA changes', m.lookFromWords('রোজ, মিরাকে সবুজ রঙে আসতে বলো', 'rose')?.id === 'mira'],
   ['Dec 25 · old look comes back', m.lookFromWords('পুরাতন রূপে ফিরে আসো', 'rose')?.look === 'old'],
   ['Dec 25 · two members never share a colour', new Set(Object.values(m.LOOK_COLORS).flat().map((c) => c.hex)).size === Object.values(m.LOOK_COLORS).flat().length],
-  ['Dec 26 · price told before the free 15 days', /PRICE LAST/.test(m.COURAGE) && /১৫ দিন/.test(m.COURAGE)],
+  ['Dec 26 · price told before the free days', /PRICE LAST/.test(m.COURAGE) && /৭ দিন/.test(m.COURAGE)],
   ['Dec 26 · promised "no risk of loss"', /HONEST: never promise income/.test(m.COURAGE) && /ঝুঁকি নেই/.test(m.COURAGE)],
   ['Dec 26 · "what do you sell?" had nothing to tap', taps('আপনি কী ধরনের পণ্য বিক্রি করেন?') === 5],
   ['Dec 26 · Facebook asked, the old screenshot was taken again', !!m.staleJob('take_screenshot', { action: 'take' }, 'তুমি Facebook আইডিতে তিন নম্বর ভিডিওতে ঢোকো') && !m.staleJob('phone_task', {}, 'তুমি Facebook আইডিতে তিন নম্বর ভিডিওতে ঢোকো')],

@@ -38,7 +38,7 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
           </h1>
           <p className="mt-5 max-w-[520px] text-[17px] leading-relaxed text-slate-400">ROSE talks with you, answers your customers and runs your online shop — orders, courier, fake-order check — from one app on your phone and PC.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <a href="/start" className={btnMain}>Start free · 15 days</a>
+            <a href="/start" className={btnMain}>Start free · 7 days</a>
             <a href={signedIn ? appUrl : '#templates'} className={btnGhost}>{signedIn ? 'Open ROSE' : 'See shop designs'}</a>
           </div>
           <p className="mt-4 text-sm text-slate-500">Android · Windows · Web · Sign in with Google</p>
@@ -76,7 +76,7 @@ export const HomeV2: React.FC<{ appUrl: string; signedIn: boolean }> = ({ appUrl
           <h3 className="mt-2 text-[26px] font-extrabold md:text-[30px]">Your website in 1 minute</h3>
           <p className="mt-2 leading-relaxed text-slate-400">Pick a design, add your name and phone — your shop is live with COD, bKash/Nagad and courier.</p>
           <ul className="mt-4 space-y-1.5 text-slate-200"><li>🛡 Order Shield blocks fake orders</li><li>📦 Steadfast · Pathao · RedX</li><li>📱 Full admin on your phone</li></ul>
-          <p className="mt-5 font-bold text-teal-300">Start free · 15 days →</p>
+          <p className="mt-5 font-bold text-teal-300">Start free · 7 days →</p>
         </a>
       </div>
     </Sec>

@@ -29,7 +29,7 @@
       '<div class="dx"><b class="hh">আরও একটা সুবিধা: নিজের নামে ডোমেইন</b><div class="ln"><span>নিজের নামে .com, ১ বছর</span><span><s>' + bn(1500) + t + '</s> <b class="fg">ফ্রি</b></span></div><small>আপনার পছন্দের নাম, খালি থাকলে সেটাই পাবেন।</small></div>' +
       '<div class="tt"><span><b>মোট দেবেন</b><small>মাসে পড়ে ' + bn(o.now / 12) + t + '</small></span><b>' + bn(o.now) + ' <i>টাকা</i></b></div>' +
       '<a class="go" href="/start" data-go="' + p + '">এই অফারে শুরু করুন</a>' +
-      '<small class="nx">আগে ১৫ দিন ফ্রি চালান, পরে টাকা। পরের বছর থেকে ১ বছরের দাম ' + bn(o.was) + t + '।</small></div></div>';
+      '<small class="nx">আগে ৭ দিন ফ্রি চালান, পরে টাকা। পরের বছর থেকে ১ বছরের দাম ' + bn(o.was) + t + '।</small></div></div>';
   }
   function col(p, t) {
     return '<div class="cl' + (tab === p ? ' on' : '') + '"><p class="ti">' + t + '</p>' + card(p) + [1, 3, 6, 9, 12].filter(function (m) { return !(offer && (m === 12 || T[p][m] >= T[p][12])); }).map(function (m) {
@@ -39,7 +39,7 @@
   }
   function draw() {
     document.querySelectorAll('.webprice').forEach(function (el) {
-      el.innerHTML = '<p class="fr">প্রথম ১৫ দিন ফ্রি</p><div class="tb"><button type="button" data-t="starter" class="' + (tab === 'starter' ? 'on' : '') + '">একটা ওয়েবসাইট</button><button type="button" data-t="business" class="' + (tab === 'business' ? 'on' : '') + '">আলাদা ৩টা ওয়েবসাইট</button></div>' + (offer ? '<div class="od"><span>অফার শেষ হতে বাকি</span><b>' + bn(offer.days) + ' দিন</b></div>' : '') + '<div class="cs">' +
+      el.innerHTML = '<p class="fr">প্রথম ৭ দিন ফ্রি</p><div class="tb"><button type="button" data-t="starter" class="' + (tab === 'starter' ? 'on' : '') + '">একটা ওয়েবসাইট</button><button type="button" data-t="business" class="' + (tab === 'business' ? 'on' : '') + '">আলাদা ৩টা ওয়েবসাইট</button></div>' + (offer ? '<div class="od"><span>অফার শেষ হতে বাকি</span><b>' + bn(offer.days) + ' দিন</b></div>' : '') + '<div class="cs">' +
         col('starter', 'একটা ওয়েবসাইট') + col('business', 'আলাদা ৩টা ওয়েবসাইট') + '</div><p class="nt">ডান পাশে লেখা টাকাটাই মোট দেবেন। যত মাস একসাথে নেবেন, মাসে তত কম পড়ে। ৩টা ওয়েবসাইট মানে একজন আলাদা আলাদা ৩টা দোকান চালাবেন; এই প্ল্যানে নিজে ডিজাইন বদলানো যায়।</p>' +
         '<div class="lf"><span><b>সারা জীবনের জন্য</b><small>একবারই দেবেন। দ্বিতীয় বছর থেকে ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা</small></span><b>' + bn(life) + ' টাকা</b></div>';
       el.querySelectorAll('[data-go]').forEach(function (a) { a.onclick = function () { try { sessionStorage.setItem('rose_start_plan', JSON.stringify({ choice: 'trial', tier: a.getAttribute('data-go'), months: 12 })); } catch (e) {} }; });

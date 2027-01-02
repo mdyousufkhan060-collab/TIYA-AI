@@ -35,8 +35,8 @@ export const EasyLogin: React.FC<P> = ({ d, pic, demoKey, email, busy, msg, prom
       {msg && <p role="alert" className="mt-2.5 border-l-4 border-[#e5337f] bg-[#fde3ed] px-3 py-2 text-[14px] font-semibold text-[#8a1450]">{msg}</p>}
       <p className="mt-2 text-[14px] text-[#5b5b66]">চাপ দিলেই আপনার দোকান তৈরি। কোনো ফর্ম পূরণ করতে হবে না।</p>
       {plan}
-      <div className="mt-3 bg-[#0f7a43] px-3.5 py-2.5 text-white"><b className="block text-[20px] leading-tight">১৫ দিন সম্পূর্ণ ফ্রি</b><span className="text-[14.5px]">এখন কোনো টাকা লাগবে না</span></div>
-      {tk ? <PlanWords live={live} /> : <button type="button" onClick={() => setTk(true)} data-testid="login-prices" className="mt-2.5 block text-[14px] font-semibold text-[#c21f66] underline">১৫ দিন পর দাম কত? দেখুন</button>}{/* 🔒 Dec 29 2026 18:31 (owner): prices in plain words */}
+      <div className="mt-3 bg-[#0f7a43] px-3.5 py-2.5 text-white"><b className="block text-[20px] leading-tight">৭ দিন সম্পূর্ণ ফ্রি</b><span className="text-[14.5px]">এখন কোনো টাকা লাগবে না</span></div>
+      {tk ? <PlanWords live={live} /> : <button type="button" onClick={() => setTk(true)} data-testid="login-prices" className="mt-2.5 block text-[14px] font-semibold text-[#c21f66] underline">৭ দিন পর দাম কত? দেখুন</button>}{/* 🔒 Dec 29 2026 18:31 (owner): prices in plain words */}
       {code
         ? <input value={promo} onChange={(e) => onPromo(e.target.value)} placeholder="প্রোমো কোড" autoCapitalize="characters" aria-label="প্রোমো কোড" className="mt-2.5 block w-full border-[1.5px] border-[#f3b8cf] px-3 py-2 text-[14.5px] focus:border-[#e5337f] focus:outline-none" />
         : <button type="button" onClick={() => setCode(true)} className="mt-2 block text-[14px] font-semibold text-[#6b5160] underline">প্রোমো কোড আছে?</button>}

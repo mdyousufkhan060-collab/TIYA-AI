@@ -152,7 +152,7 @@
  *   LOCKED (Dec 14 2026, owner OK — replaces Nov 28): STARTER 1m 1,500 · 3m 4,200 · 6m 7,800 · 9m 11,250 · 12m 14,400; BUSINESS PREMIUM 1m 3,000 · 3m 8,400 · 6m 15,600 · 9m 22,500 · 12m 28,800; LIFETIME 26,000, with ROSE 1 year 31,000 (+ yearly domain & hosting 8,000 from year 2; Dec 19 2026),
  *     only Business changes the website design; same CONDITIONS (src/utils/planConditions.ts) for every plan. Do not change.
  *   LOCKED (Nov 28 8:36 PM, owner): website plans + ROSE PLANS GUIDE: src/utils/storePlans.ts, liveStorePrices.ts, roseFiles/plansGuide.ts,
- *     DB store_plan_totals / store_plan_price / start_website_trial (15 days) / _approve_store_payment (plan starts on the purchase day) /
+ *     DB store_plan_totals / store_plan_price / start_website_trial (7 days) / _approve_store_payment (plan starts on the purchase day) /
  *     store_design_allowed (only BUSINESS PREMIUM changes the design). Do not change.
  *   LOCKED (Nov 28 8:14 PM, owner): /start page (src/components/site/StartStorePage.tsx) pink square-corner design, full width, designs left + sign-in/form right on computers. Do not change.
  *   LOCKED (Nov 28 7:53 PM, owner): public/demos/index.html pink design (hero + laptop, 4 steps, card list). Do not change.

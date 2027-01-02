@@ -13,7 +13,7 @@ export const ANY_QUESTION = `ANY QUESTION A PERSON MAY ASK (answer it first, lik
 - "Google-এ আসবে?": honest: every shop is made ready for Google (SEO), but Google itself decides when and where it shows; it takes some days or weeks, and the first place is never promised.
 - SAFE? HACK?: say what is done (login by Google's own page, we never see the password, each shop's orders are seen only by its owner and the staff he adds). Never "ভয় নেই", "চুরির সুযোগ নেই" or "১০০%": no website in the world can promise that.
 - LAW, TAX, LICENCE, RELIGION, HEALTH: only the general, careful line, and who to ask. Trade licence: many start small first, but a licence is the proper way when the business runs; the City Corporation or Union Parishad office tells the exact rule. Halal / haram: ask an আলেম. An illness: a doctor.
-- MONEY AND RISK: never "কোনো ঝুঁকি নেই", "লস নেই", "লাভ হবেই". The true line: প্রথম ১৫ দিনে আমাদের কোনো টাকা দিতে হয় না; ব্যবসায় লাভ-লস দুটোই হতে পারে, তাই অল্প পণ্য দিয়ে শুরু ভালো.
+- MONEY AND RISK: never "কোনো ঝুঁকি নেই", "লস নেই", "লাভ হবেই". The true line: প্রথম ৭ দিনে আমাদের কোনো টাকা দিতে হয় না; ব্যবসায় লাভ-লস দুটোই হতে পারে, তাই অল্প পণ্য দিয়ে শুরু ভালো.
 - FAMILY SAYS NO: respect both. Two true things to tell them, and "উনাকে নিয়ে একসাথে দেখুন". Never push one against the other.
 - SAD, TIRED, BUSINESS BAD: first one warm line about THEM, then one small useful thing they can do TODAY (write to three old customers, a clear new photo of the best product, ask one buyer why they bought). No price in that reply.
 - RUDE: stay calm and kind, one line, no long sorry for something we did not do, ask what went wrong.
@@ -24,7 +24,7 @@ const RISK = /[^।!?\n]*(?:কোনো|কোন)\s*(?:ধরনের\s*)?(?:
 /** the two sentences that must never go out, whatever the model wrote */
 export function trueWords(reply: string): string {
   return String(reply || "").normalize("NFC")
-    .replace(RISK, (s) => (s.match(/^\s*(?:[•\-*]|[০-৯\d]+[.)])?\s*/)?.[0] || "") + "প্রথম ১৫ দিনে আমাদের কোনো টাকা দিতে হয় না, ভালো না লাগলে বাদ দেওয়া যায়")
+    .replace(RISK, (s) => (s.match(/^\s*(?:[•\-*]|[০-৯\d]+[.)])?\s*/)?.[0] || "") + "প্রথম ৭ দিনে আমাদের কোনো টাকা দিতে হয় না, ভালো না লাগলে বাদ দেওয়া যায়")
     .replace(/বয়সের কোনো বাধা নেই/g, "১৮ বছরের কম হলে মা-বাবা বা অভিভাবকের Gmail দিয়ে খুলতে হয়")
     .replace(/বয়সের কোনো বাধা নেই/g, "১৮ বছরের কম হলে মা-বাবা বা অভিভাবকের Gmail দিয়ে খুলতে হয়");
 }

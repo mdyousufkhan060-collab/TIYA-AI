@@ -43,7 +43,7 @@ export const SiteFooter: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[linear-gradient(120deg,#ec4899,#7c3aed)] px-6 py-6 text-white shadow-[0_20px_50px_rgba(236,72,153,.25)] md:px-8 md:py-7">
           <div>
             <p className="text-xl font-extrabold md:text-2xl">Start your shop in 1 minute.</p>
-            <p className="mt-1 text-sm text-white/85">15 days free · no card needed · ROSE runs it with you</p>
+            <p className="mt-1 text-sm text-white/85">7 days free · no card needed · ROSE runs it with you</p>
           </div>
           <a href="/start" className="rounded-full bg-white px-6 py-3 text-sm font-extrabold text-slate-900">Start free →</a>
         </div>

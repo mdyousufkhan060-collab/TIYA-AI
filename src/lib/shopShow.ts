@@ -66,7 +66,7 @@ export function runShowShops(args: any): Record<string, unknown> {
     const i = at ?? 0;
     const s = SHOPS[i];
     openShopUrl(a === 'visit' ? s.url : `https://www.myrosebd.com/start?d=${s.key}`);
-    return { ok: true, opened: a === 'visit' ? s.url : 'start page with this design', instruction: a === 'visit' ? `${s.name}'s site is opening now. Say so in one line.` : `The page to start his own shop with the ${s.name} design is opening (15 days free). Say so in one line.` };
+    return { ok: true, opened: a === 'visit' ? s.url : 'start page with this design', instruction: a === 'visit' ? `${s.name}'s site is opening now. Say so in one line.` : `The page to start his own shop with the ${s.name} design is opening (7 days free). Say so in one line.` };
   }
   let i = at ?? -1;
   if (a === 'start') i = 0;

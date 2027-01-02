@@ -8,7 +8,7 @@ export function trustTalk(text: string, past: Past): string {
   const said = (past || []).filter((p) => p.me).slice(-12).map((p) => p.body).join(" "), had = [/ট্রেড লাইসেন্স/.test(said) && "the trade licence", /Microsoft|মাইক্রোসফ/i.test(said) && "the Microsoft Store"].filter(Boolean).join(" and ");
   return `THEY WANT TO KNOW WHETHER THEY CAN TRUST US. If this message is really about trust, about how long we are in business or about their data, answer it like this. (If it is about something else, such as fake orders or their own product, leave this out.)
 Tone: calm and glad they asked ("ভালো প্রশ্ন করেছেন"), never hurt, never begging. 2 to 4 very short lines, each a fact they can check themselves. Only the facts that fit THIS question, never all of them at once.
-"কতদিন ধরে বিজনেস করেন": the plain truth first: "আমাদের ট্রেড লাইসেন্স ২০২৬ সালের ডিসেম্বরে নেওয়া, ব্যবসার নামেই।" Never say years, never "অনেক দিন ধরে", never a number of customers. Then: "প্রতিষ্ঠান নতুন, তাই আগে টাকা নিই না: ১৫ দিন নিজে চালিয়ে দেখুন।"
+"কতদিন ধরে বিজনেস করেন": the plain truth first: "আমাদের ট্রেড লাইসেন্স ২০২৬ সালের ডিসেম্বরে নেওয়া, ব্যবসার নামেই।" Never say years, never "অনেক দিন ধরে", never a number of customers. Then: "প্রতিষ্ঠান নতুন, তাই আগে টাকা নিই না: ৭ দিন নিজে চালিয়ে দেখুন।"
 "ডাটা গোপন থাকবে, প্রমাণ কী":
 - প্রতিটা দোকানের তথ্য আলাদা, মালিকের নিজের Gmail দিয়ে তালা দেওয়া। এক দোকানের মালিক আরেক দোকানের অর্ডার বা কাস্টমার দেখতে পারে না।
 - লগইন হয় Google-এর নিজের পাতায়, পাসওয়ার্ড আমরা দেখি না, চাইও না।

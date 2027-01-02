@@ -46,5 +46,5 @@ export function waDesignCards(to: string, text: string) {
   if (!d) return null;
   const cards: Card[] = d.map((x) => ({ img: x.img, text: `*${x.name}*\n${x.what} · দোকানে ঢুকে নিজে কিনে দেখুন`, label: "ডিজাইন দেখুন", url: x.url }));
   cards.push({ img: OUR_ALL.img, text: `*সব ${OUR_ALL.count}টা ডিজাইন*\nএক জায়গায় সব দোকান`, label: "সব ডিজাইন", url: OUR_ALL.url });
-  return waCarousel(to, "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 ১৫ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।", cards);
+  return waCarousel(to, "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 ৭ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।", cards);
 }

@@ -5,13 +5,13 @@ export type StorePlanId = 'trial' | 'starter' | 'pro' | 'business';
 //   🔒 Dec 25 2026 09:28 (owner): the names are 1 SHOP / 3 SHOPS — the old ones sounded like ROSE's own plans.
 //   1 SHOP ('starter'): 1m 1,500 · 3m 4,200 · 6m 7,800 · 9m 11,250 · 12m 14,400 Tk (Dec 14 2026, owner OK).
 //   3 SHOPS ('business'): twice the 1 SHOP price; only this plan can change the website design.
-//   Free trial: 15 days. A bought plan starts on the day it is bought (unused trial days are not added).
+//   Free trial: 7 days (before Jan 2 2027: 15). A bought plan starts on the day it is bought (unused trial days are not added).
 //   'pro' stays only for older accounts and the LIFETIME website; it is not sold any more.
 export const STORE_PLANS: Record<
   StorePlanId,
   { label: string; monthly: number; stores: number; products: number; storageGb: number; staff: number; aiChats: number; ownDomain: boolean }
 > = {
-  trial: { label: '15-DAY FREE TRIAL', monthly: 0, stores: 1, products: 50, storageGb: 1, staff: 0, aiChats: 100, ownDomain: false },
+  trial: { label: '7-DAY FREE TRIAL', monthly: 0, stores: 1, products: 50, storageGb: 1, staff: 0, aiChats: 100, ownDomain: false },
   starter: { label: '1 SHOP', monthly: 1500, stores: 1, products: 100000, storageGb: 10, staff: 3, aiChats: 3000, ownDomain: true },
   pro: { label: 'PRO', monthly: 1999, stores: 1, products: 100000, storageGb: 10, staff: 3, aiChats: 3000, ownDomain: true },
   business: { label: '3 SHOPS', monthly: 3000, stores: 3, products: 100000, storageGb: 25, staff: 10, aiChats: 10000, ownDomain: true },
@@ -19,7 +19,7 @@ export const STORE_PLANS: Record<
 
 /** Plans that can be bought now (in this order). */
 export const SELL_PLANS: StorePlanId[] = ['starter', 'business'];
-export const TRIAL_DAYS = 15;
+export const TRIAL_DAYS = 7;
 export const BUSINESS_EXTRA = 1500;
 
 /** Months you can buy and the discount for each (worked out against 1,500 Tk a month). */

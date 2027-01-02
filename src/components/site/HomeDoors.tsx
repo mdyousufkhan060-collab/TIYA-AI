@@ -106,7 +106,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
         <p className="mt-2 max-w-[330px] text-[15px] text-slate-300">16 designs, your own domain, COD and bKash/Nagad, courier and fake-order check.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">{['Order Shield', 'Steadfast', 'Invoice'].map((c) => <span key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200">{c}</span>)}</div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <a href="/start" className="inline-flex rounded-2xl bg-teal-500 px-6 py-3 text-[15px] font-extrabold text-[#04211e] hover:bg-teal-400">Start free · 15 days</a>
+          <a href="/start" className="inline-flex rounded-2xl bg-teal-500 px-6 py-3 text-[15px] font-extrabold text-[#04211e] hover:bg-teal-400">Start free · 7 days</a>
           <a href="/mall" className="text-sm font-semibold text-teal-200 hover:text-white">See demo shops ›</a>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 md:hidden">
@@ -124,7 +124,7 @@ export const HomeDoors: React.FC<{ appUrl: string; signedIn: boolean }> = ({ app
 
     {/* QUICK FACTS */}
     <div className="mx-auto grid max-w-[700px] grid-cols-2 gap-4 px-4 py-7 text-center text-[13px] text-slate-400 md:grid-cols-4">
-      {([['22', 'languages'], ['16', 'shop designs'], ['15 days', 'free trial'], ['24/7', 'ROSE']] as Array<[string, string]>).map(([n, l]) => (
+      {([['22', 'languages'], ['16', 'shop designs'], ['7 days', 'free trial'], ['24/7', 'ROSE']] as Array<[string, string]>).map(([n, l]) => (
         <div key={l}><b className="block text-[26px] font-extrabold text-white">{n}</b>{l}</div>
       ))}
     </div>

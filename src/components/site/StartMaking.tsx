@@ -11,7 +11,7 @@ export const StartMaking: React.FC<{ ready: boolean }> = ({ ready }) => (
       <p className="text-[15px] font-bold text-[#0f7a43]">✓ লগইন হয়েছে</p>
       <p className="mt-2 text-[24px] font-extrabold leading-snug text-[#6d0f3f]">{ready ? 'আপনার দোকান তৈরি হচ্ছে' : 'একটু অপেক্ষা করুন'}</p>
       <div className="mt-5 h-[6px] overflow-hidden bg-[#f6c3d7]"><div className="h-full w-2/5 bg-[#c21f66]" style={{ animation: 'stmk 1.2s ease-in-out infinite' }} /></div>
-      <p className="mt-5 text-[16px] font-semibold">১৫ দিন সম্পূর্ণ ফ্রি</p>
+      <p className="mt-5 text-[16px] font-semibold">৭ দিন সম্পূর্ণ ফ্রি</p>
       <p className="text-[14.5px] text-[#6b5160]">এখন কোনো টাকা লাগবে না</p>
     </div>
   </div>

@@ -10,15 +10,15 @@ const rx = (s: string) => new RegExp(nf(s), "iu");
 
 export const mendStart = (r: string): string => nf(r).replace(/^\s*(?:আর|তবে|এবং)\s+(?=\p{L})/u, "").trim();
 
-const AFTER = rx("(ফ্রি|ফ্রী|১৫|15 ?(দিন|din))[^।\\n]{0,60}(চার্জ|খরচ|কত|টাকা|দাম|বিল)|(চার্জ|খরচ|মাসে|মাসিক)[^।\\n]{0,30}(কত|কেমন|টাকা)");
+const AFTER = rx("(ফ্রি|ফ্রী|১৫|15 ?(দিন|din)|[৭7] ?(দিন|din))[^।\\n]{0,60}(চার্জ|খরচ|কত|টাকা|দাম|বিল)|(চার্জ|খরচ|মাসে|মাসিক)[^।\\n]{0,30}(কত|কেমন|টাকা)");
 export function monthFirst(r: string, text: string, plans: string, bn: boolean): string {
   if (!bn || !AFTER.test(nf(text))) return r;
   const m = nf(plans).match(rx("১ মাস(?:ের প্ল্যান)?\\s*[:=(]\\s*৳?\\s*([০-৯][০-৯,]{2,6})\\s*(?:টাকা)?"))?.[1];
   if (!m) return r;
   const n = nf(r), list = n.search(/🔹 ১ মাস/u);
-  if (list >= 0) return `১৫ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। বেশি মাস একসাথে নিলে কম পড়ে:\n\n${n.slice(list)}`; // the whole list came: the asked number stands above it
+  if (list >= 0) return `৭ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। বেশি মাস একসাথে নিলে কম পড়ে:\n\n${n.slice(list)}`; // the whole list came: the asked number stands above it
   if (n.includes(m)) return r;
-  return `১৫ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। ভালো না লাগলে নেবেন না, কিছু দিতে হবে না।\n\n${r}`;
+  return `৭ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। ভালো না লাগলে নেবেন না, কিছু দিতে হবে না।\n\n${r}`;
 }
 
 const LATER = rx("রাতে|সন্ধ্যা|বিকাল|বিকেল|দুপুরে|সকালে|কাল(কে)?(?![\\p{L}\\p{M}])|পরে কথা|এখন (কাজ|ব্যস্ত|সময় নাই|সময় নেই|পারব না)|কাজ আছে|ব্যস্ত|busy|kalke|rate kotha");

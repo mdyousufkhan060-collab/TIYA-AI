@@ -62,7 +62,7 @@ export function shopCraft(text: string, info: string): string {
   return `${SHOP_FENCE}\n${MOMENTS}${pick.length ? `\nHOW TO SELL THESE GOODS WELL (what to ask and how to answer; every fact and price only from the shop's data):\n- ${pick.map((c) => c.say).join("\n- ")}` : ""}`;
 }
 
-const OFF = /(my\s*rose\s*bd|মাই ?রোজ ?বিডি|(?:www\.)?myrosebd\.com\/(?:start|demos|download|pricing|android)|ওয়েবসাইট(?:ের)?[^।?!\n]{0,30}(?:বানি|বানা|তৈরি|খুল|প্ল্যান|প্যাকেজ|ট্রায়াল)|(?:বানি|বানা|তৈরি|খুল)[^।?!\n]{0,20}(?:ওয়েবসাইট|অনলাইন দোকান)|(?:১৫|15)\s*(?:দিন|days?)[^।?!\n]{0,12}(?:ফ্রি|free)|লাইফটাইম\s*প্ল্যান|website\s*(?:plan|package)|(?:make|build|create)[^.?!\n]{0,20}website|\bROSE\s*(?:app|অ্যাপ|premium|business)\b)/i;
+const OFF = /(my\s*rose\s*bd|মাই ?রোজ ?বিডি|(?:www\.)?myrosebd\.com\/(?:start|demos|download|pricing|android)|ওয়েবসাইট(?:ের)?[^।?!\n]{0,30}(?:বানি|বানা|তৈরি|খুল|প্ল্যান|প্যাকেজ|ট্রায়াল)|(?:বানি|বানা|তৈরি|খুল)[^।?!\n]{0,20}(?:ওয়েবসাইট|অনলাইন দোকান)|(?:১৫|15|৭|7)\s*(?:দিন|days?)[^।?!\n]{0,12}(?:ফ্রি|free)|লাইফটাইম\s*প্ল্যান|website\s*(?:plan|package)|(?:make|build|create)[^.?!\n]{0,20}website|\bROSE\s*(?:app|অ্যাপ|premium|business)\b)/i;
 const WHO_MADE = /(কে|কারা|who)[^।?!\n]{0,20}(বানা|তৈরি|made|built|develop)|(বানা|তৈরি)[^।?!\n]{0,12}(কে|কারা)(?![\p{L}\p{M}])/iu;
 /** sentences about websites, plans or MY ROSE BD are taken out of a reply to a shop's buyer */
 export function onlyShop(reply: string, asked: string, info: string): string {

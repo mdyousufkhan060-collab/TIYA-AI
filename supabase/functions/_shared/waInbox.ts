@@ -20,7 +20,7 @@ function waDesignCards(to: string, text: string) {
     messaging_product: "whatsapp", recipient_type: "individual", to, type: "interactive",
     interactive: {
       type: "carousel",
-      body: { text: "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 ১৫ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।" },
+      body: { text: "আপনার ব্যবসার সাথে মিলিয়ে এই ডিজাইনগুলো দেখুন 😊 ৭ দিন একদম ফ্রি — পছন্দ হলে এখানেই জানান, আমরা সাজিয়ে দেব।" },
       action: { cards: cards.slice(0, 10).map((c, i) => ({ card_index: i, type: "cta_url", header: { type: "image", image: { link: c.img } }, body: { text: c.text.slice(0, 160) }, action: { name: "cta_url", parameters: { display_text: c.label.slice(0, 20), url: c.url } } })) },
     },
   };

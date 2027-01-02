@@ -70,18 +70,18 @@ export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string 
     if (!web.length) return null; // no plan saved → MIRA (never invent a price)
     const lines = web.slice(0, 5).map((p) => `• ${p.name}: ${tk(Number(p.price))}${p.description ? ` — ${String(p.description).slice(0, 70)}` : ""}`).join("\n");
     return bn
-      ? `আমাদের ওয়েবসাইট প্ল্যান 👇\n${lines}\n\n🎁 প্রথম ১৫ দিন একদম ফ্রি। আগে ডিজাইন পছন্দ করুন: ${MALL}\nআপনি কী ধরনের পণ্য বিক্রি করেন জানালে মানানসই ডিজাইন পাঠিয়ে দিচ্ছি।`
-      : `Our website plans 👇\n${lines}\n\n🎁 First 15 days free. See the designs: ${MALL}\nTell us what you sell and we'll send matching designs.`;
+      ? `আমাদের ওয়েবসাইট প্ল্যান 👇\n${lines}\n\n🎁 প্রথম ৭ দিন একদম ফ্রি। আগে ডিজাইন পছন্দ করুন: ${MALL}\nআপনি কী ধরনের পণ্য বিক্রি করেন জানালে মানানসই ডিজাইন পাঠিয়ে দিচ্ছি।`
+      : `Our website plans 👇\n${lines}\n\n🎁 First 7 days free. See the designs: ${MALL}\nTell us what you sell and we'll send matching designs.`;
   }
   if (k === "want") {
     return bn
-      ? `অবশ্যই 😊 মাত্র কয়েক মিনিটে আপনার নিজের অনলাইন দোকান চালু হয়ে যাবে — অর্ডার, কুরিয়ার, ভুয়া অর্ডার চেক সব এক জায়গায়, প্রথম ১৫ দিন ফ্রি।\nডিজাইন দেখুন: ${MALL}\nআপনি কী বিক্রি করেন (যেমন কাপড়, খাবার, কসমেটিকস)? লিখলে মিল রেখে ডিজাইন পাঠাচ্ছি।`
-      : `Sure 😊 Your own online shop can be live in a few minutes — orders, courier and fake-order check in one place, first 15 days free.\nDesigns: ${MALL}\nWhat do you sell? Tell us and we'll send matching designs.`;
+      ? `অবশ্যই 😊 মাত্র কয়েক মিনিটে আপনার নিজের অনলাইন দোকান চালু হয়ে যাবে — অর্ডার, কুরিয়ার, ভুয়া অর্ডার চেক সব এক জায়গায়, প্রথম ৭ দিন ফ্রি।\nডিজাইন দেখুন: ${MALL}\nআপনি কী বিক্রি করেন (যেমন কাপড়, খাবার, কসমেটিকস)? লিখলে মিল রেখে ডিজাইন পাঠাচ্ছি।`
+      : `Sure 😊 Your own online shop can be live in a few minutes — orders, courier and fake-order check in one place, first 7 days free.\nDesigns: ${MALL}\nWhat do you sell? Tell us and we'll send matching designs.`;
   }
   if (k === "biz") {
     return bn
       ? NO_PRODUCT_BN(IYABD, WA)
-      : `You can start even without your own products 😊\n1. See our products: ${IYABD}\n   The prices there are our retail (customer) prices.\n2. Your wholesale price is different — message us on WhatsApp and we'll tell you: ${WA}\n   (minimum 30 pieces)\n3. Open your own online shop with MY ROSE BD and sell them — first 15 days free.\nWhich products do you like?`;
+      : `You can start even without your own products 😊\n1. See our products: ${IYABD}\n   The prices there are our retail (customer) prices.\n2. Your wholesale price is different — message us on WhatsApp and we'll tell you: ${WA}\n   (minimum 30 pieces)\n3. Open your own online shop with MY ROSE BD and sell them — first 7 days free.\nWhich products do you like?`;
   }
   if (k === "rose") {
     return bn
@@ -90,8 +90,8 @@ export function ourAnswer(text: string, plans: OurPlan[], fresh = true): string 
   }
   if (k === "free") {
     return bn
-      ? `হ্যাঁ 😊 অনলাইন দোকানের প্রথম ১৫ দিন একদম ফ্রি — সব ফিচার খোলা। শুরু করতে ডিজাইন বাছুন: ${MALL}`
-      : `Yes 😊 the first 15 days of your online shop are completely free, all features open. Pick a design: ${MALL}`;
+      ? `হ্যাঁ 😊 অনলাইন দোকানের প্রথম ৭ দিন একদম ফ্রি — সব ফিচার খোলা। শুরু করতে ডিজাইন বাছুন: ${MALL}`
+      : `Yes 😊 the first 7 days of your online shop are completely free, all features open. Pick a design: ${MALL}`;
   }
   return null;
 }

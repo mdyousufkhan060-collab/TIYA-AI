@@ -17,7 +17,7 @@ export function banglishNow(text: string, pastNewestFirst: string[]): boolean {
   }
   return false;
 }
-const ORDER = `Rewrite this Bangla chat message with ENGLISH LETTERS (Banglish), exactly the way friendly people in Bangladesh type on Messenger: "আপনি কী বিক্রি করেন?" = "Apni ki bikri koren?", "প্রথম ১৫ দিন ফ্রি" = "Prothom 15 din free", "সাহায্য করব" = "help korbo", "ওয়েবসাইট" = "website", "দোকান" = "dokan", "ম্যাডাম" = "Madam".
+const ORDER = `Rewrite this Bangla chat message with ENGLISH LETTERS (Banglish), exactly the way friendly people in Bangladesh type on Messenger: "আপনি কী বিক্রি করেন?" = "Apni ki bikri koren?", "প্রথম ৭ দিন ফ্রি" = "Prothom 7 din free", "সাহায্য করব" = "help korbo", "ওয়েবসাইট" = "website", "দোকান" = "dokan", "ম্যাডাম" = "Madam".
 Same meaning, same lines and empty lines, same emoji, same order. Do not translate into English, add nothing, leave nothing out. Every number stays the same. Keep every mark like ⟦1⟧ exactly where it is. No Bengali letter at all. Return ONLY the rewritten message.`;
 export async function toBanglish(reply: string, ask: (system: string, user: string) => Promise<string | null>): Promise<string | null> {
   const links: string[] = [], src = en(String(reply || "")).replace(/https?:\/\/\S+/g, (u) => `⟦${links.push(u)}⟧`);

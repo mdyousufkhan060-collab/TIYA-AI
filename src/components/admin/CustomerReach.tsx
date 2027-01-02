@@ -68,7 +68,7 @@ function miraText(c: ReachCust, st: ReturnType<typeof stageOf>): string {
   const first = String(c.name || '').trim().split(/\s+/)[0];
   const hi = `আসসালামু আলাইকুম${first ? ' ' + first : ''} 🌹 `;
   const shop = c.stores[0]?.name ? `"${c.stores[0].name}"` : 'আপনার';
-  if (st.key === 'login') return `${hi}MY ROSE BD-তে লগইন করার জন্য ধন্যবাদ। আপনার ব্যবসা কী নিয়ে, জানালে মিলিয়ে ডিজাইন দেখিয়ে দিই — নিজের অনলাইন দোকান প্রথম ১৫ দিন একদম ফ্রি। ডিজাইন দেখুন: myrosebd.com/demos`;
+  if (st.key === 'login') return `${hi}MY ROSE BD-তে লগইন করার জন্য ধন্যবাদ। আপনার ব্যবসা কী নিয়ে, জানালে মিলিয়ে ডিজাইন দেখিয়ে দিই — নিজের অনলাইন দোকান প্রথম ৭ দিন একদম ফ্রি। ডিজাইন দেখুন: myrosebd.com/demos`;
   if (st.key === 'trial' || st.key === 'ending') return `${hi}${shop} দোকানের ফ্রি সময় আর ${bn(st.days)} দিন আছে। চালু রাখতে চাইলে মাসে ১,৫০০ টাকা থেকে প্ল্যান নিতে পারেন — কোনো সাহায্য লাগলে এখানেই জানান।`;
   if (st.key === 'left') return `${hi}${shop} দোকান এখন সাময়িক বন্ধ আছে, আপনার সব পণ্য আর তথ্য রাখা আছে। প্ল্যান নিলেই আবার চালু হবে। কোনো সমস্যা হয়েছিল কি? জানালে ঠিক করে দেব।`;
   return `${hi}MY ROSE BD-র সাথে থাকার জন্য ধন্যবাদ। দোকানে নতুন কিছু লাগলে বা কোনো সমস্যা হলে এখানেই জানান।`;

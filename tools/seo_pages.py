@@ -14,18 +14,18 @@ tk = lambda n: f"{n:,} Tk"
 PAGES = [
   dict(slug="ecommerce-website-bangladesh", nav="Ecommerce Website",
     title="Ecommerce Website Bangladesh — Online Shop in Minutes | MY ROSE BD",
-    desc="Make your own online shop in Bangladesh: 13 ready designs, cash on delivery, bKash/Nagad, courier, invoice and fraud check. 15-day free trial.",
+    desc="Make your own online shop in Bangladesh: 13 ready designs, cash on delivery, bKash/Nagad, courier, invoice and fraud check. 7-day free trial.",
     h1="Ecommerce Website Bangladesh — নিজের অনলাইন দোকান, কয়েক মিনিটে",
     lead="১৩টা তৈরি ডিজাইন থেকে বেছে নিন, পণ্য তুলুন, দোকান চালু। নিজের ডোমেইন বা yourshop.myrosebd.com — ক্যাশ অন ডেলিভারি, bKash/Nagad, কুরিয়ার আর ইনভয়েস সব এক জায়গায়।",
     feats=[("13 ready designs","খাবার, কাপড়, গ্রোসারি, বই, গ্যাজেট…"),("Own domain","অথবা yourshop.myrosebd.com"),("COD + bKash / Nagad","বাংলাদেশের পেমেন্ট"),("Live chat + ROSE AI","কাস্টমারের প্রশ্নের উত্তর")],
     img="mall", alt="MY ROSE MALL — demo online shops built with ROSE",
     faq=[("কত দিনে দোকান চালু হয়?","ডিজাইন বেছে পণ্য তুললেই দোকান চালু হয়ে যায়। নিজের ডোমেইন যুক্ত করতে চাইলে সেটাও অ্যাডমিন থেকেই করা যায়।"),
-         ("ফ্রি ট্রায়াল আছে?","হ্যাঁ, ১৫ দিন ফ্রি — প্রতি Gmail-এ একবার, কোনো পেমেন্ট লাগে না। myrosebd.com/start থেকে শুরু করুন।"),
+         ("ফ্রি ট্রায়াল আছে?","হ্যাঁ, ৭ দিন ফ্রি — প্রতি Gmail-এ একবার, কোনো পেমেন্ট লাগে না। myrosebd.com/start থেকে শুরু করুন।"),
          ("কী কী পেমেন্ট নেওয়া যায়?","ক্যাশ অন ডেলিভারি, আর bKash / Nagad।"),
          ("Google-এ দোকান খুঁজে পাওয়া যাবে?","প্রতিটা দোকান আর প্রতিটা পণ্যের পেজ Google-এর জন্য তৈরি থাকে, আর নিজের ডোমেইনের দোকান MY ROSE BD নিজেই Google Search Console-এ যুক্ত করে দেয় — দোকানদারকে কোনো অ্যাকাউন্ট খুলতে হয় না। র‍্যাঙ্কিং নির্ভর করে পণ্য, ছবি, রিভিউ আর সময়ের ওপর।")]),
   dict(slug="order-management", nav="Order Management",
     title="Order Management Software for Online Shops in Bangladesh | MY ROSE BD",
-    desc="All website orders in one list: today, 7 days, status, print, courier, incomplete orders and customers who will buy later. Try 15 days free.",
+    desc="All website orders in one list: today, 7 days, status, print, courier, incomplete orders and customers who will buy later. Try 7 days free.",
     h1="Order Management — সব অর্ডার এক জায়গায়",
     lead="আজ, গতকাল, ৭ দিন, ৩০ দিন — এক নজরে সব অর্ডার। অবস্থা বদলান, একসাথে প্রিন্ট করুন, এক চাপে কুরিয়ারে পাঠান। নতুন অর্ডার এলেই শব্দ আর নোটিফিকেশন।",
     feats=[("Date cards + status","NEW · CONFIRMED · PACKED · SHIPPED…"),("Incomplete orders","নম্বর দিয়ে অর্ডার না দেওয়া কাস্টমার"),("LATER list","“পরে নেব” বলা কাস্টমার"),("Print + courier","একসাথে অনেক অর্ডার")],
@@ -45,7 +45,7 @@ PAGES = [
          ("ডেলিভারি চার্জ কীভাবে ঠিক হয়?","পুরো কার্টের ওজন দেখে — ঢাকার ভেতরে আর বাইরে আলাদা চার্জ, প্রতি বাড়তি কেজিতে আলাদা।")]),
   dict(slug="courier-fraud-check", nav="Courier Fraud Check",
     title="Courier Fraud Check — Stop Fake Orders in Bangladesh | MY ROSE BD",
-    desc="Order Shield checks every order: risk score 0–100, courier record, duplicate and robot orders, SMS code or advance, auto block. 15-day free trial.",
+    desc="Order Shield checks every order: risk score 0–100, courier record, duplicate and robot orders, SMS code or advance, auto block. 7-day free trial.",
     h1="Courier Fraud Check — ফেক অর্ডার আসার আগেই ধরুন",
     lead="প্রতিটা ওয়েবসাইট অর্ডার জমা হওয়ার আগেই সার্ভারে পরীক্ষা হয়: ঝুঁকি ০–১০০, কাস্টমারের কুরিয়ার রেকর্ড, একই ফোন/ডিভাইস থেকে বারবার অর্ডার, রোবট — কম ঝুঁকি হলে অর্ডার যায়, মাঝারি হলে SMS কোড বা অগ্রিম, বেশি হলে ব্লক।",
     feats=[("Risk score 0–100","প্রতিটা অর্ডারে"),("Courier record","Steadfast + সব ROSE দোকান"),("SMS code / advance","সন্দেহ হলে"),("Block list","ফোন · Gmail · IP · ডিভাইস")],
@@ -53,7 +53,7 @@ PAGES = [
     faq=[("কোন কুরিয়ারের রেকর্ড দেখে?","এখন Steadfast আর ROSE-এর সব দোকানের রেকর্ড। Pathao, RedX ও অন্যরা যুক্ত হলে সেগুলোও দেখাবে।"),
          ("SMS কোডের খরচ কে দেয়?","প্রতিটা দোকান নিজের SMS অ্যাকাউন্ট ব্যবহার করে (প্রায় ০.৩০–০.৪০ টাকা প্রতি SMS, SMS কোম্পানিকে)। SMS অ্যাকাউন্ট না থাকলে bKash/Nagad-এ অগ্রিম চাওয়া হয়।"),
          ("নিজে কাউকে ব্লক করা যায়?","হ্যাঁ — ফোন, Gmail, IP বা ডিভাইস দিয়ে, কারণসহ। চাইলে অন্য ROSE দোকানকেও সতর্ক করা যায়।"),
-         ("ফ্রি ট্রায়ালে পাওয়া যায়?","হ্যাঁ, ১৫ দিনের ফ্রি ট্রায়ালে Order Shield চালু থাকে।")]),
+         ("ফ্রি ট্রায়ালে পাওয়া যায়?","হ্যাঁ, ৭ দিনের ফ্রি ট্রায়ালে Order Shield চালু থাকে।")]),
   dict(slug="invoice-generator", nav="Invoice Generator",
     title="Ecommerce Invoice & Parcel Sticker Generator | MY ROSE BD",
     desc="Print invoices in A4, A5, A6, POS 80 mm or 58 mm and parcel stickers 100×70 with your logo, product photos and barcode — many orders at once.",
@@ -76,10 +76,10 @@ PAGES = [
          ("Facebook Pixel বসানো যায়?","হ্যাঁ, অ্যাডমিনের PIXELS-এ ID বসালেই হয়।")]),
   dict(slug="pricing", nav="Pricing",
     title="Ecommerce Website Price in Bangladesh — Plans | MY ROSE BD",
-    desc="Website plans from 1,500 Tk a month; 12 months 14,400 Tk with a free .com domain for a year. Lifetime option. 15-day free trial, no payment.",
+    desc="Website plans from 1,500 Tk a month; 12 months 14,400 Tk with a free .com domain for a year. Lifetime option. 7-day free trial, no payment.",
     h1="Ecommerce Website Price — প্ল্যান আর দাম",
-    lead="১৫ দিন ফ্রি, কোনো পেমেন্ট ছাড়া। তারপর যে প্ল্যান সুবিধা — দাম সবসময় একই থাকে, হোস্টিংয়ের জন্য বাড়ে না।",
-    feats=[("15-day free trial","প্রতি Gmail-এ একবার"),("12 months","নিজের .com ডোমেইন ১ বছর ফ্রি"),("Lifetime option","একবার পেমেন্ট"),("bKash / Nagad / Rocket","পেমেন্ট দিলেই চালু")],
+    lead="৭ দিন ফ্রি, কোনো পেমেন্ট ছাড়া। তারপর যে প্ল্যান সুবিধা — দাম সবসময় একই থাকে, হোস্টিংয়ের জন্য বাড়ে না।",
+    feats=[("7-day free trial","প্রতি Gmail-এ একবার"),("12 months","নিজের .com ডোমেইন ১ বছর ফ্রি"),("Lifetime option","একবার পেমেন্ট"),("bKash / Nagad / Rocket","পেমেন্ট দিলেই চালু")],
     img=None, alt="",
     faq=[("নিজের ডোমেইনের খরচ কত?",".com ১,৮০০ টাকা, .com.bd ১,৫০০ টাকা, .bd ২,২০০ টাকা (বছরে)। ১২ মাসের প্ল্যানে ১ বছরের ডোমেইন ফ্রি।"),
          ("রিনিউ করলে দাম বাড়ে?","না, প্ল্যানের দাম একই থাকে।"),
@@ -130,7 +130,7 @@ def page(p):
 <header><button class="mb" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('on')">☰</button><img src="/brand/rose-mark.png" alt="MY ROSE BD"><b>MY ROSE BD</b><a href="{TRIAL}" style="font-size:13px;font-weight:700;text-decoration:none;color:#f9a8d4">FREE TRIAL</a></header>
 <nav id="nav"><a href="/">Home</a>{nav_links(p['slug'])}<a href="{DEMO}">Demo stores</a></nav>
 <section class="hero"><div class="wrap"><p class="url">myrosebd.com/{p['slug']}</p><h1>{html.escape(p['h1'])}</h1><p class="lead">{html.escape(p['lead'])}</p>
-<div class="cta"><a class="p" href="{TRIAL}">START 15-DAY FREE TRIAL</a><a class="s" href="{DEMO}">EXPLORE DEMO STORES</a></div></div></section>
+<div class="cta"><a class="p" href="{TRIAL}">START 7-DAY FREE TRIAL</a><a class="s" href="{DEMO}">EXPLORE DEMO STORES</a></div></div></section>
 <main><div class="wrap"><div class="f">{feats}</div>{fig}<h2>FAQ · প্রশ্নোত্তর</h2>{faq}</div></main>
 <footer><div class="wrap">{nav_links(p['slug'])}<a href="{DEMO}">Demo stores</a><br>© MY ROSE BD · Made in Bangladesh · MD YOUSUF KHAN · MD IMTIAZ KHAN</div></footer>{refresh}
 </body></html>"""

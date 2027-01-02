@@ -23,7 +23,7 @@ export const DESIGN_SHORT = `DESIGNS: nothing about goods in this message → "d
 // ---- the same question twice (one person was asked four times whether her photos were ready, three times whether she wants to start the free days)
 const KINDS: Array<[string, RegExp]> = [
   ["photo", re("(ছবি|দাম)[^?]{0,60}(আছে|তোলা|রেখেছেন|গোছানো|গুছিয়ে|ঠিক করে|তৈরি)", "photo ready")],
-  ["free", re("(ফ্রি|ট্রায়াল|১৫ দিন)[^?]{0,60}(শুরু|চালু|দেখতে) ?[^?]{0,20}(চান|করবেন|করে দেব|দেব)")],
+  ["free", re("(ফ্রি|ট্রায়াল|১৫ দিন|৭ দিন)[^?]{0,60}(শুরু|চালু|দেখতে) ?[^?]{0,20}(চান|করবেন|করে দেব|দেব)")],
   ["self", re("নিজে[^?]{0,40}(শুরু|করবেন|সাজা|খুল)[^?]{0,60}(নাকি|সাহায্য|দেখিয়ে)")],
   ["ready", re("(প্রস্তুতি|চালু)[^?]{0,30}(শুরু|করে দেব|করে দেবো)")],
 ];

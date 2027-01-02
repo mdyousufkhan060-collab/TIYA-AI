@@ -22,7 +22,7 @@ export const ShopReferralCard: React.FC<{ storeId: string }> = ({ storeId }) => 
   const [copied, setCopied] = useState(false);
   if (!r) return null;
   const link = `https://www.myrosebd.com/start?ref=${encodeURIComponent(r.code)}`;
-  const text = `নিজের দোকানের ওয়েবসাইট মাত্র ১ মিনিটে, ১৫ দিন ফ্রি: ${link}\nPromo code: ${r.code}`;
+  const text = `নিজের দোকানের ওয়েবসাইট মাত্র ১ মিনিটে, ৭ দিন ফ্রি: ${link}\nPromo code: ${r.code}`;
   const copy = () => { void navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1800); }); };
   return (
     <div className="border border-violet-300 bg-violet-50 p-3 text-slate-800" data-testid="shop-referral">

@@ -48,7 +48,7 @@ ${CSS}<style>body{font-family:'Noto Sans Bengali','Hind Siliguri',system-ui,sans
 ${HDR}
 <section class="hero"><div class="wrap"><p class="url">myrosebd.com/shops-live</p><h1>আসল দোকান — MY ROSE BD দিয়ে বানানো</h1><p class="lead">এগুলো ডেমো না, সত্যিকারের ব্যবসা। এখন <b>${bnd(shops.length)}টা</b> দোকান খোলা আছে — নতুন দোকান চালু হলে এখানে নিজে থেকেই যোগ হয়।</p></div></section>
 <main><div class="wrap"><div class="grid">${list || '<p>শীঘ্রই এখানে দোকান দেখা যাবে।</p>'}</div>
-<div class="yours"><b>আপনার দোকান এখানে</b><p>১৫ দিন ফ্রি — নিজের নামে অনলাইন দোকান, অর্ডার, কুরিয়ার আর ভুয়া অর্ডার চেক সহ।</p><a href="https://www.myrosebd.com/start">ফ্রি শুরু করুন</a></div>
+<div class="yours"><b>আপনার দোকান এখানে</b><p>৭ দিন ফ্রি — নিজের নামে অনলাইন দোকান, অর্ডার, কুরিয়ার আর ভুয়া অর্ডার চেক সহ।</p><a href="https://www.myrosebd.com/start">ফ্রি শুরু করুন</a></div>
 <p style="margin-top:18px"><a href="https://www.myrosebd.com/demos/" style="color:#f9a8d4">১৬টা দোকানের ডিজাইন দেখুন ›</a></p></div></main>
 ${FTR}
 </body></html>`;

@@ -27,10 +27,10 @@ export const StartPrices: React.FC = () => {
       <h2 className="text-center text-[clamp(22px,2.6vw,32px)] font-extrabold leading-tight text-[#6d0f3f]">ওয়েবসাইটের দাম</h2>
       <p className="mb-4 mt-1 text-center text-[14.5px] text-[#6b5160]">আগে ফ্রি চালান। ভালো লাগলে তারপর টাকা দেবেন।</p>
       <div className="mb-3 flex items-center justify-between gap-3 bg-[#0f7a43] px-4 py-3 text-white">
-        <span><b className="block text-[19px] leading-tight">১৫ দিন সম্পূর্ণ ফ্রি</b><span className="text-[14px]">এখন কোনো টাকা লাগবে না</span></span>
+        <span><b className="block text-[19px] leading-tight">৭ দিন সম্পূর্ণ ফ্রি</b><span className="text-[14px]">এখন কোনো টাকা লাগবে না</span></span>
         <b className="shrink-0 text-[30px] leading-none">০ <span className="text-[15px]">টাকা</span></b>
       </div>
-      <p className="mb-2 mt-5 text-[15.5px] font-bold text-[#6d0f3f]">১৫ দিন পর, {three ? 'আলাদা ৩টা ওয়েবসাইটের দাম' : 'একটা ওয়েবসাইটের দাম'}</p>
+      <p className="mb-2 mt-5 text-[15.5px] font-bold text-[#6d0f3f]">৭ দিন পর, {three ? 'আলাদা ৩টা ওয়েবসাইটের দাম' : 'একটা ওয়েবসাইটের দাম'}</p>
       <div className="grid gap-2.5 lg:grid-cols-2">
         <div className="border-2 border-[#c21f66] bg-white">
           <div className="flex items-center justify-between gap-2 bg-[#c21f66] px-4 py-2 text-white"><b className="text-[15px]">মাসে সবচেয়ে কম খরচ</b>{year.save > 0 && <b className="shrink-0 text-[17px]">{bnNum(pct(12, year.total))}% ডিসকাউন্ট</b>}</div>

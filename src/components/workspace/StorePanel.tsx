@@ -416,7 +416,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     const startTrial = async () => {
       const { error } = await supabase.rpc('start_website_trial');
       if (error) return setMsg(error.message.includes('already') ? 'Free trial already used. Choose a plan below.' : error.message);
-      setMsg('15-day free trial started!');
+      setMsg('7-day free trial started!');
       void load();
     };
     return (
@@ -424,7 +424,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         <div className={box}>
           {stores.length > 0 && (
             <p className="mb-2 border border-amber-400/50 bg-amber-500/10 p-2 text-[12px] font-bold text-amber-200">
-              ⏸ Your store {stores[0].name} is paused because the {access?.plan === 'trial' ? '15-day free trial' : 'plan'} ended. Choose a plan below and it opens again at once. Nothing is deleted.
+              ⏸ Your store {stores[0].name} is paused because the {access?.plan === 'trial' ? 'free trial' : 'plan'} ended. Choose a plan below and it opens again at once. Nothing is deleted.
             </p>
           )}
           <p className="text-sm font-bold text-white">Make your own online store</p>
@@ -434,7 +434,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
           </a>
           {!access && (
             <button type="button" onClick={() => void startTrial()} className={btn + ' mt-2 w-full bg-amber-500 text-black'}>
-              START 15-DAY FREE TRIAL
+              START 7-DAY FREE TRIAL
             </button>
           )}
           {access && <p className="mt-2 text-[12px] text-rose-300">Your plan ended on {new Date(access.ends_at).toLocaleDateString('en-GB')}. Your store is saved; renew to edit it.</p>}

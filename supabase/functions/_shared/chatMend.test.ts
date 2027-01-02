@@ -5,7 +5,7 @@ const ok = (n: string, c: unknown, x = "") => { if (!c) throw new Error(`${n}\n$
 const P = "একটা ওয়েবসাইট: ১ মাস = ১,৫০০ টাকা · ৩ মাস = ৪,২০০ টাকা (মাসে পড়ে ১,৪০০ টাকা)";
 const offer = "আর এখন একটা অফার চলছে: পুরো ১ বছর একসাথে নিলে ৯,০০০ টাকা।";
 let r = monthFirst(mendStart(offer), "আগে বলেন, ফ্রী সেবা শেষ হবার পর থেকে চার্জ কত করে হবে?", P, true);
-ok("month first", r.startsWith("১৫ দিন ফ্রি শেষ হলে মাসে ১,৫০০ টাকা") && /\n\nএখন একটা অফার/.test(r), r);
+ok("month first", r.startsWith("৭ দিন ফ্রি শেষ হলে মাসে ১,৫০০ টাকা") && /\n\nএখন একটা অফার/.test(r), r);
 ok("no plans, no price", monthFirst("x", "ফ্রি শেষে কত টাকা", "", true) === "x");
 ok("other question", monthFirst("x", "অর্ডারের পর টাকা কত দিনে পাব", P, true) === "x");
 ok("already told", monthFirst("মাসে ১,৫০০ টাকা", "১৫ দিন পর কত টাকা", P, true) === "মাসে ১,৫০০ টাকা");
@@ -21,7 +21,7 @@ ok("said no: no reminder", nudgeFor(T, ["ধন্যবাদ", "আমি দ�
 ok("others still get it", nudgeFor(T, ["কাপড়"], y, now));
 import { goodsShop } from "./moreGoods.ts";
 r = monthFirst("এর পর প্ল্যান:\n\nপ্রথম ১৫ দিন ফ্রি\n\n🔹 ১ মাস: ১,৫০০ টাকা\n\n🔹 ৩ মাস: ৪,২০০ টাকা", "ফ্রি শেষ হবার পর চার্জ কত", P, true);
-ok("list: number on top", r.startsWith("১৫ দিন ফ্রি শেষ হলে মাসে ১,৫০০ টাকা। বেশি মাস") && /🔹 ৩ মাস/.test(r) && !/এর পর/.test(r), r);
+ok("list: number on top", r.startsWith("৭ দিন ফ্রি শেষ হলে মাসে ১,৫০০ টাকা। বেশি মাস") && /🔹 ৩ মাস/.test(r) && !/এর পর/.test(r), r);
 for (const t of ["আমি পাটের আর মাটির জিনিস নিজে হাতে বানাই", "মাটির জিনিস", "হস্তশিল্প বিক্রি করি"]) ok(t, goodsShop(t) === "thalabati", goodsShop(t));
 ok("jute bag as before", goodsShop("পাটের ব্যাগ") === "homenest", goodsShop("পাটের ব্যাগ"));
 ok("kind first", kindFirst("আপনার মোবাইল নম্বরটা এখানে লিখে দিন").startsWith("জি, অবশ্যই") && kindFirst("জি। আপনার মোবাইল নম্বরটা দিন").startsWith("জি। "));

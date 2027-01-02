@@ -44,7 +44,7 @@ export const StartPhones: React.FC<P> = ({ demos, chosen, narrow, email, busy, p
             <p className="mt-3 truncate text-center text-[18px] font-extrabold leading-tight">{x.name}</p>
             <p className="mb-2.5 truncate text-center text-[14px] font-semibold text-[#6b5160]">{BN[k] || x.type}</p>
             <div className="mx-auto w-full max-w-[340px]"><GoogleBtn busy={busy} onClick={() => onGoogle(k)} id={`google-${k}`} /></div>
-            <p className="mt-1.5 text-center text-[13px] font-bold text-[#0b7a43]">১৫ দিন ফ্রি</p>
+            <p className="mt-1.5 text-center text-[13px] font-bold text-[#0b7a43]">৭ দিন ফ্রি</p>
           </div>
         ))}
       </div>
@@ -102,7 +102,7 @@ const LiveShop: React.FC<{ wide?: boolean; k: string; at: string; name: string; 
         </div>
         <div className="shrink-0 bg-[#fff6f9] px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 text-[#3b0a24]">
           <GoogleBtn big busy={busy} onClick={onGoogle} id="live-google" />
-          <p className="mt-1.5 flex items-center justify-between text-[13.5px] font-bold"><span className="text-[#0b7a43]">১৫ দিন ফ্রি</span><button type="button" onClick={onPrices} className="py-1 text-[#c21f66] underline">দাম দেখুন</button></p>
+          <p className="mt-1.5 flex items-center justify-between text-[13.5px] font-bold"><span className="text-[#0b7a43]">৭ দিন ফ্রি</span><button type="button" onClick={onPrices} className="py-1 text-[#c21f66] underline">দাম দেখুন</button></p>
         </div>
       </div>
     </div>

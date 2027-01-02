@@ -4,8 +4,8 @@
 //  · 7 asked "আমাকে দেখিয়ে দিন", 3 of them were promised a call and never asked for a number → code asks for it (numberForCall);
 //  · somebody who said "কোনো কাস্টমার পাইনি, কি করা যায়" got only the website offered → HIS problem first (problemNow), said only when it is there.
 type Past = Array<{ me: boolean; body: string }>;
-const D15 = /(১৫|15)\s*(দিন|days?)/i;
-const ABOUT_MONEY = /টাকা|দাম|খরচ|ফ্রি|ফ্রী|চার্জ|charge|শর্ত|প্ল্যান|প্যাকেজ|মেয়াদ|(১৫|15)|দিন পর|price|cost|free|plan|\btk\b/i;
+const D15 = /(?<![\d০-৯\-–])(১৫|15|৭|7)\s*(দিন|days?)/i;
+const ABOUT_MONEY = /টাকা|দাম|খরচ|ফ্রি|ফ্রী|চার্জ|charge|শর্ত|প্ল্যান|প্যাকেজ|মেয়াদ|(১৫|15)|[৭7] ?দিন|দিন পর|price|cost|free|plan|\btk\b/i;
 const NUM = /(?:\+?88|৮৮)?[0০][1১][3-9৩-৯][0-9০-৯]{8}/;
 const flat = (s: string) => String(s || "").replace(/[\s-]/g, "");
 const sentences = (l: string) => l.split(/(?<=[।?!])\s+/);
@@ -40,7 +40,7 @@ export function problemNow(text: string): string {
   return `${koi}THIS PERSON TELLS YOU A PROBLEM IN HIS BUSINESS. Be the adviser he needs, not a seller:
 - First line: his problem in your own few words. Then TWO small things he can do today, chosen for HIS goods, each half a line. True, free ones: a clear daylight photo with the price written in the post; one post or short video of the goods every day at the same hour; tell people he already knows and post in local buy-sell groups; ask an old buyer for a photo with the goods; answer messages within minutes; for returns: phone every buyer before sending and take the delivery charge first for far or costly parcels.
 - Paid boost only as "পরে, ছবি আর দাম গোছানো হলে". Never promise customers or sales. Say honestly that a website does not bring buyers by itself; it helps those who come to see everything and order.
-- Then at most one line about our shop, only if it helps this problem. No number asked, no "১৫ দিন" unless he asks.`;
+- Then at most one line about our shop, only if it helps this problem. No number asked, no "৭ দিন" unless he asks.`;
 }
 
 /** the small model's slips of the pen seen in real answers ("আমারা", "ডিম শীঘ্রই যোগাযোগ করবে" for টিম) */

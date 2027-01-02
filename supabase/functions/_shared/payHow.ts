@@ -10,5 +10,5 @@ export const asksHowToPay = (t: string): boolean => RE.test(t) && !THEIRS.test(t
 export function payHow(asked: string, past: Array<{ me: boolean; body: string }>): string {
   if (!asksHowToPay(asked) || past.some((x) => x.me && /টাকা দেওয়ার নিয়ম|টাকা দেওয়ার নিয়ম/.test(x.body))) return "";
   const len = LEN.find(([r]) => r.test(asked))?.[1] || "";
-  return `এখন কোনো টাকা দিতে হবে না। প্রথম ১৫ দিন ফ্রি চালাবেন, ভালো লাগলে তারপর ${len ? `${len} ` : ""}টাকাটা দেবেন।\n\nটাকা দেওয়ার নিয়ম আমাদের টিম ফোনে সহজ করে বুঝিয়ে দেবে।`;
+  return `এখন কোনো টাকা দিতে হবে না। প্রথম ৭ দিন ফ্রি চালাবেন, ভালো লাগলে তারপর ${len ? `${len} ` : ""}টাকাটা দেবেন।\n\nটাকা দেওয়ার নিয়ম আমাদের টিম ফোনে সহজ করে বুঝিয়ে দেবে।`;
 }

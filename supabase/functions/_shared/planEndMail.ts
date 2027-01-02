@@ -20,7 +20,7 @@ export function when(iso?: string | null): string {
 export type EndRow = { email: string; ends_on: string; kind: string; shop: string; owner_name: string; trial: boolean; life: boolean; products?: number; orders?: number; closes_at?: string | null };
 
 export function endWords(r: EndRow) {
-  const what = r.life ? "ডোমেইন ও হোস্টিং-এর মেয়াদ" : r.trial ? "ফ্রি ১৫ দিন" : "ওয়েবসাইটের মেয়াদ";
+  const what = r.life ? "ডোমেইন ও হোস্টিং-এর মেয়াদ" : r.trial ? "ফ্রি সময়" : "ওয়েবসাইটের মেয়াদ";
   const left = r.kind === "closed" ? 0 : Number(r.kind.slice(1));
   if (!left) return {
     what, left, subject: `${r.shop} এখন সাময়িক বন্ধ, আপনার সবকিছু যত্নে রাখা আছে`,

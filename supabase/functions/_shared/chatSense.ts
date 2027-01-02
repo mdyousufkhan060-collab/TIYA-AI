@@ -6,7 +6,7 @@
 //  - justSaid(): what we sent while this answer was being written.
 export type Past = Array<{ me: boolean; body: string }>;
 const ASKS_NUMBER = /(নম্বর|নাম্বার|ফোন|মোবাইল)[^।?!\n]{0,60}(দিন|দিতে পারেন|দেবেন|দিবেন|দেওয়া যাবে|জানান|জানাবেন|জানালে|লিখে|দিলে|দিয়ে রাখ|পাঠান)|(phone|mobile) number/i;
-const SAYS_15 = /(১৫|15)\s*(দিন|days)/i;
+const SAYS_15 = /(?<![\d০-৯\-–])(১৫|15|৭|7)\s*(দিন|days)/i;
 const COST = /দাম|খরচ|কত টাকা|কত পড়|টাকা লাগ|price|cost|\bkoto\b|\btk\b/i;
 const WORRY = /দুশ্চিন্তা|চিন্তায়|ভয়|চলবে ?তো|সেল (খুব )?কম|বিক্রি (হয় না|কম)|লস|ক্ষতি|ঠক|প্রতারণা|বিশ্বাস/;
 const ANGRY = /মিথ্যা|ফালতু|বাজে|রাগ|বিরক্ত|কথা বোঝেন না|বললাম তো|আবার একই/;
@@ -16,8 +16,8 @@ export const askedNumber = (past: Past, last = 3): boolean => past.filter((p) =>
 export function chatSense(text: string, past: Past): string {
   const mine = past.filter((p) => p.me), theirs = past.filter((p) => !p.me), out: string[] = [];
   if (askedNumber(past)) out.push("You already asked for their number and they went on talking: do NOT ask for it again now. Help with what they say; they will give it when they trust us.");
-  if (mine.some((p) => SAYS_15.test(p.body))) out.push("They already know the first 15 days cost nothing: do not say it again unless this message asks about money or the days.");
-  if (COST.test(text) && theirs.some((p) => COST.test(p.body))) out.push("They ask about the cost AGAIN, so our earlier answer did not satisfy them. Go to the next step of WEBSITE PLANS: the plan they named, or if they named none the price of 1 month and of 12 months in two short lines. No link, no '15 days' again unless they ask.");
+  if (mine.some((p) => SAYS_15.test(p.body))) out.push("They already know the first 7 days cost nothing: do not say it again unless this message asks about money or the days.");
+  if (COST.test(text) && theirs.some((p) => COST.test(p.body))) out.push("They ask about the cost AGAIN, so our earlier answer did not satisfy them. Go to the next step of WEBSITE PLANS: the plan they named, or if they named none the price of 1 month and of 12 months in two short lines. No link, no '7 days' again unless they ask.");
   if (WORRY.test(text)) out.push("They are worried. First one warm, honest line about exactly that worry (never promise sales, never say that demand is high), then one small safe step. No selling in this reply.");
   if (ANGRY.test(text)) out.push("They are annoyed. Say sorry in a few words, answer the real point at once, no selling.");
   if (/[?？]|কি না|কীভাবে|কিভাবে|কেন|কোথায়|কবে|কত/.test(text) && text.length > 90) out.push("A long message: find every question in it and answer each one shortly.");

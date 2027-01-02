@@ -6,7 +6,7 @@ export function landingTalk(text: string, past: Past): string {
   if (!LAND.test(text) && !past.slice(-4).some((p) => !p.me && LAND.test(p.body))) return "";
   return `THEY ASK ABOUT A LANDING PAGE. First sentence: a sure, plain yes. Example: "জি, নিশ্চিন্তে থাকুন। আমাদের ওয়েবসাইট নিলে তার ভেতরেই ল্যান্ডিং পেজ বানিয়ে চালাতে পারবেন।"
 True facts, use only what they asked (2-3 short lines, not a list of everything):
-- It is inside every MY ROSE BD website, in every plan and in the free 15 days too, with no extra cost. We do not sell a landing page alone: it comes with the website.
+- It is inside every MY ROSE BD website, in every plan and in the free 7 days too, with no extra cost. We do not sell a landing page alone: it comes with the website.
 - They make it themselves without coding: choose a ready design, tick one or more products, put own banner and words, press publish. Every page gets its own link on their own shop address, and they can make more than one.
 - The buyer sees the product, price and pictures and fills the order form on the same page: name, mobile, address, how many. Cash on delivery. The order comes straight into their shop's orders, and fake orders are checked there.
 - They can put that link into their own Facebook or TikTok advert; the Facebook Pixel works on it. We do not run the advert for them.

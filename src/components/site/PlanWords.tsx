@@ -21,7 +21,7 @@ export const PlanWords: React.FC<{ live: Record<string, number> }> = ({ live }) 
   );
   return (
     <div data-testid="plan-words">
-      <p className="mt-3.5 text-[16.5px] font-bold text-[#6d0f3f]">১৫ দিন পর ভালো লাগলে কত টাকা?</p>
+      <p className="mt-3.5 text-[16.5px] font-bold text-[#6d0f3f]">৭ দিন পর ভালো লাগলে কত টাকা?</p>
       <p className="mb-2 text-[14px] leading-snug text-[#6b5160]">{three ? 'আপনার আলাদা ৩টা ওয়েবসাইটের একসাথে দাম।' : 'আপনার একটা ওয়েবসাইটের দাম।'} যেটা সুবিধা, শুধু সেটা নেবেন।</p>
       <div className="border-2 border-[#0f7a43] bg-[#f1faf4]">
         <div className="flex items-center justify-between gap-2 bg-[#0f7a43] px-3 py-1.5 text-white"><b className="text-[15px]">মাসে সবচেয়ে কম খরচ</b>{year.save > 0 && <b className="shrink-0 text-[15px]">{bnNum(year.save)} টাকা ছাড়</b>}</div>

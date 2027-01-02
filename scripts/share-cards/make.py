@@ -66,7 +66,7 @@ def card_main():
     o = '<rect width="1200" height="630" fill="url(#bg)"/>' + rays(860, 330) + '<circle cx="880" cy="320" r="420" fill="url(#gl)"/><ellipse cx="860" cy="640" rx="560" ry="84" fill="#7F0D30" opacity=".5"/><ellipse cx="860" cy="652" rx="520" ry="76" fill="#FFF1E6"/>'
     o += g(842, 398, .94, shop(), 0, 'filter="url(#sh)"') + g(1098, 404, .86, phone(), 7, 'filter="url(#sh)"') + parcel(1002, 566, .72) + coin(620, 540, .95, -12) + coin(1120, 150, .95, 12) + star(596, 150, 1.2) + star(1000, 66, 1, '#fff')
     o += brand() + t(54, 226, 74, 'নিজের অনলাইন') + t(54, 314, 74, 'দোকান খুলুন')
-    o += '<rect x="54" y="348" width="372" height="92" rx="18" fill="#FFE27A"/>' + t(240, 413, 56, '১৫ দিন ফ্রি', '#7F0D30', 'middle')
+    o += '<rect x="54" y="348" width="372" height="92" rx="18" fill="#FFE27A"/>' + t(240, 413, 56, '৭ দিন ফ্রি', '#7F0D30', 'middle')
     o += t(54, 496, 31, 'পণ্য · অর্ডার · কুরিয়ার · হিসাব', w=600) + t(54, 540, 31, 'সব এক জায়গায়', w=600) + '<rect x="54" y="562" width="290" height="8" rx="4" fill="#FFE27A"/>'
     return o
 
@@ -87,7 +87,7 @@ def card_demo(k, img):
     fs = 34 if len(sub) < 27 else 34 * 27 / len(sub)
     o += brand() + t(54, 232, 68 if len(name) < 12 else 62, name) + t(54, 290, round(fs, 1), sub, w=600)
     o += '<rect x="54" y="330" width="420" height="84" rx="18" fill="#FFE27A"/>' + t(264, 388, 44, badge, '#7F0D30', 'middle', x2='textLength="370" lengthAdjust="spacingAndGlyphs"')
-    return o + t(54, 478, 32, 'নমুনা দোকান, ঢুকে ঘুরে দেখুন' if k != 'tour' else 'নমুনা সাইট, ঢুকে ঘুরে দেখুন', w=600) + t(54, 526, 32, 'প্রথম ১৫ দিন ফ্রি', w=600)
+    return o + t(54, 478, 32, 'নমুনা দোকান, ঢুকে ঘুরে দেখুন' if k != 'tour' else 'নমুনা সাইট, ঢুকে ঘুরে দেখুন', w=600) + t(54, 526, 32, 'প্রথম ৭ দিন ফ্রি', w=600)
 
 # ---- pictures of the step-by-step mails to shop owners (Dec 28 2026): one per step, the whole picture opens the video
 def play(x, y, r=58): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" filter="url(#sh)"/><path d="M{x-16},{y-26} L{x+28},{y} L{x-16},{y+26} Z" fill="#E11D48" stroke="#E11D48" stroke-width="8" stroke-linejoin="round"/>'
@@ -130,7 +130,7 @@ def main():
         for k in IC: shot(svg(160, 160, IC[k]), 160, 160, 1.2, True).save(PUB + f'mail/{k}.png')
         b.close()
     for n in ('mira', 'arin', 'zayan', 'naira'): Image.open(PUB + f'agents/{n}.png').convert('RGB').resize((144, 144), Image.LANCZOS).save(PUB + f'mail/{n}.jpg', quality=86)
-    rows = ',\n'.join(f"  {k}: {json.dumps([title(k), S[k][1] + '। ' + 'এমন একটা দোকান আপনারও হতে পারে, নিজেই খুলুন। প্রথম ১৫ দিন ফ্রি।' if k != 'tour' else S[k][1] + '। এমন একটা ওয়েবসাইট আপনারও হতে পারে, নিজেই খুলুন। প্রথম ১৫ দিন ফ্রি।'], ensure_ascii=False)}" for k in S)
+    rows = ',\n'.join(f"  {k}: {json.dumps([title(k), S[k][1] + '। ' + 'এমন একটা দোকান আপনারও হতে পারে, নিজেই খুলুন। প্রথম ৭ দিন ফ্রি।' if k != 'tour' else S[k][1] + '। এমন একটা ওয়েবসাইট আপনারও হতে পারে, নিজেই খুলুন। প্রথম ৭ দিন ফ্রি।'], ensure_ascii=False)}" for k in S)
     open(HERE + '../../api/_demoCards.js', 'w').write("""// Made by scripts/share-cards/make.py. 🔒 Dec 28 2026 (owner OK 09:07): what Facebook, Messenger and WhatsApp show under a
 // demo shop's link: its own picture (public/share/card-<key>.jpg), title and one line. Before, such a link had no picture.
 // No meta refresh here: Facebook's robot follows it and reads the shop page instead. bn_IN: Facebook refuses bn_BD.
@@ -139,7 +139,7 @@ export const DEMO_CARDS = {
 """ + rows + """
 };
 export const CARD_BOTS = /facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview|pinterest/i;
-const V = '1'; // raise when the pictures are drawn again
+const V = '2'; // raise when the pictures are drawn again
 export function demoCard(key) {
   if (!Object.prototype.hasOwnProperty.call(DEMO_CARDS, key)) return '';
   const [title, desc] = DEMO_CARDS[key];

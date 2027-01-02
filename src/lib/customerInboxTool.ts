@@ -134,7 +134,7 @@ export async function runCustomerInbox(args: any): Promise<Record<string, unknow
     const s = args?.design ? SHOPS.find((x) => x.key === String(args.design).toLowerCase()) || SHOPS.find((x) => [x.name, x.kind, x.kindBn].some((v) => norm(v).includes(norm(String(args.design))) || norm(String(args.design)).includes(norm(v)))) : undefined;
     if (args?.design && !s) return { ok: false, instruction: `No demo shop "${args.design}". Ours: ${SHOPS.map((x) => `${x.key} (${x.kindBn})`).join(', ')}. Pick the closest or ask him.` };
     let text = String(args?.text || '').trim().slice(0, 1200);
-    if (s && !text.includes(s.url)) text = `${text || `আপনার ব্যবসার জন্য আমাদের ${s.kindBn} দোকানের ডিজাইনটা দেখুন 😊 ভেতরে ঢুকে নিজে ঘুরে দেখতে পারবেন, কোনো লগইন লাগবে না।`}\n👉 ${s.name}: ${s.url}${text ? '' : '\nপছন্দ হলে জানাবেন, ১৫ দিন একদম ফ্রি চালিয়ে দেখতে পারবেন।'}`;
+    if (s && !text.includes(s.url)) text = `${text || `আপনার ব্যবসার জন্য আমাদের ${s.kindBn} দোকানের ডিজাইনটা দেখুন 😊 ভেতরে ঢুকে নিজে ঘুরে দেখতে পারবেন, কোনো লগইন লাগবে না।`}\n👉 ${s.name}: ${s.url}${text ? '' : '\nপছন্দ হলে জানাবেন, ৭ দিন একদম ফ্রি চালিয়ে দেখতে পারবেন।'}`;
     if (!text) return { ok: false, instruction: 'Ask him what to write to this customer.' };
     if (!c.lastIn?.ext_id) return { ok: false, instruction: `This chat of ${c.name} cannot be answered from here. Tell him to answer it from the Page.` };
     const last = c.rows.filter((r) => r.direction === 'in' && r.ext_id).pop() as Row;

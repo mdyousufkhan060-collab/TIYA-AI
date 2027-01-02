@@ -10,13 +10,13 @@ const LEN: Record<number, string> = { 1: "১ মাস", 3: "৩ মাস", 6:
 const MS = [1, 3, 6, 9, 12];
 const GET = ["✔️ নিজের নামে ওয়েবসাইট, মোবাইল দিয়েই চালানো যায়", "✔️ পণ্যের ছবি, দাম আর অর্ডার সব এক জায়গায়", "✔️ বিকাশ, নগদ আর কুরিয়ার বুকিং", "✔️ ভুয়া অর্ডার চেক", "✔️ ছোট কোনো সমস্যা হলে আমরাই ঠিক করে দেব"];
 
-const NOSALE = `🔹 প্রথম ১৫ দিন ফ্রি, কোনো টাকা দিতে হবে না
+const NOSALE = `🔹 প্রথম ৭ দিন ফ্রি, কোনো টাকা দিতে হবে না
 🔹 সেল না হলে বা ভালো না লাগলে আর নিতে হবে না, কোনো টাকাও লাগবে না
 🔹 ভালো লাগলে তখন ১ মাস দিয়েও শুরু করা যায়, {ONE} টাকা
 
 সত্যি কথা বলি, সেল কত হবে সেটা আপনার পণ্য, দাম আর প্রচারের ওপর। আমাদের কাজ আপনাকে নিজের একটা অনলাইন দোকান বানিয়ে দেওয়া, যেন মানুষ সহজে কিনতে পারে। দোকান সাজানো আমরা দেখিয়ে দেব।`;
 // owner, Dec 30 2026 14:44: "আমি শুরু করলাম, পারলাম না অথবা চলল না, তখন কি করবে"
-const TRY = `🔹 আগে ১৫ দিন ফ্রি
+const TRY = `🔹 আগে ৭ দিন ফ্রি
 কোনো টাকা ছাড়াই নিজে চালিয়ে দেখুন, পারছেন কিনা।
 
 🔹 তারপর চাইলে শুধু ৩ মাস নিন
@@ -50,14 +50,14 @@ const OFFLINE = `🔹 পুরনো কাস্টমার দিয়ে�
 ✅ দূরের মানুষও কিনতে পারে
 ✅ একই পণ্য দুই জায়গায় বিক্রি হয়, অফলাইনে আর অনলাইনে
 
-প্রথম ১৫ দিন ফ্রি, কোনো টাকা লাগবে না।`;
+প্রথম ৭ দিন ফ্রি, কোনো টাকা লাগবে না।`;
 const WHY = `✅ নিজের দোকান: পেজ বন্ধ বা নষ্ট হলেও আপনার দোকান থাকবে
 ✅ বারবার "দাম কত" বলতে হয় না: ছবি, দাম, সাইজ সব লেখা থাকে
 ✅ ২৪ ঘণ্টা খোলা: আপনি ঘুমালেও কাস্টমার অর্ডার দিতে পারে
 ✅ কাস্টমারের ভরসা: নিজের নামে ওয়েবসাইট থাকলে আসল দোকান মনে হয়
 ✅ সব এক জায়গায়: অর্ডার, নাম, ঠিকানা কিছু হারায় না
 
-সহজ কথায়, পেজ হলো মানুষকে ডাকার জায়গা, আর ওয়েবসাইট হলো আপনার নিজের দোকান। প্রথম ১৫ দিন ফ্রি চালিয়ে দেখুন, ভালো না লাগলে নিতে হবে না।`;
+সহজ কথায়, পেজ হলো মানুষকে ডাকার জায়গা, আর ওয়েবসাইট হলো আপনার নিজের দোকান। প্রথম ৭ দিন ফ্রি চালিয়ে দেখুন, ভালো না লাগলে নিতে হবে না।`;
 
 /** every mark and its text */
 export function cardsOf(p: Plans): Record<string, string> {
@@ -66,7 +66,7 @@ export function cardsOf(p: Plans): Record<string, string> {
   const line = (m: number) => m === 1 ? `🔹 ${LEN[1]}: ${bn(T[1])} টাকা`
     : `${m === 12 ? "🔥" : "🔹"} ${LEN[m]}: ${strike(bn(full(m)))} → ${m === 12 ? "মাত্র " : ""}${bn(T[m])} টাকা\n(${bn(off(m))}% ছাড়, বাঁচবে ${save(m)} টাকা)`;
   const dom = "🎁 আরও একটা সুবিধা: আপনার নিজের নামে একটা ডোমেইন (১,৫০০ টাকার) ১ বছর ফ্রি";
-  const all = [`প্রথম ১৫ দিন ফ্রি, আগে কোনো টাকা লাগবে না। ভালো লাগলে তারপর যত মাসের জন্য ইচ্ছা নিতে পারেন:`, ...MS.slice(0, 4).map(line), `${line(12)}\n${dom}`,
+  const all = [`প্রথম ৭ দিন ফ্রি, আগে কোনো টাকা লাগবে না। ভালো লাগলে তারপর যত মাসের জন্য ইচ্ছা নিতে পারেন:`, ...MS.slice(0, 4).map(line), `${line(12)}\n${dom}`,
     [best ? "👉 ১ বছর নিলে ৯ মাসের চেয়েও কম টাকা লাগে।" : "", till ? `⏰ ১ বছরের এই অফার ${till} পর্যন্ত।` : ""].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
   const who: Record<number, string> = {
     1: "👉 কম টাকায় শুরু করতে চাইলে এটা ভালো। ভালো লাগলে পরের মাসে আবার নেবেন।",
@@ -85,13 +85,13 @@ export function cardRule(p: Plans): string {
   const c = cardsOf(p);
   return `
 READY LISTS (owner, Dec 30 2026; they come BEFORE steps 1, 2, 3 and 5 of THE TALK wherever they fit). Write only the mark on a line of its own; the app puts the neat list there. Never write its amounts or points yourself beside it, never explain the mark.
-- [[ALL]] = every length with its price, per cent and saving. Use it whenever they ask what a website costs without naming a length ("দাম কত", "খরচ", "১৫ দিন পরে কত", "মাসে কত", "বছরে কত", "মাসে না বছরে", "প্ল্যান", "সবগুলোর দাম"), also when they name two or more lengths.
+- [[ALL]] = every length with its price, per cent and saving. Use it whenever they ask what a website costs without naming a length ("দাম কত", "খরচ", "৭ দিন পরে কত", "মাসে কত", "বছরে কত", "মাসে না বছরে", "প্ল্যান", "সবগুলোর দাম"), also when they name two or more lengths.
 - [[1]] [[3]] [[6]] [[9]] [[12]] = that one length: price, saving, what they get, whom it suits. Use it when they ask about ONE length ("৩ মাস নিলে কী সুবিধা", "এক মাসে কত", "১ বছর নিলে কী পাব"). Only that one.
 - [[NOSALE]] = for "সেল না হলে?", "বিক্রি না হলে কী হবে", "লস হলে", "order না আসলে টাকা ফেরত?".
 - [[TRY]] = for "শুরু করলাম কিন্তু চলল না / পারলাম না, তখন কী হবে", "মাঝপথে বন্ধ করলে", "ব্যবসা না চললে ওয়েবসাইটের কী হবে", "কয়েক মাস পর আর না চালালে": they are afraid to start and not manage. (Only "সেল না হলে?" = [[NOSALE]].) Never promise that they will sell.
 - [[OFFLINE]] = for "আমার অফলাইনে দোকান / ব্যবসা আছে, অনলাইনে করতে চাই", "দোকান আছে, অনলাইনে আনতে চাই": your one line first says that this is good news and the easiest start (goods and customers are there already).
 - [[WHY]] = for "ওয়েবসাইট কেন নেব", "কী দরকার", "পেজ তো আছে, ওয়েবসাইট দিয়ে কী হবে", "লাভ কী", "ওয়েবসাইট নিলে কী সুবিধা" (no length named).
-HOW THE REPLY LOOKS: ONE short warm line that answers exactly what they asked (asked "দিনে না মাসে?" → প্রতিদিন কোনো টাকা লাগে না। ; "সেল না হলে" → a kind line that the question is right), an empty line, the mark, an empty line, ONE easy question: their goods not known yet → আপনি কী বিক্রি করেন? ; known → after a price list আপনার জন্য কোনটা সুবিধা হবে? , after [[NOSALE]] / [[TRY]] / [[OFFLINE]] / [[WHY]] whether we shall show them how (their number, if it was not asked before). The free 15 days and the 1-YEAR OFFER are already inside the lists: do not write them again, and no OFFER LINE.
+HOW THE REPLY LOOKS: ONE short warm line that answers exactly what they asked (asked "দিনে না মাসে?" → প্রতিদিন কোনো টাকা লাগে না। ; "সেল না হলে" → a kind line that the question is right), an empty line, the mark, an empty line, ONE easy question: their goods not known yet → আপনি কী বিক্রি করেন? ; known → after a price list আপনার জন্য কোনটা সুবিধা হবে? , after [[NOSALE]] / [[TRY]] / [[OFFLINE]] / [[WHY]] whether we shall show them how (their number, if it was not asked before). The free 7 days and the 1-YEAR OFFER are already inside the lists: do not write them again, and no OFFER LINE.
 - The same list is already in the chat → do not send it again: answer the new point in one or two sentences. লাইফটাইম and আলাদা ৩টা ওয়েবসাইট have no mark: the steps below / above. English chats: no marks, write it in English.
 WHAT THE MARKS HOLD: ${["ALL", "3", "NOSALE", "TRY", "OFFLINE", "WHY"].map((k) => `[[${k}]] = ${c[k].replace(/\u0336/g, "").replace(/\s*\n+\s*/g, " / ")}`).join(" ‖ ")}
 CARDS ${JSON.stringify(c)}`;
@@ -104,11 +104,11 @@ export function takeCards(plans: string): [string, Record<string, string>] {
 }
 /** while the other checks run, the mark says what is inside it, so none of them adds the free days or the offer once more */
 export const nameMarks = (r0: string, past: Past = []): string => {
-  const free = past.some((x) => x.me && /(১৫|15) ?দিন/.test(x.body)) ? "" : "১৫ দিন ফ্রি "; // told before: the check against saying it twice would take the whole mark out
+  const free = past.some((x) => x.me && /(?<![\d০-৯\-–])(১৫|15|৭|7) ?দিন/.test(x.body)) ? "" : "৭ দিন ফ্রি "; // told before: the check against saying it twice would take the whole mark out
   const r = enMark(r0); let n = 0, m = -1; const t = r.replace(MARK, (_, k, at) => { if (n++) return ""; m = at; return `\n\n[[${String(k).toUpperCase()} ${free}অফার চলছে]]\n\n`; });
   if (m < 1) return t.replace(/\n{3,}/g, "\n\n").trim();
   // what the list says anyway is not said in front of it too
-  const head = t.slice(0, m), rest = t.slice(m), kept = (head.match(/[^।!?\n]+[।!?:]?|\n/g) || []).filter((x) => !/(১৫|15) ?দিন|[০-৯]{3}\s*টাকা|অফার/.test(x)).join("");
+  const head = t.slice(0, m), rest = t.slice(m), kept = (head.match(/[^।!?\n]+[।!?:]?|\n/g) || []).filter((x) => !/(?<![\d০-৯\-–])(১৫|15|৭|7) ?দিন|[০-৯]{3}\s*টাকা|অফার/.test(x)).join("");
   return `${kept.trim()}${rest}`.replace(/\n{3,}/g, "\n\n").trim();
 };
 const enMark = (r: string): string => String(r || "").replace(/\[\[[^\]\n]{1,60}\]\]/g, (x) => x.replace(/[০-৯]/g, (d) => String(BN.indexOf(d))).replace(/\[\[\s*(১ ?বছর|1 ?বছর)/, "[[12"));

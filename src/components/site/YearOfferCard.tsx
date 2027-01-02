@@ -43,7 +43,7 @@ export const YearOfferCard: React.FC<{ o: YearOffer; plan: 'starter' | 'business
           <span className="shrink-0"><b className="text-[29px] leading-none">{bn(p.now)}</b> <b className="text-[14.5px]">টাকা</b></span>
         </div>
         {start && <button type="button" onClick={go} data-testid="offer-start" className="mt-2.5 block w-full bg-[#c8102e] py-2.5 text-center text-[16px] font-bold text-white">এই অফারে শুরু করুন</button>}
-        <p className={`mt-2 text-center text-[13px] leading-snug ${mute}`}>আগে ১৫ দিন ফ্রি চালান, পরে টাকা। পরের বছর থেকে ১ বছরের দাম {bn(p.was)} টাকা।</p>
+        <p className={`mt-2 text-center text-[13px] leading-snug ${mute}`}>আগে ৭ দিন ফ্রি চালান, পরে টাকা। পরের বছর থেকে ১ বছরের দাম {bn(p.was)} টাকা।</p>
       </div>
     </div>
   );

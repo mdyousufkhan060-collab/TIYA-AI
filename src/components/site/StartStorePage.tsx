@@ -184,7 +184,7 @@ export default function StartStorePage() {
         if (error) throw new Error(error.message);
       } else if (a.ends_at && new Date(a.ends_at) < new Date()) {
         if (choice !== 'trial') { setNeedPay(true); throw new Error('Your free trial was used before. Pay for the plan below first, then tap START again.'); }
-        throw new Error('এই Gmail-এর ফ্রি ১৫ দিন আগেই শেষ হয়েছে। প্ল্যান নিতে WhatsApp করুন: 01719188777');
+        throw new Error('এই Gmail-এর ফ্রি সময় আগেই শেষ হয়েছে। প্ল্যান নিতে WhatsApp করুন: 01719188777');
       }
       const row = (sl: string) => supabase
         .from('stores')
@@ -252,7 +252,7 @@ export default function StartStorePage() {
       <div className="w-full flex-1 bg-[linear-gradient(180deg,#fbd3e3_0,#fde8f0_260px)] px-[clamp(14px,3vw,48px)] pt-[18px]">
         <a href="/demos" onClick={(e) => { if (card && !existing.length && !done) { e.preventDefault(); toDesigns(); } }} className="inline-block py-1 text-[14px] font-bold text-[#c21f66]">‹ All designs</a>
         <h1 className="mb-0.5 mt-2 text-[clamp(24px,3vw,38px)] font-extrabold tracking-tight text-[#6d0f3f]">নিজের অনলাইন দোকান খুলুন</h1>
-        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">{card ? '১৫ দিন ফ্রি' : 'আপনার দোকান কম্পিউটারে আর মোবাইলে এমন দেখাবে · পছন্দেরটায় চাপ দিন'}</p>
+        <p className="mb-4 text-[clamp(14px,1.4vw,17px)] font-semibold text-[#e5337f]">{card ? '৭ দিন ফ্রি' : 'আপনার দোকান কম্পিউটারে আর মোবাইলে এমন দেখাবে · পছন্দেরটায় চাপ দিন'}</p>
         <InAppBar design={key} />
         {body}
         <p className="mt-7 pb-3.5 text-center text-[12.5px] text-[#6b5160]">ROSE · myrosebd.com · Help: WhatsApp 01719188777 · <a className="underline" href="/policies.html">Policies</a></p>
@@ -296,7 +296,7 @@ export default function StartStorePage() {
       {step(3, 'Choose a plan', 'প্ল্যান বাছুন')}
       <div className="grid gap-2 sm:grid-cols-3">
         {([
-          ['trial', '15-day free trial', '0 Tk · pay later'],
+          ['trial', '7-day free trial', '0 Tk · pay later'],
           ['monthly', 'Monthly plan', `from ${tk(livePrice(live, 'starter', 1))} / month`],
           ['lifetime', 'Lifetime website', `${tk(lifePrice)} once`],
         ] as Array<['trial' | 'monthly' | 'lifetime', string, string]>).map(([k, t, sub]) => (
@@ -357,7 +357,7 @@ export default function StartStorePage() {
         {choice !== 'trial' && (
           <div className="space-y-2 border-[1.5px] border-[#e5337f] bg-[#fde3ed] p-3">
             <p className="text-[14px] font-extrabold text-[#6d0f3f]">Now pay for your {choice === 'lifetime' ? 'LIFETIME website' : `${STORE_PLANS[tier].label} plan (${months} months)`}: {tk(planPrice)}</p>
-            <p className="text-[12.5px] text-[#3b0a24]">Your store is already open with the 15-day trial. When the payment is checked, your plan starts by itself.</p>
+            <p className="text-[12.5px] text-[#3b0a24]">Your store is already open with the free trial. When the payment is checked, your plan starts by itself.</p>
             <BuyPlan startPlan={choice === 'lifetime' ? 'lifetime' : tier} startMonths={months} />
           </div>
         )}

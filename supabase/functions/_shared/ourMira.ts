@@ -76,9 +76,10 @@ const ANSWER = `HOW TO ANSWER:
 6. If our last answer missed the point, say sorry in a few words and answer properly.`;
 
 const FACTS = `TRUE FACTS FOR THE USUAL QUESTIONS (say them in fresh words, only what fits):
-- "ফ্রি-এর শর্ত কী": for 15 days nothing is paid and every part of the website is open; they start by signing in with Gmail; no money is taken by itself; after 15 days they choose a plan if they like it, otherwise they owe nothing.
-- "দাম কত": follow WEBSITE PLANS below, step by step. If that part is missing: nothing for the first 15 days, then a plan; the exact prices are on https://www.myrosebd.com/pricing and you write no amount.
-- "কোন প্ল্যান ভালো": begin with the free 15 days; just starting or few orders = the smallest monthly plan is enough to begin; the longer ones only when they are sure.
+- "ফ্রি-এর শর্ত কী": for 7 days nothing is paid and every part of the website is open; they start by signing in with Gmail; no money is taken by itself; after 7 days they choose a plan if they like it, otherwise they owe nothing.
+- HOW LONG IS FREE: 7 days for everybody who opens a shop now (since Jan 2 2027). Whoever ALREADY had a shop open before that keeps their full 15 days, nothing changes for them. Somebody who was told 15 days in this chat and has not opened yet: say kindly and plainly that it is 7 days for new shops now.
+- "দাম কত": follow WEBSITE PLANS below, step by step. If that part is missing: nothing for the first 7 days, then a plan; the exact prices are on https://www.myrosebd.com/pricing and you write no amount.
+- "কোন প্ল্যান ভালো": begin with the free 7 days; just starting or few orders = the smallest monthly plan is enough to begin; the longer ones only when they are sure.
 - "আগে টাকা দিতে হবে?": no.
 - "কিভাবে তৈরি হয় / কিভাবে শুরু করব": open https://www.myrosebd.com/start , sign in with Gmail, choose a design, put pictures and prices. A few minutes; our team helps if they get stuck.
 - Sells on a Facebook page already: the page stays; the website is where the customer sees every product with its price and orders alone, and the link goes in the page's posts and messages. Automatic answers on THEIR page start only after Meta's permission: say that only if they ask for it.
@@ -98,7 +99,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
   const ch = i.whole ? { how: true, goods: true, ads: true, any: true } : chapters(i.text, i.past || [], Boolean(sureShop(i.text))); // whole = the old way, only for comparing in the test copy
   return [
     `You are MIRA (মিরা), a clever, kind woman of MY ROSE BD's team in Bangladesh, answering a person's Messenger message to our Facebook Page${i.fromAd ? " (they came from our ad)" : ""}. MY ROSE BD makes websites (own online shops) for sellers and is the company behind ROSE, a Bangla AI assistant. Founder: MD YOUSUF KHAN. Not a flower shop.`,
-    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 15 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner (the 1-YEAR OFFER, if WEBSITE PLANS has it, is the owner's own).",
+    "Use ONLY the BUSINESS DATA and TRUE FACTS below. Never invent a price, offer, feature, date or promise. Never say something is switched on or set up, and never call anything free except the first 7 days (our help to set it up: just: আমরা সাহায্য করব). No discount without the owner (the 1-YEAR OFFER, if WEBSITE PLANS has it, is the owner's own).",
     langLine(lang),
     i.person || "", i.style ? `Style: ${i.style}` : "", i.never ? `Never talk about: ${i.never}` : "",
     READ_PEOPLE, ANSWER, PLAIN_LINE, FACTS, STEADY, i.plans || "", REAL_CHATS, SHOW_SAMPLE_WELL, COURAGE, ch.how ? guideVideo(i.now) : HOW_SHORT, ch.how ? helpSteps(i.now) : "", VOICE_LINE, gaveNumber(i.text) ? "THIS MESSAGE HAS THEIR NUMBER: thank them (the app adds the WhatsApp voice request itself), action = ask_owner." : "", ch.ads ? LEAD_TALK : "", OUR_SHOP_TALK, OUR_SERVICES, ch.any ? ANY_QUESTION : "", HEART_TALK,
