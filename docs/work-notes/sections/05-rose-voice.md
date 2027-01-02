@@ -43,3 +43,4 @@ Updated Dec 28 2026.
 - [x] Jan 1 15:12 Bangladesh and world guide (places/) · [ ] his test: typed and by voice
 - [x] Jan 1 17:39 the line is taken up again after a limit of the moment (2027-01-01-line-taken-up-again.md) · [ ] his voice test
 - [ ] Phone mic gives zeros while ROSE speaks (voice_diag Jan 1 17:43): "থামো" is not heard then
+- [x] Jan 2 14:20 his talk of 13:52 read, 4 mistakes mended (2027-01-02-her-talk-read.md) · [ ] his voice test

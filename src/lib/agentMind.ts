@@ -5,6 +5,7 @@
  * It can only READ (see LOOKS): it sends, changes, buys and deletes nothing. His own free key; phone numbers never go to the AI. First for the owner's
  * account alone (mindOn); null = no answer, then deepThink.ts goes its old way. Own file.
  */
+import { sureFacts } from './myPlan'; // 🔒 Jan 2 2027: his own plan's date, no promise of more days, 'on the PC'
 import { doubt } from './mindDoubt';
 import { timeNote } from './timeWords';
 import { findPages, pagesFor, asksPrice } from './mindBook';
@@ -188,6 +189,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
     if (d === LIVE && asksPrice(q)) await quick(refreshLivePrices(), 3000, undefined); // the running offer too
     const book = d === LIVE ? pagesFor(q, role === 'admin') : ''; if (book) found.push(book);
     if (d === LIVE) found.push(`NOW it is ${new Date(d.now() + 6 * 36e5).toISOString().slice(0, 16).replace('T', ' ')} in Dhaka. Numbers and times said EARLIER in the talk were true then only: never give them again as an answer, count anew from the data here.`); // 13:50: "১:৩৯ পর্যন্ত ৮ জন" was said again at 13:50
+    const sure0 = d === LIVE ? await quick(sureFacts(q), 2500, '') : ''; if (sure0) found.push(sure0); // 🔒 Jan 2 2027 (myPlan.ts)
     const when = timeNote(q); if (when) found.push(when); // timeWords.ts
     took.push(`facts ${Math.round((d.now() - t0) / 100) / 10}`);
     while (rounds < 5 && tries < 9 && turns++ < 20 && left() > 3000) {
