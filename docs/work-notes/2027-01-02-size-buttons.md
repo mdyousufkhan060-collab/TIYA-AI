@@ -4,3 +4,4 @@
 - Weight (kg) is hidden only when the size chart below has the weight column (pdp2.js reads it from the same button, so it stays in the page).
 - Label Size + 2 or more: nothing chosen at the start; Add/Buy without a size is stopped (window capture) and asks. Others (500 g, colour…) keep the first.
 - Test: /tmp/shot/size.cjs (real shop with played rows + SILKZO), sd.cjs (all demos). Undo: take 'demos/sizebtn' out of both pack lists.
+- 11:36 (owner): more than 5 sizes = pulled left/right (class pull), pressed one to the middle, place kept (SILKZO redraws). Quantity in every shop as in SILKZO (class szq). Test: size3.cjs.
