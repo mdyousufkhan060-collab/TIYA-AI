@@ -455,5 +455,5 @@
 # 2027-01-02 19:40 test copy: the price last (owner 19:21, priceLast.ts); 19:45 the ready lists stay
 # mira-test done Jan 2 19:45
 # 2027-01-02 19:50 live: the price last (owner OK 19:21)
-mira-test --no-verify-jwt
-fb-webhook --no-verify-jwt
+# mira-test done Jan 2 19:31
+# fb-webhook done Jan 2 19:30
