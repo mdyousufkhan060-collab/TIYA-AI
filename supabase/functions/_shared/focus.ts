@@ -27,6 +27,9 @@ const KINDS: Array<[string, RegExp]> = [
   ["self", re("নিজে[^?]{0,40}(শুরু|করবেন|সাজা|খুল)[^?]{0,60}(নাকি|সাহায্য|দেখিয়ে)")],
   ["ready", re("(প্রস্তুতি|চালু)[^?]{0,30}(শুরু|করে দেব|করে দেবো)")],
 ];
+// 🔒 Jan 2 2027 17:21 (the night practice found it): "আপনি কী বিক্রি করেন?" four times in a row; its two words were too few for the word check below. Not again within her last 3 answers.
+const SELLS = re("(কী|কি|কী কী|কি কি|কোন|কোন কোন) ?(ধরনের|ধরণের|রকমের)? ?(কাপড়|পণ্য|পণ্যগুলো|জিনিস|জিনিসগুলো|প্রোডাক্ট)? ?(বেশি |মূলত )?(বিক্রি|সেল|বেচেন)");
+const sellsAgain = (q: string, past: Line[]) => SELLS.test(n(q)) && !/নাকি|কিছু/.test(q) && past.filter((p) => p.me).slice(-3).some((p) => (n(p.body).match(/[^।!.\n?]*\?/g) || []).some((o) => SELLS.test(o) && !/নাকি|কিছু/.test(o)));
 const words = (s: string) => new Set(n(s).toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(আপনি|আপনার|আপনাদের|এগুলো|এগুলোর|এই|সেই|এখন|কোনো|জন্য|করে|করতে|আছে|ম্যাডাম|স্যার)$/.test(w)));
 const kind = (q: string) => KINDS.find(([, r]) => r.test(n(q)))?.[0] || "";
 /** her closing question was asked before in this chat and got its answer (or was passed over) → it goes, the answer stays */
@@ -35,6 +38,6 @@ export function askOnce(reply: string, past: Line[]): string {
   if (!m || m[1].trim().length < 25) return reply;
   const q = m[2], a = words(q), k = kind(q);
   const old = past.filter((p) => p.me).slice(-8).flatMap((p) => n(p.body).match(/[^।!.\n?]*\?/g) || []);
-  const same = old.some((o) => { const b = words(o), both = [...a].filter((w) => b.has(w)).length; return (k && kind(o) === k) || (a.size >= 3 && both / Math.min(a.size, b.size || 1) >= 0.7); });
+  const same = sellsAgain(q, past) || old.some((o) => { const b = words(o), both = [...a].filter((w) => b.has(w)).length; return (k && kind(o) === k) || (a.size >= 3 && both / Math.min(a.size, b.size || 1) >= 0.7); });
   return same ? m[1].trim() : reply;
 }
