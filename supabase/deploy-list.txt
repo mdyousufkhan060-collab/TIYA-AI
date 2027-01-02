@@ -401,4 +401,4 @@
 # 2027-01-02 13:20 test copy: lesson also when only the video was given before (showMe.ts)
 # mira-test done Jan 2 13:20
 # live (owner Dec 31 23:56: MIRA's mistakes may be mended)
-fb-webhook --no-verify-jwt
+# fb-webhook done Jan 2 13:25
