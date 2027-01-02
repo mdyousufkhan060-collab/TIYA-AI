@@ -3,7 +3,7 @@
 ## THE RULE (owner, Jan 2 2027 00:20: "দুই জায়গায় আমার করতে হবে পরিবর্তন … বার্সেলও আছে হোস্টিংগারও আছে")
 The website runs in TWO places. A website change is finished only when both have it.
 1. **Vercel** (main): www.myrosebd.com, silkzo.com, iyabd.com and all other shops. `git push` to `main`, wait for success.
-2. **Hostinger** (copy): dokan-44273, moriomfood, dokan-18667, dokan-34526, dokan-39284 .myrosebd.com, and test.myrosebd.com.
+2. **Hostinger** (copy): the 11 shops of the list below (Jan 2 14:25), moriomfood .myrosebd.com, and test.myrosebd.com.
    - `npm run build`, then `hosting/pack.sh push` (branch hostinger-test), then remove the temp folder that it prints
    - Hostinger connector: `hosting_git_deploy-website-repository` (domain meteoric-salmon-heron-88.hostingersite.com, repository_url of TIYA-AI, branch hostinger-test, directory pkg)
    - `hosting_nodejs_start-build` (node 22, app_type other, entry_file server.js, npm, archive pkg/app.zip, a message)
@@ -52,3 +52,6 @@ NOT tested: Google login of a customer on modeststyleo.com.
   ROOM: about 12 shops (72 threads) and the rest free for the build, which needs threads too. All 18 = 108, too close. So: dokan shops up to 12, main site, SILKZO and the busy own domains stay on Vercel. More than that: a bigger plan (200) or a VPS (one app for all), costs money, only on his word.
   Before every new group: read /_trial of all, add them to hostinger-awake.
   Seen: the first DNS question for a Hostinger address took about 1 s from the database's server (Vercel 0.06 s); not seen from a phone.
+- Jan 2 14:25 (owner 14:09: "যে কয়টা উঠানো যায় ওই কটা উঠাও"): 11 SHOPS ON HOSTINGER: dokan-44273, 18667, 34526, 39284, 82287, 70859, rowza, rh-fashion, mst-akhi, confidence-bd, fashoin-dhara. All 200 with https; all in hostinger-awake. An update beside 11 running shops was tried: fine, all answered during it (always send the git deploy first: app.zip is used up by a build; without it the build fails at once and the shops stay as they are).
+  Named shops with subdomain_ready = true make no circle. STOP HERE (about 12). On Vercel: www + ROSE, silkzo.com, iyabd.com, shadsodai.com, modeststyleo.com, tutul, unique-fashion, demo shops; moriomfood is shown on www (not turned: it works, and she is busy with customers).
+  Their old Vercel addresses stay as a way back; taking them out (makes room there) only after some quiet days.
