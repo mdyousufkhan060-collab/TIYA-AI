@@ -5,3 +5,6 @@
 - NOT changed: posts already on Facebook, finished videos and the running ad, LOCKED / notes / old migrations. ROSE Business free month (30 days) is another thing and stays.
 - Same day 15:59: home page on phones: both buttons in one line (.nh-cta in public/home-new/index.html).
 - Undo: revert the commit and set '15 days' in start_website_trial().
+
+## The running ad (owner 16:28: one week in the ad too)
+Post 122120397189562344 edited in Business Suite › Posts › … › Manage post › Edit reel (16:34): "প্রথম ৭ দিন একদম ফ্রি", nothing else. Business Suite said "couldn't be published", but the post IS changed (read back from Facebook). The ad went to PENDING_REVIEW by itself. The VIDEO still shows a calendar "১৫ দিন একদম ফ্রি": a published video cannot be changed, a new one is needed.
