@@ -56,7 +56,7 @@ export const AccountCard: React.FC<{ admin?: boolean; onOpen?: () => void }> = (
         {/* LOCKED (owner OK, Nov 30 8:20 PM · Account-merge-mockup): the card opens MY ACCOUNT (password, community, delete) */}
         {onOpen && <small className="block text-[10.5px] font-bold text-pink-600 dark:text-pink-300">চাপ দিলে: পাসওয়ার্ড · অ্যাকাউন্ট ›</small>}
       </span>
-      <button type="button" onClick={() => void supabase.auth.signOut()} className="shrink-0 border border-[#E5E5EA] px-2.5 py-1.5 text-[12px] font-bold text-[#111114] dark:border-[#26262B] dark:text-[#F2F2F4]" data-testid="account-logout">
+      <button type="button" onClick={() => void supabase.auth.signOut({ scope: 'local' })} className="shrink-0 border border-[#E5E5EA] px-2.5 py-1.5 text-[12px] font-bold text-[#111114] dark:border-[#26262B] dark:text-[#F2F2F4]" data-testid="account-logout">
         ⎋ লগআউট
       </button>
     </div>

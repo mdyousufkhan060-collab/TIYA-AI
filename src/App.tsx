@@ -2842,7 +2842,7 @@ export default function App() {
     } catch {
       /* ignore */
     }
-    await supabase.auth.signOut(SHOP_DOOR ? { scope: 'local' } : undefined); // 🔒 Jan 1 2027: LOG OUT in a shop's admin leaves ROSE signed in
+    await supabase.auth.signOut({ scope: 'local' }); // 🔒 Jan 2 2027 18:14 (owner): LOG OUT closes only THIS app; it used to end that Gmail in his other ROSE app, PC and shop admin too
     setShowAdminScreen(false);
     setShowMotivationScreen(false);
     setActiveTab('home');

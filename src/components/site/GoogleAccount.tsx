@@ -38,7 +38,7 @@ export async function googleSignIn(back: string, chooseAccount = true) {
 }
 
 export async function switchGmail(back: string) {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: 'local' }); // 🔒 Jan 2 2027 18:14: only this app / this browser, never his other app, PC or phone
   await googleSignIn(back, true);
 }
 
@@ -50,7 +50,7 @@ export function maskEmail(e: string) {
 }
 
 export async function googleLogout() {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: 'local' }); // 🔒 Jan 2 2027 18:14: only this app / this browser, never his other app, PC or phone
 }
 
 const G = () => <img src="/brand/google.svg" alt="" className="h-[18px] w-[18px]" />;

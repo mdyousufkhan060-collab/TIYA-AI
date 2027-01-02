@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 
 /**
@@ -18,18 +18,22 @@ async function print(t: string): Promise<string> {
 }
 
 export function useShopKeySync(userId?: string | null, gemini?: string, groq?: string) {
+  /* 🔒 Jan 2 2027 18:14 (owner: "কি গুলো সরে গেছে"): an EMPTY box may clear the server's key only when this same Gmail really had a key here a moment ago and took it out.
+     Signing in on another app or phone (where no key was ever pasted) used to clear it, and MIRA then answered nobody. */
+  const had = useRef('');
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) { had.current = ''; return; }
     const g = String(gemini || '').trim();
     const q = String(groq || '').trim();
     const slot = `rose_shopkey2_${userId}`; // 🔒 Dec 27 2026: sent once more, the server threw Google's new AQ. keys away before
     let stop = false;
     const t = window.setTimeout(async () => {
+      if (!stop && (g || q)) had.current = userId;
       const fp = await print(`${g}|${q}`);
       let old: string | null = null;
       try { old = localStorage.getItem(slot); } catch { /* private mode */ }
       if (stop || old === fp) return;
-      if (!g && !q && old === null) return; // never had a key: nothing to clear
+      if (!g && !q && (old === null || had.current !== userId)) return; // never had a key here: nothing to clear
       const { data, error } = await supabase.rpc('set_my_shop_ai_key', { p_gemini: g, p_groq: q });
       // not a shop owner yet (false) → try again next time, so a new shop gets the key by itself
       if (!error && (data === true || (!g && !q))) { try { localStorage.setItem(slot, fp); } catch { /* ignore */ } }
