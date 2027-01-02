@@ -1806,3 +1806,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-02 · WHICH AD RUNS NOW (src/lib/adsNow.ts: counted by the app, given to the mind) + A LETTER WITHOUT A SUBJECT IS ASKED FOR FIRST (src/lib/letterAsk.ts). Note: 2027-01-02-talk-1550.md
 - LOCKED 2027-01-02 · NEW SHOPS 7 FREE DAYS (start_website_trial, TRIAL_DAYS; shops open before keep 15) · home page phone: two buttons in one line. Note: 2027-01-02-seven-free-days.md
 - LOCKED 2027-01-02 · /demos ONE COMPUTER + ONE PHONE (public/demos/twoview.js, real pictures of public/start-pc). Note: 2027-01-02-demos-two-view.md
+- LOCKED 2027-01-02 · THE TEAM WRITES RIGHT BANGLA (supabase/functions/_shared/spellRight.ts: wrong words mended by code; links, quotes and the shop's own words stay). Note: 2027-01-02-spell-right.md

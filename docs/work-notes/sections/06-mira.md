@@ -69,3 +69,7 @@ Updated Dec 28 2026.
 - [x] Jan 1 02:35 focus.ts live; [ ] same for ROSE, ARIN, ZAYAN and shop MIRA; [ ] look at the first real chats
 - [x] Jan 1 17:13 lesson 4 live (goodTalk.ts, chatMend.ts); [ ] count Jan 2-4 whether more people write again; [x] ARIN lesson 1 (17:35), his test good 17:43; [x] ZAYAN lesson 1; [x] nextVideo.ts live 18:02, [ ] look at the first idea; [x] NAIRA lesson 1, his test left
 - [x] Jan 1 two-word writers (2027-01-01-few-words.md) · [ ] OWNER'S YES on a note must be silent (ownerYes.ts is ready, not live: waits for his word)
+
+- [x] Jan 2 2027 17:20 wrong Bangla spellings mended by code in every answer (spellRight.ts), live; note 2027-01-02-spell-right.md
+- [ ] Morning self-check + night practice rest since Dec 30 (PAUSE AI, his switch): run them on the free key? waits for his word
+- [ ] Weekly list of new wrong words; second reading for stiff / repeated sentences

@@ -419,4 +419,11 @@
 # fb-page --no-verify-jwt done Jan 2 16:30
 
 # 2027-01-02 17:20 test copy: wrong Bangla spellings mended by code (spellRight.ts, owner 17:06)
+# mira-test done Jan 2 17:12
+# 2027-01-02 17:20 live (owner Dec 31 23:56: MIRA's mistakes may be mended); test copy 10 of 10 right
 mira-test --no-verify-jwt
+fb-webhook --no-verify-jwt
+mira-draft
+mira-practice --no-verify-jwt
+rose-chat --no-verify-jwt
+shop-talk --no-verify-jwt

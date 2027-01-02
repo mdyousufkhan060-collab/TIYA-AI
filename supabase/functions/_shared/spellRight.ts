@@ -24,6 +24,7 @@ export function spellRight(text: string, keep = ""): string {
   const mend = (t: string): string => {
     let r = t.replace(WORDRE, (w) => (own.includes(w) ? w : WORDS.get(w)!));
     for (const s of STEMS) r = r.replace(s.re, (w, e: string) => (own.includes(w) ? w : s.b + e));
+    r = r.replace(/([\u0980-\u09FF])[ \t]*—[ \t]*(?=[\u0980-\u09FF])/g, "$1, "); // a long dash inside a Bangla sentence reads like a book
     return r.replace(/ {2,}/g, " ").replace(/ +([।,!?])/g, "$1");
   };
   // a link and somebody's own words in quotes are not touched

@@ -11,6 +11,7 @@ ok("link stays", s("https://x.com/তৈরী দেখুন"), "https://x.com
 ok("own name stays", s("রহিম পোষাক ঘর", "দোকান: রহিম পোষাক ঘর"), "রহিম পোষাক ঘর");
 ok("good words stay", s("ধারণা, তৈরির, পেজের, করবেন, জিনিস, সুজন, ধরনা"), "ধারণা, তৈরির, পেজের, করবেন, জিনিস, সুজন, ধরনা");
 ok("price list stays", s("🔹 ৩ মাস: ৪̶,̶৫̶০̶০̶ → ৪,২০০ টাকা\n(৭% ছাড়, বাঁচবে ৩০০ টাকা)"), "🔹 ৩ মাস: ৪̶,̶৫̶০̶০̶ → ৪,২০০ টাকা\n(৭% ছাড়, বাঁচবে ৩০০ টাকা)");
+ok("long dash", s("দারুণ ব্যাপার—এতে সুবিধা, A — B"), "দারুণ ব্যাপার, এতে সুবিধা, A — B");
 const one = "দেখিয়ে দিব, তৈরী".replace(/\u09AF\u09BC/g, "\u09DF"); ok("one sign stays one sign", String(s(one).includes("\u09DF") && s(one).endsWith("তৈরি")), "true");
 const same = "ঠিক আছে, দেখিয়ে দিচ্ছি।"; ok("untouched", String(s(same) === same), "true");
 console.log(bad ? `${bad} wrong` : "all right"); if (bad) process.exit(1);
