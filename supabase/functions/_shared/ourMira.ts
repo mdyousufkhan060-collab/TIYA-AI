@@ -42,6 +42,7 @@ import { ABOUT_JSON, ABOUT_RULE, aboutOf, type About } from "./personNotes.ts"; 
 import { airy } from "./airy.ts"; // 🔒 Jan 1 2027
 import { saidBelow } from "./saidBelow.ts"; // 🔒 Jan 1 2027 12:27
 import { SHORT_RULE, SHORT_WORDS, shortStep, writesShort } from "./fewWords.ts"; // 🔒 Jan 1 2027 19:21
+import { teachStart } from "./showMe.ts"; // 🔒 Jan 2 2027 10:09: "দেখিয়ে দিন" = the video and the steps, like a teacher
 import { oneHelp } from "./oneHelp.ts"; // 🔒 Jan 1 2027 13:05
 import { mixedGoods } from "./mixedGoods.ts"; // 🔒 Jan 1 2027 14:38
 import { SHOW_SAMPLE_WELL, TALK_WELL } from "./goodTalk.ts"; // 🔒 Jan 1 2027 16:57
@@ -175,5 +176,6 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action === "reply" && !i.extra) o.reply = mixedGoods(o.reply, i.text, nm, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = kindFirst(oneHelp(o.reply, i.text, lang === "bn"));
   if (o.action !== "ignore") o.reply = saidBelow(airy(o.reply)); // 🔒 Jan 1 2027 10:17: short paragraphs
+  if (o.action !== "ignore" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = teachStart(o.reply, i.text, whole, lang === "bn", i.now);
   return o;
 }

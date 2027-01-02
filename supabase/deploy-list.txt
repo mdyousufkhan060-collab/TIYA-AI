@@ -393,3 +393,6 @@
 # mira-test done
 # 2027-01-02 10:03 live (owner 09:53 "আমার টিমকেও শিখাও"): who was left without an answer (missedChats.ts), how to pay (payHow.ts)
 # fb-webhook done Jan 2 10:03
+
+# 2027-01-02 10:20 test copy: "show me" = video 1 + three steps (showMe.ts)
+mira-test --no-verify-jwt
