@@ -1,7 +1,7 @@
 /**
  * 🔒 PC BUTTON ON THE PHONE (owner MD YOUSUF KHAN, Jan 1 2027 22:35, picture ROSE-PC-Button-Demo, "রেডি কর" 22:47; 22:38: only Business, never Student / Personal).
  * Tap PC on the phone's home → his own PC is found → every job he says goes to the PC without the word "পিসিতে" (pcRoute.ts asks pcModeOn()), she answers from the
- * PC's SPEAKER by herself (23:02, no switch to press), and from the phone too (23:11: heard in both places). The PC's MICROPHONE is off all the time (22:59). "ফোনে …" still means the phone. END on either side ends it.
+ * PC's SPEAKER by herself (23:02, no switch to press) and the phone stays silent (Jan 2 15:01; before: both). The PC's MICROPHONE is off all the time (22:59). "ফোনে …" still means the phone. END on either side ends it.
  * The two sides speak over a private realtime line "pc:<his id>" (only he can join it, and only a Business account: public._pc_ok()). Nothing is stored,
  * no words of his are sent over it: only on / off, a beat every 8 s and, when he turned the PC speaker on, the sound of her voice.
  * Own file; look: components/PcMode.tsx. One ROSE stays one ROSE (oneRose.ts): this only says where the jobs go.
@@ -13,9 +13,10 @@ import { pcAllowed } from './bizAccess';
 import { inRoseDesktop } from '../components/desktop/DesktopAllow';
 import { holdMic } from './voiceMute';
 import { talkingOnPhone } from './whereHeTalks';
-import { pcmStreamPlayer, type PcmStreamPlayer } from './pcmStream';
+import type { PcmStreamPlayer } from './pcmStream';
+import { keepSpeaker, speakerOpen, speakerPlayer } from './pcSpeaker'; // 🔒 Jan 2 2027 15:01
 
-export type PcState = { st: 'off' | 'finding' | 'on' | 'asleep' | 'none'; name: string; loud: boolean; /** the PC answered: its microphone is off */ quiet: boolean };
+export type PcState = { st: 'off' | 'finding' | 'on' | 'asleep' | 'none'; name: string; loud: boolean; /** the PC answered: its microphone is off */ quiet: boolean; /** the PC's window may not make a sound before one click in it */ click?: boolean };
 const OFF: PcState = { st: 'off', name: '', loud: false, quiet: false };
 let cur: PcState = OFF;
 const subs = new Set<() => void>();
@@ -71,7 +72,7 @@ let chosen = false; let quietAt = 0;
 function pcAnswers(snd: boolean): void {
   quietAt = Date.now();
   const auto = snd && !chosen && !cur.loud;
-  put({ quiet: true, ...(auto ? { loud: true } : {}) });
+  put({ quiet: true, click: !snd, ...(auto ? { loud: true } : {}) });
   if (auto) { chosen = true; tell(); }
 }
 
@@ -108,8 +109,9 @@ export function stopPcMode(say = true, left?: { st: PcState['st']; name: string 
 /** PC speaker on / off, from the phone's card */
 export function setPcLoud(on: boolean): void { chosen = true; put({ loud: on }); tell(); }
 
-/** her voice is heard on the PC too (owner 23:11: "দুই জায়গায় শোনা যাবে": the phone AND the PC) */
-export const soundOnPc = (): boolean => pcModeOn() && cur.loud && cur.quiet;
+/** her voice comes from the PC ONLY, the phone is silent (owner Jan 2 15:01, replaces "both places" of Jan 1 23:11). The PC cannot sound (one click still needed, speaker OFF, no answer) = the phone speaks: she is never silent on both */
+export const soundOnPc = (): boolean => pcModeOn() && cur.loud && cur.quiet && !cur.click;
+export const onPcSound = (f: (v: boolean) => void) => sub(() => f(soundOnPc()));
 /** her voice is playing on the PC now (and 1.5 s after): the phone's microphone would take it for his */
 export const pcDeaf = (): boolean => soundOnPc() && Date.now() < ((window as unknown as { __roseSpeakUntil?: number }).__roseSpeakUntil || 0) + 1500;
 
@@ -126,31 +128,19 @@ export function pcHear(b64: string): void {
 export function pcHush(): void { bag = ''; if (pcModeOn() && cur.loud) send('hush'); }
 
 // ---------------------------------------------------------------- the PC's side (strip at the top)
-export type OnPc = { on: boolean; loud: boolean };
+export type OnPc = { on: boolean; loud: boolean; /** one click is needed before this window may sound */ click?: boolean };
 let seen: OnPc = { on: false, loud: false };
 const pcSubs = new Set<() => void>();
-const show = (p: OnPc) => { if (p.on === seen.on && p.loud === seen.loud) return; seen = p; pcSubs.forEach((f) => f()); };
+const show = (p: OnPc) => { if (p.on === seen.on && p.loud === seen.loud && !p.click === !seen.click) return; seen = p; pcSubs.forEach((f) => f()); };
 export const usePhoneOnPc = (): OnPc => useSyncExternalStore((f) => { pcSubs.add(f); return () => { pcSubs.delete(f); }; }, () => seen, () => seen);
 let quietT: ReturnType<typeof setTimeout> | null = null; let voice: PcmStreamPlayer | null = null; let voiceT: ReturnType<typeof setTimeout> | null = null;
 const hush = () => { if (voiceT) clearTimeout(voiceT); voiceT = null; voice?.pause(); voice = null; };
-/** can this PC make a sound now? (a window nobody has touched yet may not: then her voice stays on the phone) */
-let sndOk = false;
-async function canSound(): Promise<boolean> {
-  if (sndOk) return true;
-  try {
-    const c = new AudioContext();
-    await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 400))]);
-    sndOk = c.state === 'running';
-    void c.close();
-  } catch { /* no speaker */ }
-  return sndOk;
-}
 function phoneSays(on: boolean, loud: boolean): void {
   if (quietT) { clearTimeout(quietT); quietT = null; }
-  if (on) { holdMic(true); void canSound().then((snd) => send('quiet', { snd })); } // he talks at the phone: this computer's microphone is off and its own talk ends (PhoneOnPcStrip)
+  if (on) { holdMic(true); void speakerOpen().then((snd) => { send('quiet', { snd }); if (seen.on) show({ ...seen, click: !snd }); }); } // he talks at the phone: this computer's microphone is off and its own talk ends (PhoneOnPcStrip)
   else { holdMic(false); hush(); }
   if (!loud) hush();
-  show({ on, loud: on && loud });
+  show({ on, loud: on && loud, click: on && seen.click });
   if (on) quietT = setTimeout(() => phoneSays(false, false), 26000); // the phone is gone without END
 }
 /** the PC app waits for his phone; gives back how to stop waiting */
@@ -163,7 +153,7 @@ export function waitForPhone(): () => void {
       if (e === 'hush') hush();
       if (e === 'home' && seen.on) void import('./pcBubble').then((b) => b.pcBack());
       if (e === 'sound' && seen.on && seen.loud && typeof p.d === 'string') {
-        voice ||= pcmStreamPlayer(1, 1); voice.push(p.d);
+        voice ||= speakerPlayer(); voice.push(p.d);
         if (voiceT) clearTimeout(voiceT);
         const v = voice; voiceT = setTimeout(() => { if (voice === v) voice = null; void v.end(); }, 1500);
       }
@@ -174,7 +164,8 @@ export function waitForPhone(): () => void {
   })();
   // the line could not be opened: his voice lines from the phone show it instead (every 5 s, only then)
   const back = setInterval(() => { if (joined !== false || !inRoseDesktop()) return; void talkingOnPhone().then((t) => { if (!dead && joined === false) phoneSays(t, false); }); }, 5000);
-  return () => { dead = true; clearInterval(back); phoneSays(false, false); void line?.unsubscribe(); line = null; };
+  const shut = keepSpeaker(() => { if (seen.on) { send('quiet', { snd: true }); show({ ...seen, click: false }); } });
+  return () => { dead = true; shut(); clearInterval(back); phoneSays(false, false); void line?.unsubscribe(); line = null; };
 }
 /** from the phone: ROSE's window on the PC comes to the front (pcComeHome.ts) */
 export const pcHome = () => send('home');

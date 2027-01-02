@@ -1,4 +1,4 @@
-import { pcDeaf, pcHear, pcHush } from '../lib/pcMode';
+import { onPcSound, pcDeaf, pcHear, pcHush, soundOnPc } from '../lib/pcMode';
 import { micHeld } from '../lib/voiceMute';
 import { jobResult } from '../lib/sameJob';
 import { voiceNow } from '../lib/agentTalk';
@@ -172,16 +172,18 @@ export function useTiyaLiveVoice({
   const minuteTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const stopMinutes = () => { if (minuteTimerRef.current) { clearInterval(minuteTimerRef.current); minuteTimerRef.current = null; } };
 
+  const [pcSound, setPcSound] = useState(false);
+  useEffect(() => onPcSound(setPcSound), []);
   // Sync live volume changes to GainNode immediately
   useEffect(() => {
     if (gainNodeRef.current && outputCtxRef.current) {
       gainNodeRef.current.gain.setTargetAtTime(
-        settings.volume,
+        soundOnPc() ? 0 : settings.volume, // 🔒 Jan 1 2027: PC speaker ON = her voice from one place only
         outputCtxRef.current.currentTime,
         0.02,
       );
     }
-  }, [settings.volume]);
+  }, [settings.volume, pcSound]);
 
   const stopPlaybackQueue = useCallback(() => {
     for (const source of activeSourcesRef.current) {
@@ -426,7 +428,7 @@ export function useTiyaLiveVoice({
     if (inputCtx.sampleRate === 48000) void makeDenoiser(48000).then((d) => { denoiser = d; });
     const outputCtx = new AudioContext({ sampleRate: 24000 });
     const gainNode = outputCtx.createGain();
-    gainNode.gain.value = currentSettings.volume;
+    gainNode.gain.value = soundOnPc() ? 0 : currentSettings.volume;
     try { echoLoop?.close(); } catch { /* ignore */ }
     echoLoop = null;
     void playThroughEchoLoop(outputCtx, gainNode).then((l) => {

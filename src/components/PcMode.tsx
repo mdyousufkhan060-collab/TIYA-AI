@@ -49,6 +49,7 @@ export const PcCard: React.FC<{ light: boolean; className?: string }> = ({ light
           <button type="button" role="switch" aria-checked={m.loud} onClick={() => setPcLoud(!m.loud)} data-testid="pc-loud" className="shrink-0 py-0.5 font-semibold" style={{ color: mute }}>PC speaker: <b style={{ color: ink }}>{m.loud ? 'ON' : 'OFF'}</b></button>
         </div>
       ) : <p className="mt-1" style={{ color: mute }}>{SAY[m.st]}</p>}
+      {on && m.click && <p className="mt-1 font-semibold" data-testid="pc-click">পিসিতে ROSE-এর উপর একবার ক্লিক করুন, তাহলে পিসি থেকে আওয়াজ আসবে।</p>}
     </section>
   );
 };
@@ -66,7 +67,7 @@ export const PhoneOnPcStrip: React.FC<{ userId?: string | null; /** ends the tal
       <i aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: '#16c172' }} />
       <b className="whitespace-nowrap">TALKING FROM YOUR PHONE</b>
       <span className="whitespace-nowrap" style={{ color: light ? '#3f6076' : '#9cc3dc' }}>Mic OFF · Speaker {s.loud ? 'ON' : 'OFF'}</span>
-      <button type="button" onClick={() => pcLoud(!s.loud)} className="whitespace-nowrap px-3 py-1 text-[12.5px] font-extrabold" style={{ border: `1.5px solid ${BLUE}`, color: light ? '#00719e' : '#6fd0ff' }}>{s.loud ? 'TURN OFF' : 'TURN ON'}</button>
+      {s.click ? <button type="button" data-testid="pc-sound-click" className="whitespace-nowrap px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: '#e08a00' }}>CLICK FOR SOUND</button> : <button type="button" onClick={() => pcLoud(!s.loud)} className="whitespace-nowrap px-3 py-1 text-[12.5px] font-extrabold" style={{ border: `1.5px solid ${BLUE}`, color: light ? '#00719e' : '#6fd0ff' }}>{s.loud ? 'TURN OFF' : 'TURN ON'}</button>}
       <button type="button" onClick={pcEnd} className="px-3 py-1 text-[12.5px] font-extrabold text-white" style={{ background: '#d5133f' }}>END</button>
     </div>
   );

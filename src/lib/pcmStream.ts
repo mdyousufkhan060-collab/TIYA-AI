@@ -16,9 +16,9 @@ export type PcmStreamPlayer = {
   totalMs: () => number;
 };
 
-export function pcmStreamPlayer(volume = 1, rate = 1, sampleRate = 24000): PcmStreamPlayer {
+export function pcmStreamPlayer(volume = 1, rate = 1, sampleRate = 24000, /** Jan 2 2027 (pcSpeaker.ts): an open sound door to use; it is not closed afterwards */ own?: AudioContext): PcmStreamPlayer {
   const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
-  const ctx: AudioContext = new Ctx();
+  const ctx: AudioContext = own || new Ctx();
   void ctx.resume().catch(() => undefined);
   const gain = ctx.createGain();
   gain.gain.value = Math.max(0, Math.min(1, volume));
@@ -34,7 +34,7 @@ export function pcmStreamPlayer(volume = 1, rate = 1, sampleRate = 24000): PcmSt
   const finish = () => {
     if (p.ended) return;
     p.ended = true;
-    void ctx.close().catch(() => undefined);
+    if (own) gain.disconnect(); else void ctx.close().catch(() => undefined);
     done?.();
   };
   const p: PcmStreamPlayer = {
