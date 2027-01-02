@@ -436,6 +436,7 @@ function start(S, P, liveId) {
     save(); toast(i >= 0 ? 'Removed from wishlist' : 'Saved to wishlist');
   }
   window.__rose = { add: addCart, wish: toggleWish, toast: toast,
+  have: function (i) { return st.cart.reduce(function (a, x) { return a + (x.id === i ? x.q : 0); }, 0); }, less: function (i) { for (var k = st.cart.length - 1; k >= 0; k--) if (st.cart[k].id === i) { if (--st.cart[k].q <= 0) st.cart.splice(k, 1); save(); return; } }, // 🔒 Jan 2 2027: cartbtn.js
   acc: function (btn) { var box = btn.parentNode, open = !box.classList.contains('on'); [].forEach.call(box.parentNode.querySelectorAll('.pacc'), function (x) { x.classList.remove('on'); x.querySelector('.pab').hidden = true; }); if (open) { box.classList.add('on'); box.querySelector('.pab').hidden = false; } },
   share: function (i) {
     var pr = P[i], u = location.href;
