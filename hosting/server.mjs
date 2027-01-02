@@ -53,6 +53,8 @@ const isFile = (p) => {
 };
 const files = sirv(DIST, { etag: true, dotfiles: true, maxAge: 0, setHeaders: (res, _p) => { if (!res.hasHeader('X-Rose-Cache')) return; const c = res.getHeader('X-Rose-Cache'); res.removeHeader('X-Rose-Cache'); res.setHeader('Cache-Control', c); } });
 const zip = compression();
+// Jan 2 2027: the plan allows 120 processes and threads for everything together, and every address runs its own copy of this app
+const threads = () => { try { return /Threads:\s*(\d+)/.exec(readFileSync('/proc/self/status', 'utf8'))[1]; } catch { return '?'; } };
 
 function helpers(req, res, url) {
   req.query = Object.fromEntries(url.searchParams);
@@ -73,7 +75,7 @@ async function serve(req, res) {
   const want = String(req.headers['x-rose-test-host'] || ''), host = real ? asked : /^[a-z0-9.-]{3,80}$/.test(want) ? want : 'www.myrosebd.com';
   req.headers.host = host; delete req.headers['x-forwarded-host']; delete req.headers['x-forwarded-uri'];
   const url = new URL(req.url, `https://${host}`);
-  if (url.pathname === '/_trial') { res.setHeader('Cache-Control', 'no-store'); return res.end(`ROSE trial OK · ${asked} · memory ${Math.round(process.memoryUsage().rss / 1048576)} MB · up ${Math.round(process.uptime())} s`); }
+  if (url.pathname === '/_trial') { res.setHeader('Cache-Control', 'no-store'); return res.end(`ROSE trial OK · ${asked} · memory ${Math.round(process.memoryUsage().rss / 1048576)} MB · up ${Math.round(process.uptime())} s · threads ${threads()}`); }
   for (const h of headers) if (hit(h, url.pathname, req, host)) for (const { key, value } of h.headers) { res.setHeader(key, value); if (/^cache-control$/i.test(key)) res.setHeader('X-Rose-Cache', value); }
   if (!real) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (!real && url.pathname === '/robots.txt') { res.removeHeader('X-Rose-Cache'); return res.end('User-agent: *\nDisallow: /\n'); }
