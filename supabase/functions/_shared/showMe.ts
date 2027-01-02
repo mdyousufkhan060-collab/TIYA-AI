@@ -26,7 +26,7 @@ ${url}
 export function teachStart(reply: string, text: string, whole: Array<{ me: boolean; body: string }>, bn: boolean, now = Date.now()): string {
   if (!bn || !wantsShown(text)) return reply;
   const g = SHORT_GUIDES.find((x) => x.n === 1 && now >= Date.parse(x.from)); if (!g) return reply;
-  if (whole.some((p) => p.me && p.body.includes(g.id))) return reply; // shown already
+  if (whole.some((p) => p.me && nf(p.body).includes(nf("তারপর এই ৩টা কাজ করুন")))) return reply; // taught already. 13:15: only the steps count: the video alone stood in the first greeting, and who then asked to be shown got just "give me your number"
   const others = (reply.match(/youtu[^\s]+/g) || []).filter((u) => !u.includes(g.id)); if (others.length) return reply; // she chose the video of another job
   return lesson(shortGuideUrl(g.id), [...whole.filter((p) => !p.me).map((p) => p.body), text].some((x) => NUM.test(nf(x).replace(/[\s-]/g, ""))));
 }

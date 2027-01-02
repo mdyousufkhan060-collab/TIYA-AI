@@ -7,5 +7,6 @@ test("asked to be shown = the video and the steps, once", () => {
   const r = teachStart("নম্বর দিন", "আমাকে দেখিয়ে দিন", [], true, now);
   expect(r).toContain("ijRNfe5L2NE"); expect(r).toContain("মোবাইল নম্বরটা দিন");
   expect(teachStart("নম্বর দিন", "দেখিয়ে দিন", [{ me: true, body: r }], true, now)).toBe("নম্বর দিন");
+  expect(teachStart("নম্বর দিন", "আমাকে দেখিয়ে দিন", [{ me: true, body: "এই ভিডিওতে: https://youtube.com/shorts/ijRNfe5L2NE" }], true, now)).toContain("৩টা কাজ"); // Jan 2 11:37
   expect(teachStart("x", "দেখিয়ে দিন", [{ me: false, body: "01700 000000" }], true, now)).toContain("দেওয়া নম্বরে");
 });

@@ -398,3 +398,5 @@
 # mira-test done
 # 2027-01-02 10:26 live (owner 10:09 "একজন শিক্ষকের মত গাইড দাও")
 # fb-webhook done Jan 2 10:26
+# 2027-01-02 13:20 test copy: lesson also when only the video was given before (showMe.ts)
+mira-test --no-verify-jwt
