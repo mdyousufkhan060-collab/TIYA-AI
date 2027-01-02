@@ -244,7 +244,6 @@ function start(S, P, liveId) {
   applyDesign(dz, !!qs.get('design'));
   // LOCKED (Nov 29 2026): the admin's big changes for this one shop (27 SITE STUDIO, studio.js)
   if (window.ROSE_STUDIO) window.ROSE_STUDIO.fromStore(S.studio);
-  var spt = (S.studio || {}).paint || {}; window.__btnOwn = !!(dz.btn || dz.btn_text || spt.add_to_cart || spt.order_now || spt.all_buttons || spt.second_buttons); // 🔒 Jan 2 2027: own button colours stay (cartbtn.js)
   document.title = S.live ? ((S.seo && S.seo.title) || (S.name + (S.tagline ? ' · ' + S.tagline : ''))) : S.name + ' · ' + S.tagline + ' (Demo)';
   (function () { var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', S.live ? ((S.seo && S.seo.description) || (S.name + ': ' + (S.tagline || 'online shop') + '. Home delivery, ' + (S.city || 'Bangladesh') + '.')) : 'Demo online store made with ROSE Store Builder.'); })();
 
