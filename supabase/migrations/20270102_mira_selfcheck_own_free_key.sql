@@ -1,0 +1,2 @@
+-- Applied Jan 2 2027 as mira_selfcheck_own_free_key (owner 17:21). Full text in the database: _mira_selfcheck_start(), cron job 52.
+-- Self-check and practice run on the owner's own FREE key also while PAUSE AI is on; the main SERVER AI switch still stops them. 10 questions a day in turn.
