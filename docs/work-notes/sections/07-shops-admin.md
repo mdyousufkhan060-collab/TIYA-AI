@@ -6,7 +6,8 @@ Updated Dec 28 2026.
 - [x] New shop opens (checked before every upload)
 
 ## Left
-- [ ] Google Merchant look, Google Maps appeal photos
+- [x] Jan 2 2027 MY ROSE BD stands on Google Maps again (seen in Google places)
+- [ ] Google Merchant look; Business Profile: look inside (photos, description, website link)
 - [ ] IYABD speed 83
 - [x] Dec 30: shop chat arrow at 390 px (looked at 390, 360, 320: inside)
 - [ ] Oshudhghor's 18 herbal photos by eye
