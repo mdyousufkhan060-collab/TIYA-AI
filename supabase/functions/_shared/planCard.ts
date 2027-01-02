@@ -67,7 +67,7 @@ export function cardsOf(p: Plans): Record<string, string> {
   const line = (m: number) => m === 1 ? `🔹 ${LEN[1]}: ${bn(T[1])} টাকা`
     : `${m === 12 ? "🔥" : "🔹"} ${LEN[m]}: ${strike(bn(full(m)))} → ${m === 12 ? "মাত্র " : ""}${bn(T[m])} টাকা\n(${bn(off(m))}% ছাড়, বাঁচবে ${save(m)} টাকা)`;
   const dom = "🎁 আরও একটা সুবিধা: আপনার নিজের নামে একটা ডোমেইন (১,৫০০ টাকার) ১ বছর ফ্রি";
-  const all = [`প্রথম ৭ দিন ফ্রি, আগে কোনো টাকা লাগবে না। ভালো লাগলে তারপর যত মাসের জন্য ইচ্ছা নিতে পারেন:`, ...MS.slice(0, 4).map(line), `${line(12)}\n${dom}`,
+  const all = [`প্রথম ৭ দিন ফ্রি, আগে কোনো টাকা লাগবে না। ভালো লাগলে তারপর যত মাসের জন্য ইচ্ছা নিতে পারেন:`, ...[3, 6, 9].map(line), `${line(12)}\n${dom}`, `${line(1)}\n(কমে শুরু করতে চাইলে)`,
     [best ? "👉 ১ বছর নিলে ৯ মাসের চেয়েও কম টাকা লাগে।" : "", till ? `⏰ ১ বছরের এই অফার ${till} পর্যন্ত।` : ""].filter(Boolean).join("\n")].filter(Boolean).join("\n\n");
   const who: Record<number, string> = {
     1: "👉 কম টাকায় শুরু করতে চাইলে এটা ভালো। ভালো লাগলে পরের মাসে আবার নেবেন।",
@@ -79,16 +79,16 @@ export function cardsOf(p: Plans): Record<string, string> {
   const single = (m: number) => [m === 1 ? `🔹 ১ মাসের প্ল্যান: ${bn(T[1])} টাকা`
     : `${m === 12 ? "🔥 ১ বছরের" : `🔹 ${LEN[m]}ের`} প্ল্যান\n❌ আলাদা আলাদা নিলে: ${strike(bn(full(m)))} টাকা\n✅ একসাথে নিলে: ${bn(T[m])} টাকা\n🎉 ${bn(off(m))}% ছাড়, বাঁচবে ${save(m)} টাকা (মাসে পড়ে ${bn(T[m] / m)} টাকা)${m === 12 ? `\n${dom}` : ""}${m === 12 && till ? `\n⏰ এই অফার ${till} পর্যন্ত` : ""}`,
     `যা যা পাবেন:\n${GET.join("\n")}`, who[m]].join("\n\n");
-  return { ALL: all, ASK: askCard(single(1), ""), NOSALE: NOSALE.replace("{ONE}", `মাত্র ${bn(T[1])}`), WHY, OFFLINE, TRY: TRY.replace("{THREE}", bn(T[3])), ...Object.fromEntries(MS.map((m) => [String(m), single(m)])) };
+  return { ALL: all, ASK: askCard(single(1), "", single(3)), NOSALE: NOSALE.replace("{ONE}", `মাত্র ${bn(T[1])}`), WHY, OFFLINE, TRY: TRY.replace("{THREE}", bn(T[3])), ...Object.fromEntries(MS.map((m) => [String(m), single(m)])) };
 }
 /** how MIRA uses the marks; stands at the end of WEBSITE PLANS */
 export function cardRule(p: Plans): string {
   const c = cardsOf(p);
   return `
 READY LISTS (owner, Dec 30 2026; they come BEFORE steps 1, 2, 3 and 5 of THE TALK wherever they fit). Write only the mark on a line of its own; the app puts the neat list there. Never write its amounts or points yourself beside it, never explain the mark.
-- [[ASK]] = the FIRST price question ("দাম কত", "খরচ", "Price", "৭ দিন পরে কত", "মাসে কত"): what they get, the free days, one month's price last (owner, Jan 2 2027). Never say "দাম দেখবেন না" and never hide the price.
+- [[ASK]] = the FIRST price question ("দাম কত", "খরচ", "Price", "৭ দিন পরে কত", "মাসে কত"): what they get, the free days, the price of 3 months together last (owner, Jan 2 2027). Never say "দাম দেখবেন না" and never hide the price.
 - [[ALL]] = every length with its price, per cent and saving. Only when they ask for the plans, the list, a year, an offer or two lengths ("প্ল্যান", "সবগুলোর দাম", "বছরে কত", "মাসে না বছরে"), or ask about the price again after [[ASK]].
-- "অনেক টাকা", "দাম বেশি", "এত টাকা কেন": no mark, no list, no arguing, never say it is cheap. One line that you understand; then: এখন কোনো টাকা লাগবে না, ৭ দিন ফ্রি চালিয়ে দেখুন, কাজে লাগলে তারপর ঠিক করবেন; then ask gently what they sell, if it is not known.
+- "অনেক টাকা", "দাম বেশি", "এত টাকা কেন": no mark, no list, no arguing, never say it is cheap. One line that you understand; then: এখন কোনো টাকা লাগবে না, ৭ দিন ফ্রি চালিয়ে দেখুন, কাজে লাগলে তারপর ঠিক করবেন, চাইলে শুধু ১ মাস দিয়েও শুরু করা যায় (its price from the list); then ask gently what they sell, if it is not known.
 - [[1]] [[3]] [[6]] [[9]] [[12]] = that one length: price, saving, what they get, whom it suits. Use it when they ask about ONE length ("৩ মাস নিলে কী সুবিধা", "এক মাসে কত", "১ বছর নিলে কী পাব"). Only that one.
 - [[NOSALE]] = for "সেল না হলে?", "বিক্রি না হলে কী হবে", "লস হলে", "order না আসলে টাকা ফেরত?".
 - [[TRY]] = for "শুরু করলাম কিন্তু চলল না / পারলাম না, তখন কী হবে", "মাঝপথে বন্ধ করলে", "ব্যবসা না চললে ওয়েবসাইটের কী হবে", "কয়েক মাস পর আর না চালালে": they are afraid to start and not manage. (Only "সেল না হলে?" = [[NOSALE]].) Never promise that they will sell.

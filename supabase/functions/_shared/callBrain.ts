@@ -12,7 +12,7 @@ export const CALL_MODEL = "gemini-3.8-live", CALL_VOICE = "Aoede"; // MIRA's own
 function prices(p: Plans | null): string {
   if (!p) return "Prices could not be read now: say only that the first 7 days are free and that the price page is on our website.";
   const t = (n: number) => `${bnNum(n)} টাকা`;
-  return `First 7 days completely free, no money before. Then, ONE shop: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.one[m])}`).join(", ")}. THREE shops: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.three[m])}`).join(", ")}. লাইফটাইম (one shop) ${t(p.life)} once; from the second year only domain and hosting, ${t(p.host)} a year. These, and the savings and outside costs written below, are the ONLY amounts you may say. Asked "দাম কত": first the 7 free days, then "ভালো লাগলে মাসে ${t(p.one[1])} থেকে", and ask what they sell. Other plans only when they ask.${offerSay(p.offer)}`;
+  return `First 7 days completely free, no money before. Then, ONE shop: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.one[m])}`).join(", ")}. THREE shops: ${[1, 3, 6, 9, 12].map((m) => `${bnNum(m)} মাস ${t(p.three[m])}`).join(", ")}. লাইফটাইম (one shop) ${t(p.life)} once; from the second year only domain and hosting, ${t(p.host)} a year. These, and the savings and outside costs written below, are the ONLY amounts you may say. Asked "দাম কত": first the 7 free days, then in one sentence what they get, then last "ভালো লাগলে ৩ মাস একসাথে ${t(p.one[3])}, মাসে পড়ে ${t(p.one[3] / 3)}", and ask what they sell. Too dear or wants to start small: ১ মাস ${t(p.one[1])}. Other plans only when they ask.${offerSay(p.offer)}`;
 }
 
 export function callBrain(p: Plans | null): string {

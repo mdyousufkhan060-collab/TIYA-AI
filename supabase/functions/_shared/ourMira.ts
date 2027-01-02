@@ -51,6 +51,7 @@ import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
 import { askCard, dropUnasked, priceLast } from "./priceLast.ts"; // 🔒 Jan 2 2027 19:21
+import { cameBack } from "./cameBack.ts"; // 🔒 Jan 2 2027 19:53
 import { teamDays } from "./teamDays.ts"; // 🔒 Jan 2 2027 17:42
 import { dayOrMonth } from "./dayOrMonth.ts"; // 🔒 Jan 2 2027 17:21
 import { spellRight } from "./spellRight.ts"; // 🔒 Jan 2 2027 17:06
@@ -129,7 +130,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   const past = (i.past || []).slice(-16), whole = i.past || [];
   const [plans, cards] = takeCards(i.plans || "");
   i = { ...i, plans, text: meaning(i.text, past) };
-  if (cards.ASK) cards.ASK = askCard(cards["1"] || "", [...whole.filter((p) => !p.me).map((p) => p.body), i.text].join("\n")) || cards.ASK; // in the words of their own goods
+  if (cards.ASK) cards.ASK = askCard(cards["1"] || "", [...whole.filter((p) => !p.me).map((p) => p.body), i.text].join("\n"), cards["3"] || "") || cards.ASK; // in the words of their own goods
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
   // 🔒 Jan 1 2027 19:21: "Parci na" after the video → where is she stuck, one number answers (fewWords.ts); no AI needed
   const st = !i.extra ? shortStep(i.text, past, lang === "bn", i.now) : null;
@@ -185,5 +186,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action !== "ignore" && !i.extra) o.reply = kindFirst(oneHelp(o.reply, i.text, lang === "bn"));
   if (o.action !== "ignore") o.reply = saidBelow(airy(o.reply)); // 🔒 Jan 1 2027 10:17: short paragraphs
   if (o.action !== "ignore" && !i.extra && !["complaint", "refund"].includes(o.kind)) o.reply = teachStart(o.reply, i.text, whole, lang === "bn", i.now);
+  const back = o.action === "reply" && !i.extra ? cameBack(o.reply, whole, lang === "bn") : null;
+  if (back) { o.reply = back.reply; o.action = "ask_owner"; o.owner_note = back.note; }
   return o;
 }

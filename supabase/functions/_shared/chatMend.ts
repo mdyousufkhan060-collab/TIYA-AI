@@ -15,7 +15,8 @@ export function monthFirst(r: string, text: string, plans: string, bn: boolean):
   if (!bn || !AFTER.test(nf(text))) return r;
   const m = nf(plans).match(rx("১ মাস(?:ের প্ল্যান)?\\s*[:=(]\\s*৳?\\s*([০-৯][০-৯,]{2,6})\\s*(?:টাকা)?"))?.[1];
   if (!m) return r;
-  const n = nf(r), list = n.search(/🔹 ১ মাস/u);
+  const n = nf(r); if (n.includes(nf("আগে দেখুন আপনি কী পাচ্ছেন"))) return r; // 🔒 Jan 2 2027: the first price answer has its own end
+  const list = n.search(/🔹 [০-৯]+ মাস: /u);
   if (list >= 0) return `৭ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। বেশি মাস একসাথে নিলে কম পড়ে:\n\n${n.slice(list)}`; // the whole list came: the asked number stands above it
   if (n.includes(m)) return r;
   return `৭ দিন ফ্রি শেষ হলে মাসে ${m} টাকা। ভালো না লাগলে নেবেন না, কিছু দিতে হবে না।\n\n${r}`;

@@ -17,9 +17,12 @@ const GOODS: Array<[RegExp, string]> = [
 ];
 const goodsLine = (theirs: string) => GOODS.find(([r]) => r.test(n(theirs)))?.[1] || "";
 /** one = the ready text of ONE month ("🔹 ১ মাসের প্ল্যান: ১,৫০০ টাকা …"); "" when the amount cannot be read: then the old list stays */
-export function askCard(one: string, theirs: string): string {
+/** three = the ready text of THREE months: 🔒 19:53 (owner): 3 months is told first, one month only as the small start */
+export function askCard(one: string, theirs: string, three = ""): string {
   const m = n(one).match(rx("প্ল্যান:\\s*([০-৯][০-৯,]{2,7})\\s*টাকা"))?.[1]; if (!m) return "";
-  return `${SAID}:\n\n• নিজের নামে অনলাইন দোকান, মোবাইল দিয়েই চালানো যায়\n• ${goodsLine(theirs) || "প্রতিটা পণ্যের ছবি আর দাম লেখা থাকবে"}, কাস্টমার দেখে নিজেই অর্ডার দিতে পারবে। বারবার ইনবক্সে দাম বলতে হবে না\n• বিকাশ, নগদ আর কুরিয়ার বুকিং এক জায়গায়\n\nপ্রথম ৭ দিন ফ্রি, আগে চালিয়ে দেখুন। ভালো লাগলে তারপর মাসে ${m} টাকা।`;
+  const q = n(three).match(rx("একসাথে নিলে:\\s*([০-৯][০-৯,]{2,7})\\s*টাকা[\\s\\S]*?মাসে পড়ে ([০-৯][০-৯,]{2,7}) টাকা"));
+  const price = q ? `৩ মাস একসাথে ${q[1]} টাকা, মাসে পড়ে ${q[2]} টাকা। কমে শুরু করতে চাইলে ১ মাসও নেওয়া যায়।` : `মাসে ${m} টাকা।`;
+  return `${SAID}:\n\n• নিজের নামে অনলাইন দোকান, মোবাইল দিয়েই চালানো যায়\n• ${goodsLine(theirs) || "প্রতিটা পণ্যের ছবি আর দাম লেখা থাকবে"}, কাস্টমার দেখে নিজেই অর্ডার দিতে পারবে। বারবার ইনবক্সে দাম বলতে হবে না\n• বিকাশ, নগদ আর কুরিয়ার বুকিং এক জায়গায়\n\nপ্রথম ৭ দিন ফ্রি, আগে চালিয়ে দেখুন। ভালো লাগলে তারপর ${price}`;
 }
 const WANTS_ALL = rx("সব ?(গুলো|গুলা|কয়টা|প্ল্যান|দাম)|সবগুল|প্ল্যান|প্লান|প্যাকেজ|লিস্ট|তালিকা|বছর|অফার|ছাড়|কয় মাস|কত মাস|বিস্তারিত|plan|package|list|offer");
 const MONTHS = rx("(২|৩|৬|৯|১২|[2369]|12|দুই|তিন|ছয়|নয়|বারো)\\s*মাস");
@@ -44,7 +47,7 @@ const MONEY = rx("দাম|খরচ|টাকা|চার্জ|বিল|ক
 export function dropUnasked(r0: string, text: string, past: Past, bn: boolean): string {
   const r = n(r0);
   if (!bn || [text, ...past.filter((p) => !p.me).slice(-3).map((p) => p.body)].some((x) => MONEY.test(n(x)))) return r0;
-  if (!/মাসে\s*(মাত্র\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(r)) return r0;
-  const out = (r.match(/[^।!?\n]+[।!?]?|\n/g) || []).filter((x) => /\[\[/.test(x) || !/মাসে\s*(মাত্র\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(x)).join("").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (!/(মাসে|মাস একসাথে)\s*(মাত্র\s*|পড়ে\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(r)) return r0;
+  const out = (r.match(/[^।!?\n]+[।!?]?|\n/g) || []).filter((x) => /\[\[/.test(x) || !/(মাসে|মাস একসাথে)\s*(মাত্র\s*|পড়ে\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(x)).join("").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   return out.length > 25 ? out : r0;
 }

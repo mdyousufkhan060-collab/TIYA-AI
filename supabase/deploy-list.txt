@@ -457,3 +457,5 @@
 # 2027-01-02 19:50 live: the price last (owner OK 19:21)
 # mira-test done Jan 2 19:31
 # fb-webhook done Jan 2 19:30
+# 2027-01-02 20:10 test copy: 3 months first (owner 19:53), somebody who came back is phoned (cameBack.ts)
+mira-test --no-verify-jwt
