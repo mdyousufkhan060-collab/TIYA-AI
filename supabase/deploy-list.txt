@@ -429,4 +429,8 @@
 # shop-talk --no-verify-jwt done Jan 2 17:16
 
 # 2027-01-02 17:30 practice on his own free key (owner 17:21)
+# mira-practice done Jan 2 17:23
+
+# 2027-01-02 17:40 test copy: day or month (dayOrMonth.ts); practice waits when a minute is full
 mira-practice --no-verify-jwt
+mira-test --no-verify-jwt

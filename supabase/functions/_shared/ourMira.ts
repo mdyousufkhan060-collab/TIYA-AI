@@ -50,6 +50,7 @@ import { afterNumber, kindFirst, mendStart, monthFirst } from "./chatMend.ts"; /
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
+import { dayOrMonth } from "./dayOrMonth.ts"; // 🔒 Jan 2 2027 17:21
 import { spellRight } from "./spellRight.ts"; // 🔒 Jan 2 2027 17:06
 import { cleanSlips, free15Once, numberForCall, problemNow } from "./remembers.ts"; // 🔒 Dec 28 2026 09:50: his problem first, the free days once, the number when a call is promised
 import { COURAGE } from "./tapTalk.ts"; // 🔒 Dec 26 2026 08:27: free days and courage first, price last
@@ -150,6 +151,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(j.action === "reply" ? sureList(String(j.reply || ""), i.text, past) : String(j.reply || ""), past);
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
+  if (j.action === "reply") j.reply = dayOrMonth(String(j.reply || ""), i.text, lang === "bn");
   if (j.action !== "ignore") j.reply = free15Once(spellRight(cleanSlips(String(j.reply || ""))), i.text, past);
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
   if (j.action !== "ignore" && !i.extra) j.reply = numberForCall(String(j.reply || ""), i.text, past, lang === "bn");

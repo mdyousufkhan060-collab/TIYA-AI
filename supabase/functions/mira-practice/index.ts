@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   const w = Array.isArray(uk) ? uk[0] : uk, ks: any[] = [w?.gem && { kind: "gemini", value: w.gem }, w?.groq && { kind: "groq", value: w.groq }].filter(Boolean);
   const by = (k: string) => (ks || []).filter((r: any) => r.kind === k || r.kind === k + "_more").flatMap((r: any) => String(r.value || "").split(/[,\s]+/).filter(Boolean));
   const gem = by("gemini").slice(0, 2), groq = by("groq").slice(0, 1);
-  const ai = async (system: string, user: string, temp = 0.5, asJson = false): Promise<string | null> => {
+  const ask1 = async (system: string, user: string, temp = 0.5, asJson = false): Promise<string | null> => {
     for (const key of gem) for (const model of ["gemini-3.5-flash-lite"]) {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: 3000, temperature: temp, ...(asJson ? { responseMimeType: "application/json" } : {}) } }), signal: AbortSignal.timeout(35000) }).catch(() => null);
       const d = r ? await r.json().catch(() => null) : null;
@@ -47,6 +47,11 @@ Deno.serve(async (req) => {
       if (r?.ok && t) return t;
     }
     return null;
+  };
+  // Jan 2 2027: a full minute on the free key = wait and ask again, else a talk ends with "(no answer)" or stays unjudged
+  const ai = async (system: string, user: string, temp = 0.5, asJson = false): Promise<string | null> => {
+    const a = await ask1(system, user, temp, asJson); if (a) return a;
+    await new Promise((r) => setTimeout(r, 20000)); return ask1(system, user, temp, asJson);
   };
   const { data: b } = await db.from("businesses").select("*").eq("id", OUR).maybeSingle();
   const { data: ps } = await db.from("business_products").select("name,category,price,description").eq("business_id", OUR).eq("is_active", true).order("price").limit(40);
