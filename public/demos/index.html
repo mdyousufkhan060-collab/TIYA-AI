@@ -233,6 +233,7 @@
 <div class="wave"></div>
 
 <script src="/demos/stores.js?v=n19"></script>
+<script src="/demos/twoview.js?v=1"></script>
 <script>
   var S = window.ROSE_STORES, g = document.getElementById('g');
   var P = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -345,7 +346,7 @@
       '<div class="acts"><a class="a1" href="/demos/store.html?s=' + k + '">OPEN DEMO</a><a class="a1" href="/demos/view.html?s=' + k + '">PHONE + PC</a><a class="a2" href="/start?d=' + k + '">USE THIS DESIGN</a></div></div>' +
       '<div class="facts"><div><b>1 min</b><span>Ready in</span></div><div><b>COD · bKash</b><span>Payment</span></div><div><b>7 days</b><span>Free trial</span></div><div><b>Courier</b><span>Steadfast · Pathao</span></div><div><b>বাংলা · EN</b><span>Language</span></div></div>' +
       '<div class="chips">' + feats.map(function (f) { return '<span>' + esc(f) + '</span>'; }).join('') + '</div>' +
-      '<div class="rail"><div class="shots">' + scr(k, s) + '</div><div class="nx" aria-label="Next">›</div><div class="pv" aria-label="Previous">‹</div></div></section>';
+      window.ROSE_TWO_VIEW(k, esc(s.name)) + '</section>'; // 🔒 Jan 2 2027 16:27 (owner): one computer + one phone, twoview.js (the nine drawn cards, scr() and more(), are kept above but not shown)
   }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.rail .nx'), function (b) { b.onclick = function () { var r = b.previousSibling; r.scrollBy({ left: 280, behavior: 'smooth' }); }; });
   // Dec 20 2026 (owner): ‹ on the left too — shows once the pictures are moved right, goes back left
