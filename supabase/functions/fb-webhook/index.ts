@@ -67,6 +67,7 @@ import { hasPhoto, seePhoto } from "../_shared/miraEyes.ts"; // 🔒 Dec 24 2026
 import { runQuietNudge } from "../_shared/quietNudge.ts"; // 🔒 Dec 29 2026 23:04
 import { runLeadNudge } from "../_shared/leadNudge.ts"; // 🔒 Dec 22 2026
 import { miraPaused, ownerTalked, resumeExpired } from "../_shared/miraPause.ts"; // 🔒 Dec 22 2026
+import { keyBack } from "../_shared/keyBack.ts"; // 🔒 Jan 2 2027 18:07
 import { retryFailed, thumbYes } from "../_shared/tryAgain.ts"; // 🔒 Dec 26 2026 18:05
 import { lessonsFor } from "../_shared/agentLessons.ts"; // 🔒 Dec 19 2026 (owner): MIRA learns from stopped replies + the owner's own answers
 const APPROVAL_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/rose-approval`;
@@ -918,6 +919,7 @@ Deno.serve(async (req) => {
     };
     await resumeExpired(db, replay).catch(() => 0);
     await voicesAgain(replay).catch(() => 0); // 🔒 Dec 30 2026 22:20: a voice nobody could hear is tried again (_shared/hearLater.ts)
+    await keyBack(db, "9a1e970b-cc4b-43d7-8d79-c1d557a3cc88", async (u) => { const { data: k } = await db.rpc("_user_agent_keys", { p_user: u }); const w = Array.isArray(k) ? k[0] : k; return Boolean(String(w?.gem || w?.groq || "").trim()); }, replay).catch(() => 0); // 🔒 Jan 2 2027
     await retryFailed(db, replay).catch(() => 0); // 🔒 Dec 26 2026 18:05: no AI answered → again every minute, for 20 minutes
     // 🔒 Jan 2 2027 09:53 (owner): every 5 minutes MIRA looks for people our own Page never answered (_shared/missedChats.ts)
     if (new Date().getUTCMinutes() % 5 === 2) {

@@ -1812,3 +1812,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-02 · LOG OUT CLOSES ONLY THIS APP (scope local) · AN EMPTY KEY BOX NEVER CLEARS THE SERVER KEY BY ITSELF (useShopKeySync.ts). Note: 2027-01-02-two-apps-one-phone.md
 - LOCKED 2027-01-02 · SIGN-IN RETURN PAGE IS rose-signin.html (never a name that begins with /app: both apps take those links)
 - LOCKED 2027-01-02 · LOG OUT ONLY HERE (src/lib/logoutHere.ts): ROSE, each shop app, the PC and the other ROSE app never close each other
+- LOCKED 2027-01-02 · A MESSAGE THAT CAME WHILE THE KEY WAS AWAY IS ANSWERED WHEN IT IS BACK (_shared/keyBack.ts, our own Page only)
