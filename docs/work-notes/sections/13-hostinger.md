@@ -45,3 +45,6 @@ NOT tested: Google login of a customer on modeststyleo.com.
 - UNDO one shop: hosting_websites_remove-domain + delete its ALIAS line; the * line sends it to Vercel again.
 - On Hostinger now: dokan-44273, dokan-18667, dokan-34526, dokan-39284 (moriomfood parked, still shown on www).
 - NEXT, one or two a day, no orders first: dokan-82287, dokan-70859. Named shops (rowza, tutul, mst-akhi …) only after moriomfood is settled. Own domains (silkzo, iyabd, shadsodai, modeststyleo) last, each on his word.
+- Jan 2 13:10 CORRECTION: every address has its OWN app on Hostinger (its own "up" time, about 80 to 90 MB each). Waking test.myrosebd.com did not wake the shops. `hostinger-awake` now reads /_trial of each moved shop. A NEWLY MOVED SHOP MUST BE ADDED to that list (cron.schedule with the same name replaces it). Before many shops move: look at the plan's memory limit (18 shops = about 1.5 GB).
+- dokan-34526 opens from Hostinger with https (13:07).
+- ROSE-Work-List on the laptop: today's Hostinger job and the many-sizes/quantity job are not in yet (laptop not connected).
