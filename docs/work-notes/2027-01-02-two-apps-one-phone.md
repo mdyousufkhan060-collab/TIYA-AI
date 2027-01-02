@@ -10,3 +10,6 @@ Test: both apps with the same Gmail, LOG OUT in one, the other stays in. Undo: r
 Both apps take every link that begins with www.myrosebd.com/app (AndroidManifest pathPrefix "/app", both in .well-known/assetlinks.json). The page after Google sign-in was **/app**-return.html, so Android could open it inside the wrong app before the page could name the right one.
 Now: public/rose-signin.html (same page, name does not begin with /app), used by src/lib/signInReturn.ts. app-return.html stays for old open pages. If such a page is ever opened inside an app, that app goes back to its own home. Supabase accepts the address (tested with a dead link).
 Open question for the owner: should a website link (/app…) from Facebook / WhatsApp / mail open the ROSE app or stay in Chrome? Today: the app. Needs assetlinks.json or a new APK.
+
+## 18:20: LOG OUT in ROSE closed the installed shop app too
+In one browser ROSE and the shop apps share one login. src/lib/logoutHere.ts (+ test): ROSE's LOG OUT moves the login to the shop apps of this browser (one place for all that shared it), a shop's LOG OUT gives only this shop an empty place. Moved, never copied. Used by App.tsx, AccountCard.tsx, GoogleAccount.tsx, StorePanel.tsx (shop LOG OUT). A shop app is known after it was opened once with the new version.

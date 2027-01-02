@@ -142,6 +142,7 @@ import { useOwnerAlerts } from './hooks/useOwnerAlerts';
 import { useInboxVoice } from './hooks/useInboxVoice';
 import { useTrialEndAlerts } from './hooks/useTrialEndAlerts';
 import { useKeyOwner } from './hooks/useKeyOwner';
+import { logoutHere } from './lib/logoutHere'; // 🔒 Jan 2 2027 18:20
 import { useShopKeySync } from './hooks/useShopKeySync'; // 🔒 Dec 14 2026: own key → shop chat (server)
 import { useAdminJournal } from './hooks/useAdminJournal'; // 🔒 Dec 15 2026: ROSE's diary about the admin
 import { doJump, jumpOf } from './lib/notifyJump';
@@ -2842,7 +2843,7 @@ export default function App() {
     } catch {
       /* ignore */
     }
-    await supabase.auth.signOut({ scope: 'local' }); // 🔒 Jan 2 2027 18:14 (owner): LOG OUT closes only THIS app; it used to end that Gmail in his other ROSE app, PC and shop admin too
+    if (await logoutHere()) return; // 🔒 Jan 2 2027 18:20 (owner): LOG OUT closes only THIS app (lib/logoutHere.ts); it used to end that Gmail in his other ROSE app, PC and shop admin too
     setShowAdminScreen(false);
     setShowMotivationScreen(false);
     setActiveTab('home');
