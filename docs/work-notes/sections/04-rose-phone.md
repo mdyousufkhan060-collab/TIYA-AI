@@ -9,7 +9,7 @@ Updated Dec 28 2026.
 - [ ] WORKING NOW card, drawing, camera-first, one reminder on the real phone
 - [x] Phone rings the PC ROSE: replaced by the PC button (Jan 1)
 - [ ] ROSE 68 / 69 to everybody: only when he names the number
-- [ ] Play Store (looked Dec 29 22:03): 68 still in review since Dec 27; exactly 12 testers opted in for 10 of 14 days, so "Apply for production" opens about Jan 2; 69 AAB not built; Google developer verification for the website APK (2027)
+- [ ] Play Store (looked Jan 2 18:00): "Apply for production" is OPEN (12 testers, 14 days done), form of 3 steps waits for his answers about the testers; 68 still in review since Dec 27; 69 AAB not built; Google developer verification for the website APK (2027)
 - [x] Dec 30: ROSE 70 built and signed: keeps the screen after comment replies, no doubled words to one person · [ ] his phone test (he runs an app older than 68) · [ ] to everybody only when he names 70
 - [x] Dec 30 14:4x: Facebook's new list of IDs and Pages (fbSheet.ts, works with the old app; PageSwitch.kt for ROSE 71) · [ ] his test: a reply job on his own ID
 - [x] Dec 30 15:10: Personal / Student always the neon home, ROSE alone (onlyRose.ts); Play app message opens with the text, no repeated question (playSend.ts). Note 2026-12-30-only-rose-play-send-call-answers.md
