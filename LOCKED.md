@@ -1810,3 +1810,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-02 · MIRA SELF-CHECK + PRACTICE ONLY ON HIS OWN FREE KEY, also while PAUSE AI is on (_mira_selfcheck_start, cron 52, mira-practice) · DAY OR MONTH (dayOrMonth.ts) · WHAT DO YOU SELL NOT AGAIN (focus.ts). Note: 2027-01-02-self-check-again.md
 - LOCKED 2027-01-02 · OUR TEAM BUILDS IN AT MOST 2 DAYS (supabase/functions/_shared/teamDays.ts; a call time is still never promised)
 - LOCKED 2027-01-02 · LOG OUT CLOSES ONLY THIS APP (scope local) · AN EMPTY KEY BOX NEVER CLEARS THE SERVER KEY BY ITSELF (useShopKeySync.ts). Note: 2027-01-02-two-apps-one-phone.md
+- LOCKED 2027-01-02 · SIGN-IN RETURN PAGE IS rose-signin.html (never a name that begins with /app: both apps take those links)

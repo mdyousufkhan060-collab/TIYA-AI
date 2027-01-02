@@ -72,6 +72,8 @@
       var target = link('?' + h.slice(1));
       open.href = target;
       setTimeout(function () { location.href = target; }, 150);
+      // 🔒 Jan 2 2027: if this page itself was opened INSIDE a ROSE app (not in Chrome), that app goes back to its own home and keeps its own Gmail
+      if (window.TiyaNative || /; wv\)/.test(navigator.userAgent)) setTimeout(function () { location.replace('/app'); }, 2500);
     } else {
       document.getElementById('w').className = 'w bad';
       document.getElementById('tk').textContent = '!';
