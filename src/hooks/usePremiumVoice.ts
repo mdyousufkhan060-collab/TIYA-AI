@@ -3,7 +3,7 @@ import { voiceOnlyOn, isOwnerWav } from '../lib/voiceLock';
 import { cleanPetNames } from '../utils/roseFiles/petNames';
 import { quickPhoneCommand } from '../lib/quickOpenApp';
 import { micHeld } from '../lib/voiceMute';
-import { pcHear, soundOnPc } from '../lib/pcMode'; // 🔒 Jan 1 2027
+import { pcHear } from '../lib/pcMode'; // 🔒 Jan 1 2027
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialectize } from '../utils/roseFiles/dialects';
 import { setMicLevel } from '../lib/micLevel';
@@ -775,7 +775,7 @@ export function usePremiumVoice(opts: Options) {
       }
       setState('speaking');
       // fastest: the voice is streamed and starts playing with its first piece (about 0.7 s after the server starts)
-      const player = pcmStreamPlayer(soundOnPc() ? 0 : o.volume ?? 1, o.speechSpeed || 1);
+      const player = pcmStreamPlayer(o.volume ?? 1, o.speechSpeed || 1);
       audioRef.current = player as unknown as HTMLAudioElement;
       // the reply types itself in the chat in step with her voice (voiceCaptions)
       voiceCaptions.waitTyping(reply);
@@ -906,7 +906,7 @@ export function usePremiumVoice(opts: Options) {
     // fastest first (Nov 28: these lines came late): the streamed voice starts with its first piece, and the words
     // type along from that moment; the whole-file voice below is only the backup
     try {
-      const player = pcmStreamPlayer(soundOnPc() ? 0 : o.volume ?? 1, o.speechSpeed || 1);
+      const player = pcmStreamPlayer(o.volume ?? 1, o.speechSpeed || 1);
       if (await player.canPlay()) {
         audioRef.current = player as unknown as HTMLAudioElement;
         // Nov 28: a line she said before (or made ahead) plays at once
