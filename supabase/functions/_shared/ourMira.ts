@@ -151,7 +151,6 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(j.action === "reply" ? sureList(String(j.reply || ""), i.text, past) : String(j.reply || ""), past);
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
-  if (j.action === "reply") j.reply = dayOrMonth(String(j.reply || ""), i.text, lang === "bn");
   if (j.action !== "ignore") j.reply = free15Once(spellRight(cleanSlips(String(j.reply || ""))), i.text, past);
   if (j.action !== "ignore") j.reply = withVideo(String(j.reply || ""), i.text, past, lang, i.now);
   if (j.action !== "ignore" && !i.extra) j.reply = numberForCall(String(j.reply || ""), i.text, past, lang === "bn");
@@ -177,6 +176,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = monthFirst(mendStart(afterNumber(o.reply, i.text, past, lang === "bn")), i.text, `${i.plans || ""}\n${Object.values(cards).join("\n")}`, lang === "bn");
+  if (o.action === "reply") o.reply = dayOrMonth(o.reply, i.text, lang === "bn"); // after monthFirst, which writes the head of the price list
   if (o.action === "reply" && !i.extra) o.reply = mixedGoods(o.reply, i.text, nm, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = kindFirst(oneHelp(o.reply, i.text, lang === "bn"));
   if (o.action !== "ignore") o.reply = saidBelow(airy(o.reply)); // 🔒 Jan 1 2027 10:17: short paragraphs
