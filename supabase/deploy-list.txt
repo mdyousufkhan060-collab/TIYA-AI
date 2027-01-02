@@ -404,4 +404,16 @@
 # fb-webhook done Jan 2 13:25
 
 # 2027-01-02 16:20 test copy: 7 free days for new shops (owner 15:57)
-mira-test --no-verify-jwt
+# mira-test done
+# 2027-01-02 16:30 live: 7 free days everywhere (owner 15:57 "সব জায়গায়"); test copy 6 of 6 right. wa-shop left out (locked)
+fb-webhook --no-verify-jwt
+mira-draft
+mira-call --no-verify-jwt
+mira-practice --no-verify-jwt
+plan-end-mail --no-verify-jwt
+rose-chat --no-verify-jwt
+shop-steps-mail --no-verify-jwt
+shop-talk --no-verify-jwt
+shop-welcome-run --no-verify-jwt
+wa-webhook --no-verify-jwt
+fb-page --no-verify-jwt
