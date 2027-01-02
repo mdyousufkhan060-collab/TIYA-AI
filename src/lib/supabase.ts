@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { resolveAuthRedirectUrl } from '../utils/authRedirect';
+import { OWN_LOGIN } from './shopLogin';
 
 export const SUPABASE_URL = 'https://ukgwipazzjstjkdfaozg.supabase.co';
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_CRMgURG899vqIqUIsADWgw_p90ZliES';
@@ -42,6 +43,7 @@ const realSupabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    ...(OWN_LOGIN ? { storageKey: OWN_LOGIN } : {}), // 🔒 Jan 2 2027: a shop's own login (shopLogin.ts)
   },
 });
 

@@ -9,7 +9,8 @@ import { PasswordRule, PwTick, pwOk, pwProblem } from './PasswordRule';
 import { toChrome } from '../../lib/phoneBrowser';
 import { FacebookLogo, facebookSignIn, returnedSignInError, useFacebookOn } from './FacebookSignIn'; // 🔒 Dec 20 2026 (owner OK)
 import { ShopLogin } from './ShopLogin'; // 🔒 Dec 31 2026 23:19: a shop's admin has its own short login
-import { doorShop, NATIVE, SHOP_DOOR } from '../../lib/twoDoors';
+import { NATIVE, SHOP_DOOR } from '../../lib/twoDoors';
+import { shopHere } from '../../lib/shopLogin';
 import { appSignInReturn } from '../../lib/signInReturn';
 
 type AuthTab = 'signin' | 'signup';
@@ -27,7 +28,7 @@ function storeIntent(): boolean {
 }
 
 /** 🔒 Jan 1 2027 20:51 (owner: after the shop's Gmail login ROSE opened instead of the shop): the ROSE Android app takes over every myrosebd.com/app link, so a shop's login comes back to the shop's own address, never to /app */
-const webReturn = (): string => (storeIntent() ? `${window.location.origin}${doorShop() ? `/shop-app/${doorShop()}` : '/shop-door?open=store'}` : `${window.location.origin}/app`);
+const webReturn = (): string => (storeIntent() ? `${window.location.origin}${shopHere() ? `/shop-app/${shopHere()}` : '/shop-door?open=store'}` : `${window.location.origin}/app`);
 
 export const LoginScreen: React.FC = () => {
   const [tab, setTab] = useState<AuthTab>('signin');

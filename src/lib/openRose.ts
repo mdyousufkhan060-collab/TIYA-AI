@@ -8,7 +8,7 @@
  *    the same screens as every new ROSE user (App.tsx, OnboardingScreen). Opening the admin never asks.
  * "want ROSE" is kept 15 minutes on this device so it survives the Google sign-in page.
  */
-import { SHOP_DOOR } from './twoDoors';
+import { SHOP_DOOR, STANDALONE } from './twoDoors';
 
 const WANT = 'rose_want_rose';
 const PICKED = 'rose_owner_mode_picked_';
@@ -62,6 +62,8 @@ export function setOwnerPicked(uid: string): void {
 
 export function openRose(): void {
   markWantRose();
+  // 🔒 Jan 2 2027 08:37 (owner: the shop's icon brought ROSE): in a shop's installed app ROSE opens outside; in the same window the icon later showed ROSE
+  if (SHOP_DOOR && STANDALONE) { const a = document.createElement('a'); a.href = '/app?open=rose'; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); return; }
   if (SHOP_DOOR) { window.location.href = '/app?open=rose'; return; } // 🔒 Dec 31 2026: two doors, ROSE opens at her own address (twoDoors.ts)
   const onRose = /^(www\.)?myrosebd\.com$|vercel\.app$|^localhost$/.test(window.location.hostname) && !/demo-admin/.test(window.location.pathname);
   if (onRose) {

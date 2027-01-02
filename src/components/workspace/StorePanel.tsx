@@ -30,6 +30,7 @@ import { SHOP_DOOR } from '../../lib/twoDoors'; // 🔒 Dec 31 2026
 import { RoseLogo } from '../brand/RoseLogo';
 import { LifetimeGift, useLifetimeGift } from '../premium/LifetimeGift';
 import { takePickedStore } from '../../utils/pickStore';
+import { shopHere } from '../../lib/shopLogin';
 import { AddMany } from './AddMany'; // 🔒 Dec 31 2026
 import { FirstShopCard, LoginGmailNote } from './FirstShopCard'; // 🔒 Dec 25 2026
 import { StoreOwnerTop } from './StoreOwnerTop';
@@ -346,7 +347,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [{ data: adm }, { data: acc }, { data: st }, d, { data: mine }, { data: flags }] = await Promise.all([
+    const [{ data: adm }, { data: acc }, st0, d, mine0, { data: flags }] = await Promise.all([
       supabase.rpc('is_admin'),
       supabase.rpc('my_website_access'),
       (forceStoreId ? supabase.from('stores').select('*').eq('id', forceStoreId) : supabase.from('stores').select('*').eq('owner_id', userId).order('created_at')).then((x) => fillPrivate(x as never)), // 🔒 Dec 13: Support ID / alert no. from store_private
@@ -354,6 +355,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
       forceStoreId ? Promise.resolve({ data: [] as unknown[] }) : supabase.rpc('my_staff_stores'),
       supabase.from('site_settings').select('key, value'),
     ]);
+    const st = (st0 as { data: unknown }).data, mine = (mine0 as { data: unknown }).data, noAnswer = Boolean((st0 as { error?: unknown }).error || (mine0 as { error?: unknown }).error); // no answer from the database is not a wrong Gmail
     const staffRows = ((mine as Array<{ store_id: string; role: string }>) || []);
     const r: Record<string, string> = {};
     staffRows.forEach((x) => { r[x.store_id] = x.role; });
@@ -379,7 +381,8 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     setStores(list);
     // Dec 1 2026: the website he tapped OPEN on at /start opens first (utils/pickStore.ts)
     const picked = takePickedStore();
-    if (picked && !adm && !list.some((x) => x.id === picked)) setAsked(picked); // 🔒 Dec 28 2026: WrongGmail.tsx
+    const want = picked || shopHere(); // 🔒 Jan 2 2027 08:37 (owner: the SILKZO app opened MODEST STYLEO): this window's shop, or nobody's
+    if (want && !noAnswer && !forceStoreId && (SHOP_DOOR || !adm) && !list.some((x) => x.id === want)) setAsked(want); // 🔒 Dec 28 2026: WrongGmail.tsx
     setStore((cur) => (cur ? list.find((x) => x.id === cur.id) || list[0] || null : list.find((x) => x.id === picked) || list[0] || null));
     setDemos(d);
     setLoading(false);
@@ -406,7 +409,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
     </div>
   );
 
-  if ((asked || (SHOP_DOOR && !isAdmin && !forceStoreId)) && !stores.length) return <WrongGmail shop={asked} onNew={() => { if (SHOP_DOOR) window.location.href = '/start'; else setAsked(''); }} />; // 🔒 Dec 31 2026: at the admin's own door never ROSE's pages
+  if (!forceStoreId && ((asked && (SHOP_DOOR || !stores.length)) || (SHOP_DOOR && !isAdmin && !stores.length))) return <WrongGmail shop={asked} has={stores.length > 0} onNew={() => { if (SHOP_DOOR) window.location.href = '/start'; else setAsked(''); }} />; // 🔒 Dec 31 2026: at the admin's own door never ROSE's pages
 
   // ---------- no access: demos, free trial, plans ----------
   if (!active) {

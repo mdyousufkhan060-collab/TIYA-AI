@@ -13,9 +13,12 @@ import {
   TiyaSettings,
 } from '../types/tiya';
 
-const SETTINGS_STORAGE_KEY = 'tiya_settings_v1';
-const CHATS_STORAGE_KEY = 'tiya_chats_v1';
-const MEMORIES_STORAGE_KEY = 'tiya_memories_v1';
+import { SLOT } from '../lib/shopLogin';
+import { dataMoving } from '../lib/dataOwner';
+
+const SETTINGS_STORAGE_KEY = 'tiya_settings_v1' + SLOT; // 🔒 Jan 2 2027: shopLogin.ts
+const CHATS_STORAGE_KEY = 'tiya_chats_v1' + SLOT;
+const MEMORIES_STORAGE_KEY = 'tiya_memories_v1' + SLOT;
 const ERROR_LOG_STORAGE_KEY = 'tiya_error_log_v1';
 
 export const DEFAULT_MIC_LISTENING: MicListeningSettings = {
@@ -160,6 +163,7 @@ export function loadSettings(): TiyaSettings {
 export function saveSettings(settings: TiyaSettings): void {
   if (typeof window === 'undefined') return;
   try {
+    if (dataMoving()) return;
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
   } catch {
     // Ignore storage quota errors cleanly
@@ -187,6 +191,7 @@ export function saveChats(messages: ChatMessage[]): void {
   try {
     // Keep up to the most recent 200 messages in localStorage
     const trimmed = messages.slice(-200);
+    if (dataMoving()) return;
     window.localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(trimmed));
   } catch {
     // Ignore storage quota errors cleanly
@@ -277,6 +282,7 @@ export function loadMemories(): MemoryItem[] {
 export function saveMemories(memories: MemoryItem[]): void {
   if (typeof window === 'undefined') return;
   try {
+    if (dataMoving()) return;
     window.localStorage.setItem(MEMORIES_STORAGE_KEY, JSON.stringify(memories.slice(-100)));
   } catch {
     // Ignore

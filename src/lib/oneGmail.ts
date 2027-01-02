@@ -4,6 +4,7 @@
  * had on the screen or in memory (shop, orders, numbers) can stay for the second. The server already gives each Gmail only its own rows; this is the screen's side.
  */
 import { supabase } from './supabase';
+import { claimData } from './dataOwner';
 
 /** true when this sign-in belongs to another person than the one before */
 export const isOther = (was: string, now?: string | null): boolean => Boolean(was && now && was !== now);
@@ -11,6 +12,7 @@ export const isOther = (was: string, now?: string | null): boolean => Boolean(wa
 let who = '';
 supabase.auth.onAuthStateChange((_e, s) => {
   const id = s?.user?.id;
+  if (id && claimData(id)) { window.location.reload(); return; } // 🔒 Jan 2 2027: the chat and keys on this phone were another Gmail's (dataOwner.ts)
   if (isOther(who, id)) { window.location.reload(); return; }
   if (id) who = id;
 });
