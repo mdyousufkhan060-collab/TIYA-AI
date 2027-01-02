@@ -89,6 +89,7 @@ import { goOnNote, QuotaPause } from './quotaPause'; // 🔒 Jan 1 2027: taken u
 import { SpeakGap } from './speakGap'; // 🔒 Dec 31 2026: one voice, one answer
 import { mindOn } from './agentMind';
 import { FalseStop, deadMic } from './falseStop'; // 🔒 Dec 31 2026 12:30: she is not stopped by her own voice
+import { sayCounts } from './adsNow'; // 🔒 Jan 2 2027
 import { asksFact, mindAsked, mindNote, stillNote, waitNote } from './mindTurn'; // 🔒 Dec 31 2026 11:34: a question about facts goes to the mind first
 import { buildBusinessLookTool, lookIfEmpty, runBusinessLook, toolRan, watchLook } from './businessKnow'; // 🔒 Dec 31 2026: everything real of his business
 import { detectShopAsk, detectStoreOpen, shopPlainLine } from './shopIntent';
@@ -2208,7 +2209,7 @@ export class LocalLiveSocket {
       if (adsAskLive && !adsAskLive.run && !adsAskLive.job) {
         void adsAnswer(adsAskLive).then((said) => {
           if (said && this.session && !this.closedByClient) {
-            try { this.session.sendRealtimeInput({ text: `[App result, not his words] his ad report from Facebook right now: ${said}\nSay it now in short, warm spoken Bangla with the real numbers and status, nothing added; it is already checked, do not hand it to the team.` }); } catch { /* ignore */ }
+            try { this.session.sendRealtimeInput({ text: `[App result, not his words] his ad report from Facebook right now: ${sayCounts(said)}\nSay it now in short, warm spoken Bangla with the real numbers and status, nothing added; it is already checked, do not hand it to the team.` }); } catch { /* ignore */ }
           }
         }).catch(() => undefined);
       }

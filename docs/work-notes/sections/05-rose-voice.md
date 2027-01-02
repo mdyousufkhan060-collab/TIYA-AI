@@ -45,3 +45,4 @@ Updated Dec 28 2026.
 - [ ] Phone mic gives zeros while ROSE speaks (voice_diag Jan 1 17:43): "থামো" is not heard then
 - [x] Jan 2 14:20 his talk of 13:52 read, 4 mistakes mended (2027-01-02-her-talk-read.md) · [ ] his voice test
 - [ ] PC BUTTON (Jan 2 15:10): he hears ROSE on the phone AND the PC (PC confirmed 15:13)
+- [ ] (Jan 2 16:05) he tries: অ্যাড কি চলছে · একটা লেটার তৈরি করো

@@ -4,6 +4,7 @@ import { clickByLooking, mouseByLooking, readByLooking } from './pcVision';
 import { pcAllowed, PC_BIZ_ONLY } from './bizAccess';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
+import { ASK_LETTER, bareLetter } from './letterAsk';
 import { isSheetJob, makeExcel } from './office/officeJob'; // 🔒 Dec 30 2026
 import { officeStep } from './pcWorkShow'; // 🔒 Dec 30 2026
 import { OFFICE_WAY } from '../utils/roseFiles/officeExpert'; // 🔒 Dec 30 2026
@@ -434,6 +435,7 @@ async function runPcAgentInner(args: any, onStep?: (line: string) => void): Prom
       return { ok: x.ok, result: x.result, instruction: 'Say the result in one short Bengali line.' };
     }
     if (isDocJob(task)) {
+      if (bareLetter(task)) return { ok: true, result: ASK_LETTER, instruction: 'Ask him this in one short Bengali line.' }; // 🔒 Jan 2 2027
       const d = await officeStep('Word', () => runPcDoc(task, yes));
       if (d.needs_yes) return { ok: false, needs_yes: true, question: d.question, instruction: 'Ask him this in one short Bengali line; call pc_task again with confirmed=true only if he says yes.' };
       return { ok: d.ok, result: d.result, instruction: 'Say the result in one short Bengali line.' };

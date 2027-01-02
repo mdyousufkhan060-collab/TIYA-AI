@@ -5,6 +5,7 @@
  * Own file; used by clientApi.ts (free / own key) and App.tsx (Premium).
  */
 import { supabase } from './supabase';
+import { sayCounts } from './adsNow'; // 🔒 Jan 2 2027
 import { adsByAdAnswer } from './adsByAd'; // Dec 6 2026 18:38: each ad by itself, with its own dates
 
 const ADS = /অ্যাড|এড\b|এডের|অ্যাডের|বিজ্ঞাপন|বুস্ট|boost|\bads?\b|campaign|ক্যাম্পেইন/i;
@@ -99,7 +100,7 @@ export function buildAdsReportTool(): Record<string, unknown> {
 export async function runAdsReport(args: any): Promise<Record<string, unknown>> {
   try {
     const said = await adsAnswer({ days: Number(args?.days) || 7, run: false, q: String(args?.question || '') });
-    return { ok: true, report: said, instruction: 'Say this in short, warm spoken Bangla with the real numbers; add nothing.' };
+    return { ok: true, report: sayCounts(said), instruction: 'Say this in short, warm spoken Bangla with the real numbers (every number whole, as its words in brackets say); add nothing.' };
   } catch {
     return { ok: false, instruction: 'The ad report could not be read now. Say so honestly in one line.' };
   }

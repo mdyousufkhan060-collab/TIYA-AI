@@ -5,6 +5,7 @@
  * It can only READ (see LOOKS): it sends, changes, buys and deletes nothing. His own free key; phone numbers never go to the AI. First for the owner's
  * account alone (mindOn); null = no answer, then deepThink.ts goes its old way. Own file.
  */
+import { adsNow } from './adsNow'; // 🔒 Jan 2 2027 15:53: which ad runs, counted by the app
 import { sureFacts } from './myPlan'; // 🔒 Jan 2 2027: his own plan's date, no promise of more days, 'on the PC'
 import { doubt } from './mindDoubt';
 import { timeNote } from './timeWords';
@@ -184,12 +185,14 @@ export async function runMind(key: string, user: string, models: string[], who: 
   let out: { text: string; model: string } | null = null, rounds = 0, tries = 0, turns = 0;
   try {
     let end = card.step('প্রশ্নটা বুঝছি…', 'প্রশ্নটা বুঝেছি');
+    const ads0 = d === LIVE && role !== 'me' ? adsNow(q).catch(() => '') : null;
     const facts = await quick(d.facts(), 5000, '');
     if (facts) found.push(`business_look (his whole business in short):\n${facts}`);
     if (d === LIVE && asksPrice(q)) await quick(refreshLivePrices(), 3000, undefined); // the running offer too
     const book = d === LIVE ? pagesFor(q, role === 'admin') : ''; if (book) found.push(book);
     if (d === LIVE) found.push(`NOW it is ${new Date(d.now() + 6 * 36e5).toISOString().slice(0, 16).replace('T', ' ')} in Dhaka. Numbers and times said EARLIER in the talk were true then only: never give them again as an answer, count anew from the data here.`); // 13:50: "১:৩৯ পর্যন্ত ৮ জন" was said again at 13:50
     const sure0 = d === LIVE ? await quick(sureFacts(q), 2500, '') : ''; if (sure0) found.push(sure0); // 🔒 Jan 2 2027 (myPlan.ts)
+    const ads1 = ads0 ? await quick(ads0, 7000, '') : ''; if (ads1) found.push(ads1);
     const when = timeNote(q); if (when) found.push(when); // timeWords.ts
     took.push(`facts ${Math.round((d.now() - t0) / 100) / 10}`);
     while (rounds < 5 && tries < 9 && turns++ < 20 && left() > 3000) {

@@ -19,6 +19,7 @@ import { runPcAgent, profileAsk, clearProfileAsk, pcStep, pcJobBusy, stopPcJob }
 import { bestProfile } from './profileMatch';
 import { runPcFiles, FILE_WORDS, FILE_ACT } from './pcFiles';
 import { isDocJob, runPcDoc } from './pcDocs';
+import { ASK_LETTER, bareLetter } from './letterAsk';
 import { isSheetJob, makeExcel } from './office/officeJob'; // 🔒 Dec 30 2026
 import { withPcWork } from './pcWorkShow'; // 🔒 Dec 30 2026
 import { isWaJob, runPcWhatsApp } from './pcWhatsApp';
@@ -276,6 +277,7 @@ async function routePcInner(message: string): Promise<string | null> {
     }
     // Dec 4 2026 12:12 AM (owner): "সিভি লিখে দাও / বিল তৈরি করো" on the PC → a whole Word / Notepad document at once (pcDocs.ts)
     if (m.length <= 1500 && isDocJob(m) && !NOT_PC.test(m) && (here() || PC_WORD.test(m)) && (await pcOnline())) {
+      if (bareLetter(m)) return ASK_LETTER.split(' [')[0]; // 🔒 Jan 2 2027
       const d = await withPcWork(m, 'Word', () => runPcDoc(m));
       if (d.needs_yes) { pending = { cmd: m, single: false, at: Date.now(), kind: 'doc' }; return d.question || 'আগের ফাইলটা বদলে দেব?'; }
       return d.ok ? `${d.result} ✅` : `পিসিতে কাজটা হয়নি: ${d.result}`;

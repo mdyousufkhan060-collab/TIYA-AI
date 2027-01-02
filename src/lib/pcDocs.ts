@@ -12,7 +12,7 @@ import { lastReply } from './lastReply';
 import { thinkLong } from './longThink'; // Dec 13 2026: a whole document needs more than think()'s 4 s
 import { brainContext } from './brain'; // Dec 13 2026: his own CV / biodata from what ROSE knows about him
 
-export const DOC_WORDS = /সিভি|\bcv\b|resume|রিজিউম|বায়োডাটা|বায়োডাটা|biodata|বিল|\bbill\b|invoice|ইনভয়েস|ইনভয়েস|রসিদ|রিসিট|receipt|চালান|কোটেশন|quotation|দরখাস্ত|আবেদন|application|চিঠি|letter|নোটিশ|notice|প্রত্যয়নপত্র|সার্টিফিকেট|certificate|এগ্রিমেন্ট|চুক্তি/i;
+export const DOC_WORDS = /সিভি|\bcv\b|resume|রিজিউম|বায়োডাটা|বায়োডাটা|biodata|বিল|\bbill\b|invoice|ইনভয়েস|ইনভয়েস|রসিদ|রিসিট|receipt|চালান|কোটেশন|quotation|দরখাস্ত|আবেদন|application|চিঠি|লেটার|letter|নোটিশ|notice|প্রত্যয়নপত্র|সার্টিফিকেট|certificate|এগ্রিমেন্ট|চুক্তি/i;
 const DOC_ACT = /বানাও|বানা|বানিয়ে|তৈরি|লিখে দাও|লিখে দে|লিখে দিন|লেখো|লিখো|লিখ|কর[ে]? দাও|create|make|write|draft|generate/i;
 const NOTEPAD = /নোটপ্যাড|notepad|\.txt|টেক্সট ফাইল/i;
 
