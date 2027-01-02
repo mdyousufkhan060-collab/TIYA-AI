@@ -397,4 +397,4 @@
 # 2027-01-02 10:20 test copy: "show me" = video 1 + three steps (showMe.ts)
 # mira-test done
 # 2027-01-02 10:26 live (owner 10:09 "একজন শিক্ষকের মত গাইড দাও")
-fb-webhook --no-verify-jwt
+# fb-webhook done Jan 2 10:26
