@@ -44,6 +44,6 @@ export function dropUnasked(r0: string, text: string, past: Past, bn: boolean): 
   const r = n(r0);
   if (!bn || [text, ...past.filter((p) => !p.me).slice(-3).map((p) => p.body)].some((x) => MONEY.test(n(x)))) return r0;
   if (!/মাসে\s*(মাত্র\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(r)) return r0;
-  const out = (r.match(/[^।!?\n]+[।!?]?|\n/g) || []).filter((x) => !/মাসে\s*(মাত্র\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(x)).join("").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  const out = (r.match(/[^।!?\n]+[।!?]?|\n/g) || []).filter((x) => /\[\[/.test(x) || !/মাসে\s*(মাত্র\s*)?[০-৯]{1,2},?[০-৯]{3}\s*টাকা|অফার চলছে/.test(x)).join("").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   return out.length > 25 ? out : r0;
 }
