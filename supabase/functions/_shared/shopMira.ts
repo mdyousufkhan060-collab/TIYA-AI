@@ -4,6 +4,7 @@
 //  - shopCraft():  how a good seller of THIS kind of goods answers (clothes, shoes, beauty, food, gadgets ...), picked from what
 //                  the person wrote and what the shop sells. It teaches what to ask and say; prices and facts stay the shop's own.
 //  - SHOP_FENCE + onlyShop(): a shop's buyer never gets website, plan or ROSE app talk, also if the AI slips.
+import { spellRight } from "./spellRight.ts"; // 🔒 Jan 2 2027 17:06: wrong spellings, the shop's own words stay
 export const isOurs = (name: string): boolean => /my\s*rose\s*bd/i.test(String(name || ""));
 
 /** sales_talk (database or file) without the MY ROSE BD part */
@@ -66,7 +67,7 @@ const OFF = /(my\s*rose\s*bd|মাই ?রোজ ?বিডি|(?:www\.)?myrose
 const WHO_MADE = /(কে|কারা|who)[^।?!\n]{0,20}(বানা|তৈরি|made|built|develop)|(বানা|তৈরি)[^।?!\n]{0,12}(কে|কারা)(?![\p{L}\p{M}])/iu;
 /** sentences about websites, plans or MY ROSE BD are taken out of a reply to a shop's buyer */
 export function onlyShop(reply: string, asked: string, info: string): string {
-  const r = String(reply || ""), bare = (s: string) => s.replace(/https?:\/\/(?!www\.)[\w-]+\.myrosebd\.com\S*/gi, " "); // the shop's own link is fine
+  const r = spellRight(String(reply || ""), info), bare = (s: string) => s.replace(/https?:\/\/(?!www\.)[\w-]+\.myrosebd\.com\S*/gi, " "); // the shop's own link is fine
   if (!OFF.test(bare(r)) || WHO_MADE.test(String(asked || "")) || /(web ?design|website (?:making|development)|ওয়েবসাইট (?:বানানো|তৈরি|ডিজাইন)|software|সফটওয়্যার)/i.test(String(info || ""))) return r;
   if (/না(?:ই|ই না)?(?:[।!, ]|$)/.test(r) && /(আমরা|এখানে|এই দোকান|দোকানে)[^।\n]{0,60}(বানাই না|তৈরি করি না|করা হয় না|করি না|নেই)/.test(r) && !/myrosebd|my\s*rose/i.test(r)) return r; // a kind "we do not do that here"
   const out = r.split("\n").map((l) => l.split(/(?<=[।?!])\s+/).filter((s) => !OFF.test(bare(s))).join(" ")).join("\n").replace(/\n{3,}/g, "\n\n").trim();

@@ -1,0 +1,16 @@
+import { spellRight as s } from "./spellRight.ts";
+let bad = 0; const ok = (k: string, a: string, b: string) => { const g = a.normalize("NFC") === b.normalize("NFC"); if (!g) { bad++; console.log("FAIL", k, "|", a); } };
+ok("towel", s("প্যান্ট, শার্ট আর তোওয়ালের ছবি"), "প্যান্ট, শার্ট আর তোয়ালের ছবি");
+ok("three piece", s("ত্রিপিসের দোকান, থ্রি পিস"), "থ্রি পিসের দোকান, থ্রি পিস");
+ok("product", s("পোডাক গুলো আর পোডাক্ট, প্রডাক্টের দাম"), "প্রোডাক্ট গুলো আর প্রোডাক্ট, প্রোডাক্টের দাম");
+ok("glued", s("আপনারনাম লিখুন, ধীরেধীরে শিখুন"), "আপনার নাম লিখুন, ধীরে ধীরে শিখুন");
+ok("shop", s("আমাদের পশরমেলার ডিজাইন"), "আমাদের পোশাকমেলার ডিজাইন");
+ok("cloth", s("যেকোনো ধরণের পোষাকের জন্য"), "যেকোনো ধরনের পোশাকের জন্য");
+ok("quote stays", s('আপনি লিখেছেন "পোডাক দাম"'), 'আপনি লিখেছেন "পোডাক দাম"');
+ok("link stays", s("https://x.com/তৈরী দেখুন"), "https://x.com/তৈরী দেখুন");
+ok("own name stays", s("রহিম পোষাক ঘর", "দোকান: রহিম পোষাক ঘর"), "রহিম পোষাক ঘর");
+ok("good words stay", s("ধারণা, তৈরির, পেজের, করবেন, জিনিস, সুজন, ধরনা"), "ধারণা, তৈরির, পেজের, করবেন, জিনিস, সুজন, ধরনা");
+ok("price list stays", s("🔹 ৩ মাস: ৪̶,̶৫̶০̶০̶ → ৪,২০০ টাকা\n(৭% ছাড়, বাঁচবে ৩০০ টাকা)"), "🔹 ৩ মাস: ৪̶,̶৫̶০̶০̶ → ৪,২০০ টাকা\n(৭% ছাড়, বাঁচবে ৩০০ টাকা)");
+const one = "দেখিয়ে দিব, তৈরী".replace(/\u09AF\u09BC/g, "\u09DF"); ok("one sign stays one sign", String(s(one).includes("\u09DF") && s(one).endsWith("তৈরি")), "true");
+const same = "ঠিক আছে, দেখিয়ে দিচ্ছি।"; ok("untouched", String(s(same) === same), "true");
+console.log(bad ? `${bad} wrong` : "all right"); if (bad) process.exit(1);

@@ -5,6 +5,7 @@
  * It can only READ (see LOOKS): it sends, changes, buys and deletes nothing. His own free key; phone numbers never go to the AI. First for the owner's
  * account alone (mindOn); null = no answer, then deepThink.ts goes its old way. Own file.
  */
+import { spellRight } from '../../supabase/functions/_shared/spellRight'; // 🔒 Jan 2 2027 17:06
 import { adsNow } from './adsNow'; // 🔒 Jan 2 2027 15:53: which ad runs, counted by the app
 import { sureFacts } from './myPlan'; // 🔒 Jan 2 2027: his own plan's date, no promise of more days, 'on the PC'
 import { doubt } from './mindDoubt';
@@ -254,7 +255,7 @@ export async function runMind(key: string, user: string, models: string[], who: 
     }
     if (!out && spare) out = { text: spare, model: 'second look not finished' };
   } finally { card.end(Boolean(out)); }
-  if (out) out.text = plainNames(allBangla(out.text));
+  if (out) out.text = spellRight(plainNames(allBangla(out.text)), found.join('\n'));
   if (!out && d === LIVE) void supabase.from('rose_misses').insert({ heard: user.split('HIS QUESTION:').pop()!.trim().slice(0, 300), said: 'the mind found no answer', kind: 'mind' }).then(() => undefined, () => undefined); // his own row: so it can be mended
   if (out && d === LIVE && !GAVE_UP.test(out.text.normalize('NFC'))) keepWay(q, ways, role);
   if (d === LIVE) vtrace('mind_time', `${took.join(' · ')}`, d.now() - t0);

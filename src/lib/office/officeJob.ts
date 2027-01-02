@@ -6,6 +6,7 @@
 import { writeLong } from './writer';
 import { lastReply } from '../lastReply';
 import { marked } from '../teamMark'; // 🔒 Dec 30 2026
+import { spellAll } from '../../../supabase/functions/_shared/spellRight'; // 🔒 Jan 2 2027 17:06
 import { brainContext } from '../brain';
 import { DOC_SYS } from './docRules';
 import { SHEET_SYS } from './sheetRules';
@@ -75,6 +76,7 @@ async function wordFile(task: string): Promise<Out> {
   let j = parseJson(raw) as (DocSpec & { file?: string; blanks?: string[]; say?: string; forHim?: boolean }) | null;
   if (!j || !Array.isArray(j.blocks) || !j.blocks.length) return { ok: false, result: 'ডকুমেন্টটা বানাতে পারিনি, আরেকবার বলুন।' };
   j = { ...j, ...ownPaper(j, j.forHim === true, him, task, `${task}\n${own}\n${lr}\n${old ? JSON.stringify(old) : ''}`) };
+  j = spellAll(j, `${task}\n${own}`);
   const { makeDocx } = await import('./docx');
   const s = await saveOnPc(fileName(j.file || j.title, 'docx'), makeDocx(j), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   if (!s.ok) return { ok: false, old: true, result: s.text }; // the older way may still save it

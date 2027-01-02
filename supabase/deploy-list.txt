@@ -417,3 +417,6 @@
 # shop-welcome-run --no-verify-jwt done Jan 2 16:30
 # wa-webhook --no-verify-jwt done Jan 2 16:30
 # fb-page --no-verify-jwt done Jan 2 16:30
+
+# 2027-01-02 17:20 test copy: wrong Bangla spellings mended by code (spellRight.ts, owner 17:06)
+mira-test --no-verify-jwt
