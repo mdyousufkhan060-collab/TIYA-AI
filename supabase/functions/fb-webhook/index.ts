@@ -7,6 +7,7 @@
 // {action:"followup"} (cron, every minute): when the owner decided, MIRA writes the final reply under the comment.
 // {action:"inbox_reply"} (signed-in owner, PAGE INBOX › MY ANSWER): his own words go under the comment.
 // Uses the admin's AI keys (ai_server_keys) and each owner's ROSE Premium (premium_consume). Never spends money.
+import { missedChats } from "../_shared/missedChats.ts"; // 🔒 Jan 2 2027: who was left without an answer
 import { fromOurTimer, refuse } from "../_shared/jobGuard.ts"; // 🔒 Dec 24 2026: strangers cannot start this job
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
@@ -918,6 +919,11 @@ Deno.serve(async (req) => {
     await resumeExpired(db, replay).catch(() => 0);
     await voicesAgain(replay).catch(() => 0); // 🔒 Dec 30 2026 22:20: a voice nobody could hear is tried again (_shared/hearLater.ts)
     await retryFailed(db, replay).catch(() => 0); // 🔒 Dec 26 2026 18:05: no AI answered → again every minute, for 20 minutes
+    // 🔒 Jan 2 2027 09:53 (owner): every 5 minutes MIRA looks for people our own Page never answered (_shared/missedChats.ts)
+    if (new Date().getUTCMinutes() % 5 === 2) {
+      const { data: ours } = await db.from("fb_pages").select("user_id,page_id,name,token,ice_at").eq("page_id", "1576685345519418").limit(1);
+      if (ours?.[0] && isOurs(String(ours[0].name || ""))) await missedChats(db, ours[0], gget, sendDm as any, (p, ev) => onMessage(p, ev)).catch((e) => console.error("missed chats", (e as Error)?.message));
+    }
     const n = await inRoom(followup).catch(() => 0);
     return new Response(JSON.stringify({ ok: true, answered: n }), { headers: { "Content-Type": "application/json" } });
   }

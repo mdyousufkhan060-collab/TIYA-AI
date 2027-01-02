@@ -3,6 +3,7 @@
 // MIRA only writes the short mark ([[ALL]], [[3]], [[NOSALE]], [[WHY]]); the text is put in here, so no amount and no sign can be written wrongly. Amounts: the live tables (planTalk.ts). Own file.
 import type { Plans } from "./planTalk.ts";
 import { lastDay } from "./yearOffer.ts";
+import { payHow } from "./payHow.ts"; // 🔒 Jan 2 2027: HOW to pay, not how much
 const BN = "০১২৩৪৫৬৭৮৯", bn = (n: number) => Math.round(n).toLocaleString("en-US").replace(/\d/g, (d) => BN[+d]);
 const strike = (s: string) => [...s].map((c) => c + "\u0336").join("");
 const LEN: Record<number, string> = { 1: "১ মাস", 3: "৩ মাস", 6: "৬ মাস", 9: "৯ মাস", 12: "১ বছর" };
@@ -122,7 +123,8 @@ const seen = (past: Past, bit: RegExp) => past.some((x) => x.me && bit.test(x.bo
 type Past = Array<{ me: boolean; body: string }>;
 /** the small model often writes the price or the benefits itself (and once "১,৮োর টাকা"): a clear question gets its list for certain, once in a chat */
 export function sureList(r: string, asked: string, past: Past): string {
-  const t = String(asked || "").trim(); if (hasMark(enMark(r)) || t.length > 160) return r;
+  const t = String(asked || "").trim(); const pay = payHow(t, past); if (pay) return pay;
+  if (hasMark(enMark(r)) || t.length > 160) return r;
   const q = r.match(/([^।!\n]*\?)\s*$/)?.[1]?.trim() || "", s1 = (r.match(/^[^।!\n]*[।!]/)?.[0] || "").trim(), first = /\[\[|[০-৯]{2}|ফ্রি|টাকা|প্ল্যান/.test(s1) ? "" : s1;
   const put = (k: string, a = first) => [a, `[[${k}]]`, q].filter(Boolean).join("\n\n");
   if (FAILED.test(t) && /ওয়েবসাইট|ওয়েবসাইট|শুরু|ব্যবসা|বিজনেস|তখন|দোকান/.test(t) && !seen(past, /না চললে কী হবে/)) return /\?|কি|কী|তখন/.test(t) ? put("TRY") : r;
