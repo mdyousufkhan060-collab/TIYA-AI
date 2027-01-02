@@ -33,9 +33,10 @@ export function priceLast(r0: string, text: string, past: Past, hasCard: boolean
   if (!hasCard || told || WANTS_ALL.test(t) || MONTHS.test(t)) return r.replace(/\[\[\s*ASK\b[^\]]*\]\]/i, "[[ALL]]");
   const sir = r.match(rx("স্যার|ম্যাডাম"))?.[0] || "", head = r.slice(0, at).trim();
   const theirs = past.filter((p) => !p.me).map((p) => p.body).concat(t).join("\n");
-  const own = head.length > 8 && head.length < 200 && (t.length > 60 || /প্রতিদিন/.test(head)) && !/\?|দারুণ|চমৎকার/.test(head) ? head : `জি${sir ? ` ${sir}` : ""}, বলছি।`;
+  const papers = rx("কাগজ|ডকুমেন্ট|ট্রেড লাইসেন্স|document").test(t) ? "কোনো কাগজপত্র লাগে না, শুধু দোকানের নাম, WhatsApp নম্বর আর পণ্যের ছবি ও দাম লাগবে।\n\nআর খরচের কথা বলি।" : "";
+  const own = papers || (head.length > 8 && head.length < 200 && (t.length > 60 || / আর | এবং |কিভাবে|কীভাবে/.test(t) || /প্রতিদিন/.test(head)) && !/\?|দারুণ|চমৎকার/.test(head) ? head : `জি${sir ? ` ${sir}` : ""}, বলছি।`);
   const q = !goodsLine(theirs) && !past.some((p) => p.me && /(কী|কি) (ধরনের |ধরণের )?(পণ্য )?বিক্রি/.test(n(p.body))) ? `আপনি কী বিক্রি করেন${sir ? `, ${sir}` : ""}?`
-    : past.some((p) => p.me && /demos\/store\.html|নাকি আমরা/.test(p.body)) ? "আপনাকে কি আমরা দেখিয়ে দেব?" : "আপনার পণ্যের জন্য একটা নমুনা দোকান দেখাব?";
+    : past.some((p) => p.me && /demos\/store\.html|নাকি আমরা|দোকানটা (দেখ|মানাবে)|নমুনা দোকান/.test(p.body)) ? "আপনাকে কি আমরা দেখিয়ে দেব?" : "আপনার পণ্যের জন্য একটা নমুনা দোকান দেখাব?";
   return `${own}\n\n[[ASK]]\n\n${q}`;
 }
 const MONEY = rx("দাম|খরচ|টাকা|চার্জ|বিল|কত|ছাড়|অফার|প্ল্যান|প্লান|প্যাকেজ|মাস|বছর|লাইফ|পেমেন্ট|বিকাশ|নগদ|ফ্রি|প্রাইস|price|cost|free|plan|pay|(?<![a-z])(dam|koto|kto|taka|tk)(?![a-z])");

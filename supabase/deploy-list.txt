@@ -453,4 +453,7 @@
 # 2027-01-02 18:35 live (owner 18:30): messages that came while the key was away (keyBack.ts)
 # fb-webhook done Jan 2 18:34
 # 2027-01-02 19:40 test copy: the price last (owner 19:21, priceLast.ts); 19:45 the ready lists stay
+# mira-test done Jan 2 19:45
+# 2027-01-02 19:50 live: the price last (owner OK 19:21)
 mira-test --no-verify-jwt
+fb-webhook --no-verify-jwt

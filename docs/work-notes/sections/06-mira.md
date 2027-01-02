@@ -76,3 +76,4 @@ Updated Dec 28 2026.
 - [x] Jan 2 17:55 (his word 17:42) our team builds a shop in at most 2 days after photos and prices (teamDays.ts, planWhy.ts), live
 - [ ] Weekly list of new wrong words; second reading for stiff / repeated sentences
 - [x] Jan 2 18:35 a message that came while his free key was away is answered when the key is back (keyBack.ts); undo = take its line out of fb-webhook
+- [x] Jan 2 19:50 the price last, live (priceLast.ts) · [ ] Jan 9: count how many write again after the price

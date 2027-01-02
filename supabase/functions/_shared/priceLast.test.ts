@@ -18,4 +18,5 @@ const u = "আপনার পেজের পাশে নিজের দো�
 ok("nobody asked", !/১,৫০০/.test(dropUnasked(u, "আমার ফেসবুক পেজে বিক্রি আছে", [], true)) && /বিক্রি করেন/.test(dropUnasked(u, "আমার ফেসবুক পেজে বিক্রি আছে", [], true)));
 ok("asked: stays", /১,৫০০/.test(dropUnasked(u, "দাম কত", [], true)));
 ok("a ready list stays", /\[\[OFFLINE/.test(dropUnasked("শুরু করা সহজ।\n\n[[OFFLINE ৭ দিন ফ্রি অফার চলছে]]\n\nআপনি কী বিক্রি করেন? মাসে ১,৫০০ টাকা।", "আমার দোকান আছে, অনলাইনে আনতে চাই", [], true)));
+ok("papers and price", /কাগজপত্র লাগে না[\s\S]*মাসে ১,৫০০/.test(go("ওয়েবসাইট বানাতে কী কী কাগজ লাগে আর খরচ কেমন?", "[[ALL]]")));
 console.log(bad ? `${bad} bad` : "all good"); if (bad) process.exitCode = 1;
