@@ -50,6 +50,7 @@ import { afterNumber, kindFirst, mendStart, monthFirst } from "./chatMend.ts"; /
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
+import { teamDays } from "./teamDays.ts"; // 🔒 Jan 2 2027 17:42
 import { dayOrMonth } from "./dayOrMonth.ts"; // 🔒 Jan 2 2027 17:21
 import { spellRight } from "./spellRight.ts"; // 🔒 Jan 2 2027 17:06
 import { cleanSlips, free15Once, numberForCall, problemNow } from "./remembers.ts"; // 🔒 Dec 28 2026 09:50: his problem first, the free days once, the number when a call is promised
@@ -176,7 +177,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
   if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = monthFirst(mendStart(afterNumber(o.reply, i.text, past, lang === "bn")), i.text, `${i.plans || ""}\n${Object.values(cards).join("\n")}`, lang === "bn");
-  if (o.action === "reply") o.reply = dayOrMonth(o.reply, i.text, lang === "bn"); // after monthFirst, which writes the head of the price list
+  if (o.action === "reply") o.reply = teamDays(dayOrMonth(o.reply, i.text, lang === "bn"), i.text, lang === "bn"); // after monthFirst, which writes the head of the price list
   if (o.action === "reply" && !i.extra) o.reply = mixedGoods(o.reply, i.text, nm, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = kindFirst(oneHelp(o.reply, i.text, lang === "bn"));
   if (o.action !== "ignore") o.reply = saidBelow(airy(o.reply)); // 🔒 Jan 1 2027 10:17: short paragraphs
