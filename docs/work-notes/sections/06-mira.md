@@ -77,3 +77,4 @@ Updated Dec 28 2026.
 - [ ] Weekly list of new wrong words; second reading for stiff / repeated sentences
 - [x] Jan 2 18:35 a message that came while his free key was away is answered when the key is back (keyBack.ts); undo = take its line out of fb-webhook
 - [x] Jan 2 19:50 the price last, live (priceLast.ts) · [ ] Jan 9: count how many write again after the price
+- [x] Jan 2 20:15 3 months first; who comes back is phoned (cameBack.ts) · [ ] after 10 sales: does anybody take 1 month?

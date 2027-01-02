@@ -50,7 +50,7 @@ import { afterNumber, kindFirst, mendStart, monthFirst } from "./chatMend.ts"; /
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
-import { askCard, dropUnasked, priceLast } from "./priceLast.ts"; // 🔒 Jan 2 2027 19:21
+import { askCard, dropUnasked, priceLast, tooDear } from "./priceLast.ts"; // 🔒 Jan 2 2027 19:21
 import { cameBack } from "./cameBack.ts"; // 🔒 Jan 2 2027 19:53
 import { teamDays } from "./teamDays.ts"; // 🔒 Jan 2 2027 17:42
 import { dayOrMonth } from "./dayOrMonth.ts"; // 🔒 Jan 2 2027 17:21
@@ -115,7 +115,7 @@ export function ourSystem(i: OurIn, lang: "bn" | "en"): string {
     GUARD_LINE, looksLikeInjection(i.text) ? STRICT_LINE : "",
     i.lessons || "",
     sureShop(i.text) ? `GOODS IN THIS MESSAGE (checked by the app): the shop that fits is ${sureShop(i.text)!.name} (key "${sureShop(i.text)!.key}"). Use this name, unless the chat clearly shows they sell something else.` : "",
-    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), ownName(i.text, i.past || []), nightLine(i.now), !i.extra && writesShort(i.text, i.past || []) ? SHORT_RULE : "", i.extra || "",
+    chatSense(i.text, (i.past || []).slice(-16)), steadyNow(i.text, (i.past || []).slice(-16)), problemNow(i.text), newToWeb(i.text, (i.past || []).slice(-16)), landingTalk(i.text, (i.past || []).slice(-16)), trustTalk(i.text, (i.past || []).slice(-16)), tooDear(i.text) ? "" : ownName(i.text, i.past || []), /* 🔒 Jan 2 2027: no second cost beside a first price, or when it is too dear */ nightLine(i.now), !i.extra && writesShort(i.text, i.past || []) ? SHORT_RULE : "", i.extra || "",
     `Return ONLY JSON, "understood" first: {"understood":"what this person really wants right now, one short English line","action":"reply|ask_owner|ignore","reply":"the message","designs":[],"kind":"discount|complaint|refund|price|order|other","percent":null,"owner_note":"for ask_owner: one short Bengali line for the owner with name, number and what they want",${SURE_LINE},${ABOUT_JSON}}\n${ABOUT_RULE}`,
     `BUSINESS DATA:\n${i.data}`,
   ].filter(Boolean).join("\n\n");
@@ -179,7 +179,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   if (o.action !== "ignore") o.reply = onceLinks(o.reply, i.text, whole);
   if (o.action === "reply" && lang === "bn") o.reply = askOnce(o.reply, whole);
   if (o.action !== "ignore") o.reply = withMorning(o.reply, i.text, past, lang === "bn", o.action === "ask_owner", i.now);
-  if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
+  if (o.action === "reply" && !i.extra && !/wa\.me/.test(o.reply) && !tooDear(i.text) && !/আগে দেখুন আপনি কী পাচ্ছেন/.test(o.reply)) o.reply = withOwnName(o.reply, i.text, whole, lang === "bn");
   if (o.action !== "ignore" && !i.extra) o.reply = monthFirst(mendStart(afterNumber(o.reply, i.text, past, lang === "bn")), i.text, `${i.plans || ""}\n${Object.values(cards).join("\n")}`, lang === "bn");
   if (o.action === "reply") o.reply = teamDays(dayOrMonth(o.reply, i.text, lang === "bn"), i.text, lang === "bn"); // after monthFirst, which writes the head of the price list
   if (o.action === "reply" && !i.extra) o.reply = mixedGoods(o.reply, i.text, nm, lang === "bn");
