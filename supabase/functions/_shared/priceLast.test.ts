@@ -1,0 +1,20 @@
+// 🔒 Jan 2 2027 19:21. npx tsx supabase/functions/_shared/priceLast.test.ts
+import { askCard, dropUnasked, priceLast, tooDear } from "./priceLast.ts";
+import { cardsOf, putCards, nameMarks, sureList } from "./planCard.ts";
+const c = cardsOf({ one: { 1: 1500, 3: 4200, 6: 7800, 9: 11250, 12: 9000 }, three: {}, life: 1, host: 1, offer: null } as any);
+let bad = 0; const ok = (k: string, v: boolean) => { if (!v) { bad++; console.log("✗", k); } };
+const go = (t: string, r: string, past: any[] = []) => putCards(nameMarks(priceLast(sureList(r, t, past), t, past, true), past), { ...c, ASK: askCard(c["1"], past.filter((p) => !p.me).map((p) => p.body).concat(t).join("\n")) });
+const a = go("ওয়েবসাইটের দাম জানতে চাই", "স্যার, দারুণ!\n\n[[ALL]]\n\nআপনি কী বিক্রি করেন?");
+console.log(a + "\n-----");
+ok("price last, once", /• নিজের নামে[\s\S]*৭ দিন ফ্রি[\s\S]*মাসে ১,৫০০ টাকা।\n\nআপনি কী বিক্রি করেন, স্যার\?$/.test(a) && !/৪,২০০/.test(a));
+ok("model wrote the amount itself", /আগে দেখুন/.test(go("দাম কত", "মাসে ১,৫০০ টাকা থেকে।")));
+const b = go("দাম কত", "[[ALL]]", [{ me: false, body: "থ্রি পিস" }, { me: true, body: "আপনি কী বিক্রি করেন?" }]);
+console.log(b); ok("their goods", /কাপড়ের ছবি, সাইজ/.test(b) && /নমুনা দোকান দেখাব\?$/.test(b));
+ok("all plans", /৪,২০০/.test(go("সবগুলার দাম একসাথে বলেন", "[[ALL]]")));
+ok("asked again", /৪,২০০/.test(go("দাম কত", "[[ASK]]", [{ me: true, body: a }])));
+ok("daily", /^প্রতিদিন কোনো টাকা/.test(go("১৫ দিন পর কত টাকা, প্রতিদিন না মাসিক", "[[ALL]]\n\n?")) || /^প্রতিদিন কোনো/.test(go("প্রতিদিন কত টাকা", "মাসে ১,৫০০ টাকা।")));
+ok("dear", tooDear("অনেক টাকা") && tooDear("দাম বেশি") && tooDear("onek taka") && !tooDear("কত টাকা") && !tooDear("দাম কত"));
+const u = "আপনার পেজের পাশে নিজের দোকান থাকলে কাস্টমার নিজেই অর্ডার দিতে পারবে। ভালো লাগলে মাসে ১,৫০০ টাকা থেকে।\n\nআপনি কী বিক্রি করেন?";
+ok("nobody asked", !/১,৫০০/.test(dropUnasked(u, "আমার ফেসবুক পেজে বিক্রি আছে", [], true)) && /বিক্রি করেন/.test(dropUnasked(u, "আমার ফেসবুক পেজে বিক্রি আছে", [], true)));
+ok("asked: stays", /১,৫০০/.test(dropUnasked(u, "দাম কত", [], true)));
+console.log(bad ? `${bad} bad` : "all good"); if (bad) process.exitCode = 1;

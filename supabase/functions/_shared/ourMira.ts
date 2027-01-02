@@ -50,6 +50,7 @@ import { afterNumber, kindFirst, mendStart, monthFirst } from "./chatMend.ts"; /
 import { oneAsk, wordSlips } from "./oneThought.ts"; // 🔒 Dec 31 2026 23:17
 import { nextStep, showMeNumber } from "./nextStep.ts"; // 🔒 Dec 30 2026 22:20
 import { meaning } from "./nudgeText.ts"; // 🔒 Dec 28 2026 10:30: "দেখান" after our reminder
+import { askCard, dropUnasked, priceLast } from "./priceLast.ts"; // 🔒 Jan 2 2027 19:21
 import { teamDays } from "./teamDays.ts"; // 🔒 Jan 2 2027 17:42
 import { dayOrMonth } from "./dayOrMonth.ts"; // 🔒 Jan 2 2027 17:21
 import { spellRight } from "./spellRight.ts"; // 🔒 Jan 2 2027 17:06
@@ -128,6 +129,7 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
   const past = (i.past || []).slice(-16), whole = i.past || [];
   const [plans, cards] = takeCards(i.plans || "");
   i = { ...i, plans, text: meaning(i.text, past) };
+  if (cards.ASK) cards.ASK = askCard(cards["1"] || "", [...whole.filter((p) => !p.me).map((p) => p.body), i.text].join("\n")) || cards.ASK; // in the words of their own goods
   const lang = chatLang(i.text, past.filter((p) => !p.me).map((p) => p.body).reverse());
   // 🔒 Jan 1 2027 19:21: "Parci na" after the video → where is she stuck, one number answers (fewWords.ts); no AI needed
   const st = !i.extra ? shortStep(i.text, past, lang === "bn", i.now) : null;
@@ -149,7 +151,8 @@ export async function ourMira(i: OurIn, ask: Ask, check?: Ask): Promise<OurOut |
     const n = await nairaReads(String(j.reply || ""), i.text, past, `${FACTS}\n${i.plans || ""}`, lang === "bn", check).catch(() => null);
     if (n && !strayScript(n.reply) && !(/\[\[/.test(String(j.reply)) && !/\[\[/.test(n.reply))) { read = n.why || "better"; j.reply = n.reply; }
   }
-  if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(j.action === "reply" ? sureList(String(j.reply || ""), i.text, past) : String(j.reply || ""), past);
+  if (j.action !== "ignore" && lang === "bn" && cards.ALL) j.reply = nameMarks(j.action === "reply" ? priceLast(sureList(String(j.reply || ""), i.text, past), i.text, whole, !!cards.ASK) : String(j.reply || ""), past);
+  if (j.action === "reply") j.reply = dropUnasked(String(j.reply || ""), i.text, past, lang === "bn");
   if (lang === "bn" && j.action === "reply") j.reply = withOffer(String(j.reply || ""), i.plans || "", past);
   if (j.action === "reply") j.reply = freeFirst(String(j.reply || ""), i.text, past, lang === "bn");
   if (j.action !== "ignore") j.reply = free15Once(spellRight(cleanSlips(String(j.reply || ""))), i.text, past);
