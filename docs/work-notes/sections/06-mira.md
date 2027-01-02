@@ -73,5 +73,5 @@ Updated Dec 28 2026.
 - [x] Jan 2 2027 17:20 wrong Bangla spellings mended by code in every answer (spellRight.ts), live; note 2027-01-02-spell-right.md
 - [x] Jan 2 17:45 (his yes 17:21) self-check (06:21, 10 questions in turn) and practice (01:33, 2 talks) run on his own FREE key also while PAUSE AI is on; the main SERVER AI switch still stops them
 - [x] Found by them and mended, live: "daily or monthly?" gets its plain answer first (dayOrMonth.ts); "what do you sell?" not again within 3 answers (focus.ts)
-- [ ] His answer needed: how many days when OUR TEAM builds the shop? (practice customer asked 4 times, MIRA has no number)
+- [x] Jan 2 17:55 (his word 17:42) our team builds a shop in at most 2 days after photos and prices (teamDays.ts, planWhy.ts), live
 - [ ] Weekly list of new wrong words; second reading for stiff / repeated sentences

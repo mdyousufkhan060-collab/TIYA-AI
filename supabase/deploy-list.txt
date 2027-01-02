@@ -444,4 +444,9 @@
 # fb-webhook done Jan 2 17:38
 
 # 2027-01-02 17:55 test copy: our team builds in at most 2 days (owner 17:42, teamDays.ts)
-mira-test --no-verify-jwt
+# mira-test done Jan 2 17:44
+# 2027-01-02 17:55 live (owner 17:42 "দুই দিনের কথা বল"); test copy 5 of 5
+fb-webhook --no-verify-jwt
+mira-call --no-verify-jwt
+mira-draft
+rose-chat --no-verify-jwt
