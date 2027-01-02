@@ -12,10 +12,11 @@ import { readProductFile } from '../../lib/productSheet';
 import { clearLeft, keepLeft, leftOff } from '../../lib/importLeft';
 import { keepSource, pageKey, readSources, sourceName, type Source } from '../../lib/importSources'; // Dec 30 2026 19:44: IMPORTED FROM
 import { ImportedFrom } from './ImportedFrom';
+import { SilkzoJoin, isSilkzo } from './SilkzoJoin'; // Jan 2 2027: silkzo.com = become a reseller, no copy
 
 type Cat = { id: string; name: string };
 type Props = {
-  storeId: string; have: Array<{ name: string; sku?: string }>; cats: Cat[]; room: number; canCats: boolean; onClose: () => void; onSaved: () => void;
+  storeId: string; have: Array<{ name: string; sku?: string }>; cats: Cat[]; room: number; canCats: boolean; onClose: () => void; onSaved: () => void; onReseller?: () => void;
   upload: (storeId: string, file: File, max?: number) => Promise<string>; slugify: (t: string) => string; autoSku: (t: string) => string; iconFor: (t: string) => string;
 };
 const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white';
@@ -26,9 +27,10 @@ const side = 'flex h-11 items-center justify-center border border-slate-400 bg-s
 const tk = (n: number) => `৳${Math.round(n).toLocaleString('en-US')}`;
 const same = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
-const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, onClose, onSaved, upload, slugify, autoSku, iconFor }) => {
+const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, onClose, onSaved, onReseller, upload, slugify, autoSku, iconFor }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [url, setUrl] = useState('');
+  const [silkzo, setSilkzo] = useState(false);
   const [mine, setMine] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -81,6 +83,7 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
     if (busy) return;
     const link = again || url.trim();
     if (!link) return setMsg(WHY.link);
+    if (isSilkzo(link) && onReseller) { begun.current = true; setMsg(''); return setSilkzo(true); }
     if (!mine && !again) return setMsg(WHY.mine); // FIND NEW: said when it was brought in the first time
     if (again) { setUrl(again); setMine(true); }
     src.current = { name: sourceName(link), link };
@@ -165,11 +168,12 @@ const ImportProducts: React.FC<Props> = ({ storeId, have, cats, room, canCats, o
           <div className={sec}>
             <p className={cap}>WEBSITE LINK</p>
             <div className="flex flex-col gap-2 lg:flex-row">
-              <input className={input + ' h-11'} value={url} inputMode="url" autoCapitalize="none" onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void find(); }} placeholder="https://yourshop.com" data-testid="import-url" />
+              <input className={input + ' h-11'} value={url} inputMode="url" autoCapitalize="none" onChange={(e) => { setUrl(e.target.value); setSilkzo(false); }} onKeyDown={(e) => { if (e.key === 'Enter') void find(); }} placeholder="https://yourshop.com" data-testid="import-url" />
               <button type="button" disabled={busy} onClick={() => void find()} className={main + ' shrink-0 lg:w-48'} data-testid="import-find">{busy ? 'LOOKING…' : 'FIND PRODUCTS'}</button>
             </div>
             <p className="text-[12px] text-slate-400">পুরো ওয়েবসাইটের লিংক দিলে সব পণ্য, একটা পণ্যের লিংক দিলে শুধু ওই পণ্য আসবে।</p>
           </div>
+          {silkzo && onReseller && <SilkzoJoin storeId={storeId} onDone={onSaved} onOpen={onReseller} />}
           <div className={sec}>
             <p className={cap}>EXCEL OR CSV FILE</p>
             <label className={side + ' w-full cursor-pointer lg:w-48'}>

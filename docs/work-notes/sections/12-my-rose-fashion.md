@@ -189,3 +189,8 @@ Updated Dec 28 2026.
 - [ ] SILKZO's own Gemini key (now the main owner's free key is used)
 - [x] Dec 30 11:02: MIRA's spare words taken out · [ ] his test
 - [x] Dec 30: MIRA button opens with one press (slip, glide, slow net) · [ ] his test on his phone
+
+## Jan 2 2027 20:21
+- [x] Demo of the whole reseller way shown to him
+- [x] Join by himself with the silkzo.com link in IMPORT (his yes 20:28; note 2027-01-02-silkzo-join-by-link.md)
+- [ ] Return rule: his words are in that note; his answer on the small additions, then write it in the shop's terms

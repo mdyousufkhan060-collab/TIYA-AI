@@ -1817,3 +1817,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-02 · SHOP ADMIN MENU ORDER + BANNERS PAGE (BannersTab.tsx): every banner in Products › 2.3, Reviews in Orders
 - LOCKED 2027-01-02 · 3 MONTHS FIRST in every price table (ThreeFirst.tsx + public/webprice.js together), 1 month stays, last and small; MIRA says the same (priceLast.ts)
 - LOCKED 2027-01-02 · SOMEBODY WHO COMES BACK with his number here is phoned, never asked again (_shared/cameBack.ts)
+- 🔒 2027-01-02 20:50 (owner 20:28) · A SHOP JOINS SILKZO WITH THE LINK: SilkzoJoin.tsx, fashion_join / fashion_join_info (only the shop's own owner, access stays false). Note: docs/work-notes/2027-01-02-silkzo-join-by-link.md

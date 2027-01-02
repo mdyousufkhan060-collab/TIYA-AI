@@ -713,7 +713,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {(tab as string) === 'returns' && <StoreReturns storeId={store.id} readOnly={!can('ordersWrite')} />}
         {tab === 'shield' && <OrderShieldTab store={store} />}
         {tab === 'products' && reseller.linked && !reseller.on && can('owner') && store.slug !== 'my-rose-fashion' && <ResellerStart storeId={store.id} onDone={() => setTab('oursell' as typeof tab)} />}
-        {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} />}
+        {tab === 'products' && <ProductsTab store={store} limit={isAdmin ? 100000 : access?.products_limit || 50} canEdit={can('products')} canDelete={myRole === 'owner'} addSignal={addSignal} onReseller={store.slug === 'my-rose-fashion' ? undefined : () => setTab('oursell' as typeof tab)} />}
         {tab === 'categories' && <CategoriesTab store={store} />}
         {(tab as string) === 'network' && store.slug === 'my-rose-fashion' && <FashionNetwork />}
         {(tab as string) === 'oursell' && <SellOurProducts storeId={store.id} />}
@@ -3426,7 +3426,7 @@ async function catalogPicture(store: Store, p: Partial<Prod>): Promise<string> {
   return uploadImage(store.id, new File([blob], 'catalog.jpg', { type: 'image/jpeg' }), 1080);
 }
 
-const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; canDelete?: boolean; addSignal?: number }> = ({ store, limit, canEdit = true, canDelete = true, addSignal = 0 }) => {
+const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; canDelete?: boolean; addSignal?: number; onReseller?: () => void }> = ({ store, limit, canEdit = true, canDelete = true, addSignal = 0, onReseller }) => {
   const [qTick, setQTick] = useState(0); // Dec 19 2026: product limit (useProductQuota.ts)
   const quota = useProductQuota(store.id, qTick);
   const planLimit = limit;
@@ -3631,7 +3631,7 @@ const ProductsTab: React.FC<{ store: Store; limit: number; canEdit?: boolean; ca
   }
 
   // Dec 26 2026 (owner): IMPORT — its own page (ImportProducts.tsx)
-  if (importing && canEdit) return <ImportProducts storeId={store.id} have={prods} cats={cats} room={Math.max(0, limit - prods.length)} canCats={canEdit} onClose={() => setImporting(false)} onSaved={() => { setQTick((t) => t + 1); void load(); }} upload={uploadImage} slugify={slugify} autoSku={autoSku} iconFor={iconFor} />;
+  if (importing && canEdit) return <ImportProducts storeId={store.id} have={prods} cats={cats} room={Math.max(0, limit - prods.length)} canCats={canEdit} onClose={() => setImporting(false)} onSaved={() => { setQTick((t) => t + 1); void load(); }} onReseller={onReseller} upload={uploadImage} slugify={slugify} autoSku={autoSku} iconFor={iconFor} />;
 
   const ql = q.trim().toLowerCase();
   const shown = prods.filter((p) =>

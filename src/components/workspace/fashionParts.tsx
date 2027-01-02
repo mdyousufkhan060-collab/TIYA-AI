@@ -7,7 +7,7 @@ export type FLine = { name: string; opt: string; q: number; ours: number; sold: 
 export type FOrder = { no: number; ono: number; sno?: number; shop?: string; items: FLine[]; pcs: number; sold: number; ours: number; profit: number; state: string; cash: 'us' | 'shop'; mixed: boolean; created_at: string; due: number; courier?: string | null; tracking?: string | null };
 export type FPay = { id: string; amount: number; method: string; trx: string; note: string; undone: boolean; created_at: string };
 export type FShop = {
-  id: string; name: string; slug: string; city: string; logo: string; phone: string; active: boolean; profit: number; take_all: boolean; joined: string; code: string; products: number;
+  id: string; name: string; slug: string; city: string; logo: string; phone: string; active: boolean; profit: number; take_all: boolean; access?: boolean; joined: string; code: string; products: number;
   today_n: number; today_sales: number; today_ours: number; today_profit: number; orders: number; pcs: number; sales: number; ours: number; delivered: number; delivered_pcs: number; returned: number; cancelled: number; running: number;
   coming: number; earned: number; paid: number; balance: number; all: number; waiting: number; road: number; sent: number;
 };
