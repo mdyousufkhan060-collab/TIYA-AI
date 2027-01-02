@@ -6,7 +6,7 @@
    return to myrosebd.com, so it returns here and the visitor goes on to the shop he came from. ONLY the domains on this list, which stand in our own
    Hostinger account (we alone can change where they point): the pass is a person's login and may never go to an address that somebody else controls. */
 (function () {
-  var OURS = ['silkzo.com', 'iyabd.com', 'shadsodai.com'], h = new URLSearchParams(location.search).get('h') || '', pass = location.hash;
+  var OURS = ['silkzo.com', 'iyabd.com', 'shadsodai.com', 'modeststyleo.com'], h = new URLSearchParams(location.search).get('h') || '', pass = location.hash;
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   if (OURS.indexOf(h) >= 0) location.replace('https://' + h + '/' + (/(^#|&)(access_token|error)=/.test(pass) ? pass : ''));
   else location.replace('https://www.myrosebd.com/');

@@ -65,6 +65,8 @@ function body(req) {
 }
 
 async function serve(req, res) {
+  // 🔒 Jan 2 2027: a "go there" answer is never kept by Hostinger's CDN. It kept a shop's old one and two addresses sent each other round in a circle (moriomfood).
+  const end = res.end; res.end = function (...a) { if (!res.headersSent && res.statusCode >= 300 && res.statusCode < 400) { res.removeHeader('X-Rose-Cache'); res.setHeader('Cache-Control', 'no-store'); } return end.apply(this, a); };
   // the two trial addresses act as www.myrosebd.com; "x-rose-test-host" (our own checks) opens them as a shop's address. Any other address is a real one of ours and is served as
   // what it is (Jan 2 2027, owner's OK: the three shops whose address has no room on Vercel)
   const asked = String(req.headers.host || '').toLowerCase().split(':')[0], real = /^[a-z0-9-]+\.myrosebd\.com$/.test(asked) && !/^(test|www)\./.test(asked);

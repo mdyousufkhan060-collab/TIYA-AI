@@ -1798,3 +1798,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-01 · HIS FULL NAME ON HIS CV (src/lib/office/owner.ts) and SCROLL THE OPEN PAPER (pcTour.ts PAPER_WIN). Note: 2027-01-01-cv-full-name.md
 - LOCKED 2027-01-01 · ONE LINE FOR A SMALL PC JOB (oneLine.ts), CLOSE YOUTUBE / COME HOME (pcComeHome.ts). Note: 2027-01-01-pc-double-talk.md
 - LOCKED 2027-01-02 · HOSTINGER COPY (hosting/): three customer shops run on it; after every website change renew it (note 2027-01-01-hostinger-trial.md)
+- 🔒 Jan 2 2027 06:50 (owner: "ডোমেইন বসাও"): modeststyleo.com = shop dokan-79236 (MODEST STYLEO), on the shop-in list and in authTo (the domain stands in our own Hostinger account; if it ever leaves that account, take it off both lists at once). hosting/server.mjs: redirects are no-store. Note: docs/work-notes/sections/13-hostinger.md

@@ -753,7 +753,7 @@ function start(S, P, liveId) {
   }
   function authBack() { return location.origin + location.pathname + location.search; }
   // 🔒 Dec 29 2026: a shop on its own domain comes back from Google through myrosebd.com (public/shop-in.html); before, the customer landed on myrosebd.com
-  function authTo() { return /^(silkzo|iyabd|shadsodai)\.com$/.test(location.hostname) ? 'https://www.myrosebd.com/shop-in.html?h=' + location.hostname : authBack(); }
+  function authTo() { return /^(silkzo|iyabd|shadsodai|modeststyleo)\.com$/.test(location.hostname) ? 'https://www.myrosebd.com/shop-in.html?h=' + location.hostname : authBack(); }
   if (S.live && /(^#|&)access_token=/.test(location.hash)) {
     var hp = new URLSearchParams(location.hash.slice(1));
     if (useTok(hp.get('access_token'), hp.get('refresh_token'), Date.now() + (+hp.get('expires_in') || 3600) * 1000)) {
