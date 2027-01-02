@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { STORE_DURATIONS } from '../../utils/storePlans';
 import { livePrice } from '../../utils/liveStorePrices';
 import { useYearOffer } from '../../utils/yearOffer'; // 🔒 Dec 27 2026: 1-YEAR OFFER (red card on top while it runs)
+import { ThreeFirst } from './ThreeFirst'; // 🔒 Jan 2 2027
 import { DaysLeft, YearOfferCard } from './YearOfferCard';
 
 export const bnNum = (n: number) => Math.round(n).toLocaleString('en-US').replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
@@ -26,7 +27,7 @@ export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: bool
   const green = dark ? 'text-[#4ade80]' : 'text-[#0f7a43]';
   const rows = (p: 'starter' | 'business') => (
     <div className={`border-[1.5px] ${line} ${bg}`}>
-      {STORE_DURATIONS.filter((x) => !(offer && (x.months === 12 || livePrice(live, p, x.months) >= livePrice(live, p, 12)))).map((x, i) => {
+      {STORE_DURATIONS.filter((x) => x.months !== 3 && !(offer && (x.months === 12 || livePrice(live, p, x.months) >= livePrice(live, p, 12)))).map((x, i) => {
         const r = perMonth(live, p, x.months);
         return (
           <div key={x.months} className={`flex items-center justify-between gap-3 px-3 py-2.5 ${i ? `border-t ${line}` : ''}`}>
@@ -49,6 +50,7 @@ export const WebPriceTable: React.FC<{ live: Record<string, number>; dark?: bool
           <button key={k} type="button" role="tab" aria-selected={plan === k} onClick={() => setPlan(k)} className={`py-2.5 text-[15px] font-bold ${plan === k ? (dark ? 'bg-white text-black' : 'bg-[#14141a] text-white') : ink}`}>{t}</button>
         ))}
       </div>
+      <ThreeFirst one={livePrice(live, plan, 1)} three={livePrice(live, plan, 3)} dark={dark} />
       {offer && <><DaysLeft o={offer} dark={dark} /><YearOfferCard o={offer} plan={plan} dark={dark} start={!inStart} /></>}
       {rows(plan)}
       <p className={`mt-2 text-[13px] leading-relaxed ${mute}`}>ডান পাশে লেখা টাকাটাই মোট দেবেন। যত মাস একসাথে নেবেন, মাসে তত কম পড়ে।{plan === 'business' ? ' এই প্ল্যানে নিজে ডিজাইন বদলানো যায়।' : ''}</p>

@@ -7,7 +7,7 @@
 import { livePrices, taka } from './livePrices';
 import { PLAN_CONDITIONS } from '../planConditions';
 
-const MONTHS = [1, 3, 6, 9, 12];
+const MONTHS = [3, 6, 9, 12, 1]; // 🔒 Jan 2 2027 (owner): 3 months first
 
 export function plansGuideFile(): string {
   const st = livePrices().store;

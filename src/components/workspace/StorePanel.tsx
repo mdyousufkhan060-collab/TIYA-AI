@@ -806,7 +806,7 @@ export const BuyPlan: React.FC<{ current?: Access; onPaid?: () => void; startPla
   const [plan, setPlan] = useState<StorePlanId | 'lifetime'>(startPlan === 'lifetime' || SELL_PLANS.includes(startPlan as StorePlanId) ? (startPlan as StorePlanId) : 'starter');
   const live = useLiveStorePrices();
   const [cond, setCond] = useState(false);
-  const [months, setMonths] = useState(STORE_DURATIONS.some((d) => d.months === startMonths) ? (startMonths as number) : 1);
+  const [months, setMonths] = useState(STORE_DURATIONS.some((d) => d.months === startMonths) ? (startMonths as number) : 3);
   const [method, setMethod] = useState<'bKash' | 'Nagad' | 'Rocket'>('bKash');
   const [sender, setSender] = useState('');
   const [trx, setTrx] = useState('');

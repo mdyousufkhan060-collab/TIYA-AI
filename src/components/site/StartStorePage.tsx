@@ -62,7 +62,7 @@ export default function StartStorePage() {
   const savedPlan = (() => { try { return JSON.parse(sessionStorage.getItem('rose_start_plan') || 'null'); } catch { return null; } })();
   const [choice, setChoice] = useState<'trial' | 'monthly' | 'lifetime'>(qs.get('plan') === 'lifetime' ? 'lifetime' : savedPlan?.choice || 'trial');
   const [tier, setTier] = useState<StorePlanId>(savedPlan?.tier || 'starter');
-  const [months, setMonths] = useState<number>(savedPlan?.months || 12);
+  const [months, setMonths] = useState<number>(savedPlan?.months || 3);
   useEffect(() => {
     try { sessionStorage.setItem('rose_start_plan', JSON.stringify({ choice, tier, months })); } catch { /* ignore */ }
   }, [choice, tier, months]);

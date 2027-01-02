@@ -6,13 +6,14 @@ import React, { useState } from 'react';
 import { useLiveStorePrices } from '../../utils/liveStorePrices';
 import { DOMAIN_TK, lastDay, useYearOffer } from '../../utils/yearOffer';
 import { bnNum, perMonth } from './WebPriceTable';
+import { ThreeFirst } from './ThreeFirst'; // 🔒 Jan 2 2027
 
 export const StartPrices: React.FC = () => {
   const live = useLiveStorePrices(), offer = useYearOffer();
   const [three, setThree] = useState(false);
   const plan = three ? 'business' : 'starter', one = perMonth(live, plan, 1).total, year = perMonth(live, plan, 12);
   if (!(one > 0) || !(year.total > 0)) return null;
-  const mid = [3, 6, 9].map((m) => ({ m, ...perMonth(live, plan, m) })).filter((r) => r.total > 0 && r.total < year.total);
+  const mid = [6, 9].map((m) => ({ m, ...perMonth(live, plan, m) })).filter((r) => r.total > 0 && r.total < year.total);
   // 🔒 Dec 31 2026 23:21 (owner): the old price struck through FIRST, then what he pays, under it only the per cent (never "৩০০ টাকা ছাড়")
   const pct = (m: number, total: number) => Math.round((1 - total / (one * m)) * 100);
   const tile = (name: string, price: number, sub: React.ReactNode, wide = false, was = 0) => (
@@ -31,6 +32,7 @@ export const StartPrices: React.FC = () => {
         <b className="shrink-0 text-[30px] leading-none">০ <span className="text-[15px]">টাকা</span></b>
       </div>
       <p className="mb-2 mt-5 text-[15.5px] font-bold text-[#6d0f3f]">৭ দিন পর, {three ? 'আলাদা ৩টা ওয়েবসাইটের দাম' : 'একটা ওয়েবসাইটের দাম'}</p>
+      <ThreeFirst one={one} three={perMonth(live, plan, 3).total} />
       <div className="grid gap-2.5 lg:grid-cols-2">
         <div className="border-2 border-[#c21f66] bg-white">
           <div className="flex items-center justify-between gap-2 bg-[#c21f66] px-4 py-2 text-white"><b className="text-[15px]">মাসে সবচেয়ে কম খরচ</b>{year.save > 0 && <b className="shrink-0 text-[17px]">{bnNum(pct(12, year.total))}% ডিসকাউন্ট</b>}</div>
@@ -48,9 +50,9 @@ export const StartPrices: React.FC = () => {
           </div>
         </div>
         <div className="grid grid-cols-2 content-start gap-2.5">
-          {tile('১ মাস', one, 'মাসে মাসে দেবেন', mid.length % 2 === 0)}
-          {mid.map((r) => tile(`${bnNum(r.m)} মাস একসাথে`, r.total, <><b className="text-[14.5px] text-[#0f7a43]">{bnNum(pct(r.m, r.total))}% ডিসকাউন্ট</b><br />মাসে পড়ে {bnNum(r.month)} টাকা</>, false, one * r.m))}
+          {mid.map((r) => tile(`${bnNum(r.m)} মাস একসাথে`, r.total, <><b className="text-[14.5px] text-[#0f7a43]">{bnNum(pct(r.m, r.total))}% ডিসকাউন্ট</b><br />মাসে পড়ে {bnNum(r.month)} টাকা</>, mid.length === 1, one * r.m))}
           {!three && live.lifetime > 0 && tile('সারা জীবনের জন্য', live.lifetime, 'একবারই দেবেন। দ্বিতীয় বছর থেকে শুধু ডোমেইন-হোস্টিং বছরে ৮,০০০ টাকা'.replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]), true)}
+          {tile('১ মাস', one, 'মাসে মাসে দেবেন, কোনো ছাড় নেই', true)}
         </div>
       </div>
       <button type="button" onClick={() => setThree(!three)} data-testid="start-three" className="mt-3 block w-full border-[1.5px] border-[#f3b8cf] bg-white px-3 py-3 text-center text-[14.5px] font-bold text-[#c21f66]">{three ? '‹ একটা ওয়েবসাইটের দাম দেখুন' : 'আলাদা ৩টা ওয়েবসাইট লাগবে? দাম দেখুন ›'}</button>

@@ -460,7 +460,7 @@
 # 2027-01-02 20:10 test copy: 3 months first (owner 19:53), somebody who came back is phoned (cameBack.ts)
 # mira-test done Jan 2 19:57
 # 2027-01-02 20:15 live: 3 months first, who came back is phoned (owner 19:53)
-mira-test --no-verify-jwt
-fb-webhook --no-verify-jwt
-mira-call --no-verify-jwt
-mira-draft
+# mira-test done Jan 2 20:00
+# fb-webhook done Jan 2 20:00
+# mira-call done Jan 2 20:00
+# mira-draft done Jan 2 20:00

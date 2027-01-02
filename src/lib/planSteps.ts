@@ -8,7 +8,7 @@ import { livePrices } from '../utils/roseFiles/livePrices';
 import { planWhy } from '../../supabase/functions/_shared/planWhy'; // 🔒 Dec 30 2026: the same words as CALL MIRA
 import { DOMAIN_TK, lastDay } from '../utils/yearOffer';
 
-const MONTHS = [1, 3, 6, 9, 12];
+const MONTHS = [3, 6, 9, 12, 1]; // 🔒 Jan 2 2027 (owner): 3 months first, 1 month last
 const bn = (n: number) => Math.round(n).toLocaleString('en-US').replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
 const price = (plan: string, m: number) => livePrices().store[`${plan}:${m}`] || 0;
 const life = () => livePrices().store.lifetime || 0;
@@ -74,7 +74,7 @@ export function planStep(m: string): string {
   if (named) return GET.test(m)
     ? [one(plan, named), 'এতে পাবেন:', ...FEATURES.map((f) => `• ${f}`), 'এটা দিয়ে শুরু করবেন?'].join('\n')
     : `${one(plan, named)}\nনিজের নামে দোকান, অর্ডার, বিকাশ-নগদ আর কুরিয়ার বুকিং সবই থাকে। এটা দিয়ে শুরু করবেন?`;
-  return `ওয়েবসাইট প্রথম ৭ দিন ফ্রি, এরপর মাসে ${bn(price(plan, 1))} টাকা থেকে শুরু।${offerText(plan) ? `\n${offerText(plan)}` : ''}\nপ্ল্যান আছে ১ মাস, ৩ মাস, ৬ মাস, ৯ মাস, ১২ মাস আর লাইফটাইম। কোনটা নিতে চান?`;
+  return `ওয়েবসাইট প্রথম ৭ দিন ফ্রি, ভালো লাগলে তারপর ৩ মাস একসাথে ${bn(price(plan, 3))} টাকা, মাসে পড়ে ${bn(price(plan, 3) / 3)} টাকা। কমে শুরু করতে চাইলে ১ মাস ${bn(price(plan, 1))} টাকা।${offerText(plan) ? `\n${offerText(plan)}` : ''}\n৬ মাস, ৯ মাস, ১২ মাস আর লাইফটাইম প্ল্যানও আছে। কোনটা নিতে চান?`;
 }
 
 /** for ROSE, MIRA, ARIN, ZAYAN and NAIRA: the facts and the order of the talk */
@@ -84,5 +84,5 @@ export function planStepsLine(): string {
   return `
 WEBSITE PLANS, STEP BY STEP (live prices in Taka; the same for the whole team; write them in Bangla digits): 1 shop ${list('starter')} · lifetime ${life()} once, domain + hosting free the first year, then 8000 a year. 3 shops ${list('business')}. Saving = months × the 1-month price − the plan's price. Every length has the same things: own shop name, all designs, products, orders, bKash / Nagad, courier booking, fake-order check, hosting, small fixes; 12 months also gives an own .com free for a year.${offerOn() ? `
 1-YEAR OFFER RUNNING NOW (the owner's own; also tell it, once, when someone asks the price or an offer): ${offerText('starter')} 3 shops: ${offerOn()!.plans.business?.now} instead of ${offerOn()!.plans.business?.full}. How: open the shop by then at myrosebd.com/start, 7 days free, nothing paid now, the price stays theirs until the free days end. Next year the normal price: 1 shop ${offerOn()!.plans.starter.was}, 3 shops ${offerOn()!.plans.business?.was}. Never another last day.` : ''}
-Order of the talk, one step per answer: (1) price asked → first 7 days free, from the 1-month price, the names of the six plans, "কোনটা নিতে চান?" (2) they name one → only that price and its saving (3) "কী সুবিধা" → 3-5 short lines (4) compare → the two plans in two lines and an honest tip: new and unsure = 1 month, already selling = 6 or 12 (5) "সবগুলো" → all, one per line (6) they choose → start with the free 7 days at myrosebd.com/start, pay after that. LIFETIME, when asked how to run it: the person only collects goods, uploads them and sells; every website or plugin problem is ours to fix. Why 8000 a year later: it is the yearly rent of domain + hosting (every website has it; first year free), not the website's price again. Small fixes are free for life; only a big change costs extra, agreed first. Never all prices at once unless asked, never a discount of your own, never ROSE's own plan next to it. When the owner asks what to tell a customer about the price, write it this way (MIRA's job).${planWhy(Object.fromEntries(MONTHS.map((n) => [n, price('starter', n)])))}`;
+Order of the talk, one step per answer: (1) price asked → first 7 days free, then 3 months together (its price and what a month comes to), 1 month only for who wants to start small, the names of the other plans, "কোনটা নিতে চান?" (2) they name one → only that price and its saving (3) "কী সুবিধা" → 3-5 short lines (4) compare → the two plans in two lines and an honest tip: new and unsure = 1 month, already selling = 6 or 12 (5) "সবগুলো" → all, one per line (6) they choose → start with the free 7 days at myrosebd.com/start, pay after that. LIFETIME, when asked how to run it: the person only collects goods, uploads them and sells; every website or plugin problem is ours to fix. Why 8000 a year later: it is the yearly rent of domain + hosting (every website has it; first year free), not the website's price again. Small fixes are free for life; only a big change costs extra, agreed first. Never all prices at once unless asked, never a discount of your own, never ROSE's own plan next to it. When the owner asks what to tell a customer about the price, write it this way (MIRA's job).${planWhy(Object.fromEntries(MONTHS.map((n) => [n, price('starter', n)])))}`;
 }

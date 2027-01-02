@@ -84,7 +84,7 @@ export const PayBkash: React.FC<{ amount: number; number: string; busy: boolean;
   );
 };
 
-const WEB_MONTHS = [1, 3, 6, 9, 12];
+const WEB_MONTHS = [3, 6, 9, 12, 1]; // 🔒 Jan 2 2027: 3 months first
 
 /** Dec 2 2026 12:34 (owner): the WEBSITE plan chooser — the same in ROSE › MY PLAN and in every shop admin (22 HELP · PLANS ›
  *  PLAN & PAYMENT, Go Pro): plan, months with their discount, old → NEW preview, bKash pay. */
@@ -93,7 +93,7 @@ export const WebsitePlanBox: React.FC<{ web: Access; bkash: string; totals: Reco
   useEffect(() => { if (showGmail) void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email || '')); }, [showGmail]);
   // ---------- WEBSITE ----------
   const [wPlan, setWPlan] = useState<StorePlanId>('starter');
-  const [wMonths, setWMonths] = useState(1);
+  const [wMonths, setWMonths] = useState(3);
   const [wLife, setWLife] = useState(false);
   const [wBusy, setWBusy] = useState(false);
   const [wMsg, setWMsg] = useState('');

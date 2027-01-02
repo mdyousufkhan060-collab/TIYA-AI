@@ -235,11 +235,11 @@
   var T = { starter: { 1: 1500, 3: 4200, 6: 7800, 9: 11250, 12: 14400 }, business: { 1: 3000, 3: 8400, 6: 15600, 9: 22500, 12: 28800 } };
   // 🔒 Dec 25 2026 (owner): price per month + the real money saved (the old fixed % were wrong); the total only here, before buying
   var bnN = function (n) { return Math.round(n).toLocaleString('en-US').replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[+d]; }); };
-  var tier = 'starter', months = 12;
+  var tier = 'starter', months = 3; // Jan 2 2027 (owner): 3 months first, 1 month last
   var mBox = document.getElementById('months'), price = document.getElementById('price'), start = document.getElementById('start');
   function draw() {
     mBox.innerHTML = '';
-    [1, 3, 6, 9, 12].forEach(function (m) {
+    [3, 6, 9, 12, 1].forEach(function (m) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = m === months ? 'on' : '';
       var t = T[tier], sv = t[1] * m - t[m];
