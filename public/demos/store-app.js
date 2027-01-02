@@ -244,6 +244,7 @@ function start(S, P, liveId) {
   applyDesign(dz, !!qs.get('design'));
   // LOCKED (Nov 29 2026): the admin's big changes for this one shop (27 SITE STUDIO, studio.js)
   if (window.ROSE_STUDIO) window.ROSE_STUDIO.fromStore(S.studio);
+  var spt = (S.studio || {}).paint || {}; window.__btnOwn = !!(dz.btn || dz.btn_text || spt.add_to_cart || spt.order_now || spt.all_buttons || spt.second_buttons); // 🔒 Jan 2 2027: own button colours stay (cartbtn.js)
   document.title = S.live ? ((S.seo && S.seo.title) || (S.name + (S.tagline ? ' · ' + S.tagline : ''))) : S.name + ' · ' + S.tagline + ' (Demo)';
   (function () { var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', S.live ? ((S.seo && S.seo.description) || (S.name + ': ' + (S.tagline || 'online shop') + '. Home delivery, ' + (S.city || 'Bangladesh') + '.')) : 'Demo online store made with ROSE Store Builder.'); })();
 
@@ -436,7 +437,7 @@ function start(S, P, liveId) {
     save(); toast(i >= 0 ? 'Removed from wishlist' : 'Saved to wishlist');
   }
   window.__rose = { add: addCart, wish: toggleWish, toast: toast,
-  have: function (i) { return st.cart.reduce(function (a, x) { return a + (x.id === i ? x.q : 0); }, 0); }, less: function (i) { for (var k = st.cart.length - 1; k >= 0; k--) if (st.cart[k].id === i) { if (--st.cart[k].q <= 0) st.cart.splice(k, 1); save(); return; } }, // 🔒 Jan 2 2027: cartbtn.js
+  have: function () { return st.cart.reduce(function (a, x) { return a + x.q; }, 0); }, // 🔒 Jan 2 2027: cartbtn.js (how many are in the cart)
   acc: function (btn) { var box = btn.parentNode, open = !box.classList.contains('on'); [].forEach.call(box.parentNode.querySelectorAll('.pacc'), function (x) { x.classList.remove('on'); x.querySelector('.pab').hidden = true; }); if (open) { box.classList.add('on'); box.querySelector('.pab').hidden = false; } },
   share: function (i) {
     var pr = P[i], u = location.href;

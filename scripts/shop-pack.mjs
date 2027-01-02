@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { transformSync } from 'esbuild';
 const P = new URL('../public/', import.meta.url), H = 'demos/store.html';
 const A = ['demos/errcatch', 'demos/stores', 'demos/polish', 'demos/print', 'demos/studio', 'demos/catsplit', 'demos/catpic', 'demos/shopfoot', 'demos/shopacct', 'demos/ownerdoor', 'demos/rewards', 'demos/tapfix', 'demos/pfaq', 'demos/restock', 'demos/recent', 'demos/foryou', 'demos/gone', 'demos/cartplus', 'demos/aboutpage'];
-const B = ['demos/vtick', 'demos/imgfit', 'demos/litefill', 'fashion/sizes', 'demos/pdp2', 'demos/returns', 'demos/topsearch', 'demos/minorder', 'demos/store-app'];
+const B = ['demos/vtick', 'demos/imgfit', 'demos/litefill', 'fashion/sizes', 'demos/pdp2', 'demos/returns', 'demos/topsearch', 'demos/minorder', 'demos/store-app', 'demos/cartbtn'];
 const read = (f) => readFileSync(new URL(f, P), 'utf8');
 const put = (f, t) => { try { if (read(f) === t) return; } catch { /* new */ } writeFileSync(new URL(f, P), t); };
 let html = read(H);
