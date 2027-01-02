@@ -1814,3 +1814,4 @@ Owner: BD Courier is limited (~80/day), so ROSE checks each courier with its own
 - LOCKED 2027-01-02 · LOG OUT ONLY HERE (src/lib/logoutHere.ts): ROSE, each shop app, the PC and the other ROSE app never close each other
 - LOCKED 2027-01-02 · A MESSAGE THAT CAME WHILE THE KEY WAS AWAY IS ANSWERED WHEN IT IS BACK (_shared/keyBack.ts, our own Page only)
 - LOCKED 2027-01-02 · THE PRICE LAST (_shared/priceLast.ts): first what they get, the free days, one month at the end; all lengths only when asked; never hidden
+- LOCKED 2027-01-02 · SHOP ADMIN MENU ORDER + BANNERS PAGE (BannersTab.tsx): every banner in Products › 2.3, Reviews in Orders

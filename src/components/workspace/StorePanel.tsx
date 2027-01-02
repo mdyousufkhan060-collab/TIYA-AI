@@ -43,8 +43,9 @@ import { SizeKg, VideoLinks } from './ProductVideosSizes';
 import { OptionPrices, cleanOptionPrices } from './OptionPrices';
 import ImportProducts from './ImportProducts'; // Dec 26 2026: IMPORT from a website link / Excel
 import { CouponProducts } from './CouponProducts';
-import { OfferBannersBox } from './OfferBannersBox';
-import { freshShop, realBanners } from '../../lib/freshShop'; // 🔒 Jan 1 2027
+
+import { freshShop } from '../../lib/freshShop'; // 🔒 Jan 1 2027
+import { BannersTab } from './BannersTab'; // 🔒 Jan 2 2027: every banner on one page, Products › 2.3
 import { AdminMenuBar, AdminMenuHead, menuBtn } from './AdminMenuBars';
 import { ShopMenuEnd, ShopMenuRose, ShopMenuSearch, ShopMenuTop, shopMenuBg } from './ShopMenuRows';
 import { AdminNav, type NavGroup, type NavItem } from '../admin/AdminNav';
@@ -271,7 +272,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
   const reseller = useReseller(store?.id || ''), fashionOn = reseller.on; // 🔒 Dec 29 2026 00:17 (owner): RESELLER only when our products are in the shop
   useSavedStore(useCallback((id: string, patch: Record<string, unknown>) => { setStore((c) => (c && c.id === id ? { ...c, ...patch } as Store : c)); setStores((l) => l.map((x) => (x.id === id ? { ...x, ...patch } as Store : x))); }, []));
   const [demos, setDemos] = useState<Record<string, Demo>>({});
-  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'incomplete' | 'shield' | 'products' | 'categories' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
+  const [tab, setTab] = useState<'home' | 'dashboard' | 'orders' | 'incomplete' | 'shield' | 'products' | 'categories' | 'banners' | 'design' | 'customers' | 'reviews' | 'payments' | 'delivery' | 'print' | 'seo' | 'domain' | 'staff' | 'rose' | 'plan' | 'company' | 'reports' | 'expenses' | 'pixels' | 'visitors' | 'chat' | 'inbox' | 'autopilot' | 'offers' | 'create' | 'viewas' | 'mydetails' | 'support' | 'askrose' | 'landing'>((startTab || (() => { try { const v = localStorage.getItem('rose_store_open_tab'); if (v) { localStorage.removeItem('rose_store_open_tab'); return v; } } catch { /* ignore */ } return ''; })() || 'home') as 'home');
   // Dec 3 2026 8:19 PM (owner): ROSE chat "অর্ডার পেজ খোলো" opens that bar here (even when this panel is already open)
   // Dec 7 2026 22:44: ORDERS › COURIER ▾ › ADD › opens DELIVERY & COURIER
   useEffect(() => {
@@ -493,11 +494,12 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
             [c('categories'), 'categories', 'CATEGORIES', '🗂️', '#ca8a04', ''],
             [store.slug === 'my-rose-fashion' && c('money'), 'network', 'FASHION NETWORK', '🏬', '#c2185b', 'SHOPS · PROFIT'],
             [fashionOn && store.slug !== 'my-rose-fashion' && c('money'), 'oursell', 'RESELLER', '🛍️', '#c2185b', 'MY PROFIT'],
+            [c('design'), 'banners', 'BANNERS', '🖼️', '#db2777', 'MAIN · CATEGORY · OFFER'],
             [c('coupons'), 'offers', 'OFFERS & COUPONS', '🏷️', '#ea580c', ''],
             [c('reviews'), 'reviews', 'REVIEWS', '⭐', '#eab308', ''],
             [c('money'), 'payments', 'ACCOUNTS', '💳', '#4f46e5', ''], // Dec 26 2026: profit, costs, stock, payments on one page
             [c('money'), 'reports', 'REPORTS', '📑', '#64748b', 'MONTH'],
-            [c('design'), 'design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777', 'BANNERS'],
+            [c('design'), 'design', 'DESIGN & COLOUR', '🎨', '#db2777', 'TAGLINE · COLOURS'],
             [c('domain'), 'domain', 'DOMAIN', '🌐', '#0891b2', store.custom_domain ? (store.domain_ready ? 'LIVE' : 'WAITING') : 'LINK'],
             [c('marketing'), 'seo', 'SEO', '🔍', '#16a34a', 'GOOGLE'],
             // 🔒 Dec 9 2026 (owner OK, landing_demo3): one-product / few-products sales pages for ads (LandingPagesPanel.tsx)
@@ -715,6 +717,7 @@ export const StorePanel: React.FC<{ userId: string; forceStoreId?: string; start
         {tab === 'categories' && <CategoriesTab store={store} />}
         {(tab as string) === 'network' && store.slug === 'my-rose-fashion' && <FashionNetwork />}
         {(tab as string) === 'oursell' && <SellOurProducts storeId={store.id} />}
+        {tab === 'banners' && <BannersTab store={store} upload={uploadImage} onSaved={() => void load()} />}
         {tab === 'design' && <DesignTab store={store} onSaved={() => void load()} />}
         {tab === 'delivery' && <DeliveryTab store={store} part="delivery" onSaved={() => void load()} />}
         {tab === 'domain' && <DomainTab store={store} onSaved={() => void load()} />}
@@ -2178,8 +2181,8 @@ const AdminFrame: React.FC<{
   // 02 Orders, then the others. A group with one bar the role may open is a plain bar. Search shows matching bars flat.
   // Same in the demo admin, customers' own admin and the admin inside ROSE (all use this AdminFrame). LOCKED.
   const SHOP_GROUPS: Array<{ k: string; t: string; s: string; ic: string; c: string; keys: string[] }> = [
-    { k: 'g_products', t: 'Products', s: 'upload · category · offer · review', ic: '📦', c: '#9333ea', keys: ['network', 'oursell', 'products', 'categories', 'offers', 'reviews'] },
-    { k: 'g_orders', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', c: '#e11d48', keys: ['orders', 'incomplete', 'returns', 'shield', 'print', 'delivery', 'customers', 'payments'] },
+    { k: 'g_products', t: 'Products', s: 'upload · category · banner · offer', ic: '📦', c: '#9333ea', keys: ['network', 'oursell', 'products', 'categories', 'banners', 'offers'] },
+    { k: 'g_orders', t: 'Orders', s: 'orders · courier · reviews', ic: '🧾', c: '#e11d48', keys: ['orders', 'incomplete', 'returns', 'shield', 'print', 'delivery', 'customers', 'reviews', 'payments'] },
     { k: 'g_messages', t: 'Messages', s: 'live chat · inbox', ic: '💬', c: '#0d9488', keys: ['chat', 'inbox'] },
     { k: 'g_website', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', c: '#c026d3', keys: ['design', 'domain', 'seo', 'landing'] },
     { k: 'g_growth', t: 'Reports & visitors', s: 'reports · visitors · pixels', ic: '📈', c: '#d97706', keys: ['reports', 'visitors', 'pixels'] },
@@ -2552,7 +2555,7 @@ const SeoTab: React.FC<{ store: Store; onSaved: () => void; onGo?: (tab: string)
     ['Search title written (30–60 letters)', title.trim().length >= 30 && title.trim().length <= 60, 'here'],
     ['Search description written (80–160 letters)', desc.trim().length >= 80 && desc.trim().length <= 160, 'here'],
     ['Logo uploaded', Boolean(store.logo_url), 'design'],
-    ['Banner with a photo', (store.banners || []).some((b) => b.img), 'design'],
+    ['Banner with a photo', (store.banners || []).some((b) => b.img), 'banners'],
     ['At least 5 products', (info?.prods || 0) >= 5, 'products'],
     [`Every product has a photo${info && info.prods > info.withPic ? ` · ${info.prods - info.withPic} left` : ''}`, Boolean(info && info.prods > 0 && info.withPic === info.prods), 'products'],
     [`Every product has a description (40+ letters)${info && info.prods > info.withText ? ` · ${info.prods - info.withText} left` : ''}`, Boolean(info && info.prods > 0 && info.withText === info.prods), 'products'],
@@ -4113,18 +4116,16 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
   const [s, setS] = useState<Store>(store);
   const [msg, setMsg] = useState('');
   const set = (k: keyof Store, v: unknown) => setS((x) => ({ ...x, [k]: v }));
-  const setBanner = (i: number, k: keyof Banner, v: string) =>
-    setS((x) => ({ ...x, banners: x.banners.map((b, j) => (j === i ? { ...b, [k]: v } : b)) }));
   const save = async () => {
     const { error } = await supabase
       .from('stores')
       .update({
-        tagline: s.tagline, logo: s.logo, color: s.color, accent: s.accent, banners: realBanners(s.banners), trust: s.trust,
+        tagline: s.tagline, logo: s.logo, color: s.color, accent: s.accent, trust: s.trust,
         updated_at: new Date().toISOString(),
       })
       .eq('id', store.id);
     setMsg(error ? error.message : 'Saved. Open the store to see it.');
-    if (!error) { setS((x) => ({ ...x, banners: realBanners(x.banners) })); void freshShop(store.id); onSaved(); } // 🔒 Jan 1 2027: shown at once (freshShop.ts)
+    if (!error) { void freshShop(store.id); onSaved(); } // 🔒 Jan 1 2027: shown at once (freshShop.ts)
   };
   const field = (k: keyof Store, ph: string) => (
     <input className={input} value={(s[k] as string) ?? ''} onChange={(e) => set(k, e.target.value)} placeholder={ph} />
@@ -4145,84 +4146,8 @@ const DesignTab: React.FC<{ store: Store; onSaved: () => void }> = ({ store, onS
           Accent <input type="color" value={s.accent} onChange={(e) => set('accent', e.target.value)} />
         </div>
       </div>
-      <div className={box + ' space-y-2'}>
-        <p className="text-[11px] font-bold tracking-wider text-teal-300">BANNERS</p>
-        <p className="text-[10.5px] text-slate-400">{IMG_HINT.banner} Up to 8 banners. They slide by themselves every 3 seconds. Text on a photo is optional.</p>
-        {s.banners.map((b, i) => (
-          <div key={i} className="space-y-1 rounded-lg bg-black/30 p-2">
-            {/* Dec 4 2026 (owner OK, LOCKED): a photo banner = the whole photo; two optional words on it.
-                Dec 7 2026 22:55 (owner photo: boxes too big): a small picture with the two words beside it */}
-            {b.img ? (
-              <div className="flex gap-2">
-                <img src={/^(https?:|data:|blob:|\/)/.test(b.img) ? b.img : `https://images.unsplash.com/${b.img}?auto=format&fit=crop&q=70&w=480`} alt="" className="w-[150px] shrink-0 rounded-md object-cover sm:w-[200px]" style={{ aspectRatio: '16 / 9' }} />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <input className={input} value={b.h || ''} onChange={(e) => setBanner(i, 'h', e.target.value)} placeholder="Big text on photo (optional)" />
-                  <input className={input} value={b.sub || ''} onChange={(e) => setBanner(i, 'sub', e.target.value)} placeholder="Small text (optional)" />
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="flex gap-2">
-                  <input className={input.replace('w-full', '') + ' w-14 shrink-0 !px-1 text-center'} value={b.icon} onChange={(e) => setBanner(i, 'icon', e.target.value)} aria-label="Icon" />
-                  <input className={input} value={b.title} onChange={(e) => setBanner(i, 'title', e.target.value)} placeholder="Banner title" />
-                </div>
-                <input className={input} value={b.badge} onChange={(e) => setBanner(i, 'badge', e.target.value)} placeholder="Offer text (Up to 50% OFF)" />
-              </>
-            )}
-            <div className="flex items-center gap-2">
-              <label className="cursor-pointer text-[11px] font-bold text-teal-300">
-                {b.img ? 'CHANGE PHOTO' : '+ BANNER PHOTO'}
-                <input type="file" accept="image/*" hidden onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = '';
-                  if (!f) return;
-                  try {
-                    setBanner(i, 'img', await uploadImage(store.id, f, 1600));
-                  } catch (err: any) {
-                    setMsg(String(err?.message || err));
-                  }
-                }} />
-              </label>
-              {b.img && <button type="button" onClick={() => setBanner(i, 'img', '')} className="text-[11px] font-bold text-rose-300">REMOVE</button>}
-              {i > 0 && (
-                <button type="button" onClick={() => { const l = s.banners.slice(); [l[i - 1], l[i]] = [l[i], l[i - 1]]; set('banners', l); }} className="ml-auto text-[11px] font-bold text-slate-300">
-                  ↑ UP
-                </button>
-              )}
-              <button type="button" onClick={() => set('banners', s.banners.filter((_, j) => j !== i))} className={(i > 0 ? '' : 'ml-auto ') + 'text-[11px] font-bold text-slate-400'}>DELETE</button>
-            </div>
-          </div>
-        ))}
-        {s.banners.length < 8 && (
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Dec 4 2026: several photos at once → one banner each (up to 8) */}
-            <label className="cursor-pointer text-[11px] font-bold text-teal-300">
-              + ADD BANNERS (photos)
-              <input type="file" accept="image/*" multiple hidden onChange={async (e) => {
-                const files = Array.from(e.target.files || []).slice(0, 8 - s.banners.length);
-                e.target.value = '';
-                if (!files.length) return;
-                setMsg('Uploading…');
-                try {
-                  const urls: string[] = [];
-                  for (const f of files) urls.push(await uploadImage(store.id, f, 1600));
-                  setS((x) => ({ ...x, banners: [...x.banners, ...urls.map((u) => ({ title: '', badge: '', icon: '', img: u, h: '', sub: '' }))].slice(0, 8) }));
-                  setMsg(`${urls.length} banner photo(s) added. Press SAVE.`);
-                } catch (err: any) {
-                  setMsg(String(err?.message || err));
-                }
-              }} />
-            </label>
-            <button type="button" onClick={() => set('banners', [...s.banners, { title: 'New offer', badge: 'Shop now', icon: '🎉', bg: `linear-gradient(120deg,#fef3c7,${s.color})` }])} className="text-[11px] font-bold text-slate-300">
-              + TEXT BANNER
-            </button>
-          </div>
-        )}
-      </div>
       <button type="button" onClick={() => void save()} className={btn + ' w-full'}>SAVE</button>
       {msg && <p className="px-1 text-[12px] text-teal-200">{msg}</p>}
-      {/* Dec 2 2026 (owner OK): OFFER BANNERS here too — same list as OFFERS & COUPONS; own file */}
-      <OfferBannersBox storeId={store.id} value={store.offer_banners} upload={uploadImage} />
     </div>
   );
 };

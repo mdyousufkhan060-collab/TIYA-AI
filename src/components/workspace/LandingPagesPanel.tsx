@@ -3,7 +3,7 @@
  * Make a landing page for 1–many products (no categories): pick a ready design (Dec 9 2026 20:40, owner: no link —
  * each business its own: Grocery Organic / Fresh, Fashion Elegant / Bright, Gadget, Beauty, Big Offer); then change
  * the name, top banners (one or many, they slide), middle and bottom banners, section titles and descriptions, features,
- * products and buttons. Reviews come from Products › Reviews (one place for the whole shop). Live preview on phone/PC.
+ * products and buttons. Reviews come from Orders › Reviews (one place for the whole shop). Live preview on phone/PC.
  * Same in the demo admin, customers' own admin and the admin inside ROSE (StorePanel). Page: shop address /lp/<name>.
  */
 import { photoSrc } from '../../lib/photoSrc';
@@ -294,7 +294,7 @@ const Editor: React.FC<{ row: Row; store: Store; prods: Prod[]; base: string; de
             <p className="text-[11px] font-bold tracking-wider text-fuchsia-300">REVIEWS</p>
             <label className="flex items-center gap-2 text-[12px] text-slate-200"><input type="checkbox" checked={d.show_reviews !== false} onChange={(e) => set('show_reviews', e.target.checked)} /> এই পণ্যগুলোর আসল রিভিউ দেখাও</label>
             <input className={input} placeholder="অংশের নাম" value={d.reviews_title || ''} onChange={(e) => set('reviews_title', e.target.value)} />
-            <p className="text-[11px] text-slate-400">রিভিউ যোগ, লুকানো বা মোছা হয় Products › Reviews থেকে — ওখানে যা বদলাবেন, সব জায়গায় (দোকান, ল্যান্ডিং পেজ, ফোন, PC) একসাথে বদলাবে।</p>
+            <p className="text-[11px] text-slate-400">রিভিউ যোগ, লুকানো বা মোছা হয় Orders › Reviews থেকে — ওখানে যা বদলাবেন, সব জায়গায় (দোকান, ল্যান্ডিং পেজ, ফোন, PC) একসাথে বদলাবে।</p>
           </div>
           {banners('banners_bottom', 'BOTTOM BANNER', 'অর্ডার ফর্মের ঠিক উপরে।')}
           <div className={box + ' space-y-2'}>

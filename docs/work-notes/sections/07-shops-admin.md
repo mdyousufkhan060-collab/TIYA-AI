@@ -39,3 +39,4 @@ Updated Dec 28 2026.
 - [x] Jan 1 empty charts on the dashboard (2027-01-01-empty-charts.md)
 - option_prices = EXTRA on top of price, always look at the live price after setting a size price (slip of Jan 1). [ ] owners make the same slip (confidence-bd): a warning in the form when the extra is as big as the price
 - [x] Jan 1 links use the address that opens (2027-01-01-address-that-opens.md) · [ ] landing pages of a shop whose address is not ready
+- [x] Jan 2 shop admin menu in order + Products › BANNERS (2027-01-02-shop-menu-order.md) · [ ] he looks at it

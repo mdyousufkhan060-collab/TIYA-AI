@@ -65,7 +65,8 @@ const TABS: Array<[RegExp, string, string]> = [
   [/(পিক্সেল|ট্র্যাকিং|pixel|tracking)/i, 'pixels', 'Tracking & Pixels'],
   [/(ভিজিটর|visitor)/i, 'visitors', 'Visitors'],
   [/(অটো.?পাইলট|auto.?pilot)/i, 'autopilot', 'Auto-pilot'],
-  [/(ব্যানার|ডিজাইন|homepage|design|banner)/i, 'design', 'Homepage & Design'],
+  [/(ব্যানার|banner)/i, 'banners', 'Banners'],
+  [/(ডিজাইন|homepage|design)/i, 'design', 'Design & Colour'],
   [/(লাইভ চ্যাট|live chat)/i, 'chat', 'Live Chat'],
   [/(ড্যাশবোর্ড|dashboard)/i, 'dashboard', 'Dashboard'],
 ];
@@ -78,7 +79,7 @@ export function detectStoreOpen(raw: string): { tab: string; label: string } | n
   if (/(ফেসবুক|ইউটিউব|youtube|facebook|হোয়াটসঅ্যাপ|whatsapp|ইনস্টাগ্রাম|ক্রোম|chrome|গুগল)/.test(t)) return null; // phone / PC apps
   for (const [re, tab, label] of TABS) if (re.test(t)) {
     // words that also name ROSE pages need a shop word with them
-    if (['chat', 'dashboard', 'design', 'reports', 'customers', 'orders', 'products', 'plan'].includes(tab) && !/(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|সাইট)/.test(t) && !/(অর্ডার পেজ|প্ল্যান কিন|প্ল্যান নিত|প্লান কিন)/.test(t) && tab !== 'orders') continue;
+    if (['chat', 'dashboard', 'design', 'banners', 'reports', 'customers', 'orders', 'products', 'plan'].includes(tab) && !/(দোকান|ওয়েবসাইট|ওয়েবসাইট|শপ|shop|website|সাইট)/.test(t) && !/(অর্ডার পেজ|প্ল্যান কিন|প্ল্যান নিত|প্লান কিন)/.test(t) && tab !== 'orders') continue;
     return { tab, label };
   }
   return null;

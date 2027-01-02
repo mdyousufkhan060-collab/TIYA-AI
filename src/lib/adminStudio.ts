@@ -13,7 +13,7 @@ export type AdminBar = [boolean, string, string, string, string, string];
 export const ADMIN_BARS: Array<[string, string, string, string]> = [
   ['dashboard', 'DASHBOARD', '📊', '#1d4ed8'], ['plan', 'PLAN & PAYMENT', '⭐', '#f59e0b'], ['orders', 'ORDERS', '🧾', '#7c3aed'],
   ['shield', 'ORDER SHIELD', '🛡️', '#dc2626'], ['products', 'PRODUCTS', '📦', '#0d9488'], ['categories', 'CATEGORIES', '🗂️', '#ca8a04'],
-  ['design', 'HOMEPAGE, BANNERS & DESIGN', '🎨', '#db2777'], ['customers', 'CUSTOMERS', '👥', '#2563eb'], ['offers', 'OFFERS & COUPONS', '🏷️', '#ea580c'],
+  ['banners', 'BANNERS', '🖼️', '#db2777'], ['design', 'DESIGN & COLOUR', '🎨', '#db2777'], ['customers', 'CUSTOMERS', '👥', '#2563eb'], ['offers', 'OFFERS & COUPONS', '🏷️', '#ea580c'],
   ['reviews', 'REVIEWS', '⭐', '#eab308'], ['chat', 'LIVE CHAT', '💬', '#059669'], ['autopilot', 'AUTO-PILOT', '🤖', '#be185d'],
   ['payments', 'ACCOUNTS', '💳', '#4f46e5'], ['delivery', 'DELIVERY & COURIER', '🚚', '#b45309'], ['print', 'INVOICE & STICKER', '🏷️', '#e11d48'],
   ['pixels', 'TRACKING & PIXELS', '📈', '#0284c7'], ['seo', 'SEO', '🔍', '#16a34a'], ['staff', 'STAFF', '👤', '#9333ea'],

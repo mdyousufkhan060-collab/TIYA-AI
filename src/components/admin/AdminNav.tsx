@@ -10,7 +10,7 @@
 import { NavCard, NavRow } from '../nav/SettingsRow';
 import { AdminBars } from './AdminBars';
 import React, { useEffect, useState } from 'react';
-import { Bot, Crown, CreditCard, FileText, FolderOpen, Globe, Headphones, LayoutDashboard, MessageCircle, Package, Rocket, Search, ShieldCheck, Star, Tag, Truck, Users, BookOpen, Brush, ChevronDown, ChevronRight, ChevronUp, ClipboardList, Eye, HeartPulse, Inbox, KeyRound, Megaphone, Palette, ReceiptText, SlidersHorizontal, Store, Target, TrendingUp, User, Wallet, Wrench } from 'lucide-react';
+import { Bot, Crown, CreditCard, FileText, FolderOpen, Globe, Images, Headphones, LayoutDashboard, MessageCircle, Package, Rocket, Search, ShieldCheck, Star, Tag, Truck, Users, BookOpen, Brush, ChevronDown, ChevronRight, ChevronUp, ClipboardList, Eye, HeartPulse, Inbox, KeyRound, Megaphone, Palette, ReceiptText, SlidersHorizontal, Store, Target, TrendingUp, User, Wallet, Wrench } from 'lucide-react';
 
 export type NavItem = { v: string; ic?: string; t: string; s?: string; badge?: number; onClick?: () => void };
 /** go: a bar that opens a page by itself (no bars inside); s: small line under its name */
@@ -94,7 +94,7 @@ export const AdminNav: React.FC<{
   // Dec 19 2026 (owner OK, setmock admin): plain clear line icons in place of the emojis (unknown emoji stays as it is)
   const EM: Record<string, React.ReactNode> = { '💰': <Wallet />, '🔑': <KeyRound />, '🏬': <Store />, '👤': <User />, '🏪': <Store />, '🧾': <ReceiptText />, '📥': <Inbox />, '📈': <TrendingUp />, '👀': <Eye />, '📢': <Megaphone />, '🎯': <Target />, '🎨': <Palette />, '🖌️': <Brush />, '🎚️': <SlidersHorizontal />, '🛠': <Wrench />, '📋': <ClipboardList />, '📣': <Megaphone />, '❤️': <HeartPulse />, '📘': <BookOpen />,
     // Dec 20 2026 (owner OK, shop_menu_rose_rows): the shop admin's bars get plain line icons too
-    '📊': <LayoutDashboard />, '📦': <Package />, '🗂️': <FolderOpen />, '🏷️': <Tag />, '⭐': <Star />, '🌐': <Globe />, '👁️': <Eye />, '👥': <Users />, '💬': <MessageCircle />, '💳': <CreditCard />, '📑': <FileText />, '🛡️': <ShieldCheck />, '🚚': <Truck />, '🔍': <Search />, '🚀': <Rocket />, '🤖': <Bot />, '🎧': <Headphones />, '👑': <Crown /> };
+    '📊': <LayoutDashboard />, '📦': <Package />, '🗂️': <FolderOpen />, '🖼️': <Images />, '🏷️': <Tag />, '⭐': <Star />, '🌐': <Globe />, '👁️': <Eye />, '👥': <Users />, '💬': <MessageCircle />, '💳': <CreditCard />, '📑': <FileText />, '🛡️': <ShieldCheck />, '🚚': <Truck />, '🔍': <Search />, '🚀': <Rocket />, '🤖': <Bot />, '🎧': <Headphones />, '👑': <Crown /> };
   // 🔒 Dec 19 2026 19:53 (owner OK, setmock admin): ChatGPT-style rows (SettingsRow.tsx); same 5 parts, numbers and pages
   const bar = (key: string, _c: string, ic: string, no: string, title: string, sub: string | undefined, right: React.ReactNode, onClick: () => void, on: boolean, testId: string, holder = false, kid = false, lastKid = false) => (
     <NavRow key={key} light={light} icon={EM[ic] ? <span className="[&_svg]:h-[21px] [&_svg]:w-[21px] [&_svg]:[stroke-width:2.1]">{EM[ic]}</span> : ic} no={no} title={title} sub={sub} right={right} onClick={onClick} on={on} holder={holder} kid={kid} lastKid={lastKid} testId={testId} dense={dense} />

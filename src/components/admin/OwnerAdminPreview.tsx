@@ -8,8 +8,8 @@ import { ChevronRight, ExternalLink } from 'lucide-react';
 
 const BARS: Array<{ no: string; t: string; s: string; ic: string; open: string }> = [
   { no: '01', t: 'Dashboard', s: 'today', ic: '📊', open: 'home' },
-  { no: '02', t: 'Products', s: 'upload · category · offer · review', ic: '📦', open: 'products' },
-  { no: '03', t: 'Orders', s: 'orders · shield · print · courier', ic: '🧾', open: 'orders' },
+  { no: '02', t: 'Products', s: 'upload · category · banner · offer', ic: '📦', open: 'products' },
+  { no: '03', t: 'Orders', s: 'orders · courier · reviews', ic: '🧾', open: 'orders' },
   { no: '04', t: 'Messages', s: 'live chat · inbox', ic: '💬', open: 'chat' },
   { no: '05', t: 'Website', s: 'design · domain · SEO · landing', ic: '🌐', open: 'design' },
   { no: '06', t: 'Tracking & Pixels', s: 'Facebook · TikTok · Google', ic: '📈', open: 'pixels' },

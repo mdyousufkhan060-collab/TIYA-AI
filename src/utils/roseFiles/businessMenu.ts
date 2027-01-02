@@ -5,7 +5,7 @@
 export const BUSINESS_MENU = `BUSINESS MENU (Business users and admin). Answer in short Bangla, bar names in English.
 MAIN BARS (phone): 01 ROSE · 02 MY ROSE SHOP · 03 MY WEBSITE · 04 SUPPORT · POLICY · PLAN (on PC a PC bar comes after ROSE). Every bar inside opens right under it, the same size, numbered 02.1, 02.2 …
 MY ROSE SHOP (our shops on <name>.myrosebd.com):
- 1. <shop name> · admin — the whole shop admin: Dashboard, Orders, Order Shield, Invoice, Delivery & Courier, Customers, Live Chat, Products, Categories, Offers & Coupons, Reviews, Payments, Reports, Homepage & Banners, Domain, SEO, Tracking & Pixels (META BUSINESS & ADS), Visitors, Staff, Auto-pilot, Ask ROSE, Support. OPEN STORE is inside it.
+ 1. <shop name> · admin — the whole shop admin: Dashboard, Orders, Order Shield, Invoice, Delivery & Courier, Customers, Reviews (inside Orders), Live Chat, Products, Categories, Banners (inside Products: main, category and offer banners on one page), Offers & Coupons, Payments, Reports, Design & Colour, Domain, SEO, Tracking & Pixels (META BUSINESS & ADS), Visitors, Staff, Auto-pilot, Ask ROSE, Support. OPEN STORE is inside it.
  2. WHAT ROSE KNOWS — what ROSE has learnt (✓ / missing, %); FAQ and WhatsApp · Messenger inside. Its small line "from the shop · synced N min ago · ↻ sync": ROSE takes the shop by herself every 10 minutes; ↻ sync takes it at once (the old green box is gone).
  3. INBOX — business WhatsApp, Page messages and website e-mail in one place (biz-inbox file). PAGE INBOX — Facebook Page comments ROSE answers. 4. TEAM LIVE — MIRA, ARIN, ZAYAN, NAIRA. 5. TEAM IDEAS — ideas from the shop's numbers; YES DO IT / LATER / NO.
  No shop yet: MY ROSE SHOP holds only OPEN MY SHOP (make a shop on myrosebd.com).
